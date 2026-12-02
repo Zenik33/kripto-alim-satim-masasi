@@ -1,4 +1,3 @@
-
 import concurrent.futures
 import json
 import os
@@ -8,8 +7,8 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 # =========================================================
-# MASA TARAYICI 5.1 - SUREKLI SANAL ISLEM
-# GERCEK EMIR GONDERMEZ
+# MASA TARAYICI 5.2
+# SUREKLI SANAL ISLEM SISTEMI - GERCEK EMIR GONDERMEZ
 # =========================================================
 
 BASE_URL = "https://data-api.binance.vision"
@@ -114,13 +113,10 @@ def http_get(path, params=None):
         try:
             request = urllib.request.Request(
                 url,
-                headers={"User-Agent": "MasaTarayici/5.1"}
+                headers={"User-Agent": "MasaTarayici/5.2"}
             )
 
-            with urllib.request.urlopen(
-                request,
-                timeout=25
-            ) as response:
+            with urllib.request.urlopen(request, timeout=25) as response:
                 return json.loads(response.read().decode())
 
         except Exception as exc:
@@ -135,7 +131,6 @@ def get_usdt_try_rate():
         "/api/v3/ticker/price",
         {"symbol": "USDTTRY"}
     )
-
     return float(data["price"])
 
 
@@ -171,17 +166,13 @@ def get_symbols():
         try:
             volume = float(ticker.get("quoteVolume", 0))
             price = float(ticker.get("lastPrice", 0))
-
         except (TypeError, ValueError):
             continue
 
         if volume <= 0 or price <= 0:
             continue
 
-        # Tum uygun paritelerin fiyatlari saklanir.
-        # Sadece secilen pariteler analiz edilir.
         prices[symbol] = price
-
         row = (symbol, volume)
 
         if allowed[symbol]["quoteAsset"] == "USDT":
@@ -189,20 +180,12 @@ def get_symbols():
         else:
             try_pairs.append(row)
 
-    usdt_pairs.sort(
-        key=lambda x: x[1],
-        reverse=True
-    )
-
-    try_pairs.sort(
-        key=lambda x: x[1],
-        reverse=True
-    )
+    usdt_pairs.sort(key=lambda x: x[1], reverse=True)
+    try_pairs.sort(key=lambda x: x[1], reverse=True)
 
     selected = (
         [s for s, _ in usdt_pairs[:USDT_PAIR_COUNT]]
-        +
-        [s for s, _ in try_pairs[:TRY_PAIR_COUNT]]
+        + [s for s, _ in try_pairs[:TRY_PAIR_COUNT]]
     )
 
     return selected, prices
@@ -248,7 +231,6 @@ def get_klines(symbol, interval, limit=120):
             "close_time": int(row[6])
         }
 
-        # Yalnizca kapanmis mumlar kullanilir.
         if candle["close_time"] < current_ms:
             result.append(candle)
 
@@ -303,7 +285,6 @@ def rsi(values, period=14):
         return 100.0 if avg_gain > 0 else 50.0
 
     rs = avg_gain / avg_loss
-
     return 100.0 - 100.0 / (1.0 + rs)
 
 
@@ -345,18 +326,13 @@ def analyze(candles):
     if not all((e20, e50, e12, e26)):
         return None
 
-    macd = [
-        a - b
-        for a, b in zip(e12, e26)
-    ]
-
+    macd = [a - b for a, b in zip(e12, e26)]
     signal = ema(macd, 9)
 
     if not signal:
         return None
 
     current_rsi = rsi(closes)
-
     buy = 0
 
     buy += 20 if closes[-1] > e20[-1] else 0
@@ -369,20 +345,12 @@ def analyze(candles):
     recent_vol = sum(volumes[-5:]) / 5
     base_vol = sum(volumes[-20:-5]) / 15
 
-    vol_ratio = (
-        recent_vol / base_vol
-        if base_vol > 0
-        else 0
-    )
+    vol_ratio = recent_vol / base_vol if base_vol > 0 else 0
 
-    if (
-        vol_ratio >= MIN_VOLUME_RATIO
-        and closes[-1] > closes[-2]
-    ):
+    if vol_ratio >= MIN_VOLUME_RATIO and closes[-1] > closes[-2]:
         buy += 5
 
     sell = 0
-
     sell += 25 if closes[-1] < e20[-1] else 0
     sell += 25 if e20[-1] < e50[-1] else 0
     sell += 25 if macd[-1] < signal[-1] else 0
@@ -413,12 +381,7 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
         if day is None or week is None:
             return None
 
-        conversion = (
-            usdt_try
-            if symbol.endswith("USDT")
-            else 1.0
-        )
-
+        conversion = usdt_try if symbol.endswith("USDT") else 1.0
         price_try = raw_price * conversion
         atr_try = day["atr"] * conversion
 
@@ -461,6 +424,7 @@ def new_state():
         "version": 5.2,
         "status": "running",
         "started": start.isoformat(),
+        "deadline": None,
         "cash": STARTING_BALANCE,
         "positions": {},
         "trades": [],
@@ -497,8 +461,6 @@ def load_state():
             state = json.load(file)
 
         required = {
-            "status",
-            "started",
             "cash",
             "positions",
             "trades",
@@ -510,27 +472,30 @@ def load_state():
         }
 
         if not required.issubset(state):
-            raise ValueError(
-                "Durum dosyasinda gerekli alanlar eksik"
-            )
+            raise ValueError("Durum dosyasinda gerekli alanlar eksik")
 
-        # Eski surumdeki pozisyonlar ve islemler korunur.
-        # Eski deadline alani varsa okunur ama kullanilmaz.
+        # Eski 24 saatlik test durumu korunur.
+        # Tamamlanmis durum da surekli calismaya devam eder.
         state["version"] = 5.2
         state["status"] = "running"
+        state["deadline"] = None
 
+        state.setdefault("started", iso_now())
+        state.setdefault("positions", {})
+        state.setdefault("trades", [])
+        state.setdefault("cooldowns", {})
+        state.setdefault("scan_count", 0)
+        state.setdefault("last_report", iso_now())
+
+        save_state(state)
         return state
 
     except Exception as exc:
         telegram(
             "UYARI: Portfoy dosyasi okunamadi: "
-            f"{exc}. Yeni sanal test baslatiliyor."
+            f"{exc}. Mevcut dosya korunamadi; yeni sanal portfoy olusturuluyor."
         )
-
-        state = new_state()
-        save_state(state)
-
-        return state
+        raise
 
 
 # =========================================================
@@ -546,11 +511,7 @@ def equity(state, current_prices):
             pos.get("last_price", pos["entry"])
         )
 
-        total += (
-            pos["quantity"]
-            * price
-            * (1 - FEE_RATE)
-        )
+        total += pos["quantity"] * price * (1 - FEE_RATE)
 
     return total
 
@@ -560,10 +521,7 @@ def daily_loss_limit_reached(state, current_prices):
 
     if state["daily_date"] != today:
         state["daily_date"] = today
-        state["daily_start_equity"] = equity(
-            state,
-            current_prices
-        )
+        state["daily_start_equity"] = equity(state, current_prices)
 
     start = float(state["daily_start_equity"])
 
@@ -572,10 +530,7 @@ def daily_loss_limit_reached(state, current_prices):
 
     current = equity(state, current_prices)
 
-    return (
-        (start - current) / start
-        >= MAX_DAILY_LOSS
-    )
+    return (start - current) / start >= MAX_DAILY_LOSS
 
 
 # =========================================================
@@ -588,16 +543,10 @@ def close_position(state, symbol, price, reason):
     if not pos:
         return None
 
-    proceeds = (
-        pos["quantity"]
-        * price
-        * (1 - FEE_RATE)
-    )
-
+    proceeds = pos["quantity"] * price * (1 - FEE_RATE)
     pnl = proceeds - pos["cost"]
 
     state["cash"] += proceeds
-
     del state["positions"][symbol]
 
     state["cooldowns"][symbol] = (
@@ -612,16 +561,13 @@ def close_position(state, symbol, price, reason):
         "cost": pos["cost"],
         "pnl": pnl,
         "pnl_percent": (
-            100 * pnl / pos["cost"]
-            if pos["cost"]
-            else 0
+            100 * pnl / pos["cost"] if pos["cost"] else 0
         ),
         "reason": reason,
         "closed": iso_now()
     }
 
     state["trades"].append(trade)
-
     return trade
 
 
@@ -634,50 +580,25 @@ def manage_positions(state, current_prices, market):
 
     for symbol in list(state["positions"]):
         pos = state["positions"][symbol]
-
-        # Pozisyon secilen analiz listesinden ciksa bile
-        # tum uygun Binance fiyatlari icinden takip edilir.
         price = current_prices.get(symbol)
 
         if price is None or price <= 0:
-            print(
-                f"{symbol}: Guncel fiyat bulunamadi. "
-                "Pozisyon korunuyor."
-            )
+            print(f"{symbol}: Guncel fiyat bulunamadi. Pozisyon korunuyor.")
             continue
 
         pos["last_price"] = price
-        pos["peak_price"] = max(
-            pos.get("peak_price", pos["entry"]),
-            price
-        )
+        pos["peak_price"] = max(pos.get("peak_price", pos["entry"]), price)
 
         gain = price / pos["entry"] - 1
 
-        # Kar %3'e ulasinca maliyet civari stop.
         if gain >= BREAK_EVEN_ACTIVATION:
-            fee_entry = (
-                pos["entry"] * (1 + 2 * FEE_RATE)
-            )
+            fee_entry = pos["entry"] * (1 + 2 * FEE_RATE)
+            pos["stop"] = max(pos["stop"], fee_entry)
 
-            pos["stop"] = max(
-                pos["stop"],
-                fee_entry
-            )
-
-        # Kar %5'e ulasinca iz suren stop.
         if gain >= TRAILING_ACTIVATION:
-            trail = (
-                pos["peak_price"]
-                * (1 - TRAILING_DISTANCE)
-            )
+            trail = pos["peak_price"] * (1 - TRAILING_DISTANCE)
+            pos["stop"] = max(pos["stop"], trail)
 
-            pos["stop"] = max(
-                pos["stop"],
-                trail
-            )
-
-        # Analiz sonucu yoksa SAT sinyali varsayilmaz.
         item = market.get(symbol, {})
         sell_signal = item.get("sell_signal", False)
 
@@ -689,20 +610,13 @@ def manage_positions(state, current_prices, market):
                 if gain >= TRAILING_ACTIVATION
                 else "STOP"
             )
-
         elif price >= pos["target"]:
             reason = "HEDEF"
-
         elif sell_signal:
             reason = "SAT SINYALI"
 
         if reason:
-            trade = close_position(
-                state,
-                symbol,
-                price,
-                reason
-            )
+            trade = close_position(state, symbol, price, reason)
 
             if trade:
                 messages.append(
@@ -723,10 +637,7 @@ def manage_positions(state, current_prices, market):
 def open_positions(state, market, current_prices):
     messages = []
 
-    if daily_loss_limit_reached(
-        state,
-        current_prices
-    ):
+    if daily_loss_limit_reached(state, current_prices):
         return messages
 
     candidates = sorted(
@@ -754,42 +665,22 @@ def open_positions(state, market, current_prices):
             try:
                 if now() < datetime.fromisoformat(cooldown):
                     continue
-
             except (TypeError, ValueError):
                 state["cooldowns"].pop(symbol, None)
 
         price = item["price"]
         atr_value = item["atr"]
 
-        stop_distance = (
-            ATR_STOP_MULTIPLIER * atr_value
-        )
-
+        stop_distance = ATR_STOP_MULTIPLIER * atr_value
         stop = price - stop_distance
-        target = (
-            price
-            + ATR_TARGET_MULTIPLIER * atr_value
-        )
+        target = price + ATR_TARGET_MULTIPLIER * atr_value
 
-        if (
-            price <= 0
-            or stop <= 0
-            or stop_distance <= 0
-        ):
+        if price <= 0 or stop <= 0 or stop_distance <= 0:
             continue
 
-        current_equity = equity(
-            state,
-            current_prices
-        )
-
-        risk_budget = (
-            current_equity * RISK_PER_TRADE
-        )
-
-        risk_value = (
-            risk_budget * price / stop_distance
-        )
+        current_equity = equity(state, current_prices)
+        risk_budget = current_equity * RISK_PER_TRADE
+        risk_value = risk_budget * price / stop_distance
 
         allocation = min(
             MAX_TRADE_VALUE,
@@ -800,16 +691,8 @@ def open_positions(state, market, current_prices):
         if allocation < 1.0:
             continue
 
-        quantity = (
-            allocation
-            / (price * (1 + FEE_RATE))
-        )
-
-        cost = (
-            quantity
-            * price
-            * (1 + FEE_RATE)
-        )
+        quantity = allocation / (price * (1 + FEE_RATE))
+        cost = quantity * price * (1 + FEE_RATE)
 
         state["cash"] -= cost
 
@@ -832,8 +715,7 @@ def open_positions(state, market, current_prices):
             f"{item['daily']['buy_score']}/"
             f"{item['weekly']['buy_score']}\n"
             f"RSI: {item['daily']['rsi']:.1f}\n"
-            f"Hacim: "
-            f"{item['daily']['volume_ratio']:.2f}x\n"
+            f"Hacim: {item['daily']['volume_ratio']:.2f}x\n"
             f"Stop: {stop:.8f} TL\n"
             f"Hedef: {target:.8f} TL"
         )
@@ -847,15 +729,9 @@ def open_positions(state, market, current_prices):
 
 def scan():
     symbols, raw_prices = get_symbols()
-
     usdt_try = get_usdt_try_rate()
 
-    # Tum uygun paritelerin TL fiyatlari.
-    current_prices = convert_prices_to_try(
-        raw_prices,
-        usdt_try
-    )
-
+    current_prices = convert_prices_to_try(raw_prices, usdt_try)
     market = {}
 
     with concurrent.futures.ThreadPoolExecutor(
@@ -869,26 +745,20 @@ def scan():
                 raw_prices[symbol],
                 usdt_try
             ): symbol
-
             for symbol in symbols
             if symbol in raw_prices
         }
 
-        for future in concurrent.futures.as_completed(
-            futures
-        ):
+        for future in concurrent.futures.as_completed(futures):
             symbol = futures[future]
 
             try:
                 result = future.result()
-
                 if result:
                     market[symbol] = result
 
             except Exception as exc:
-                print(
-                    f"{symbol} gorev hatasi: {exc}"
-                )
+                print(f"{symbol} gorev hatasi: {exc}")
 
     return symbols, market, current_prices
 
@@ -899,24 +769,12 @@ def scan():
 
 def report(state, symbols, market, current_prices):
     value = equity(state, current_prices)
-
     trades = state["trades"]
 
-    wins = sum(
-        trade["pnl"] > 0
-        for trade in trades
-    )
+    wins = sum(trade["pnl"] > 0 for trade in trades)
+    losses = sum(trade["pnl"] < 0 for trade in trades)
 
-    losses = sum(
-        trade["pnl"] < 0
-        for trade in trades
-    )
-
-    rate = (
-        100 * wins / len(trades)
-        if trades
-        else 0
-    )
+    rate = 100 * wins / len(trades) if trades else 0
 
     daily = sum(
         item["daily"]["buy_score"] >= BUY_SCORE_MIN
@@ -942,46 +800,33 @@ def report(state, symbols, market, current_prices):
             pos.get("last_price", pos["entry"])
         )
 
-        current_value = (
-            pos["quantity"]
-            * price
-            * (1 - FEE_RATE)
-        )
-
+        current_value = pos["quantity"] * price * (1 - FEE_RATE)
         pnl = current_value - pos["cost"]
-
         unrealized += pnl
 
-        percent = (
-            100 * pnl / pos["cost"]
-            if pos["cost"]
-            else 0
-        )
+        percent = 100 * pnl / pos["cost"] if pos["cost"] else 0
 
         position_lines.append(
             f"{symbol}: {pnl:+.2f} TL "
-            f"(%{percent:+.2f}) | "
-            f"Fiyat: {price:.8f} TL"
+            f"(%{percent:+.2f}) | Fiyat: {price:.8f} TL"
         )
 
-    if position_lines:
-        positions_text = "\n".join(position_lines)
-    else:
-        positions_text = "Acik pozisyon yok."
+    positions_text = (
+        "\n".join(position_lines)
+        if position_lines
+        else "Acik pozisyon yok."
+    )
 
     return (
-        "MASA TARAYICI 5.1 RAPORU\n"
+        "MASA TARAYICI 5.2 RAPORU\n"
         f"Saat: {now().strftime('%Y-%m-%d %H:%M UTC')}\n"
-        f"Taranan: {len(symbols)} | "
-        f"Analiz edilen: {len(market)}\n"
-        f"Gunluk AL adayi: {daily} | "
-        f"Haftalik AL adayi: {weekly}\n"
+        f"Taranan: {len(symbols)} | Analiz edilen: {len(market)}\n"
+        f"Gunluk AL adayi: {daily} | Haftalik AL adayi: {weekly}\n"
         f"Birlesik AL sinyali: {combined}\n"
         "------------------------\n"
         f"Sanal nakit: {state['cash']:.2f} TL\n"
         f"Portfoy: {value:.2f} TL\n"
-        f"Toplam K/Z: "
-        f"{value - STARTING_BALANCE:+.2f} TL\n"
+        f"Toplam K/Z: {value - STARTING_BALANCE:+.2f} TL\n"
         f"Acik pozisyon K/Z: {unrealized:+.2f} TL\n"
         "------------------------\n"
         f"Kapanan islem: {len(trades)}\n"
@@ -998,24 +843,18 @@ def report(state, symbols, market, current_prices):
 
 
 # =========================================================
-# ANA PROGRAM
+# ANA PROGRAM - SUREKLI CALISMA
 # =========================================================
 
 def main():
     state = load_state()
 
-    # 24 saatlik sure siniri kaldirildi.
-    # Eski completed kaydi varsa mevcut portfoy korunarak devam edilir.
-    state["status"] = "running"
-
     try:
         symbols, market, current_prices = scan()
 
-        state["scan_count"] = (
-            int(state.get("scan_count", 0)) + 1
-        )
+        state["scan_count"] = int(state.get("scan_count", 0)) + 1
+        state["status"] = "running"
 
-        # Once acik pozisyonlar yonetilir.
         for message in manage_positions(
             state,
             current_prices,
@@ -1023,7 +862,6 @@ def main():
         ):
             telegram(message)
 
-        # Sonra yeni alim firsatlari kontrol edilir.
         for message in open_positions(
             state,
             market,
@@ -1044,15 +882,12 @@ def main():
 
         if (
             now() - last_report
-            >= timedelta(
-                seconds=REPORT_INTERVAL_SECONDS
-            )
+            >= timedelta(seconds=REPORT_INTERVAL_SECONDS)
         ):
             telegram(text_report)
             state["last_report"] = iso_now()
 
         print(text_report)
-
         save_state(state)
 
     except Exception as exc:
@@ -1064,9 +899,7 @@ def main():
         print(message)
         telegram(message)
 
-        # Hata durumunda mevcut sanal durum korunur.
         save_state(state)
-
         raise
 
 
