@@ -2,7 +2,7 @@
   "version": 5.2,
   "status": "running",
   "started": "2026-11-19T09:57:17.108801+00:00",
-  "deadline": "2026-11-20T09:57:17.108801+00:00",
+  "deadline": null,
   "cash": 100.0961904204582,
   "positions": {},
   "trades": [
@@ -24,5 +24,5 @@
   "daily_date": "2026-12-02",
   "daily_start_equity": 100.0961904204582,
   "last_report": "2026-12-02T08:58:41.457904+00:00",
-  "scan_count": 26
+  "scan_count": 27
 }
