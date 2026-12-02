@@ -8,8 +8,8 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 # =========================================================
-# MASA TARAYICI 5.1
-# SANAL ISLEM SISTEMI - GERCEK EMIR GONDERMEZ
+# MASA TARAYICI 5.1 - SUREKLI SANAL ISLEM
+# GERCEK EMIR GONDERMEZ
 # =========================================================
 
 BASE_URL = "https://data-api.binance.vision"
@@ -40,7 +40,6 @@ MAX_RSI = 68
 
 MAX_WORKERS = 8
 REPORT_INTERVAL_SECONDS = 7200
-TEST_HOURS = 24
 
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
@@ -459,12 +458,9 @@ def new_state():
     start = now()
 
     return {
-        "version": 5.1,
+        "version": 5.2,
         "status": "running",
         "started": start.isoformat(),
-        "deadline": (
-            start + timedelta(hours=TEST_HOURS)
-        ).isoformat(),
         "cash": STARTING_BALANCE,
         "positions": {},
         "trades": [],
@@ -503,7 +499,6 @@ def load_state():
         required = {
             "status",
             "started",
-            "deadline",
             "cash",
             "positions",
             "trades",
@@ -519,8 +514,10 @@ def load_state():
                 "Durum dosyasinda gerekli alanlar eksik"
             )
 
-        # Eski surumdeki pozisyonlar korunur.
-        state["version"] = 5.1
+        # Eski surumdeki pozisyonlar ve islemler korunur.
+        # Eski deadline alani varsa okunur ama kullanilmaz.
+        state["version"] = 5.2
+        state["status"] = "running"
 
         return state
 
@@ -638,7 +635,6 @@ def manage_positions(state, current_prices, market):
     for symbol in list(state["positions"]):
         pos = state["positions"][symbol]
 
-        # 5.1 DUZELTMESI:
         # Pozisyon secilen analiz listesinden ciksa bile
         # tum uygun Binance fiyatlari icinden takip edilir.
         price = current_prices.get(symbol)
@@ -1002,73 +998,15 @@ def report(state, symbols, market, current_prices):
 
 
 # =========================================================
-# TESTI BITIR
-# =========================================================
-
-def finish_test(state, current_prices):
-    messages = []
-
-    for symbol in list(state["positions"]):
-        pos = state["positions"][symbol]
-
-        price = current_prices.get(
-            symbol,
-            pos.get("last_price", pos["entry"])
-        )
-
-        trade = close_position(
-            state,
-            symbol,
-            price,
-            "24 SAATLIK TEST SONU"
-        )
-
-        if trade:
-            messages.append(
-                f"TEST SONU SANAL SATIS: {symbol}\n"
-                f"Net K/Z: {trade['pnl']:+.2f} TL"
-            )
-
-    state["status"] = "completed"
-
-    final_value = state["cash"]
-    trades = state["trades"]
-
-    wins = sum(
-        trade["pnl"] > 0
-        for trade in trades
-    )
-
-    messages.append(
-        "24 SAATLIK SANAL TEST TAMAMLANDI\n"
-        f"Baslangic: {STARTING_BALANCE:.2f} TL\n"
-        f"Son portfoy: {final_value:.2f} TL\n"
-        f"Toplam K/Z: "
-        f"{final_value - STARTING_BALANCE:+.2f} TL\n"
-        f"Islem: {len(trades)}\n"
-        f"Kazanan: {wins}\n"
-        f"Kaybeden: {len(trades) - wins}\n"
-        "Tum pozisyonlar sanal kapatildi.\n"
-        "Gercek emir yok."
-    )
-
-    return messages
-
-
-# =========================================================
 # ANA PROGRAM
 # =========================================================
 
 def main():
     state = load_state()
 
-    if state.get("status") == "completed":
-        print(
-            "24 saatlik test zaten tamamlanmis. "
-            "Yeni test icin paper_state.json dosyasini "
-            "bilerek sifirlamalisin."
-        )
-        return
+    # 24 saatlik sure siniri kaldirildi.
+    # Eski completed kaydi varsa mevcut portfoy korunarak devam edilir.
+    state["status"] = "running"
 
     try:
         symbols, market, current_prices = scan()
@@ -1076,22 +1014,6 @@ def main():
         state["scan_count"] = (
             int(state.get("scan_count", 0)) + 1
         )
-
-        # Test suresi dolduysa yeni alim yapmadan
-        # once mevcut pozisyonlar kapatilir.
-        deadline = datetime.fromisoformat(
-            state["deadline"]
-        )
-
-        if now() >= deadline:
-            for message in finish_test(
-                state,
-                current_prices
-            ):
-                telegram(message)
-
-            save_state(state)
-            return
 
         # Once acik pozisyonlar yonetilir.
         for message in manage_positions(
