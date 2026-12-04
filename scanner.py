@@ -1,3 +1,4 @@
+
 import concurrent.futures
 import json
 import os
@@ -7,12 +8,12 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 # =========================================================
-# MASA TARAYICI 5.3
+# MASA TARAYICI 5.4
 # GELISTIRILMIS SANAL KRIPTO ISLEM SISTEMI
 # GERCEK EMIR GONDERMEZ
 # =========================================================
 
-VERSION = "5.3"
+VERSION = "5.4"
 
 BASE_URL = "https://data-api.binance.vision"
 STATE_FILE = "paper_state.json"
@@ -59,12 +60,14 @@ REPORT_INTERVAL_SECONDS = 7200
 # -------------------------
 
 DAILY_BUY_SCORE_MIN = 75
-WEEKLY_BUY_SCORE_MIN = 75
 
-# Haftalik puanin 75 olmasi sart degil.
-# Haftalik trend ayri bir risk filtresinden gecirilir.
-WEEKLY_RISK_SCORE_MIN = 40
-WEEKLY_SELL_SCORE_MAX = 75
+# Haftalik filtre 5.3'e gore
+# kontrollu sekilde esnetildi.
+
+WEEKLY_BUY_SCORE_MIN = 75
+WEEKLY_RISK_SCORE_MIN = 30
+WEEKLY_SELL_SCORE_MAX = 85
+WEEKLY_EMA_TOLERANCE = 0.95
 
 SELL_SCORE_MIN = 70
 
@@ -82,8 +85,13 @@ REAL_ORDERS_ENABLED = False
 # TELEGRAM
 # -------------------------
 
-TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
-TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
+TELEGRAM_TOKEN = os.getenv(
+    "TELEGRAM_BOT_TOKEN", ""
+)
+
+TELEGRAM_CHAT_ID = os.getenv(
+    "TELEGRAM_CHAT_ID", ""
+)
 
 # -------------------------
 # STABLECOIN FILTRESI
@@ -95,7 +103,6 @@ STABLECOINS = {
     "USDS", "PYUSD", "EURC", "USTC"
 }
 
-# Kaldiracli tokenleri disarida tut.
 LEVERAGED_SUFFIXES = (
     "UP", "DOWN", "BULL", "BEAR"
 )
@@ -140,6 +147,7 @@ def telegram(message):
     )
 
     try:
+
         with urllib.request.urlopen(
             request, timeout=20
         ) as response:
@@ -176,7 +184,7 @@ def http_get(path, params=None):
             request = urllib.request.Request(
                 url,
                 headers={
-                    "User-Agent": "MasaTarayici/5.3"
+                    "User-Agent": "MasaTarayici/5.4"
                 }
             )
 
@@ -333,7 +341,7 @@ def get_klines(symbol, interval, limit=120):
             "close_time": int(row[6])
         }
 
-        # Sadece kapanmis mumlari kullan.
+        # Sadece kapanmis mumlar.
         if candle["close_time"] < current_ms:
             result.append(candle)
 
@@ -399,9 +407,7 @@ def rsi(values, period=14):
     if avg_loss == 0:
 
         return (
-            100.0
-            if avg_gain > 0
-            else 50.0
+            100.0 if avg_gain > 0 else 50.0
         )
 
     rs = avg_gain / avg_loss
@@ -431,7 +437,7 @@ def atr(candles, period=14):
 
 
 # =========================================================
-# GELISTIRILMIS PUANLAMA
+# PUANLAMA
 # =========================================================
 
 def analyze(candles):
@@ -470,43 +476,36 @@ def analyze(candles):
 
     buy = 0
 
-    # Fiyat trendi
     buy += (
         20 if closes[-1] > e20[-1]
         else 0
     )
 
-    # EMA trendi
     buy += (
         20 if e20[-1] > e50[-1]
         else 0
     )
 
-    # RSI
     buy += (
         15 if 48 <= current_rsi <= 68
         else 0
     )
 
-    # MACD
     buy += (
         15 if macd[-1] > signal[-1]
         else 0
     )
 
-    # Momentum
     buy += (
         10 if closes[-1] > closes[-6]
         else 0
     )
 
-    # EMA egimi
     buy += (
         10 if e20[-1] > e20[-4]
         else 0
     )
 
-    # Hacim
     recent_vol = sum(volumes[-5:]) / 5
     base_vol = sum(volumes[-20:-5]) / 15
 
@@ -519,7 +518,6 @@ def analyze(candles):
     if vol_ratio >= MIN_VOLUME_RATIO:
         buy += 10
 
-    # SAT puani
     sell = 0
 
     sell += (
@@ -557,25 +555,35 @@ def analyze(candles):
 
 
 # =========================================================
-# HAFTALIK RISK FILTRESI
+# HAFTALIK RISK FILTRESI 5.4
 # =========================================================
 
-def weekly_risk_ok(weekly):
+def weekly_risk_check(weekly):
 
     if weekly is None:
-        return False
-
-    if weekly["buy_score"] < WEEKLY_RISK_SCORE_MIN:
-        return False
+        return False, "VERI_YETERSIZ"
 
     if weekly["sell_score"] >= WEEKLY_SELL_SCORE_MAX:
-        return False
+        return False, "HAFTALIK_SAT"
 
-    # Haftalik EMA50 altinda cok zayif fiyatlari ele.
-    if weekly["close"] < weekly["ema50"] * 0.97:
-        return False
+    if (
+        weekly["close"]
+        < weekly["ema50"] * WEEKLY_EMA_TOLERANCE
+    ):
+        return False, "EMA50_ZAYIF"
 
-    return True
+    if weekly["buy_score"] < WEEKLY_RISK_SCORE_MIN:
+
+        # Dusuk haftalik puan tek basina ret sebebi
+        # degil. Haftalik trend gucluyse izin verilir.
+
+        if not (
+            weekly["trend_up"]
+            or weekly["above_ema50"]
+        ):
+            return False, "HAFTALIK_TREND_ZAYIF"
+
+    return True, "GECTI"
 
 
 # =========================================================
@@ -609,20 +617,25 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
         price_try = raw_price * conversion
         atr_try = day["atr"] * conversion
 
-        daily_signal = (
-            day["buy_score"] >= DAILY_BUY_SCORE_MIN
-            and MIN_RSI <= day["rsi"] <= MAX_RSI
-            and day["volume_ratio"] >= MIN_VOLUME_RATIO
-            and atr_try > 0
-            and price_try > 0
+        reasons = []
+
+        if day["buy_score"] < DAILY_BUY_SCORE_MIN:
+            reasons.append("GUNLUK_PUAN")
+
+        if not MIN_RSI <= day["rsi"] <= MAX_RSI:
+            reasons.append("RSI")
+
+        if day["volume_ratio"] < MIN_VOLUME_RATIO:
+            reasons.append("HACIM")
+
+        if atr_try <= 0 or price_try <= 0:
+            reasons.append("FIYAT_ATR")
+
+        daily_signal = len(reasons) == 0
+
+        weekly_ok, weekly_reason = weekly_risk_check(
+            week
         )
-
-        weekly_ok = weekly_risk_ok(week)
-
-        # Yeni sistem:
-        # Haftalik 75 puan zorunlu degil.
-        # Haftalik risk filtresi gecilirse
-        # guclu gunluk sinyal degerlendirilir.
 
         buy_signal = (
             daily_signal
@@ -640,7 +653,9 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
             "daily": day,
             "weekly": week,
             "daily_signal": daily_signal,
+            "daily_reasons": reasons,
             "weekly_ok": weekly_ok,
+            "weekly_reason": weekly_reason,
             "buy_signal": buy_signal,
             "sell_signal": sell_signal
         }
@@ -729,7 +744,7 @@ def load_state():
                 "Durum dosyasinda gerekli alanlar eksik"
             )
 
-        # 5.2 portfoy verileri korunur.
+        # Mevcut 5.3 portfoyu korunur.
         state["version"] = VERSION
         state["status"] = "running"
         state["deadline"] = None
@@ -741,7 +756,6 @@ def load_state():
         state.setdefault("scan_count", 0)
         state.setdefault("last_report", iso_now())
 
-        # Eski pozisyonlara yeni alanlar ekle.
         for symbol, pos in state["positions"].items():
 
             pos.setdefault(
@@ -763,6 +777,9 @@ def load_state():
                 "target",
                 pos.get("entry", 0) * 1.05
             )
+
+            pos.setdefault("entry_fee", 0)
+            pos.setdefault("entry_slippage", 0)
 
         save_state(state)
 
@@ -794,7 +811,6 @@ def equity(state, current_prices):
             pos.get("last_price", pos["entry"])
         )
 
-        # Tahmini cikis komisyonu ve kaymasi.
         exit_price = price * (
             1 - SLIPPAGE_RATE
         )
@@ -807,6 +823,10 @@ def equity(state, current_prices):
 
     return total
 
+
+# =========================================================
+# GUNLUK ZARAR SINIRI
+# =========================================================
 
 def daily_loss_limit_reached(
     state, current_prices
@@ -853,7 +873,6 @@ def close_position(
     if not pos:
         return None
 
-    # Satis kaymasi.
     exit_price = (
         market_price * (1 - SLIPPAGE_RATE)
     )
@@ -942,7 +961,6 @@ def manage_positions(
             price / pos["entry"] - 1
         )
 
-        # Kar sifirlama noktasi.
         if gain >= BREAK_EVEN_ACTIVATION:
 
             fee_entry = (
@@ -955,7 +973,6 @@ def manage_positions(
                 fee_entry
             )
 
-        # Iz suren stop.
         if gain >= TRAILING_ACTIVATION:
 
             trail = (
@@ -1071,7 +1088,6 @@ def open_positions(
         market_price = item["price"]
         atr_value = item["atr"]
 
-        # Alis kaymasi.
         entry_price = (
             market_price * (1 + SLIPPAGE_RATE)
         )
@@ -1104,8 +1120,6 @@ def open_positions(
             current_equity * RISK_PER_TRADE
         )
 
-        # Komisyon ve iki yonlu kayma dahil
-        # yaklasik birim risk.
         unit_risk = (
             stop_distance
             + entry_price * (
@@ -1195,7 +1209,7 @@ def open_positions(
             f"{item['daily']['volume_ratio']:.2f}x\n"
             f"Stop: {stop:.8f} TL\n"
             f"Hedef: {target:.8f} TL\n"
-            f"Komisyon ve kayma hesaba katildi.\n"
+            f"Komisyon ve kayma dahil.\n"
             f"GERCEK EMIR: KAPALI"
         )
 
@@ -1257,6 +1271,99 @@ def scan():
                 )
 
     return symbols, market, current_prices
+
+
+# =========================================================
+# ELEME ANALIZI
+# =========================================================
+
+def rejection_report(market):
+
+    counts = {
+        "GUNLUK_PUAN": 0,
+        "RSI": 0,
+        "HACIM": 0,
+        "FIYAT_ATR": 0,
+        "HAFTALIK_SAT": 0,
+        "EMA50_ZAYIF": 0,
+        "HAFTALIK_TREND_ZAYIF": 0
+    }
+
+    for item in market.values():
+
+        for reason in item.get(
+            "daily_reasons", []
+        ):
+            if reason in counts:
+                counts[reason] += 1
+
+        if item["daily_signal"] and not item["weekly_ok"]:
+
+            reason = item.get(
+                "weekly_reason"
+            )
+
+            if reason in counts:
+                counts[reason] += 1
+
+    return counts
+
+
+# =========================================================
+# KOMISYON HESABI
+# =========================================================
+
+def commission_summary(state):
+
+    total = 0.0
+    estimated_count = 0
+
+    for trade in state["trades"]:
+
+        entry_fee = trade.get("entry_fee")
+        exit_fee = trade.get("exit_fee")
+
+        # Eski islem kayitlarinda komisyon alanlari
+        # yoksa mevcut islem verilerinden tahmin et.
+
+        if entry_fee is None:
+
+            cost = float(
+                trade.get("cost", 0)
+            )
+
+            entry_fee = (
+                cost * FEE_RATE / (1 + FEE_RATE)
+            )
+
+            estimated_count += 1
+
+        if exit_fee is None:
+
+            quantity = float(
+                trade.get("quantity", 0)
+            )
+
+            exit_price = float(
+                trade.get("exit", 0)
+            )
+
+            exit_fee = (
+                quantity * exit_price * FEE_RATE
+            )
+
+            estimated_count += 1
+
+        total += float(entry_fee) + float(exit_fee)
+
+    open_fees = sum(
+        float(pos.get("entry_fee", 0))
+        for pos in state["positions"].values()
+    )
+
+    total += open_fees
+
+    return total, estimated_count
 
 
 # =========================================================
@@ -1348,18 +1455,22 @@ def report(
         else "Acik pozisyon yok."
     )
 
-    total_fees = sum(
-        trade.get("entry_fee", 0)
-        + trade.get("exit_fee", 0)
-        for trade in trades
+    fees, estimated_count = commission_summary(
+        state
     )
 
-    open_fees = sum(
-        pos.get("entry_fee", 0)
-        for pos in state["positions"].values()
-    )
+    rejected = rejection_report(market)
 
-    total_fees += open_fees
+    rejection_text = (
+        f"Gunluk puan: {rejected['GUNLUK_PUAN']}\n"
+        f"RSI: {rejected['RSI']}\n"
+        f"Hacim: {rejected['HACIM']}\n"
+        f"Fiyat/ATR: {rejected['FIYAT_ATR']}\n"
+        f"Haftalik SAT: {rejected['HAFTALIK_SAT']}\n"
+        f"EMA50 zayif: {rejected['EMA50_ZAYIF']}\n"
+        f"Haftalik trend: "
+        f"{rejected['HAFTALIK_TREND_ZAYIF']}"
+    )
 
     return (
         f"MASA TARAYICI {VERSION} RAPORU\n"
@@ -1368,8 +1479,7 @@ def report(
         f"Analiz edilen: {len(market)}\n"
         f"Gunluk AL adayi: {daily} | "
         f"Haftalik AL adayi: {weekly}\n"
-        f"Haftalik risk filtresini gecen "
-        f"birlesik AL: {combined}\n"
+        f"Birlesik AL sinyali: {combined}\n"
         "------------------------\n"
         f"Sanal nakit: {state['cash']:.2f} TL\n"
         f"Portfoy: {value:.2f} TL\n"
@@ -1378,7 +1488,11 @@ def report(
         f"Acik pozisyon K/Z: "
         f"{unrealized:+.2f} TL\n"
         f"Hesaplanan toplam komisyon: "
-        f"{total_fees:.4f} TL\n"
+        f"{fees:.4f} TL\n"
+        f"Eski kayit tahmini: {estimated_count}\n"
+        "------------------------\n"
+        "ADAY ELEME ANALIZI:\n"
+        f"{rejection_text}\n"
         "------------------------\n"
         f"Kapanan islem: {len(trades)}\n"
         f"Kazanan: {wins} | Kaybeden: {losses}\n"
@@ -1401,6 +1515,11 @@ def report(
 # =========================================================
 
 def main():
+
+    if REAL_ORDERS_ENABLED:
+        raise RuntimeError(
+            "Guvenlik: Gercek emir sistemi bu surumde desteklenmiyor."
+        )
 
     state = load_state()
 
