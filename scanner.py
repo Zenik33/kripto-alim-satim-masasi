@@ -9,12 +9,12 @@ from datetime import datetime, timedelta, timezone
 
 
 # =========================================================
-# MASA TARAYICI 5.5
+# MASA TARAYICI 5.6
 # GELISTIRILMIS SANAL KRIPTO ISLEM SISTEMI
 # GERCEK EMIR GONDERMEZ
 # =========================================================
 
-VERSION = "5.5"
+VERSION = "5.6"
 
 BASE_URL = "https://data-api.binance.vision"
 STATE_FILE = "paper_state.json"
@@ -89,7 +89,7 @@ REAL_ORDERS_ENABLED = False
 # STABLECOIN FILTRESI
 # -------------------------
 
-# USDT burada bulunur; ancak bu filtre sadece BASE ASSET
+# USDT burada bulunur; ancak filtre sadece BASE ASSET
 # icin uygulanir. BTCUSDT gibi pariteler acik kalir.
 
 STABLECOINS = {
@@ -253,7 +253,8 @@ def get_usdt_try_rate():
 
 # =========================================================
 # PARITE LISTESI
-# AYNI COIN ICIN TEK PARITE SECILIR
+# AYNI COIN ICIN TEK YENI POZISYON
+# ESKI POZISYONLARIN FIYAT TAKIBI KORUNUR
 # =========================================================
 
 def get_symbols(usdt_try, existing_symbols=None):
@@ -264,6 +265,7 @@ def get_symbols(usdt_try, existing_symbols=None):
     tickers = http_get("/api/v3/ticker/24hr")
 
     allowed = {}
+    trackable = {}
 
     for item in info.get("symbols", []):
 
@@ -274,10 +276,22 @@ def get_symbols(usdt_try, existing_symbols=None):
             item.get("status") == "TRADING"
             and quote in ("USDT", "TRY")
             and item.get("isSpotTradingAllowed", False)
-            and base not in STABLECOINS
-            and not base.endswith(LEVERAGED_SUFFIXES)
         ):
-            allowed[item["symbol"]] = item
+            symbol = item["symbol"]
+            trackable[symbol] = item
+
+            if (
+                base not in STABLECOINS
+                and not base.endswith(LEVERAGED_SUFFIXES)
+            ):
+                allowed[symbol] = item
+
+    # Stablecoin veya filtre disi eski pozisyonlar yeni alim adayi
+    # yapilmaz; ancak acik pozisyon fiyat takibi icin korunur.
+    for symbol in existing_symbols:
+
+        if symbol in trackable:
+            allowed[symbol] = trackable[symbol]
 
     usdt_pairs = []
     try_pairs = []
@@ -305,6 +319,13 @@ def get_symbols(usdt_try, existing_symbols=None):
         item = allowed[symbol]
         base = item["baseAsset"]
         quote = item["quoteAsset"]
+
+        # Stablecoinler sadece mevcut pozisyon fiyat takibi icindir.
+        if (
+            base in STABLECOINS
+            or base.endswith(LEVERAGED_SUFFIXES)
+        ):
+            continue
 
         # Hacim USDT cinsine cevrilerek karsilastirilir.
         volume_usdt = (
@@ -365,6 +386,7 @@ def get_symbols(usdt_try, existing_symbols=None):
         try_count += 1
 
     # Acik pozisyonlar tarama disinda kalmasin.
+    # Stablecoin eski pozisyonlari da burada korunur.
     for symbol in existing_symbols:
 
         if symbol in allowed and symbol not in selected:
@@ -661,6 +683,20 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
         atr_try = day["atr"] * conversion
 
         reasons = []
+
+        base = (
+            symbol[:-4] if symbol.endswith("USDT")
+            else symbol[:-3] if symbol.endswith("TRY")
+            else symbol
+        )
+
+        # Stablecoinler ve kaldiracli tokenlar
+        # mevcut pozisyon takibinde kalabilir ama AL adayi olamaz.
+        if (
+            base in STABLECOINS
+            or base.endswith(LEVERAGED_SUFFIXES)
+        ):
+            reasons.append("STABLECOIN")
 
         if day["buy_score"] < DAILY_BUY_SCORE_MIN:
             reasons.append("GUNLUK_PUAN")
@@ -1404,6 +1440,7 @@ def rejection_report(market):
 
     counts = {
         "GUNLUK_PUAN": 0,
+        "STABLECOIN": 0,
         "RSI": 0,
         "HACIM": 0,
         "FIYAT_ATR": 0,
@@ -1486,6 +1523,44 @@ def commission_summary(state):
     total += open_fees
 
     return total, estimated_count
+
+
+# =========================================================
+# ESKI POZISYON KONTROLU
+# =========================================================
+
+def legacy_position_warnings(state):
+    """Eski/tekrarlanan pozisyonlari silmeden raporlar."""
+
+    groups = {}
+
+    for symbol in state.get("positions", {}):
+        groups.setdefault(base_asset(symbol), []).append(symbol)
+
+    duplicate_groups = [
+        symbols for symbols in groups.values()
+        if len(symbols) > 1
+    ]
+
+    stable_positions = [
+        symbol for symbol in state.get("positions", {})
+        if base_asset(symbol) in STABLECOINS
+    ]
+
+    warnings = []
+
+    for symbols in duplicate_groups:
+        warnings.append(
+            "AYNI COIN CIFT KAYIT: " + " / ".join(sorted(symbols))
+        )
+
+    if stable_positions:
+        warnings.append(
+            "STABLECOIN ESKI POZISYON (yeni alim kapali): "
+            + ", ".join(sorted(stable_positions))
+        )
+
+    return warnings
 
 
 # =========================================================
@@ -1584,6 +1659,14 @@ def report(
         else "Acik pozisyon yok."
     )
 
+    legacy_warnings = legacy_position_warnings(state)
+
+    legacy_text = (
+        "\n".join(legacy_warnings)
+        if legacy_warnings
+        else "Eski/tekrarlanan pozisyon uyarisi yok."
+    )
+
     fees, estimated_count = commission_summary(
         state
     )
@@ -1592,6 +1675,7 @@ def report(
 
     rejection_text = (
         f"Gunluk puan: {rejected['GUNLUK_PUAN']}\n"
+        f"Stablecoin filtresi: {rejected['STABLECOIN']}\n"
         f"RSI: {rejected['RSI']}\n"
         f"Hacim: {rejected['HACIM']}\n"
         f"Fiyat/ATR: {rejected['FIYAT_ATR']}\n"
@@ -1650,6 +1734,9 @@ def report(
         f"Kazanma orani: %{rate:.1f}\n"
         f"Acik pozisyon: "
         f"{len(state['positions'])}\n"
+        "------------------------\n"
+        "ESKI POZISYON KONTROLU:\n"
+        f"{legacy_text}\n"
         "------------------------\n"
         "ACIK POZISYONLAR:\n"
         f"{positions_text}\n"
