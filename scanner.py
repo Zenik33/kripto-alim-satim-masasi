@@ -1,3 +1,4 @@
+
 import concurrent.futures
 import json
 import os
@@ -6,85 +7,56 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
-
 # =========================================================
-# MASA TARAYICI 5.7
+# MASA TARAYICI 5.8
 # SANAL KRIPTO ISLEM SISTEMI
 # GERCEK EMIR GONDERMEZ
 # =========================================================
 
-VERSION = "5.7"
-
+VERSION = "5.8"
 BASE_URL = "https://data-api.binance.vision"
 STATE_FILE = "paper_state.json"
-
 REAL_ORDERS_ENABLED = False
 
-# =========================================================
-# PORTFOY VE RISK
-# =========================================================
-
+# PORTFOY / RISK
 STARTING_BALANCE = 100.0
-
 RISK_PER_TRADE = 0.01
 MAX_DAILY_LOSS = 0.03
-
 MAX_TRADE_VALUE = 20.0
 MAX_POSITIONS = 5
-
 FEE_RATE = 0.001
 SLIPPAGE_RATE = 0.0005
+MIN_TRADE_VALUE = 1.0
 
-# =========================================================
-# STOP VE HEDEF
-# =========================================================
-
+# KISA VADELI STOP / HEDEF
 ATR_STOP_MULTIPLIER = 1.5
-ATR_TARGET_MULTIPLIER = 2.5
-
+ATR_TARGET_MULTIPLIER = 2.4
 MAX_ATR_PERCENT = 0.08
-MAX_STOP_PERCENT = 0.05
-MAX_TARGET_PERCENT = 0.12
+MAX_4H_ATR_PERCENT = 0.045
+MAX_STOP_PERCENT = 0.045
+MAX_TARGET_PERCENT = 0.10
 
-TRAILING_ACTIVATION = 0.05
-TRAILING_DISTANCE = 0.025
-BREAK_EVEN_ACTIVATION = 0.03
+BREAK_EVEN_ACTIVATION = 0.025
+TRAILING_ACTIVATION = 0.035
+TRAILING_DISTANCE = 0.020
 
-# =========================================================
 # YENIDEN GIRIS
-# =========================================================
-
 REENTRY_WAIT_HOURS = 12
 
-# =========================================================
 # TARAMA
-# =========================================================
-
 USDT_PAIR_COUNT = 40
 TRY_PAIR_COUNT = 20
-
 MAX_WORKERS = 8
-
-# Her başarılı taramada Telegram raporu gönder.
 REPORT_EVERY_SCAN = True
 
-# =========================================================
-# SINYAL AYARLARI
-# =========================================================
-
-DAILY_BUY_SCORE_MIN = 75
-WEEKLY_BUY_SCORE_MIN = 75
-WEEKLY_RISK_SCORE_MIN = 40
-
-SELL_SCORE_MIN = 70
-
-MIN_VOLUME_RATIO = 1.10
-MIN_RSI = 48
-MAX_RSI = 68
-
-# =========================================================
-# COIN FILTRELERI
-# =========================================================
+# GIRIS FILTRELERI
+DAILY_BUY_SCORE_MIN = 60
+FOUR_HOUR_BUY_SCORE_MIN = 65
+WEEKLY_RISK_SCORE_MIN = 30
+MIN_VOLUME_RATIO = 0.85
+MIN_ENTRY_RSI = 40
+MAX_ENTRY_RSI = 75
+SELL_SCORE_MIN = 80
 
 STABLECOINS = {
     "USDC", "USDT", "BUSD", "TUSD", "FDUSD",
@@ -98,10 +70,6 @@ LEVERAGED_SUFFIXES = (
 )
 
 
-# =========================================================
-# ZAMAN
-# =========================================================
-
 def now():
     return datetime.now(timezone.utc)
 
@@ -113,12 +81,9 @@ def iso_now():
 def parse_datetime(value):
     try:
         result = datetime.fromisoformat(value)
-
         if result.tzinfo is None:
             result = result.replace(tzinfo=timezone.utc)
-
         return result
-
     except Exception:
         return None
 
@@ -143,7 +108,6 @@ def telegram(message):
         f"{TELEGRAM_TOKEN}/sendMessage"
     )
 
-    # Telegram mesaj siniri icin parcala.
     chunks = [
         message[i:i + 3900]
         for i in range(0, len(message), 3900)
@@ -261,13 +225,10 @@ def base_asset(symbol):
 
 def is_blocked_base(base):
 
-    if base in STABLECOINS:
-        return True
-
-    if base.endswith(LEVERAGED_SUFFIXES):
-        return True
-
-    return False
+    return (
+        base in STABLECOINS
+        or base.endswith(LEVERAGED_SUFFIXES)
+    )
 
 
 # =========================================================
@@ -353,11 +314,9 @@ def get_symbols(usdt_try, existing_symbols=None):
         if len(selected) >= USDT_PAIR_COUNT:
             break
 
-        if base in selected_bases:
-            continue
-
-        selected.append(symbol)
-        selected_bases.add(base)
+        if base not in selected_bases:
+            selected.append(symbol)
+            selected_bases.add(base)
 
     try_count = 0
 
@@ -366,14 +325,11 @@ def get_symbols(usdt_try, existing_symbols=None):
         if try_count >= TRY_PAIR_COUNT:
             break
 
-        if base in selected_bases:
-            continue
+        if base not in selected_bases:
+            selected.append(symbol)
+            selected_bases.add(base)
+            try_count += 1
 
-        selected.append(symbol)
-        selected_bases.add(base)
-        try_count += 1
-
-    # Acik pozisyonlar tarama disinda kalmasin.
     for symbol in existing_symbols:
 
         if symbol in allowed and symbol not in selected:
@@ -388,10 +344,11 @@ def convert_prices_to_try(prices, usdt_try):
 
     for symbol, price in prices.items():
 
-        if symbol.endswith("USDT"):
-            converted[symbol] = price * usdt_try
-        else:
-            converted[symbol] = price
+        converted[symbol] = (
+            price * usdt_try
+            if symbol.endswith("USDT")
+            else price
+        )
 
     return converted
 
@@ -426,7 +383,6 @@ def get_klines(symbol, interval, limit=120):
             "close_time": int(row[6])
         }
 
-        # Acik olan son mumu kullanma.
         if candle["close_time"] < current_ms:
             result.append(candle)
 
@@ -434,7 +390,7 @@ def get_klines(symbol, interval, limit=120):
 
 
 # =========================================================
-# TEKNIK INDIKATORLER
+# TEKNIK GOSTERGELER
 # =========================================================
 
 def ema(values, period):
@@ -542,14 +498,26 @@ def analyze(candles):
 
     current_rsi = rsi(closes)
 
+    recent_volume = sum(volumes[-5:]) / 5
+    base_volume = sum(volumes[-20:-5]) / 15
+
+    volume_ratio = (
+        recent_volume / base_volume
+        if base_volume > 0 else 0.0
+    )
+
     buy = 0
 
-    buy += 20 if closes[-1] > e20[-1] else 0
-    buy += 20 if e20[-1] > e50[-1] else 0
+    buy += 15 if closes[-1] > e20[-1] else 0
+    buy += 15 if e20[-1] > e50[-1] else 0
+    buy += 10 if closes[-1] > e50[-1] else 0
 
     buy += (
-        15
-        if MIN_RSI <= current_rsi <= MAX_RSI
+        10 if 42 <= current_rsi <= 70
+        else 5 if (
+            38 <= current_rsi < 42
+            or 70 < current_rsi <= 75
+        )
         else 0
     )
 
@@ -557,16 +525,13 @@ def analyze(candles):
     buy += 10 if closes[-1] > closes[-6] else 0
     buy += 10 if e20[-1] > e20[-4] else 0
 
-    recent_volume = sum(volumes[-5:]) / 5
-    base_volume = sum(volumes[-20:-5]) / 15
-
-    volume_ratio = (
-        recent_volume / base_volume
-        if base_volume > 0 else 0
+    buy += (
+        5 if volume_ratio >= 1.0
+        else 3 if volume_ratio >= 0.85
+        else 0
     )
 
-    if volume_ratio >= MIN_VOLUME_RATIO:
-        buy += 10
+    buy += 10 if closes[-1] > closes[-2] else 0
 
     sell = 0
 
@@ -598,10 +563,10 @@ def weekly_risk_check(weekly):
     if weekly is None:
         return False, "VERI_YETERSIZ"
 
-    if weekly["sell_score"] >= 85:
+    if weekly["sell_score"] >= 90:
         return False, "HAFTALIK_SAT"
 
-    if weekly["close"] < weekly["ema50"] * 0.98:
+    if weekly["close"] < weekly["ema50"] * 0.97:
         return False, "EMA50_ZAYIF"
 
     if weekly["buy_score"] < WEEKLY_RISK_SCORE_MIN:
@@ -638,10 +603,24 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
         )
 
         price_try = raw_price * conversion
-        atr_try = daily["atr"] * conversion
+        daily_atr_try = daily["atr"] * conversion
+        four_hour_atr_try = four_hour["atr"] * conversion
+
+        daily_atr_ratio = (
+            daily_atr_try / price_try
+            if price_try > 0 else 0.0
+        )
+
+        four_hour_atr_ratio = (
+            four_hour_atr_try / price_try
+            if price_try > 0 else 0.0
+        )
+
+        weekly_ok, weekly_reason = weekly_risk_check(weekly)
+
+        reasons = []
 
         base = base_asset(symbol)
-        reasons = []
 
         if is_blocked_base(base):
             reasons.append("STABLECOIN_VEYA_KALDIRACLI")
@@ -649,51 +628,67 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
         if daily["buy_score"] < DAILY_BUY_SCORE_MIN:
             reasons.append("GUNLUK_PUAN")
 
-        if not MIN_RSI <= daily["rsi"] <= MAX_RSI:
-            reasons.append("RSI")
-
-        if daily["volume_ratio"] < MIN_VOLUME_RATIO:
-            reasons.append("HACIM")
-
-        if four_hour["buy_score"] < 60:
+        if four_hour["buy_score"] < FOUR_HOUR_BUY_SCORE_MIN:
             reasons.append("4_SAATLIK_TREND")
 
-        if price_try <= 0 or atr_try <= 0:
+        if not MIN_ENTRY_RSI <= four_hour["rsi"] <= MAX_ENTRY_RSI:
+            reasons.append("4_SAAT_RSI")
+
+        if four_hour["volume_ratio"] < MIN_VOLUME_RATIO:
+            reasons.append("4_SAAT_HACIM")
+
+        if not four_hour["trend_up"] or not four_hour["above_ema50"]:
+            reasons.append("4_SAAT_TREND_ONAYI")
+
+        if price_try <= 0 or four_hour_atr_try <= 0 or daily_atr_try <= 0:
             reasons.append("FIYAT_ATR")
 
-        atr_ratio = (
-            atr_try / price_try
-            if price_try > 0 else 0
-        )
-
-        if atr_ratio > MAX_ATR_PERCENT:
+        if (
+            daily_atr_ratio > MAX_ATR_PERCENT
+            or four_hour_atr_ratio > MAX_4H_ATR_PERCENT
+        ):
             reasons.append("ASIRI_OYNAKLIK")
 
-        weekly_ok, weekly_reason = weekly_risk_check(weekly)
+        if not weekly_ok:
+            reasons.append(weekly_reason)
 
-        daily_signal = len(reasons) == 0
+        combined_score = (
+            daily["buy_score"] * 0.25
+            + four_hour["buy_score"] * 0.50
+            + weekly["buy_score"] * 0.25
+        )
 
-        buy_signal = daily_signal and weekly_ok
+        buy_signal = (
+            len(reasons) == 0
+            and combined_score >= 65
+        )
 
         sell_signal = (
-            daily["sell_score"] >= SELL_SCORE_MIN
-            or weekly["sell_score"] >= 80
-            or four_hour["sell_score"] >= 85
+            daily["sell_score"] >= 90
+            or weekly["sell_score"] >= 90
+            or (
+                four_hour["sell_score"] >= SELL_SCORE_MIN
+                and four_hour["close"] < four_hour["ema20"]
+            )
         )
 
         return {
             "price": price_try,
-            "atr": atr_try,
-            "atr_ratio": atr_ratio,
+            "atr": four_hour_atr_try,
+            "daily_atr": daily_atr_try,
+            "atr_ratio": four_hour_atr_ratio,
+            "daily_atr_ratio": daily_atr_ratio,
             "daily": daily,
             "four_hour": four_hour,
             "weekly": weekly,
-            "daily_signal": daily_signal,
-            "daily_reasons": reasons,
             "weekly_ok": weekly_ok,
             "weekly_reason": weekly_reason,
+            "daily_signal": daily["buy_score"] >= DAILY_BUY_SCORE_MIN,
             "buy_signal": buy_signal,
-            "sell_signal": sell_signal
+            "combined_score": combined_score,
+            "sell_signal": sell_signal,
+            "daily_reasons": reasons,
+            "primary_rejection": reasons[0] if reasons else ""
         }
 
     except Exception as exc:
@@ -792,7 +787,6 @@ def load_state():
 
     except Exception as exc:
 
-        # Bozuk dosyanin ustune yazma; hata ver.
         raise RuntimeError(
             f"paper_state.json okunamadi: {exc}"
         )
@@ -813,7 +807,11 @@ def equity(state, current_prices):
             pos.get("last_price", pos["entry"])
         )
 
-        total += pos["quantity"] * price
+        liquidation = (
+            price * (1 - SLIPPAGE_RATE) * (1 - FEE_RATE)
+        )
+
+        total += pos["quantity"] * liquidation
 
     return total
 
@@ -829,6 +827,7 @@ def daily_loss_percent(state, current_prices):
     if state["daily_date"] != today:
 
         state["daily_date"] = today
+
         state["daily_start_equity"] = equity(
             state,
             current_prices
@@ -841,7 +840,10 @@ def daily_loss_percent(state, current_prices):
 
     current = equity(state, current_prices)
 
-    loss = max(0.0, (start - current) / start)
+    loss = max(
+        0.0,
+        (start - current) / start
+    )
 
     return loss * 100
 
@@ -889,6 +891,7 @@ def close_position(state, symbol, market_price, reason):
         "entry_fee": pos.get("entry_fee", 0),
         "exit_fee": exit_fee,
         "reason": reason,
+        "opened": pos.get("opened"),
         "closed": iso_now()
     }
 
@@ -911,12 +914,10 @@ def already_holding_base(state, symbol):
 
     wanted = base_asset(symbol)
 
-    for held in state["positions"]:
-
-        if base_asset(held) == wanted:
-            return True
-
-    return False
+    return any(
+        base_asset(held) == wanted
+        for held in state["positions"]
+    )
 
 
 # =========================================================
@@ -966,10 +967,8 @@ def manage_positions(state, current_prices, market):
                 trailing_stop
             )
 
-        sell_signal = market.get(
-            symbol,
-            {}
-        ).get("sell_signal", False)
+        item = market.get(symbol, {})
+        sell_signal = item.get("sell_signal", False)
 
         reason = None
 
@@ -985,7 +984,7 @@ def manage_positions(state, current_prices, market):
             reason = "HEDEF"
 
         elif sell_signal:
-            reason = "SAT SINYALI"
+            reason = "ONAYLI SAT SINYALI"
 
         if reason:
 
@@ -1024,10 +1023,10 @@ def open_positions(state, market, current_prices):
     candidates = sorted(
         market.items(),
         key=lambda x: (
-            x[1]["daily"]["buy_score"],
+            x[1]["combined_score"],
             x[1]["four_hour"]["buy_score"],
-            x[1]["weekly"]["buy_score"],
-            x[1]["daily"]["volume_ratio"]
+            x[1]["daily"]["buy_score"],
+            x[1]["four_hour"]["volume_ratio"]
         ),
         reverse=True
     )
@@ -1053,12 +1052,13 @@ def open_positions(state, market, current_prices):
 
         cooldown = state["cooldowns"].get(base)
 
-        if cooldown:
+        cooldown_time = (
+            parse_datetime(cooldown)
+            if cooldown else None
+        )
 
-            cooldown_time = parse_datetime(cooldown)
-
-            if cooldown_time and now() < cooldown_time:
-                continue
+        if cooldown_time and now() < cooldown_time:
+            continue
 
         market_price = item["price"]
         atr_value = item["atr"]
@@ -1066,9 +1066,7 @@ def open_positions(state, market, current_prices):
         if market_price <= 0 or atr_value <= 0:
             continue
 
-        atr_ratio = atr_value / market_price
-
-        if atr_ratio > MAX_ATR_PERCENT:
+        if item["atr_ratio"] > MAX_4H_ATR_PERCENT:
             continue
 
         entry_price = market_price * (1 + SLIPPAGE_RATE)
@@ -1115,7 +1113,7 @@ def open_positions(state, market, current_prices):
             state["cash"]
         )
 
-        if allocation < 1.0:
+        if allocation < MIN_TRADE_VALUE:
             continue
 
         quantity = allocation / (
@@ -1143,20 +1141,23 @@ def open_positions(state, market, current_prices):
             "target": target,
             "peak_price": entry_price,
             "last_price": market_price,
-            "opened": iso_now()
+            "opened": iso_now(),
+            "entry_score": item["combined_score"]
         }
 
         messages.append(
             f"SANAL ALIM: {symbol}\n"
             f"Alis: {entry_price:.8f} TL\n"
             f"Tutar: {cost:.2f} TL\n"
+            f"Birlesik puan: {item['combined_score']:.1f}/100\n"
             f"Gunluk puan: {item['daily']['buy_score']}/100\n"
             f"4 saatlik puan: "
             f"{item['four_hour']['buy_score']}/100\n"
             f"Haftalik puan: {item['weekly']['buy_score']}/100\n"
-            f"RSI: {item['daily']['rsi']:.1f}\n"
-            f"Hacim: {item['daily']['volume_ratio']:.2f}x\n"
-            f"ATR: %{atr_ratio * 100:.2f}\n"
+            f"4 saatlik RSI: {item['four_hour']['rsi']:.1f}\n"
+            f"4 saatlik hacim: "
+            f"{item['four_hour']['volume_ratio']:.2f}x\n"
+            f"ATR: %{item['atr_ratio'] * 100:.2f}\n"
             f"Stop: {stop:.8f} TL\n"
             f"Hedef: {target:.8f} TL\n"
             f"Risk butcesi: {risk_budget:.2f} TL\n"
@@ -1223,43 +1224,108 @@ def scan(existing_symbols=None):
 
 # =========================================================
 # ELEME ANALIZI
+# HER COIN ICIN ILK ELEME NEDENI SAYILIR
 # =========================================================
+
+REJECTION_KEYS = [
+    "GUNLUK_PUAN",
+    "4_SAATLIK_TREND",
+    "4_SAAT_RSI",
+    "4_SAAT_HACIM",
+    "4_SAAT_TREND_ONAYI",
+    "FIYAT_ATR",
+    "ASIRI_OYNAKLIK",
+    "HAFTALIK_SAT",
+    "EMA50_ZAYIF",
+    "HAFTALIK_TREND_ZAYIF",
+    "STABLECOIN_VEYA_KALDIRACLI"
+]
+
 
 def rejection_report(market):
 
     counts = {
-        "GUNLUK_PUAN": 0,
-        "STABLECOIN_VEYA_KALDIRACLI": 0,
-        "RSI": 0,
-        "HACIM": 0,
-        "4_SAATLIK_TREND": 0,
-        "FIYAT_ATR": 0,
-        "ASIRI_OYNAKLIK": 0,
-        "HAFTALIK_SAT": 0,
-        "EMA50_ZAYIF": 0,
-        "HAFTALIK_TREND_ZAYIF": 0
+        key: 0 for key in REJECTION_KEYS
     }
 
     for item in market.values():
 
-        for reason in item.get("daily_reasons", []):
+        reason = item.get("primary_rejection", "")
 
-            if reason in counts:
-                counts[reason] += 1
-
-        if item["daily_signal"] and not item["weekly_ok"]:
-
-            reason = item.get("weekly_reason")
-
-            if reason in counts:
-                counts[reason] += 1
+        if reason in counts:
+            counts[reason] += 1
 
     return counts
 
 
 # =========================================================
-# KOMISYON OZETI
+# PERFORMANS ISTATISTIKLERI
 # =========================================================
+
+def performance_stats(trades):
+
+    wins = [
+        float(t.get("pnl", 0))
+        for t in trades
+        if float(t.get("pnl", 0)) > 0
+    ]
+
+    losses = [
+        float(t.get("pnl", 0))
+        for t in trades
+        if float(t.get("pnl", 0)) < 0
+    ]
+
+    total_profit = sum(wins)
+    total_loss = abs(sum(losses))
+
+    gross_count = len(trades)
+
+    win_rate = (
+        100 * len(wins) / gross_count
+        if gross_count else 0.0
+    )
+
+    avg_win = (
+        total_profit / len(wins)
+        if wins else 0.0
+    )
+
+    avg_loss = (
+        sum(losses) / len(losses)
+        if losses else 0.0
+    )
+
+    profit_factor = (
+        total_profit / total_loss
+        if total_loss > 0
+        else (
+            float("inf")
+            if total_profit > 0
+            else 0.0
+        )
+    )
+
+    expectancy = (
+        sum(float(t.get("pnl", 0)) for t in trades)
+        / gross_count
+        if gross_count else 0.0
+    )
+
+    return {
+        "wins": len(wins),
+        "losses": len(losses),
+        "win_rate": win_rate,
+        "avg_win": avg_win,
+        "avg_loss": avg_loss,
+        "profit_factor": profit_factor,
+        "expectancy": expectancy,
+        "realized_pnl": sum(
+            float(t.get("pnl", 0))
+            for t in trades
+        )
+    }
+
 
 def commission_summary(state):
 
@@ -1287,33 +1353,20 @@ def report(state, symbols, market, current_prices):
 
     trades = state["trades"]
 
-    wins = sum(
-        trade["pnl"] > 0
-        for trade in trades
-    )
+    stats = performance_stats(trades)
 
-    losses = sum(
-        trade["pnl"] < 0
-        for trade in trades
-    )
-
-    rate = (
-        100 * wins / len(trades)
-        if trades else 0
-    )
-
-    daily = sum(
+    daily_candidates = sum(
         item["daily_signal"]
         for item in market.values()
     )
 
-    four_hour = sum(
-        item["four_hour"]["buy_score"] >= 60
+    four_hour_candidates = sum(
+        item["four_hour"]["buy_score"] >= FOUR_HOUR_BUY_SCORE_MIN
         for item in market.values()
     )
 
     weekly_strong = sum(
-        item["weekly"]["buy_score"] >= WEEKLY_BUY_SCORE_MIN
+        item["weekly"]["buy_score"] >= 60
         for item in market.values()
     )
 
@@ -1337,20 +1390,18 @@ def report(state, symbols, market, current_prices):
             pos.get("last_price", pos["entry"])
         )
 
-        exit_price = price * (1 - SLIPPAGE_RATE)
-
-        current_value = (
-            pos["quantity"]
-            * exit_price
-            * (1 - FEE_RATE)
+        liquidation = (
+            price * (1 - SLIPPAGE_RATE) * (1 - FEE_RATE)
         )
+
+        current_value = pos["quantity"] * liquidation
 
         pnl = current_value - pos["cost"]
         unrealized += pnl
 
         percent = (
             100 * pnl / pos["cost"]
-            if pos["cost"] else 0
+            if pos["cost"] else 0.0
         )
 
         position_lines.append(
@@ -1385,10 +1436,17 @@ def report(state, symbols, market, current_prices):
 
     risk_status = (
         "YENI ALIM DURDURULDU"
-        if loss_limit else "AKTIF"
+        if loss_limit
+        else "AKTIF"
     )
 
     fees = commission_summary(state)
+
+    pf_text = (
+        "SINIRSIZ"
+        if stats["profit_factor"] == float("inf")
+        else f"{stats['profit_factor']:.2f}"
+    )
 
     return (
         f"MASA TARAYICI {VERSION} RAPORU\n"
@@ -1396,8 +1454,8 @@ def report(state, symbols, market, current_prices):
         f"Taranan: {len(symbols)} | "
         f"Analiz edilen: {len(market)}\n"
         "------------------------\n"
-        f"Gunluk AL adayi: {daily}\n"
-        f"4 saatlik guclu aday: {four_hour}\n"
+        f"Gunluk AL adayi: {daily_candidates}\n"
+        f"4 saatlik guclu aday: {four_hour_candidates}\n"
         f"Haftalik guclu aday: {weekly_strong}\n"
         f"Haftalik risk onayi: {weekly_approved}\n"
         f"Birlesik AL sinyali: {combined}\n"
@@ -1411,12 +1469,19 @@ def report(state, symbols, market, current_prices):
         f"GUNLUK ZARAR: %{loss_percent:.2f}\n"
         f"GUNLUK RISK DURUMU: {risk_status}\n"
         "------------------------\n"
-        "ADAY ELEME ANALIZI:\n"
+        "ADAY ELEME ANALIZI (ILK ELEME NEDENI):\n"
         f"{rejection_text}\n"
         "------------------------\n"
         f"Kapanan islem: {len(trades)}\n"
-        f"Kazanan: {wins} | Kaybeden: {losses}\n"
-        f"Kazanma orani: %{rate:.1f}\n"
+        f"Kazanan: {stats['wins']} | Kaybeden: {stats['losses']}\n"
+        f"Kazanma orani: %{stats['win_rate']:.1f}\n"
+        f"Ortalama kazanc: {stats['avg_win']:+.2f} TL\n"
+        f"Ortalama kayip: {stats['avg_loss']:+.2f} TL\n"
+        f"Kar faktoru: {pf_text}\n"
+        f"Islem basi beklenen net: "
+        f"{stats['expectancy']:+.3f} TL\n"
+        f"Gerceklesen toplam net K/Z: "
+        f"{stats['realized_pnl']:+.2f} TL\n"
         f"Acik pozisyon: {len(state['positions'])}\n"
         "------------------------\n"
         "ACIK POZISYONLAR:\n"
@@ -1460,6 +1525,9 @@ def main():
 
         state["status"] = "running"
 
+        # Gun degisimini mevcut pozisyonlar yonetilmeden kaydet.
+        daily_loss_percent(state, current_prices)
+
         # Once mevcut pozisyonlari yonet.
         for message in manage_positions(
             state,
@@ -1485,7 +1553,6 @@ def main():
 
         print(text_report)
 
-        # Her basarili taramada rapor gonder.
         if REPORT_EVERY_SCAN:
 
             sent = telegram(text_report)
