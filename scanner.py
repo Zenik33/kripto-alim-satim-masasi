@@ -1,4 +1,3 @@
-
 import concurrent.futures
 import json
 import os
@@ -8,12 +7,12 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 # =========================================================
-# MASA TARAYICI 5.8
+# MASA TARAYICI 5.9
 # SANAL KRIPTO ISLEM SISTEMI
 # GERCEK EMIR GONDERMEZ
 # =========================================================
 
-VERSION = "5.8"
+VERSION = "5.9"
 BASE_URL = "https://data-api.binance.vision"
 STATE_FILE = "paper_state.json"
 REAL_ORDERS_ENABLED = False
@@ -31,8 +30,11 @@ MIN_TRADE_VALUE = 1.0
 # KISA VADELI STOP / HEDEF
 ATR_STOP_MULTIPLIER = 1.5
 ATR_TARGET_MULTIPLIER = 2.4
-MAX_ATR_PERCENT = 0.08
-MAX_4H_ATR_PERCENT = 0.045
+MAX_ATR_PERCENT = 0.10
+MAX_4H_ATR_PERCENT = 0.055
+SOFT_DAILY_ATR_PERCENT = 0.075
+SOFT_4H_ATR_PERCENT = 0.035
+VOLATILITY_SCORE_PENALTY = 6.0
 MAX_STOP_PERCENT = 0.045
 MAX_TARGET_PERCENT = 0.10
 
@@ -50,12 +52,12 @@ MAX_WORKERS = 8
 REPORT_EVERY_SCAN = True
 
 # GIRIS FILTRELERI
-DAILY_BUY_SCORE_MIN = 60
-FOUR_HOUR_BUY_SCORE_MIN = 65
+DAILY_BUY_SCORE_MIN = 55
+FOUR_HOUR_BUY_SCORE_MIN = 58
 WEEKLY_RISK_SCORE_MIN = 30
-MIN_VOLUME_RATIO = 0.85
-MIN_ENTRY_RSI = 40
-MAX_ENTRY_RSI = 75
+MIN_VOLUME_RATIO = 0.70
+MIN_ENTRY_RSI = 38
+MAX_ENTRY_RSI = 78
 SELL_SCORE_MIN = 80
 
 STABLECOINS = {
@@ -637,12 +639,20 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
         if four_hour["volume_ratio"] < MIN_VOLUME_RATIO:
             reasons.append("4_SAAT_HACIM")
 
-        if not four_hour["trend_up"] or not four_hour["above_ema50"]:
+        # EMA50 kosulunu tek basina zorunlu tutma:
+        # fiyat EMA20 ustunde olmali ve EMA50/trend onaylarindan biri yeterli.
+        trend_confirmation = (
+            four_hour["close"] > four_hour["ema20"]
+            and (four_hour["trend_up"] or four_hour["above_ema50"])
+        )
+
+        if not trend_confirmation:
             reasons.append("4_SAAT_TREND_ONAYI")
 
         if price_try <= 0 or four_hour_atr_try <= 0 or daily_atr_try <= 0:
             reasons.append("FIYAT_ATR")
 
+        # Asiri oynaklikta adayi tamamen ele; orta seviyede puan dusur.
         if (
             daily_atr_ratio > MAX_ATR_PERCENT
             or four_hour_atr_ratio > MAX_4H_ATR_PERCENT
@@ -653,14 +663,25 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
             reasons.append(weekly_reason)
 
         combined_score = (
-            daily["buy_score"] * 0.25
+            daily["buy_score"] * 0.30
             + four_hour["buy_score"] * 0.50
-            + weekly["buy_score"] * 0.25
+            + weekly["buy_score"] * 0.20
         )
+
+        volatility_penalty = 0.0
+
+        if (
+            daily_atr_ratio > SOFT_DAILY_ATR_PERCENT
+            or four_hour_atr_ratio > SOFT_4H_ATR_PERCENT
+        ):
+            volatility_penalty = VOLATILITY_SCORE_PENALTY
+            combined_score -= volatility_penalty
+
+        combined_score = max(0.0, min(100.0, combined_score))
 
         buy_signal = (
             len(reasons) == 0
-            and combined_score >= 65
+            and combined_score >= 62
         )
 
         sell_signal = (
@@ -683,6 +704,7 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
             "weekly": weekly,
             "weekly_ok": weekly_ok,
             "weekly_reason": weekly_reason,
+            "volatility_penalty": volatility_penalty,
             "daily_signal": daily["buy_score"] >= DAILY_BUY_SCORE_MIN,
             "buy_signal": buy_signal,
             "combined_score": combined_score,
@@ -1459,6 +1481,7 @@ def report(state, symbols, market, current_prices):
         f"Haftalik guclu aday: {weekly_strong}\n"
         f"Haftalik risk onayi: {weekly_approved}\n"
         f"Birlesik AL sinyali: {combined}\n"
+        "Sinyal modeli: 5.9 uyarlanabilir filtre\n"
         "------------------------\n"
         f"Sanal nakit: {state['cash']:.2f} TL\n"
         f"Portfoy: {value:.2f} TL\n"
