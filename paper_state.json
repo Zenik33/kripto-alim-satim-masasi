@@ -1,5 +1,5 @@
 {
-  "version": "6.4",
+  "version": "6.5",
   "status": "running",
   "started": "2026-11-19T09:57:17.108801+00:00",
   "deadline": null,
@@ -240,6 +240,200 @@
   },
   "daily_date": "2026-12-18",
   "daily_start_equity": 95.00015423970233,
-  "last_report": "2026-12-18T08:07:02.522826+00:00",
-  "scan_count": 186
+  "last_report": "2026-12-18T08:10:02.386752+00:00",
+  "scan_count": 187,
+  "shadow_active": {
+    "INITUSDT": {
+      "symbol": "INITUSDT",
+      "created": "2026-12-18T08:10:01.636950+00:00",
+      "entry_price": 12.862927800000001,
+      "score": 86.25,
+      "daily_score": 90,
+      "four_hour_score": 95,
+      "weekly_score": 85,
+      "daily_atr_percent": 15.292391341439835,
+      "four_hour_atr_percent": 8.12706880666113,
+      "volume_ratio": 1.156432126161976,
+      "risk_label": "ASIRI_OYNAK",
+      "reasons": [
+        "ASIRI_OYNAKLIK"
+      ],
+      "snapshots": {}
+    },
+    "UNIUSDT": {
+      "symbol": "UNIUSDT",
+      "created": "2026-12-18T08:10:01.636974+00:00",
+      "entry_price": 205.50573,
+      "score": 60.25,
+      "daily_score": 40,
+      "four_hour_score": 98,
+      "weekly_score": 23,
+      "daily_atr_percent": 8.189455697554378,
+      "four_hour_atr_percent": 2.680573849275567,
+      "volume_ratio": 0.9425650321381949,
+      "risk_label": "ORTA",
+      "reasons": [
+        "GUNLUK_PUAN",
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {}
+    },
+    "ENAUSDT": {
+      "symbol": "ENAUSDT",
+      "created": "2026-12-18T08:10:01.636980+00:00",
+      "entry_price": 5.930118,
+      "score": 58.0,
+      "daily_score": 73,
+      "four_hour_score": 90,
+      "weekly_score": 25,
+      "daily_atr_percent": 10.412040463853938,
+      "four_hour_atr_percent": 3.694793979768073,
+      "volume_ratio": 1.0547347130985394,
+      "risk_label": "YUKSEK",
+      "reasons": [
+        "ASIRI_OYNAKLIK",
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {}
+    },
+    "PUMPUSDT": {
+      "symbol": "PUMPUSDT",
+      "created": "2026-12-18T08:10:01.636984+00:00",
+      "entry_price": 0.13329963,
+      "score": 57.75,
+      "daily_score": 63,
+      "four_hour_score": 95,
+      "weekly_score": 20,
+      "daily_atr_percent": 8.77558860655288,
+      "four_hour_atr_percent": 3.0102628834860874,
+      "volume_ratio": 0.6647247978160419,
+      "risk_label": "ORTA",
+      "reasons": [
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {}
+    },
+    "PEPEUSDT": {
+      "symbol": "PEPEUSDT",
+      "created": "2026-12-18T08:10:01.636988+00:00",
+      "entry_price": 0.00019408590000000002,
+      "score": 56.05,
+      "daily_score": 70,
+      "four_hour_score": 88,
+      "weekly_score": 25,
+      "daily_atr_percent": 8.59404447794949,
+      "four_hour_atr_percent": 3.6185450433471567,
+      "volume_ratio": 0.911768893201832,
+      "risk_label": "YUKSEK",
+      "reasons": [
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {}
+    },
+    "AVAXTRY": {
+      "symbol": "AVAXTRY",
+      "created": "2026-12-18T08:10:01.636995+00:00",
+      "entry_price": 303.8,
+      "score": 54.75,
+      "daily_score": 45,
+      "four_hour_score": 90,
+      "weekly_score": 10,
+      "daily_atr_percent": 6.357566067901814,
+      "four_hour_atr_percent": 2.0267093012320134,
+      "volume_ratio": 1.353896545206351,
+      "risk_label": "NORMAL",
+      "reasons": [
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {}
+    },
+    "ARBTRY": {
+      "symbol": "ARBTRY",
+      "created": "2026-12-18T08:10:01.637000+00:00",
+      "entry_price": 5.41,
+      "score": 54.75,
+      "daily_score": 45,
+      "four_hour_score": 100,
+      "weekly_score": 10,
+      "daily_atr_percent": 8.991285978346976,
+      "four_hour_atr_percent": 2.719831000792183,
+      "volume_ratio": 1.138438534484575,
+      "risk_label": "ORTA",
+      "reasons": [
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {}
+    },
+    "WLDUSDT": {
+      "symbol": "WLDUSDT",
+      "created": "2026-12-18T08:10:01.637009+00:00",
+      "entry_price": 11.517128999999999,
+      "score": 53.75,
+      "daily_score": 65,
+      "four_hour_score": 90,
+      "weekly_score": 10,
+      "daily_atr_percent": 8.943657498570794,
+      "four_hour_atr_percent": 4.8275423997967355,
+      "volume_ratio": 2.4539985165526725,
+      "risk_label": "COK YUKSEK",
+      "reasons": [
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {}
+    },
+    "ETHFITRY": {
+      "symbol": "ETHFITRY",
+      "created": "2026-12-18T08:10:01.637013+00:00",
+      "entry_price": 19.24,
+      "score": 53.7,
+      "daily_score": 45,
+      "four_hour_score": 100,
+      "weekly_score": 3,
+      "daily_atr_percent": 9.091921591921592,
+      "four_hour_atr_percent": 2.795515295515296,
+      "volume_ratio": 1.1593578680270895,
+      "risk_label": "ORTA",
+      "reasons": [
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {}
+    },
+    "NOTTRY": {
+      "symbol": "NOTTRY",
+      "created": "2026-12-18T08:10:01.637017+00:00",
+      "entry_price": 0.0145,
+      "score": 52.75,
+      "daily_score": 85,
+      "four_hour_score": 80,
+      "weekly_score": 10,
+      "daily_atr_percent": 14.137931034482756,
+      "four_hour_atr_percent": 18.57142857142857,
+      "volume_ratio": 2.579930466634662,
+      "risk_label": "ASIRI_OYNAK",
+      "reasons": [
+        "ASIRI_OYNAKLIK",
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {}
+    },
+    "STRKUSDT": {
+      "symbol": "STRKUSDT",
+      "created": "2026-12-18T08:10:01.637021+00:00",
+      "entry_price": 2.1241908,
+      "score": 50.0,
+      "daily_score": 65,
+      "four_hour_score": 70,
+      "weekly_score": 25,
+      "daily_atr_percent": 27.774142443862793,
+      "four_hour_atr_percent": 5.312370849979339,
+      "volume_ratio": 0.7502472515401708,
+      "risk_label": "COK YUKSEK",
+      "reasons": [
+        "ASIRI_OYNAKLIK",
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {}
+    }
+  },
+  "shadow_history": []
 }
