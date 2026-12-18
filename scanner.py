@@ -8,12 +8,12 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 # =========================================================
-# MASA TARAYICI 6.4
-# ATR BAZLI DINAMIK RISK SISTEMI
+# MASA TARAYICI 6.5
+# GOLGE SINYAL TAKIBI + ATR ANALIZI
 # GERCEK EMIR GONDERMEZ
 # =========================================================
 
-VERSION = "6.4"
+VERSION = "6.5"
 BASE_URL = "https://data-api.binance.vision"
 STATE_FILE = "paper_state.json"
 REAL_ORDERS_ENABLED = False
@@ -41,7 +41,6 @@ BREAK_EVEN_ACTIVATION = 0.025
 TRAILING_ACTIVATION = 0.035
 TRAILING_DISTANCE = 0.020
 
-# YENIDEN GIRIS
 REENTRY_WAIT_HOURS = 12
 
 # TARAMA
@@ -73,8 +72,14 @@ SELL_SCORE_MIN = 80
 WATCHLIST_SCORE_MIN = 50
 WATCHLIST_LIMIT = 5
 
+# GOLGE SINYAL SISTEMI
+SHADOW_SCORE_MIN = 50
+SHADOW_MAX_REJECTIONS = 2
+SHADOW_MAX_ACTIVE = 50
+SHADOW_HISTORY_LIMIT = 500
+SHADOW_HORIZONS = [4, 12, 24]
+
 # ATR BAZLI RISK CARPANLARI
-# 4 saatlik ATR / fiyat oranina gore risk azaltimi.
 RISK_LEVELS = [
     (0.025, 1.00, "NORMAL"),
     (0.035, 0.75, "ORTA"),
@@ -94,6 +99,10 @@ LEVERAGED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR")
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
 
+
+# =========================================================
+# ZAMAN
+# =========================================================
 
 def now():
     return datetime.now(timezone.utc)
@@ -137,6 +146,7 @@ def telegram(message):
     success = True
 
     for chunk in chunks:
+
         payload = urllib.parse.urlencode({
             "chat_id": TELEGRAM_CHAT_ID,
             "text": chunk
@@ -153,6 +163,7 @@ def telegram(message):
                 request,
                 timeout=25
             ) as response:
+
                 result = json.loads(
                     response.read().decode()
                 )
@@ -164,9 +175,6 @@ def telegram(message):
         except Exception as exc:
             success = False
             print("Telegram gonderim hatasi:", exc)
-
-    if success:
-        print("TELEGRAM RAPORU GONDERILDI.")
 
     return success
 
@@ -185,6 +193,7 @@ def http_get(path, params=None):
     last_error = None
 
     for attempt in range(3):
+
         try:
             request = urllib.request.Request(
                 url,
@@ -195,6 +204,7 @@ def http_get(path, params=None):
                 request,
                 timeout=25
             ) as response:
+
                 return json.loads(
                     response.read().decode()
                 )
@@ -224,7 +234,7 @@ def get_usdt_try_rate():
 
 
 # =========================================================
-# COIN ISIMLERI
+# PARITE LISTESI
 # =========================================================
 
 def base_asset(symbol):
@@ -245,10 +255,6 @@ def is_blocked_base(base):
         or base.endswith(LEVERAGED_SUFFIXES)
     )
 
-
-# =========================================================
-# PARITE LISTESI
-# =========================================================
 
 def get_symbols(usdt_try, existing_symbols=None):
 
@@ -338,7 +344,7 @@ def get_symbols(usdt_try, existing_symbols=None):
             selected_bases.add(base)
             try_count += 1
 
-    # Acik pozisyonlari tarama disinda birakma.
+    # Acik pozisyonlari taramaya dahil et.
     for symbol in existing_symbols:
         if symbol in allowed and symbol not in selected:
             selected.append(symbol)
@@ -351,6 +357,7 @@ def convert_prices_to_try(prices, usdt_try):
     converted = {}
 
     for symbol, price in prices.items():
+
         converted[symbol] = (
             price * usdt_try
             if symbol.endswith("USDT")
@@ -390,7 +397,6 @@ def get_klines(symbol, interval, limit=120):
             "close_time": int(row[6])
         }
 
-        # Tamamlanmamis mum kullanilmaz.
         if candle["close_time"] < current_ms:
             result.append(candle)
 
@@ -410,6 +416,7 @@ def ema(values, period):
     result = [float(values[0])]
 
     for value in values[1:]:
+
         result.append(
             alpha * float(value)
             + (1 - alpha) * result[-1]
@@ -435,6 +442,7 @@ def rsi(values, period=14):
     avg_loss = sum(losses[:period]) / period
 
     for i in range(period, len(gains)):
+
         avg_gain = (
             (period - 1) * avg_gain + gains[i]
         ) / period
@@ -575,6 +583,7 @@ def weekly_risk_check(weekly):
         return False, "EMA50_ZAYIF"
 
     if weekly["buy_score"] < WEEKLY_RISK_SCORE_MIN:
+
         if not (
             weekly["trend_up"]
             or weekly["above_ema50"]
@@ -585,12 +594,13 @@ def weekly_risk_check(weekly):
 
 
 # =========================================================
-# DINAMIK ATR RISK CARPANI
+# ATR RISK SINIFLANDIRMASI
 # =========================================================
 
 def volatility_risk(atr_ratio):
 
     for limit, multiplier, label in RISK_LEVELS:
+
         if atr_ratio <= limit:
             return multiplier, label
 
@@ -604,6 +614,7 @@ def volatility_risk(atr_ratio):
 def evaluate_symbol(symbol, raw_price, usdt_try):
 
     try:
+
         daily_candles = get_klines(symbol, "1d", 120)
         four_hour_candles = get_klines(symbol, "4h", 120)
         weekly_candles = get_klines(symbol, "1w", 120)
@@ -640,9 +651,8 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
         )
 
         reasons = []
-        base = base_asset(symbol)
 
-        if is_blocked_base(base):
+        if is_blocked_base(base_asset(symbol)):
             reasons.append("STABLECOIN_VEYA_KALDIRACLI")
 
         if daily["buy_score"] < DAILY_BUY_SCORE_MIN:
@@ -675,14 +685,12 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
         ):
             reasons.append("FIYAT_ATR")
 
-        # Cok yuksek oynaklikta islem acilmaz.
         if (
             daily_atr_ratio > MAX_ATR_PERCENT
             or four_hour_atr_ratio > MAX_4H_ATR_PERCENT
         ):
             reasons.append("ASIRI_OYNAKLIK")
 
-        # Puanlama
         combined_raw = (
             daily["buy_score"] * DAILY_WEIGHT
             + four_hour["buy_score"] * FOUR_HOUR_WEIGHT
@@ -758,7 +766,7 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
 
 
 # =========================================================
-# SANAL PORTFOY DURUMU
+# DURUM DOSYASI
 # =========================================================
 
 def new_state():
@@ -773,6 +781,8 @@ def new_state():
         "positions": {},
         "trades": [],
         "cooldowns": {},
+        "shadow_active": {},
+        "shadow_history": [],
         "daily_date": start.date().isoformat(),
         "daily_start_equity": STARTING_BALANCE,
         "last_report": None,
@@ -832,6 +842,10 @@ def load_state():
     state.setdefault("last_report", None)
     state.setdefault("scan_count", 0)
 
+    # 6.5 yeni alanlari eski dosyaya ekler.
+    state.setdefault("shadow_active", {})
+    state.setdefault("shadow_history", [])
+
     for symbol, pos in state["positions"].items():
 
         pos.setdefault("peak_price", pos.get("entry", 0))
@@ -879,7 +893,9 @@ def daily_loss_percent(state, current_prices):
     today = now().date().isoformat()
 
     if state["daily_date"] != today:
+
         state["daily_date"] = today
+
         state["daily_start_equity"] = equity(
             state,
             current_prices
@@ -1047,6 +1063,7 @@ def manage_positions(state, current_prices, market):
             )
 
             if trade:
+
                 messages.append(
                     f"SANAL SATIS: {symbol}\n"
                     f"Cikis: {trade['exit']:.8f} TL\n"
@@ -1057,6 +1074,188 @@ def manage_positions(state, current_prices, market):
                 )
 
     return messages
+
+
+# =========================================================
+# GOLGE SINYAL TAKIBI
+# =========================================================
+
+def add_shadow_candidates(state, market):
+
+    active = state.setdefault("shadow_active", {})
+    added = []
+
+    candidates = sorted(
+        market.items(),
+        key=lambda x: x[1]["combined_score"],
+        reverse=True
+    )
+
+    for symbol, item in candidates:
+
+        if len(active) >= SHADOW_MAX_ACTIVE:
+            break
+
+        if item["buy_signal"]:
+            continue
+
+        if symbol in active:
+            continue
+
+        if symbol in state["positions"]:
+            continue
+
+        if is_blocked_base(base_asset(symbol)):
+            continue
+
+        score = item["combined_score"]
+        reasons = item["daily_reasons"]
+
+        if score < SHADOW_SCORE_MIN:
+            continue
+
+        # Yalnizca az sayida filtreye takilan adaylar izlenir.
+        if len(reasons) == 0 or len(reasons) > SHADOW_MAX_REJECTIONS:
+            continue
+
+        price = item["price"]
+
+        if price <= 0:
+            continue
+
+        record = {
+            "symbol": symbol,
+            "created": iso_now(),
+            "entry_price": price,
+            "score": score,
+            "daily_score": item["daily"]["buy_score"],
+            "four_hour_score": item["four_hour"]["buy_score"],
+            "weekly_score": item["weekly"]["buy_score"],
+            "daily_atr_percent": item["daily_atr_ratio"] * 100,
+            "four_hour_atr_percent": item["atr_ratio"] * 100,
+            "volume_ratio": item["four_hour"]["volume_ratio"],
+            "risk_label": item["volatility_label"],
+            "reasons": reasons,
+            "snapshots": {}
+        }
+
+        active[symbol] = record
+        added.append(record)
+
+    return added
+
+
+def update_shadow_candidates(state, current_prices):
+
+    active = state.setdefault("shadow_active", {})
+    history = state.setdefault("shadow_history", [])
+
+    completed_symbols = []
+
+    for symbol, record in list(active.items()):
+
+        current_price = current_prices.get(symbol)
+
+        if current_price is None or current_price <= 0:
+            continue
+
+        created = parse_datetime(record.get("created"))
+
+        if created is None:
+            completed_symbols.append(symbol)
+            continue
+
+        elapsed_hours = (
+            now() - created
+        ).total_seconds() / 3600
+
+        entry_price = float(record["entry_price"])
+
+        if entry_price <= 0:
+            completed_symbols.append(symbol)
+            continue
+
+        for horizon in SHADOW_HORIZONS:
+
+            key = str(horizon)
+
+            if elapsed_hours >= horizon and key not in record["snapshots"]:
+
+                change = (
+                    current_price / entry_price - 1
+                ) * 100
+
+                record["snapshots"][key] = {
+                    "price": current_price,
+                    "change_percent": change,
+                    "recorded": iso_now()
+                }
+
+        if elapsed_hours >= 24:
+
+            snapshots = record.get("snapshots", {})
+
+            history.append({
+                **record,
+                "completed": iso_now(),
+                "final_price": current_price,
+                "final_change_percent": (
+                    current_price / entry_price - 1
+                ) * 100,
+                "snapshots": snapshots
+            })
+
+            completed_symbols.append(symbol)
+
+    for symbol in completed_symbols:
+        active.pop(symbol, None)
+
+    if len(history) > SHADOW_HISTORY_LIMIT:
+        del history[:-SHADOW_HISTORY_LIMIT]
+
+
+def shadow_statistics(history):
+
+    result = {}
+
+    for horizon in SHADOW_HORIZONS:
+
+        changes = []
+
+        for record in history:
+
+            snapshot = record.get(
+                "snapshots", {}
+            ).get(str(horizon))
+
+            if snapshot is not None:
+                changes.append(
+                    float(snapshot["change_percent"])
+                )
+
+        if changes:
+
+            result[horizon] = {
+                "count": len(changes),
+                "positive": sum(x > 0 for x in changes),
+                "negative": sum(x < 0 for x in changes),
+                "average": sum(changes) / len(changes),
+                "best": max(changes),
+                "worst": min(changes)
+            }
+
+        else:
+
+            result[horizon] = {
+                "count": 0,
+                "positive": 0,
+                "negative": 0,
+                "average": 0.0,
+                "best": 0.0,
+                "worst": 0.0
+            }
+
+    return result
 
 
 # =========================================================
@@ -1147,7 +1346,6 @@ def open_positions(state, market, current_prices):
 
         current_equity = equity(state, current_prices)
 
-        # ATR seviyesi arttikca risk butcesi azalir.
         base_risk_budget = current_equity * RISK_PER_TRADE
         risk_budget = base_risk_budget * risk_multiplier
 
@@ -1218,8 +1416,9 @@ def open_positions(state, market, current_prices):
             f"Haftalik puan: {item['weekly']['buy_score']}/100\n"
             f"4 saatlik RSI: {item['four_hour']['rsi']:.1f}\n"
             f"4 saatlik hacim: {item['four_hour']['volume_ratio']:.2f}x\n"
-            f"ATR: %{item['atr_ratio'] * 100:.2f}\n"
-            f"Oynaklik sinifi: {item['volatility_label']}\n"
+            f"Gunluk ATR: %{item['daily_atr_ratio'] * 100:.2f}\n"
+            f"4 saatlik ATR: %{item['atr_ratio'] * 100:.2f}\n"
+            f"Oynaklik: {item['volatility_label']}\n"
             f"Risk carpanı: {risk_multiplier:.2f}\n"
             f"Risk butcesi: {risk_budget:.2f} TL\n"
             f"Stop: {stop:.8f} TL\n"
@@ -1286,7 +1485,7 @@ def scan(existing_symbols=None):
 
 
 # =========================================================
-# TUM ELEME NEDENLERI
+# ELEME NEDENLERI
 # =========================================================
 
 REJECTION_KEYS = [
@@ -1313,6 +1512,7 @@ def rejection_report(market):
         reasons = item.get("daily_reasons", [])
 
         for reason in set(reasons):
+
             if reason in counts:
                 counts[reason] += 1
 
@@ -1364,11 +1564,11 @@ def performance_stats(trades):
 
     total_profit = sum(wins)
     total_loss = abs(sum(losses))
-    gross_count = len(trades)
+    count = len(trades)
 
     win_rate = (
-        100 * len(wins) / gross_count
-        if gross_count else 0.0
+        100 * len(wins) / count
+        if count else 0.0
     )
 
     avg_win = (
@@ -1393,8 +1593,8 @@ def performance_stats(trades):
 
     expectancy = (
         sum(float(t.get("pnl", 0)) for t in trades)
-        / gross_count
-        if gross_count else 0.0
+        / count
+        if count else 0.0
     )
 
     return {
@@ -1477,9 +1677,57 @@ def report(state, symbols, market, current_prices):
     }
 
     for item in market.values():
+
         label = item.get("volatility_label", "")
+
         if label in volatility_counts:
             volatility_counts[label] += 1
+
+    daily_atr_counts = {
+        "0-3": 0,
+        "3-5": 0,
+        "5-7.5": 0,
+        "7.5-10": 0,
+        "10+": 0
+    }
+
+    four_hour_atr_counts = {
+        "0-1.5": 0,
+        "1.5-2.5": 0,
+        "2.5-3.5": 0,
+        "3.5-4.5": 0,
+        "4.5-5.5": 0,
+        "5.5+": 0
+    }
+
+    for item in market.values():
+
+        d = item["daily_atr_ratio"] * 100
+        h = item["atr_ratio"] * 100
+
+        if d < 3:
+            daily_atr_counts["0-3"] += 1
+        elif d < 5:
+            daily_atr_counts["3-5"] += 1
+        elif d < 7.5:
+            daily_atr_counts["5-7.5"] += 1
+        elif d <= 10:
+            daily_atr_counts["7.5-10"] += 1
+        else:
+            daily_atr_counts["10+"] += 1
+
+        if h < 1.5:
+            four_hour_atr_counts["0-1.5"] += 1
+        elif h < 2.5:
+            four_hour_atr_counts["1.5-2.5"] += 1
+        elif h < 3.5:
+            four_hour_atr_counts["2.5-3.5"] += 1
+        elif h < 4.5:
+            four_hour_atr_counts["3.5-4.5"] += 1
+        elif h <= 5.5:
+            four_hour_atr_counts["4.5-5.5"] += 1
+        else:
+            four_hour_atr_counts["5.5+"] += 1
 
     unrealized = 0.0
     position_lines = []
@@ -1534,13 +1782,16 @@ def report(state, symbols, market, current_prices):
 
         if item["buy_signal"]:
             label = "AL ADAYI"
+
         elif (
             item["daily"]["buy_score"] < DAILY_BUY_SCORE_MIN
             and item["combined_score"] >= WATCHLIST_SCORE_MIN
         ):
             label = "GUNLUK ONAY EKSIK"
+
         elif item["combined_score"] >= WATCHLIST_SCORE_MIN:
             label = "FILTRE EKSIK"
+
         else:
             continue
 
@@ -1551,8 +1802,9 @@ def report(state, symbols, market, current_prices):
             f"| 4s {item['four_hour']['buy_score']} "
             f"| Haftalik {item['weekly']['buy_score']} "
             f"| Hacim {item['four_hour']['volume_ratio']:.2f}x\n"
-            f"ATR %{item['atr_ratio'] * 100:.2f} "
-            f"| Risk {item['volatility_label']} "
+            f"Gunluk ATR %{item['daily_atr_ratio'] * 100:.2f} "
+            f"| 4s ATR %{item['atr_ratio'] * 100:.2f}\n"
+            f"Risk {item['volatility_label']} "
             f"| Carpan {item['risk_multiplier']:.2f}\n"
             f"Engel: {rejection_text(item)}"
         )
@@ -1597,9 +1849,78 @@ def report(state, symbols, market, current_prices):
         else f"{stats['profit_factor']:.2f}"
     )
 
+    shadow_active = state.get("shadow_active", {})
+    shadow_history = state.get("shadow_history", [])
+
+    shadow_stats = shadow_statistics(shadow_history)
+
+    shadow_lines = []
+
+    for horizon in SHADOW_HORIZONS:
+
+        s = shadow_stats[horizon]
+
+        shadow_lines.append(
+            f"{horizon} saat: {s['count']} olcum | "
+            f"Pozitif {s['positive']} | "
+            f"Negatif {s['negative']} | "
+            f"Ortalama %{s['average']:+.2f} | "
+            f"En iyi %{s['best']:+.2f} | "
+            f"En kotu %{s['worst']:+.2f}"
+        )
+
+    shadow_stats_text = (
+        "\n".join(shadow_lines)
+        if shadow_lines
+        else "Henuz tamamlanmis golge olcumu yok."
+    )
+
+    active_shadow_lines = []
+
+    for symbol, record in sorted(
+        shadow_active.items(),
+        key=lambda x: x[1].get("score", 0),
+        reverse=True
+    )[:5]:
+
+        elapsed = (
+            now() - parse_datetime(record["created"])
+        ).total_seconds() / 3600
+
+        current = current_prices.get(
+            symbol,
+            record["entry_price"]
+        )
+
+        change = (
+            current / record["entry_price"] - 1
+        ) * 100
+
+        active_shadow_lines.append(
+            f"{symbol}: {record['score']:.1f} puan | "
+            f"Su an %{change:+.2f} | "
+            f"{elapsed:.1f} saat izleniyor"
+        )
+
+    active_shadow_text = (
+        "\n".join(active_shadow_lines)
+        if active_shadow_lines
+        else "Aktif golge adayi yok."
+    )
+
     volatility_text = "\n".join(
         f"{key}: {amount}"
         for key, amount in volatility_counts.items()
+    )
+
+    daily_atr_text = "\n".join(
+        f"%{key}: {amount}"
+        for key, amount in daily_atr_counts.items()
+    )
+
+    four_hour_atr_text = "\n".join(
+        f"%{key}: {amount}"
+        for key, amount in four_hour_atr_counts.items()
     )
 
     return (
@@ -1615,7 +1936,7 @@ def report(state, symbols, market, current_prices):
         f"Birlesik AL sinyali: {combined}\n"
         f"Gunluk onayi eksik izleme: {daily_missing_watch}\n"
         "------------------------\n"
-        "6.4 PUANLAMA MODELI:\n"
+        "6.5 PUANLAMA MODELI:\n"
         f"Gunluk agirlik: %{DAILY_WEIGHT * 100:.0f}\n"
         f"4 saatlik agirlik: %{FOUR_HOUR_WEIGHT * 100:.0f}\n"
         f"Haftalik agirlik: %{WEEKLY_WEIGHT * 100:.0f}\n"
@@ -1625,10 +1946,23 @@ def report(state, symbols, market, current_prices):
         "------------------------\n"
         "ATR RISK SINIFLANDIRMASI:\n"
         f"{volatility_text}\n"
-        "Risk carpani: 1.00 / 0.75 / 0.50 / 0.25\n"
+        "------------------------\n"
+        "GUNLUK ATR DAGILIMI:\n"
+        f"{daily_atr_text}\n"
+        "------------------------\n"
+        "4 SAATLIK ATR DAGILIMI:\n"
+        f"{four_hour_atr_text}\n"
         "------------------------\n"
         "EN GUCLU ADAYLAR:\n"
         f"{watchlist_text}\n"
+        "------------------------\n"
+        "GOLGE SINYAL TAKIBI:\n"
+        f"Aktif golge adayi: {len(shadow_active)}\n"
+        f"Tamamlanan golge adayi: {len(shadow_history)}\n"
+        f"{active_shadow_text}\n"
+        "------------------------\n"
+        "GOLGE SONUC OZETI (BRUT FIYAT DEGISIMI):\n"
+        f"{shadow_stats_text}\n"
         "------------------------\n"
         f"Sanal nakit: {state['cash']:.2f} TL\n"
         f"Portfoy: {value:.2f} TL\n"
@@ -1660,6 +1994,7 @@ def report(state, symbols, market, current_prices):
         f"Tarama sayisi: {state['scan_count']}\n"
         "KOMISYON: DAHIL\n"
         "KAYMA: DAHIL\n"
+        "GOLGE SONUCLAR: BRUT FIYAT DEGISIMI\n"
         "GERCEK EMIR: KAPALI"
     )
 
@@ -1685,6 +2020,11 @@ def main():
             state["positions"].keys()
         )
 
+        # Golge izlenen pariteleri de fiyat listesine dahil et.
+        existing_symbols.update(
+            state.get("shadow_active", {}).keys()
+        )
+
         print(f"MASA TARAYICI {VERSION} BASLADI.")
 
         symbols, market, current_prices = scan(
@@ -1697,6 +2037,19 @@ def main():
 
         state["status"] = "running"
 
+        # Once onceki golge adaylarini guncelle.
+        update_shadow_candidates(
+            state,
+            current_prices
+        )
+
+        # Yeni filtreye takilan adaylari golgeye al.
+        added_shadows = add_shadow_candidates(
+            state,
+            market
+        )
+
+        # Gercek sanal portfoy islemleri.
         daily_loss_percent(state, current_prices)
 
         for message in manage_positions(
@@ -1721,6 +2074,12 @@ def main():
         )
 
         print(text_report)
+
+        if added_shadows:
+            print(
+                "Yeni golge adaylari:",
+                ", ".join(x["symbol"] for x in added_shadows)
+            )
 
         if REPORT_EVERY_SCAN:
 
