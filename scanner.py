@@ -1,3 +1,4 @@
+
 import concurrent.futures
 import json
 import os
@@ -7,12 +8,12 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 # =========================================================
-# MASA TARAYICI 6.1
+# MASA TARAYICI 6.2
 # SANAL KRIPTO ISLEM SISTEMI
 # GERCEK EMIR GONDERMEZ
 # =========================================================
 
-VERSION = "6.1"
+VERSION = "6.2"
 BASE_URL = "https://data-api.binance.vision"
 STATE_FILE = "paper_state.json"
 REAL_ORDERS_ENABLED = False
@@ -52,16 +53,27 @@ MAX_WORKERS = 8
 REPORT_EVERY_SCAN = True
 
 # GIRIS FILTRELERI
-DAILY_BUY_SCORE_MIN = 50
+DAILY_BUY_SCORE_MIN = 45
 FOUR_HOUR_BUY_SCORE_MIN = 54
 WEEKLY_RISK_SCORE_MIN = 25
 MIN_VOLUME_RATIO = 0.65
 MIN_ENTRY_RSI = 38
 MAX_ENTRY_RSI = 78
-COMBINED_BUY_SCORE_MIN = 64
+COMBINED_BUY_SCORE_MIN = 62
+
+# BIRLESIK PUAN AGIRLIKLARI
+DAILY_WEIGHT = 0.25
+FOUR_HOUR_WEIGHT = 0.60
+WEEKLY_WEIGHT = 0.15
+
 WEEKLY_SELL_PENALTY = 12.0
 WEEKLY_WEAK_PENALTY = 6.0
 SELL_SCORE_MIN = 80
+
+# IZLEME LISTESI
+WATCHLIST_MIN_SCORE = 55.0
+WATCHLIST_FILTER_MIN_SCORE = 58.0
+WATCHLIST_LIMIT = 5
 
 STABLECOINS = {
     "USDC", "USDT", "BUSD", "TUSD", "FDUSD",
@@ -335,6 +347,7 @@ def get_symbols(usdt_try, existing_symbols=None):
             selected_bases.add(base)
             try_count += 1
 
+    # Acik pozisyonlardaki pariteleri taramaya devam et.
     for symbol in existing_symbols:
 
         if symbol in allowed and symbol not in selected:
@@ -388,6 +401,7 @@ def get_klines(symbol, interval, limit=120):
             "close_time": int(row[6])
         }
 
+        # Tamamlanmamis mumlari analize dahil etme.
         if candle["close_time"] < current_ms:
             result.append(candle)
 
@@ -644,13 +658,20 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
 
         trend_confirmation = (
             four_hour["close"] > four_hour["ema20"]
-            and (four_hour["trend_up"] or four_hour["above_ema50"])
+            and (
+                four_hour["trend_up"]
+                or four_hour["above_ema50"]
+            )
         )
 
         if not trend_confirmation:
             reasons.append("4_SAAT_TREND_ONAYI")
 
-        if price_try <= 0 or four_hour_atr_try <= 0 or daily_atr_try <= 0:
+        if (
+            price_try <= 0
+            or four_hour_atr_try <= 0
+            or daily_atr_try <= 0
+        ):
             reasons.append("FIYAT_ATR")
 
         # Cok yuksek oynaklikta adayi ele.
@@ -660,12 +681,11 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
         ):
             reasons.append("ASIRI_OYNAKLIK")
 
-        # Haftalik SAT artik tek basina ret sebebi degil.
-        # Sadece birlesik puani dusurur.
+        # 6.2 agirlikli birlesik puanlama.
         combined_score = (
-            daily["buy_score"] * 0.30
-            + four_hour["buy_score"] * 0.55
-            + weekly["buy_score"] * 0.15
+            daily["buy_score"] * DAILY_WEIGHT
+            + four_hour["buy_score"] * FOUR_HOUR_WEIGHT
+            + weekly["buy_score"] * WEEKLY_WEIGHT
         )
 
         weekly_penalty = 0.0
@@ -686,7 +706,10 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
             volatility_penalty = VOLATILITY_SCORE_PENALTY
             combined_score -= volatility_penalty
 
-        combined_score = max(0.0, min(100.0, combined_score))
+        combined_score = max(
+            0.0,
+            min(100.0, combined_score)
+        )
 
         buy_signal = (
             len(reasons) == 0
@@ -715,7 +738,9 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
             "weekly_reason": weekly_reason,
             "volatility_penalty": volatility_penalty,
             "weekly_penalty": weekly_penalty,
-            "daily_signal": daily["buy_score"] >= DAILY_BUY_SCORE_MIN,
+            "daily_signal": (
+                daily["buy_score"] >= DAILY_BUY_SCORE_MIN
+            ),
             "buy_signal": buy_signal,
             "combined_score": combined_score,
             "sell_signal": sell_signal,
@@ -1116,7 +1141,11 @@ def open_positions(state, market, current_prices):
         stop = entry_price - stop_distance
         target = entry_price + target_distance
 
-        if stop <= 0 or stop_distance <= 0 or target_distance <= 0:
+        if (
+            stop <= 0
+            or stop_distance <= 0
+            or target_distance <= 0
+        ):
             continue
 
         current_equity = equity(state, current_prices)
@@ -1256,7 +1285,7 @@ def scan(existing_symbols=None):
 
 # =========================================================
 # ELEME ANALIZI
-# HER COIN ICIN ILK ELEME NEDENI SAYILIR
+# HER COIN ICIN BUTUN ELEME NEDENLERINI SAY
 # =========================================================
 
 REJECTION_KEYS = [
@@ -1267,10 +1296,8 @@ REJECTION_KEYS = [
     "4_SAAT_TREND_ONAYI",
     "FIYAT_ATR",
     "ASIRI_OYNAKLIK",
-    "HAFTALIK_SAT",
-    "EMA50_ZAYIF",
-    "HAFTALIK_TREND_ZAYIF",
-    "STABLECOIN_VEYA_KALDIRACLI"
+    "STABLECOIN_VEYA_KALDIRACLI",
+    "BIRLESIK_PUAN"
 ]
 
 
@@ -1282,10 +1309,21 @@ def rejection_report(market):
 
     for item in market.values():
 
-        reason = item.get("primary_rejection", "")
+        reasons = item.get("daily_reasons", [])
 
-        if reason in counts:
-            counts[reason] += 1
+        # Artik ayni coin birden fazla eleme nedenine
+        # katkida bulunabilir.
+        for reason in set(reasons):
+
+            if reason in counts:
+                counts[reason] += 1
+
+        if (
+            not item.get("buy_signal")
+            and item.get("combined_score", 0)
+            < COMBINED_BUY_SCORE_MIN
+        ):
+            counts["BIRLESIK_PUAN"] += 1
 
     return counts
 
@@ -1376,6 +1414,71 @@ def commission_summary(state):
 
 
 # =========================================================
+# IZLEME LISTESI
+# =========================================================
+
+def build_watchlist(market):
+
+    ranked = sorted(
+        market.items(),
+        key=lambda x: (
+            x[1].get("combined_score", 0),
+            x[1]["four_hour"]["buy_score"],
+            x[1]["daily"]["buy_score"],
+            x[1]["four_hour"]["volume_ratio"]
+        ),
+        reverse=True
+    )
+
+    lines = []
+
+    for symbol, item in ranked:
+
+        daily_score = item["daily"]["buy_score"]
+        combined_score = item["combined_score"]
+        reasons = item.get("daily_reasons", [])
+
+        if item["buy_signal"]:
+
+            label = "SANAL AL SINYALI"
+
+        elif (
+            daily_score < DAILY_BUY_SCORE_MIN
+            and combined_score >= WATCHLIST_MIN_SCORE
+        ):
+
+            label = "IZLEME - GUNLUK ONAY YOK"
+
+        elif (
+            combined_score >= WATCHLIST_FILTER_MIN_SCORE
+            and reasons
+        ):
+
+            label = "IZLEME - FILTRE EKSIK"
+
+        else:
+            continue
+
+        lines.append(
+            f"{symbol}: {combined_score:.1f}/100 "
+            f"| {label}\n"
+            f"Gunluk {daily_score} "
+            f"| 4s {item['four_hour']['buy_score']} "
+            f"| Haftalik {item['weekly']['buy_score']} "
+            f"| Hacim {item['four_hour']['volume_ratio']:.2f}x"
+        )
+
+        if len(lines) >= WATCHLIST_LIMIT:
+            break
+
+    return (
+        "\n".join(lines)
+        if lines
+        else "Izleme listesine uygun aday yok."
+    )
+
+
+# =========================================================
 # RAPOR
 # =========================================================
 
@@ -1409,6 +1512,14 @@ def report(state, symbols, market, current_prices):
 
     combined = sum(
         item["buy_signal"]
+        for item in market.values()
+    )
+
+    missing_daily_confirmation = sum(
+        (
+            item["daily"]["buy_score"] < DAILY_BUY_SCORE_MIN
+            and item["combined_score"] >= WATCHLIST_MIN_SCORE
+        )
         for item in market.values()
     )
 
@@ -1451,36 +1562,7 @@ def report(state, symbols, market, current_prices):
 
     rejected = rejection_report(market)
 
-    watchlist = sorted(
-        market.items(),
-        key=lambda x: x[1].get("combined_score", 0),
-        reverse=True
-    )
-
-    watchlist_lines = []
-
-    for symbol, item in watchlist:
-
-        if item.get("buy_signal"):
-            label = "AL ADAYI"
-        elif not item.get("daily_reasons"):
-            label = "IZLEME"
-        else:
-            continue
-
-        watchlist_lines.append(
-            f"{symbol}: {item['combined_score']:.1f}/100 "
-            f"| {label} | 4s {item['four_hour']['buy_score']} "
-            f"| Hacim {item['four_hour']['volume_ratio']:.2f}x"
-        )
-
-        if len(watchlist_lines) >= 5:
-            break
-
-    watchlist_text = (
-        "\n".join(watchlist_lines)
-        if watchlist_lines else "Izleme listesine uygun aday yok."
-    )
+    watchlist_text = build_watchlist(market)
 
     rejection_text = "\n".join(
         f"{key}: {amount}"
@@ -1522,9 +1604,17 @@ def report(state, symbols, market, current_prices):
         f"Haftalik guclu aday: {weekly_strong}\n"
         f"Haftalik risk onayi: {weekly_approved}\n"
         f"Birlesik AL sinyali: {combined}\n"
-        "Sinyal modeli: 6.1 kisa vade agirlikli puanlama\n"
+        f"GUNLUK ONAYI EKSIK IZLEME: "
+        f"{missing_daily_confirmation}\n"
         "------------------------\n"
-        "EN GUCLU ADAYLAR (AL TAVSIYESI DEGIL):\n"
+        "6.2 PUANLAMA MODELI:\n"
+        f"Gunluk agirlik: %{DAILY_WEIGHT * 100:.0f}\n"
+        f"4 saatlik agirlik: %{FOUR_HOUR_WEIGHT * 100:.0f}\n"
+        f"Haftalik agirlik: %{WEEKLY_WEIGHT * 100:.0f}\n"
+        f"Gunluk minimum: {DAILY_BUY_SCORE_MIN}\n"
+        f"Birlesik AL esigi: {COMBINED_BUY_SCORE_MIN}\n"
+        "------------------------\n"
+        "EN GUCLU ADAYLAR:\n"
         f"{watchlist_text}\n"
         "------------------------\n"
         f"Sanal nakit: {state['cash']:.2f} TL\n"
@@ -1536,7 +1626,7 @@ def report(state, symbols, market, current_prices):
         f"GUNLUK ZARAR: %{loss_percent:.2f}\n"
         f"GUNLUK RISK DURUMU: {risk_status}\n"
         "------------------------\n"
-        "ADAY ELEME ANALIZI (ILK ELEME NEDENI):\n"
+        "ADAY ELEME ANALIZI (TUM NEDENLER):\n"
         f"{rejection_text}\n"
         "------------------------\n"
         f"Kapanan islem: {len(trades)}\n"
