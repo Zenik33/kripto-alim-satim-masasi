@@ -8,12 +8,12 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 # =========================================================
-# MASA TARAYICI 6.3
-# SANAL KRIPTO ISLEM SISTEMI
+# MASA TARAYICI 6.4
+# ATR BAZLI DINAMIK RISK SISTEMI
 # GERCEK EMIR GONDERMEZ
 # =========================================================
 
-VERSION = "6.3"
+VERSION = "6.4"
 BASE_URL = "https://data-api.binance.vision"
 STATE_FILE = "paper_state.json"
 REAL_ORDERS_ENABLED = False
@@ -28,14 +28,12 @@ FEE_RATE = 0.001
 SLIPPAGE_RATE = 0.0005
 MIN_TRADE_VALUE = 1.0
 
-# KISA VADELI STOP / HEDEF
+# ATR / STOP / HEDEF
 ATR_STOP_MULTIPLIER = 1.5
 ATR_TARGET_MULTIPLIER = 2.4
 MAX_ATR_PERCENT = 0.10
 MAX_4H_ATR_PERCENT = 0.055
-SOFT_DAILY_ATR_PERCENT = 0.075
-SOFT_4H_ATR_PERCENT = 0.035
-VOLATILITY_SCORE_PENALTY = 6.0
+
 MAX_STOP_PERCENT = 0.045
 MAX_TARGET_PERCENT = 0.10
 
@@ -68,11 +66,21 @@ WEEKLY_WEIGHT = 0.15
 
 WEEKLY_SELL_PENALTY = 12.0
 WEEKLY_WEAK_PENALTY = 6.0
+VOLATILITY_SCORE_PENALTY = 6.0
 SELL_SCORE_MIN = 80
 
-# IZLEME LISTESI
+# IZLEME
 WATCHLIST_SCORE_MIN = 50
 WATCHLIST_LIMIT = 5
+
+# ATR BAZLI RISK CARPANLARI
+# 4 saatlik ATR / fiyat oranina gore risk azaltimi.
+RISK_LEVELS = [
+    (0.025, 1.00, "NORMAL"),
+    (0.035, 0.75, "ORTA"),
+    (0.045, 0.50, "YUKSEK"),
+    (0.055, 0.25, "COK YUKSEK")
+]
 
 STABLECOINS = {
     "USDC", "USDT", "BUSD", "TUSD", "FDUSD",
@@ -81,9 +89,10 @@ STABLECOINS = {
     "LUSD", "GUSD", "RLUSD", "USD1", "XUSD"
 }
 
-LEVERAGED_SUFFIXES = (
-    "UP", "DOWN", "BULL", "BEAR"
-)
+LEVERAGED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR")
+
+TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
 
 
 def now():
@@ -108,10 +117,6 @@ def parse_datetime(value):
 # TELEGRAM
 # =========================================================
 
-TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
-TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
-
-
 def telegram(message):
 
     if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
@@ -132,7 +137,6 @@ def telegram(message):
     success = True
 
     for chunk in chunks:
-
         payload = urllib.parse.urlencode({
             "chat_id": TELEGRAM_CHAT_ID,
             "text": chunk
@@ -149,14 +153,13 @@ def telegram(message):
                 request,
                 timeout=25
             ) as response:
-
                 result = json.loads(
                     response.read().decode()
                 )
 
                 if not result.get("ok"):
                     success = False
-                    print("Telegram API mesaj hatasi:", result)
+                    print("Telegram API hatasi:", result)
 
         except Exception as exc:
             success = False
@@ -182,20 +185,16 @@ def http_get(path, params=None):
     last_error = None
 
     for attempt in range(3):
-
         try:
             request = urllib.request.Request(
                 url,
-                headers={
-                    "User-Agent": f"MasaTarayici/{VERSION}"
-                }
+                headers={"User-Agent": f"MasaTarayici/{VERSION}"}
             )
 
             with urllib.request.urlopen(
                 request,
                 timeout=25
             ) as response:
-
                 return json.loads(
                     response.read().decode()
                 )
@@ -312,15 +311,8 @@ def get_symbols(usdt_try, existing_symbols=None):
         else:
             try_pairs.append(row)
 
-    usdt_pairs.sort(
-        key=lambda x: x[2],
-        reverse=True
-    )
-
-    try_pairs.sort(
-        key=lambda x: x[2],
-        reverse=True
-    )
+    usdt_pairs.sort(key=lambda x: x[2], reverse=True)
+    try_pairs.sort(key=lambda x: x[2], reverse=True)
 
     selected = []
     selected_bases = set()
@@ -346,9 +338,8 @@ def get_symbols(usdt_try, existing_symbols=None):
             selected_bases.add(base)
             try_count += 1
 
-    # Acik pozisyonlar tarama listesinden dusmesin.
+    # Acik pozisyonlari tarama disinda birakma.
     for symbol in existing_symbols:
-
         if symbol in allowed and symbol not in selected:
             selected.append(symbol)
 
@@ -360,7 +351,6 @@ def convert_prices_to_try(prices, usdt_try):
     converted = {}
 
     for symbol, price in prices.items():
-
         converted[symbol] = (
             price * usdt_try
             if symbol.endswith("USDT")
@@ -420,7 +410,6 @@ def ema(values, period):
     result = [float(values[0])]
 
     for value in values[1:]:
-
         result.append(
             alpha * float(value)
             + (1 - alpha) * result[-1]
@@ -446,7 +435,6 @@ def rsi(values, period=14):
     avg_loss = sum(losses[:period]) / period
 
     for i in range(period, len(gains)):
-
         avg_gain = (
             (period - 1) * avg_gain + gains[i]
         ) / period
@@ -587,7 +575,6 @@ def weekly_risk_check(weekly):
         return False, "EMA50_ZAYIF"
 
     if weekly["buy_score"] < WEEKLY_RISK_SCORE_MIN:
-
         if not (
             weekly["trend_up"]
             or weekly["above_ema50"]
@@ -595,6 +582,19 @@ def weekly_risk_check(weekly):
             return False, "HAFTALIK_TREND_ZAYIF"
 
     return True, "GECTI"
+
+
+# =========================================================
+# DINAMIK ATR RISK CARPANI
+# =========================================================
+
+def volatility_risk(atr_ratio):
+
+    for limit, multiplier, label in RISK_LEVELS:
+        if atr_ratio <= limit:
+            return multiplier, label
+
+    return 0.0, "ASIRI_OYNAK"
 
 
 # =========================================================
@@ -635,6 +635,10 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
 
         weekly_ok, weekly_reason = weekly_risk_check(weekly)
 
+        risk_multiplier, volatility_label = volatility_risk(
+            four_hour_atr_ratio
+        )
+
         reasons = []
         base = base_asset(symbol)
 
@@ -671,14 +675,14 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
         ):
             reasons.append("FIYAT_ATR")
 
-        # Sert oynaklik filtresi.
+        # Cok yuksek oynaklikta islem acilmaz.
         if (
             daily_atr_ratio > MAX_ATR_PERCENT
             or four_hour_atr_ratio > MAX_4H_ATR_PERCENT
         ):
             reasons.append("ASIRI_OYNAKLIK")
 
-        # Haftalik SAT puani dusurur, tek basina islem reddetmez.
+        # Puanlama
         combined_raw = (
             daily["buy_score"] * DAILY_WEIGHT
             + four_hour["buy_score"] * FOUR_HOUR_WEIGHT
@@ -697,8 +701,8 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
         volatility_penalty = 0.0
 
         if (
-            daily_atr_ratio > SOFT_DAILY_ATR_PERCENT
-            or four_hour_atr_ratio > SOFT_4H_ATR_PERCENT
+            daily_atr_ratio > 0.075
+            or four_hour_atr_ratio > 0.035
         ):
             volatility_penalty = VOLATILITY_SCORE_PENALTY
             combined_score -= volatility_penalty
@@ -733,10 +737,14 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
             "weekly": weekly,
             "weekly_ok": weekly_ok,
             "weekly_reason": weekly_reason,
+            "risk_multiplier": risk_multiplier,
+            "volatility_label": volatility_label,
             "volatility_penalty": volatility_penalty,
             "weekly_penalty": weekly_penalty,
             "combined_raw": combined_raw,
-            "daily_signal": daily["buy_score"] >= DAILY_BUY_SCORE_MIN,
+            "daily_signal": (
+                daily["buy_score"] >= DAILY_BUY_SCORE_MIN
+            ),
             "buy_signal": buy_signal,
             "combined_score": combined_score,
             "sell_signal": sell_signal,
@@ -745,7 +753,6 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
         }
 
     except Exception as exc:
-
         print(f"{symbol} analiz hatasi: {exc}")
         return None
 
@@ -791,7 +798,6 @@ def save_state(state):
 def load_state():
 
     if not os.path.exists(STATE_FILE):
-
         state = new_state()
         save_state(state)
         return state
@@ -834,6 +840,8 @@ def load_state():
         pos.setdefault("target", pos.get("entry", 0) * 1.05)
         pos.setdefault("entry_fee", 0)
         pos.setdefault("entry_slippage", 0)
+        pos.setdefault("risk_multiplier", 1.0)
+        pos.setdefault("volatility_label", "ESKI_POZISYON")
 
     return state
 
@@ -871,9 +879,7 @@ def daily_loss_percent(state, current_prices):
     today = now().date().isoformat()
 
     if state["daily_date"] != today:
-
         state["daily_date"] = today
-
         state["daily_start_equity"] = equity(
             state,
             current_prices
@@ -886,19 +892,17 @@ def daily_loss_percent(state, current_prices):
 
     current = equity(state, current_prices)
 
-    loss = max(
-        0.0,
-        (start - current) / start
-    )
+    loss = max(0.0, (start - current) / start)
 
     return loss * 100
 
 
 def daily_loss_limit_reached(state, current_prices):
 
-    loss = daily_loss_percent(state, current_prices)
-
-    return loss >= MAX_DAILY_LOSS * 100
+    return (
+        daily_loss_percent(state, current_prices)
+        >= MAX_DAILY_LOSS * 100
+    )
 
 
 # =========================================================
@@ -937,7 +941,10 @@ def close_position(state, symbol, market_price, reason):
         "exit_fee": exit_fee,
         "reason": reason,
         "opened": pos.get("opened"),
-        "closed": iso_now()
+        "closed": iso_now(),
+        "entry_score": pos.get("entry_score", 0),
+        "risk_multiplier": pos.get("risk_multiplier", 1.0),
+        "volatility_label": pos.get("volatility_label", "BILINMIYOR")
     }
 
     state["trades"].append(trade)
@@ -1018,7 +1025,6 @@ def manage_positions(state, current_prices, market):
         reason = None
 
         if price <= pos["stop"]:
-
             reason = (
                 "IZ SUREN STOP"
                 if gain >= TRAILING_ACTIVATION
@@ -1041,7 +1047,6 @@ def manage_positions(state, current_prices, market):
             )
 
             if trade:
-
                 messages.append(
                     f"SANAL SATIS: {symbol}\n"
                     f"Cikis: {trade['exit']:.8f} TL\n"
@@ -1114,6 +1119,14 @@ def open_positions(state, market, current_prices):
         if item["atr_ratio"] > MAX_4H_ATR_PERCENT:
             continue
 
+        if item["daily_atr_ratio"] > MAX_ATR_PERCENT:
+            continue
+
+        risk_multiplier = item["risk_multiplier"]
+
+        if risk_multiplier <= 0:
+            continue
+
         entry_price = market_price * (1 + SLIPPAGE_RATE)
 
         stop_distance = min(
@@ -1133,7 +1146,10 @@ def open_positions(state, market, current_prices):
             continue
 
         current_equity = equity(state, current_prices)
-        risk_budget = current_equity * RISK_PER_TRADE
+
+        # ATR seviyesi arttikca risk butcesi azalir.
+        base_risk_budget = current_equity * RISK_PER_TRADE
+        risk_budget = base_risk_budget * risk_multiplier
 
         unit_risk = (
             stop_distance
@@ -1186,7 +1202,10 @@ def open_positions(state, market, current_prices):
             "peak_price": entry_price,
             "last_price": market_price,
             "opened": iso_now(),
-            "entry_score": item["combined_score"]
+            "entry_score": item["combined_score"],
+            "risk_multiplier": risk_multiplier,
+            "volatility_label": item["volatility_label"],
+            "risk_budget": risk_budget
         }
 
         messages.append(
@@ -1195,16 +1214,16 @@ def open_positions(state, market, current_prices):
             f"Tutar: {cost:.2f} TL\n"
             f"Birlesik puan: {item['combined_score']:.1f}/100\n"
             f"Gunluk puan: {item['daily']['buy_score']}/100\n"
-            f"4 saatlik puan: "
-            f"{item['four_hour']['buy_score']}/100\n"
+            f"4 saatlik puan: {item['four_hour']['buy_score']}/100\n"
             f"Haftalik puan: {item['weekly']['buy_score']}/100\n"
             f"4 saatlik RSI: {item['four_hour']['rsi']:.1f}\n"
-            f"4 saatlik hacim: "
-            f"{item['four_hour']['volume_ratio']:.2f}x\n"
+            f"4 saatlik hacim: {item['four_hour']['volume_ratio']:.2f}x\n"
             f"ATR: %{item['atr_ratio'] * 100:.2f}\n"
+            f"Oynaklik sinifi: {item['volatility_label']}\n"
+            f"Risk carpanı: {risk_multiplier:.2f}\n"
+            f"Risk butcesi: {risk_budget:.2f} TL\n"
             f"Stop: {stop:.8f} TL\n"
             f"Hedef: {target:.8f} TL\n"
-            f"Risk butcesi: {risk_budget:.2f} TL\n"
             "Komisyon ve kayma dahil.\n"
             "GERCEK EMIR: KAPALI"
         )
@@ -1294,7 +1313,6 @@ def rejection_report(market):
         reasons = item.get("daily_reasons", [])
 
         for reason in set(reasons):
-
             if reason in counts:
                 counts[reason] += 1
 
@@ -1346,7 +1364,6 @@ def performance_stats(trades):
 
     total_profit = sum(wins)
     total_loss = abs(sum(losses))
-
     gross_count = len(trades)
 
     win_rate = (
@@ -1400,12 +1417,10 @@ def commission_summary(state):
     total = 0.0
 
     for trade in state["trades"]:
-
         total += float(trade.get("entry_fee", 0))
         total += float(trade.get("exit_fee", 0))
 
     for pos in state["positions"].values():
-
         total += float(pos.get("entry_fee", 0))
 
     return total
@@ -1446,13 +1461,25 @@ def report(state, symbols, market, current_prices):
         for item in market.values()
     )
 
-    # Gunluk onayi eksik ama diger zaman dilimlerinde guclu adaylar.
     daily_missing_watch = sum(
         item["daily"]["buy_score"] < DAILY_BUY_SCORE_MIN
         and item["combined_score"] >= WATCHLIST_SCORE_MIN
         and item["four_hour"]["buy_score"] >= FOUR_HOUR_BUY_SCORE_MIN
         for item in market.values()
     )
+
+    volatility_counts = {
+        "NORMAL": 0,
+        "ORTA": 0,
+        "YUKSEK": 0,
+        "COK YUKSEK": 0,
+        "ASIRI_OYNAK": 0
+    }
+
+    for item in market.values():
+        label = item.get("volatility_label", "")
+        if label in volatility_counts:
+            volatility_counts[label] += 1
 
     unrealized = 0.0
     position_lines = []
@@ -1481,7 +1508,8 @@ def report(state, symbols, market, current_prices):
             f"{symbol}: {pnl:+.2f} TL "
             f"(%{percent:+.2f}) | "
             f"Fiyat: {price:.8f} TL | "
-            f"Stop: {pos['stop']:.8f}"
+            f"Stop: {pos['stop']:.8f} | "
+            f"Risk: {pos.get('volatility_label', 'BILINMIYOR')}"
         )
 
     positions_text = (
@@ -1490,7 +1518,6 @@ def report(state, symbols, market, current_prices):
         else "Acik pozisyon yok."
     )
 
-    # En yuksek puanli adaylar, elenmis olsalar da gosterilir.
     watchlist = sorted(
         market.items(),
         key=lambda x: (
@@ -1524,6 +1551,9 @@ def report(state, symbols, market, current_prices):
             f"| 4s {item['four_hour']['buy_score']} "
             f"| Haftalik {item['weekly']['buy_score']} "
             f"| Hacim {item['four_hour']['volume_ratio']:.2f}x\n"
+            f"ATR %{item['atr_ratio'] * 100:.2f} "
+            f"| Risk {item['volatility_label']} "
+            f"| Carpan {item['risk_multiplier']:.2f}\n"
             f"Engel: {rejection_text(item)}"
         )
 
@@ -1567,6 +1597,11 @@ def report(state, symbols, market, current_prices):
         else f"{stats['profit_factor']:.2f}"
     )
 
+    volatility_text = "\n".join(
+        f"{key}: {amount}"
+        for key, amount in volatility_counts.items()
+    )
+
     return (
         f"MASA TARAYICI {VERSION} RAPORU\n"
         f"Saat: {now().strftime('%Y-%m-%d %H:%M UTC')}\n"
@@ -1580,13 +1615,17 @@ def report(state, symbols, market, current_prices):
         f"Birlesik AL sinyali: {combined}\n"
         f"Gunluk onayi eksik izleme: {daily_missing_watch}\n"
         "------------------------\n"
-        "6.3 PUANLAMA MODELI:\n"
+        "6.4 PUANLAMA MODELI:\n"
         f"Gunluk agirlik: %{DAILY_WEIGHT * 100:.0f}\n"
         f"4 saatlik agirlik: %{FOUR_HOUR_WEIGHT * 100:.0f}\n"
         f"Haftalik agirlik: %{WEEKLY_WEIGHT * 100:.0f}\n"
         f"Gunluk minimum: {DAILY_BUY_SCORE_MIN}\n"
         f"4 saatlik minimum: {FOUR_HOUR_BUY_SCORE_MIN}\n"
         f"Birlesik AL esigi: {COMBINED_BUY_SCORE_MIN}\n"
+        "------------------------\n"
+        "ATR RISK SINIFLANDIRMASI:\n"
+        f"{volatility_text}\n"
+        "Risk carpani: 1.00 / 0.75 / 0.50 / 0.25\n"
         "------------------------\n"
         "EN GUCLU ADAYLAR:\n"
         f"{watchlist_text}\n"
@@ -1658,10 +1697,8 @@ def main():
 
         state["status"] = "running"
 
-        # Gun degisimini mevcut pozisyonlar yonetilmeden kaydet.
         daily_loss_percent(state, current_prices)
 
-        # Once mevcut pozisyonlari yonet.
         for message in manage_positions(
             state,
             current_prices,
@@ -1669,7 +1706,6 @@ def main():
         ):
             telegram(message)
 
-        # Sonra yeni sanal pozisyonlari kontrol et.
         for message in open_positions(
             state,
             market,
@@ -1707,7 +1743,6 @@ def main():
         print(message)
         telegram(message)
 
-        # Durum dosyasi okunamadiysa ustune yazma.
         if state is not None:
             save_state(state)
 
