@@ -1,5 +1,5 @@
 {
-  "version": "6.0",
+  "version": "6.1",
   "status": "running",
   "started": "2026-11-19T09:57:17.108801+00:00",
   "deadline": null,
@@ -240,6 +240,6 @@
   },
   "daily_date": "2026-12-18",
   "daily_start_equity": 95.00015423970233,
-  "last_report": "2026-12-18T07:53:20.981008+00:00",
-  "scan_count": 182
+  "last_report": "2026-12-18T07:57:31.990848+00:00",
+  "scan_count": 183
 }
