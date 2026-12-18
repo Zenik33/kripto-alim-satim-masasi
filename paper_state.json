@@ -240,8 +240,8 @@
   },
   "daily_date": "2026-12-18",
   "daily_start_equity": 95.00015423970233,
-  "last_report": "2026-12-18T08:10:02.386752+00:00",
-  "scan_count": 187,
+  "last_report": "2026-12-18T10:50:52.789816+00:00",
+  "scan_count": 188,
   "shadow_active": {
     "INITUSDT": {
       "symbol": "INITUSDT",
@@ -430,6 +430,23 @@
       "risk_label": "COK YUKSEK",
       "reasons": [
         "ASIRI_OYNAKLIK",
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {}
+    },
+    "FLOKIUSDT": {
+      "symbol": "FLOKIUSDT",
+      "created": "2026-12-18T10:50:52.465414+00:00",
+      "entry_price": 0.0007995,
+      "score": 52.25,
+      "daily_score": 65,
+      "four_hour_score": 90,
+      "weekly_score": 0,
+      "daily_atr_percent": 7.582417582417585,
+      "four_hour_atr_percent": 4.194139194139195,
+      "volume_ratio": 1.7099686975787955,
+      "risk_label": "YUKSEK",
+      "reasons": [
         "BIRLESIK_PUAN"
       ],
       "snapshots": {}
