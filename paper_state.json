@@ -1,5 +1,5 @@
 {
-  "version": "6.6",
+  "version": "6.7",
   "status": "running",
   "started": "2026-11-19T09:57:17.108801+00:00",
   "deadline": null,
@@ -11,15 +11,16 @@
       "cost": 16.19621523684277,
       "entry_fee": 0.01618003520164113,
       "entry_slippage": 0.008085974613512625,
-      "stop": 214.56569133642856,
+      "stop": 225.98482124264999,
       "target": 238.43799805071424,
       "peak_price": 228.37012,
-      "last_price": 228.37012,
+      "last_price": 227.00136,
       "opened": "2026-12-19T00:11:59.439000+00:00",
       "entry_score": 69.45,
       "risk_multiplier": 0.75,
       "volatility_label": "ORTA",
-      "risk_budget": 0.7125011567977675
+      "risk_budget": 0.7125011567977675,
+      "entry_atr_ratio": 0.02
     },
     "MUBARAKTRY": {
       "entry": 1.3936965,
@@ -27,15 +28,16 @@
       "cost": 16.98622687149913,
       "entry_fee": 0.016969257613885246,
       "entry_slippage": 0.008480388612634818,
-      "stop": 1.44158,
+      "stop": 1.453348,
       "target": 1.4812964999999998,
       "peak_price": 1.471,
-      "last_price": 1.471,
+      "last_price": 1.46,
       "opened": "2026-12-19T05:22:51.491125+00:00",
       "entry_score": 75.75,
       "risk_multiplier": 0.75,
       "volatility_label": "ORTA",
-      "risk_budget": 0.717528413964179
+      "risk_budget": 0.717528413964179,
+      "entry_atr_ratio": 0.02
     }
   },
   "trades": [
@@ -381,8 +383,8 @@
   },
   "daily_date": "2026-12-19",
   "daily_start_equity": 95.00015423970233,
-  "last_report": "2026-12-19T08:47:36.397895+00:00",
-  "scan_count": 193,
+  "last_report": "2026-12-19T08:55:26.158914+00:00",
+  "scan_count": 194,
   "shadow_active": {
     "FLOKIUSDT": {
       "symbol": "FLOKIUSDT",
@@ -634,6 +636,11 @@
           "price": 6.88095,
           "change_percent": 3.560374662214816,
           "recorded": "2026-12-19T05:22:50.403761+00:00"
+        },
+        "12": {
+          "price": 6.899660000000001,
+          "change_percent": 3.841965810229264,
+          "recorded": "2026-12-19T08:55:25.818718+00:00"
         }
       }
     },
@@ -658,6 +665,11 @@
           "price": 129.3,
           "change_percent": 1.891252955082745,
           "recorded": "2026-12-19T05:22:50.403764+00:00"
+        },
+        "12": {
+          "price": 125.4,
+          "change_percent": -1.1820330969267157,
+          "recorded": "2026-12-19T08:55:25.818731+00:00"
         }
       }
     },
@@ -1028,6 +1040,23 @@
       "risk_label": "NORMAL",
       "reasons": [
         "GUNLUK_PUAN",
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {}
+    },
+    "AAVEUSDT": {
+      "symbol": "AAVEUSDT",
+      "created": "2026-12-19T08:55:25.818804+00:00",
+      "entry_price": 4884.2464,
+      "score": 61.75,
+      "daily_score": 73,
+      "four_hour_score": 88,
+      "weekly_score": 18,
+      "daily_atr_percent": 6.894882640295487,
+      "four_hour_atr_percent": 2.775378291433336,
+      "volume_ratio": 0.9452424615635243,
+      "risk_label": "ORTA",
+      "reasons": [
         "BIRLESIK_PUAN"
       ],
       "snapshots": {}
