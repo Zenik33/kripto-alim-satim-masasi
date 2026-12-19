@@ -7,12 +7,12 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 # =========================================================
-# MASA TARAYICI 6.6
+# MASA TARAYICI 6.7
 # KISA VADELI PUANLAMA + GOLGE SINYAL TAKIBI
 # GERCEK EMIR GONDERMEZ
 # =========================================================
 
-VERSION = "6.6"
+VERSION = "6.7"
 BASE_URL = "https://data-api.binance.vision"
 STATE_FILE = "paper_state.json"
 REAL_ORDERS_ENABLED = False
@@ -35,9 +35,18 @@ MAX_4H_ATR_PERCENT = 0.055
 MAX_STOP_PERCENT = 0.045
 MAX_TARGET_PERCENT = 0.10
 
-BREAK_EVEN_ACTIVATION = 0.025
-TRAILING_ACTIVATION = 0.035
-TRAILING_DISTANCE = 0.020
+# KADEMELI KAR KORUMA
+# Stop seviyeleri giris fiyatina gore hesaplanir ve asla geriye cekilmez.
+PROFIT_LOCK_1_ACTIVATION = 0.012
+PROFIT_LOCK_1_LEVEL = 0.005
+PROFIT_LOCK_2_ACTIVATION = 0.020
+PROFIT_LOCK_2_LEVEL = 0.010
+TRAILING_ACTIVATION = 0.030
+TRAILING_DISTANCE_MIN = 0.010
+TRAILING_DISTANCE_MAX = 0.018
+TRAILING_TIGHTEN_ACTIVATION = 0.050
+TRAILING_TIGHT_DISTANCE = 0.012
+SELL_SIGNAL_MAX_GAIN = 0.010
 
 REENTRY_WAIT_HOURS = 12
 
@@ -424,7 +433,7 @@ def rsi(values, period=14):
         return 100.0 if avg_gain > 0 else 50.0
 
     rs = avg_gain / avg_loss
-    return 100.0 - 100.0 / (1.0 + rs)
+    return 100.0 - (100.0 / (1.0 + rs))
 
 
 def atr(candles, period=14):
@@ -806,6 +815,8 @@ def load_state():
         pos.setdefault("entry_slippage", 0)
         pos.setdefault("risk_multiplier", 1.0)
         pos.setdefault("volatility_label", "ESKI_POZISYON")
+        pos.setdefault("entry_atr_ratio", 0.02)
+        pos.setdefault("peak_price", pos.get("entry", 0))
 
     return state
 
@@ -938,57 +949,61 @@ def manage_positions(state, current_prices, market):
         if price is None or price <= 0:
             continue
 
+        entry = float(pos["entry"])
         pos["last_price"] = price
-
         pos["peak_price"] = max(
-            pos.get("peak_price", pos["entry"]),
+            float(pos.get("peak_price", entry)),
             price
         )
 
-        gain = price / pos["entry"] - 1
+        gain = price / entry - 1.0
+        peak_gain = pos["peak_price"] / entry - 1.0
 
-        if gain >= BREAK_EVEN_ACTIVATION:
-            break_even = pos["entry"] * (
-                1 + 2 * FEE_RATE + 2 * SLIPPAGE_RATE
+        # 1) Kucuk ama net pozitif kar bolgesine gecince maliyeti koru.
+        if peak_gain >= PROFIT_LOCK_1_ACTIVATION:
+            lock_stop = entry * (1.0 + PROFIT_LOCK_1_LEVEL)
+            pos["stop"] = max(float(pos["stop"]), lock_stop)
+
+        # 2) Daha yuksek kar olusursa daha fazla kar kilitle.
+        if peak_gain >= PROFIT_LOCK_2_ACTIVATION:
+            lock_stop = entry * (1.0 + PROFIT_LOCK_2_LEVEL)
+            pos["stop"] = max(float(pos["stop"]), lock_stop)
+
+        # 3) Fiyat yukselmeye devam ettikce izleyen stopu sikilastir.
+        if peak_gain >= TRAILING_ACTIVATION:
+            atr_ratio = float(pos.get("entry_atr_ratio", 0.02))
+            trail_distance = max(
+                TRAILING_DISTANCE_MIN,
+                min(TRAILING_DISTANCE_MAX, atr_ratio * 0.75)
             )
 
-            pos["stop"] = max(
-                pos["stop"],
-                break_even
-            )
+            if peak_gain >= TRAILING_TIGHTEN_ACTIVATION:
+                trail_distance = min(
+                    trail_distance,
+                    TRAILING_TIGHT_DISTANCE
+                )
 
-        if gain >= TRAILING_ACTIVATION:
-            trailing_stop = (
-                pos["peak_price"] * (1 - TRAILING_DISTANCE)
-            )
-
-            pos["stop"] = max(
-                pos["stop"],
-                trailing_stop
-            )
+            trailing_stop = pos["peak_price"] * (1.0 - trail_distance)
+            pos["stop"] = max(float(pos["stop"]), trailing_stop)
 
         item = market.get(symbol, {})
         sell_signal = item.get("sell_signal", False)
 
         reason = None
 
-        if price <= pos["stop"]:
+        if price <= float(pos["stop"]):
             reason = (
-                "IZ SUREN STOP"
-                if gain >= TRAILING_ACTIVATION
-                else "STOP"
+                "KADEMELI KAR KORUMA STOPU"
+                if peak_gain >= PROFIT_LOCK_1_ACTIVATION
+                else "ATR STOP"
             )
-
-        elif price >= pos["target"]:
+        elif price >= float(pos["target"]):
             reason = "HEDEF"
-
-        elif sell_signal:
+        elif sell_signal and gain <= SELL_SIGNAL_MAX_GAIN:
             reason = "ONAYLI SAT SINYALI"
 
         if reason:
-            trade = close_position(
-                state, symbol, price, reason
-            )
+            trade = close_position(state, symbol, price, reason)
 
             if trade:
                 messages.append(
@@ -1311,7 +1326,8 @@ def open_positions(state, market, current_prices):
             "entry_score": item["combined_score"],
             "risk_multiplier": risk_multiplier,
             "volatility_label": item["volatility_label"],
-            "risk_budget": risk_budget
+            "risk_budget": risk_budget,
+            "entry_atr_ratio": item["atr_ratio"]
         }
 
         messages.append(
@@ -1825,13 +1841,16 @@ def report(state, symbols, market, current_prices):
         f"Birlesik AL sinyali: {combined}\n"
         f"Gunluk onayi eksik izleme: {daily_missing_watch}\n"
         "------------------------\n"
-        "6.6 PUANLAMA MODELI:\n"
+        "6.7 PUANLAMA MODELI:\n"
         f"Gunluk agirlik: %{DAILY_WEIGHT * 100:.0f}\n"
         f"4 saatlik agirlik: %{FOUR_HOUR_WEIGHT * 100:.0f}\n"
         f"Haftalik agirlik: %{WEEKLY_WEIGHT * 100:.0f}\n"
         f"Gunluk minimum: {DAILY_BUY_SCORE_MIN}\n"
         f"4 saatlik minimum: {FOUR_HOUR_BUY_SCORE_MIN}\n"
         f"Birlesik AL esigi: {COMBINED_BUY_SCORE_MIN}\n"
+        "Kar koruma: %1.2 / %2.0 kademeli\n"
+        "Izleyen stop: %3.0 kar sonrasi aktif\n"
+        "SAT sinyali: %1.0 ustu karda tek basina kapatmaz\n"
         "------------------------\n"
         "ATR RISK SINIFLANDIRMASI:\n"
         f"{volatility_text}\n"
