@@ -14,7 +14,7 @@
       "stop": 225.98482124264999,
       "target": 238.43799805071424,
       "peak_price": 228.37012,
-      "last_price": 227.00136,
+      "last_price": 228.07680000000002,
       "opened": "2026-12-19T00:11:59.439000+00:00",
       "entry_score": 69.45,
       "risk_multiplier": 0.75,
@@ -31,7 +31,7 @@
       "stop": 1.453348,
       "target": 1.4812964999999998,
       "peak_price": 1.471,
-      "last_price": 1.46,
+      "last_price": 1.463,
       "opened": "2026-12-19T05:22:51.491125+00:00",
       "entry_score": 75.75,
       "risk_multiplier": 0.75,
@@ -383,37 +383,9 @@
   },
   "daily_date": "2026-12-19",
   "daily_start_equity": 95.00015423970233,
-  "last_report": "2026-12-19T08:55:26.158914+00:00",
-  "scan_count": 194,
+  "last_report": "2026-12-19T10:57:35.716546+00:00",
+  "scan_count": 195,
   "shadow_active": {
-    "FLOKIUSDT": {
-      "symbol": "FLOKIUSDT",
-      "created": "2026-12-18T10:50:52.465414+00:00",
-      "entry_price": 0.0007995,
-      "score": 52.25,
-      "daily_score": 65,
-      "four_hour_score": 90,
-      "weekly_score": 0,
-      "daily_atr_percent": 7.582417582417585,
-      "four_hour_atr_percent": 4.194139194139195,
-      "volume_ratio": 1.7099686975787955,
-      "risk_label": "YUKSEK",
-      "reasons": [
-        "BIRLESIK_PUAN"
-      ],
-      "snapshots": {
-        "4": {
-          "price": 0.0007905636000000001,
-          "change_percent": -1.1177485928705266,
-          "recorded": "2026-12-18T16:39:46.817222+00:00"
-        },
-        "12": {
-          "price": 0.0008002669000000001,
-          "change_percent": 0.09592245153222656,
-          "recorded": "2026-12-19T00:11:59.438809+00:00"
-        }
-      }
-    },
     "LISTAUSDT": {
       "symbol": "LISTAUSDT",
       "created": "2026-12-18T16:39:46.817256+00:00",
@@ -782,7 +754,13 @@
         "4_SAAT_HACIM",
         "BIRLESIK_PUAN"
       ],
-      "snapshots": {}
+      "snapshots": {
+        "4": {
+          "price": 14.402438999999998,
+          "change_percent": 0.09457335345726126,
+          "recorded": "2026-12-19T10:57:35.242363+00:00"
+        }
+      }
     },
     "EIGENTRY": {
       "symbol": "EIGENTRY",
@@ -799,7 +777,13 @@
       "reasons": [
         "BIRLESIK_PUAN"
       ],
-      "snapshots": {}
+      "snapshots": {
+        "4": {
+          "price": 3.891,
+          "change_percent": -1.7424242424242453,
+          "recorded": "2026-12-19T10:57:35.242367+00:00"
+        }
+      }
     },
     "INITUSDT": {
       "symbol": "INITUSDT",
@@ -1462,6 +1446,42 @@
       "completed": "2026-12-19T08:47:34.383264+00:00",
       "final_price": 2.3443079,
       "final_change_percent": 10.362397765775079
+    },
+    {
+      "symbol": "FLOKIUSDT",
+      "created": "2026-12-18T10:50:52.465414+00:00",
+      "entry_price": 0.0007995,
+      "score": 52.25,
+      "daily_score": 65,
+      "four_hour_score": 90,
+      "weekly_score": 0,
+      "daily_atr_percent": 7.582417582417585,
+      "four_hour_atr_percent": 4.194139194139195,
+      "volume_ratio": 1.7099686975787955,
+      "risk_label": "YUKSEK",
+      "reasons": [
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {
+        "4": {
+          "price": 0.0007905636000000001,
+          "change_percent": -1.1177485928705266,
+          "recorded": "2026-12-18T16:39:46.817222+00:00"
+        },
+        "12": {
+          "price": 0.0008002669000000001,
+          "change_percent": 0.09592245153222656,
+          "recorded": "2026-12-19T00:11:59.438809+00:00"
+        },
+        "24": {
+          "price": 0.0008410332,
+          "change_percent": 5.194896810506577,
+          "recorded": "2026-12-19T10:57:35.242312+00:00"
+        }
+      },
+      "completed": "2026-12-19T10:57:35.242323+00:00",
+      "final_price": 0.0008410332,
+      "final_change_percent": 5.194896810506577
     }
   ]
 }
