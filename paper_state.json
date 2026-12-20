@@ -1,9 +1,9 @@
 {
-  "version": "6.7",
+  "version": "6.8",
   "status": "running",
   "started": "2026-11-19T09:57:17.108801+00:00",
   "deadline": null,
-  "cash": 45.50285529944442,
+  "cash": 65.13773973697856,
   "positions": {
     "MAGICTRY": {
       "entry": 4.132065,
@@ -13,8 +13,8 @@
       "entry_slippage": 0.008062719371859806,
       "stop": 3.9574221428571423,
       "target": 4.411493571428571,
-      "peak_price": 4.132065,
-      "last_price": 4.1,
+      "peak_price": 4.18,
+      "last_price": 4.18,
       "opened": "2026-12-19T15:48:25.271185+00:00",
       "entry_score": 84.25,
       "risk_multiplier": 0.75,
@@ -31,30 +31,13 @@
       "stop": 1.3883088074999999,
       "target": 1.5713264999999998,
       "peak_price": 1.4537265,
-      "last_price": 1.453,
+      "last_price": 1.426,
       "opened": "2026-12-20T07:00:21.875308+00:00",
       "entry_score": 72.25,
       "risk_multiplier": 0.75,
       "volatility_label": "ORTA",
       "risk_budget": 0.724464432546783,
       "entry_atr_ratio": 0.033723331039229164
-    },
-    "ARBTRY": {
-      "entry": 5.88294,
-      "quantity": 3.396264449411346,
-      "cost": 20.000000000000004,
-      "entry_fee": 0.019980019980019983,
-      "entry_slippage": 0.009985017481268408,
-      "stop": 5.67294,
-      "target": 6.21894,
-      "peak_price": 5.88294,
-      "last_price": 5.88,
-      "opened": "2026-12-20T07:00:21.875349+00:00",
-      "entry_score": 67.0,
-      "risk_multiplier": 1.0,
-      "volatility_label": "NORMAL",
-      "risk_budget": 0.9655000127406964,
-      "entry_atr_ratio": 0.023809523809523822
     }
   },
   "trades": [
@@ -463,6 +446,23 @@
       "entry_score": 64.0,
       "risk_multiplier": 1.0,
       "volatility_label": "NORMAL"
+    },
+    {
+      "symbol": "ARBTRY",
+      "entry": 5.88294,
+      "exit": 5.787105,
+      "quantity": 3.396264449411346,
+      "cost": 20.000000000000004,
+      "pnl": -0.36511556246586707,
+      "pnl_percent": -1.8255778123293351,
+      "entry_fee": 0.019980019980019983,
+      "exit_fee": 0.019654538976510646,
+      "reason": "ONAYLI SAT SINYALI",
+      "opened": "2026-12-20T07:00:21.875349+00:00",
+      "closed": "2026-12-20T08:32:53.122243+00:00",
+      "entry_score": 67.0,
+      "risk_multiplier": 1.0,
+      "volatility_label": "NORMAL"
     }
   ],
   "cooldowns": {
@@ -485,12 +485,13 @@
     "MUBARAK": "2026-12-20T03:48:24.832781+00:00",
     "PEPE": "2026-12-20T13:28:17.999265+00:00",
     "UNI": "2026-12-20T19:00:20.576560+00:00",
-    "ETHFI": "2026-12-20T19:00:20.576589+00:00"
+    "ETHFI": "2026-12-20T19:00:20.576589+00:00",
+    "ARB": "2026-12-20T20:32:53.122247+00:00"
   },
   "daily_date": "2026-12-20",
   "daily_start_equity": 96.98760348775915,
-  "last_report": "2026-12-20T07:00:26.203534+00:00",
-  "scan_count": 200,
+  "last_report": "2026-12-20T08:32:53.918587+00:00",
+  "scan_count": 201,
   "shadow_active": {
     "INITUSDT": {
       "symbol": "INITUSDT",
@@ -966,6 +967,13 @@
           "price": 4.887341999999999,
           "change_percent": -5.283188680824946,
           "recorded": "2026-12-20T01:28:17.999134+00:00"
+        },
+        "12": {
+          "price": 4.871973,
+          "change_percent": -5.581040288746875,
+          "recorded": "2026-12-20T08:32:53.122063+00:00",
+          "actual_elapsed_hours": 12.905,
+          "delay_minutes": 54.3
         }
       }
     },
@@ -990,6 +998,13 @@
           "price": 4.9,
           "change_percent": 17.78846153846154,
           "recorded": "2026-12-20T01:28:17.999138+00:00"
+        },
+        "12": {
+          "price": 4.51,
+          "change_percent": 8.413461538461519,
+          "recorded": "2026-12-20T08:32:53.122087+00:00",
+          "actual_elapsed_hours": 12.905,
+          "delay_minutes": 54.3
         }
       }
     },
@@ -1013,6 +1028,13 @@
           "price": 2221.8450999999995,
           "change_percent": -0.8590922075614738,
           "recorded": "2026-12-20T01:28:17.999142+00:00"
+        },
+        "12": {
+          "price": 2191.1071,
+          "change_percent": -2.230651918778026,
+          "recorded": "2026-12-20T08:32:53.122093+00:00",
+          "actual_elapsed_hours": 12.905,
+          "delay_minutes": 54.3
         }
       }
     },
@@ -1037,6 +1059,13 @@
           "price": 311.52963,
           "change_percent": -0.6083339977425162,
           "recorded": "2026-12-20T01:28:17.999146+00:00"
+        },
+        "12": {
+          "price": 309.4292,
+          "change_percent": -1.2784636320284148,
+          "recorded": "2026-12-20T08:32:53.122098+00:00",
+          "actual_elapsed_hours": 12.905,
+          "delay_minutes": 54.3
         }
       }
     },
@@ -1060,6 +1089,13 @@
           "price": 403.58993999999996,
           "change_percent": 0.04004428146466843,
           "recorded": "2026-12-20T01:28:17.999149+00:00"
+        },
+        "12": {
+          "price": 404.61454,
+          "change_percent": 0.29401748349935364,
+          "recorded": "2026-12-20T08:32:53.122103+00:00",
+          "actual_elapsed_hours": 12.905,
+          "delay_minutes": 54.3
         }
       }
     },
@@ -1084,6 +1120,13 @@
           "price": 39.4471,
           "change_percent": -1.331411009522665,
           "recorded": "2026-12-20T01:28:17.999152+00:00"
+        },
+        "12": {
+          "price": 38.88357,
+          "change_percent": -2.7409622808151957,
+          "recorded": "2026-12-20T08:32:53.122108+00:00",
+          "actual_elapsed_hours": 12.905,
+          "delay_minutes": 54.3
         }
       }
     },
@@ -1108,6 +1151,13 @@
           "price": 16.455076,
           "change_percent": 1.3082214058634634,
           "recorded": "2026-12-20T01:28:17.999155+00:00"
+        },
+        "12": {
+          "price": 16.245033,
+          "change_percent": 0.015059177457388273,
+          "recorded": "2026-12-20T08:32:53.122114+00:00",
+          "actual_elapsed_hours": 12.905,
+          "delay_minutes": 54.3
         }
       }
     },
@@ -1131,6 +1181,13 @@
           "price": 5.696775999999999,
           "change_percent": 2.8529500657006324,
           "recorded": "2026-12-20T01:28:17.999158+00:00"
+        },
+        "12": {
+          "price": 5.78899,
+          "change_percent": 4.5178359480591235,
+          "recorded": "2026-12-20T08:32:53.122119+00:00",
+          "actual_elapsed_hours": 12.905,
+          "delay_minutes": 54.3
         }
       }
     },
@@ -1380,6 +1437,79 @@
         "BIRLESIK_PUAN"
       ],
       "snapshots": {}
+    },
+    "PORTOTRY": {
+      "symbol": "PORTOTRY",
+      "created": "2026-12-20T08:32:53.122184+00:00",
+      "entry_price": 16.71,
+      "score": 56.5,
+      "daily_score": 85,
+      "four_hour_score": 85,
+      "weekly_score": 15,
+      "daily_atr_percent": 25.48944173719757,
+      "four_hour_atr_percent": 4.518252543387192,
+      "volume_ratio": 0.6613748824346257,
+      "risk_label": "COK YUKSEK",
+      "reasons": [
+        "ASIRI_OYNAKLIK",
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {},
+      "status": "IZLENIYOR"
+    },
+    "VETUSDT": {
+      "symbol": "VETUSDT",
+      "created": "2026-12-20T08:32:53.122193+00:00",
+      "entry_price": 0.23053499999999996,
+      "score": 54.75,
+      "daily_score": 75,
+      "four_hour_score": 90,
+      "weekly_score": 0,
+      "daily_atr_percent": 6.041269841269843,
+      "four_hour_atr_percent": 4.384126984126986,
+      "volume_ratio": 6.153059732528883,
+      "risk_label": "YUKSEK",
+      "reasons": [
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {},
+      "status": "IZLENIYOR"
+    },
+    "EIGENUSDT": {
+      "symbol": "EIGENUSDT",
+      "created": "2026-12-20T08:32:53.122199+00:00",
+      "entry_price": 4.5236089999999995,
+      "score": 53.0,
+      "daily_score": 65,
+      "four_hour_score": 90,
+      "weekly_score": 5,
+      "daily_atr_percent": 6.892088658793076,
+      "four_hour_atr_percent": 4.6351723022164695,
+      "volume_ratio": 1.7479329893200335,
+      "risk_label": "COK YUKSEK",
+      "reasons": [
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {},
+      "status": "IZLENIYOR"
+    },
+    "SKYUSDT": {
+      "symbol": "SKYUSDT",
+      "created": "2026-12-20T08:32:53.122204+00:00",
+      "entry_price": 2.3996131999999997,
+      "score": 50.25,
+      "daily_score": 75,
+      "four_hour_score": 80,
+      "weekly_score": 10,
+      "daily_atr_percent": 7.078809320483104,
+      "four_hour_atr_percent": 3.50128095644748,
+      "volume_ratio": 1.0792869934171594,
+      "risk_label": "YUKSEK",
+      "reasons": [
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {},
+      "status": "IZLENIYOR"
     }
   },
   "shadow_history": [
