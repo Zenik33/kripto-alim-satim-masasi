@@ -1,5 +1,5 @@
 {
-  "version": "6.8",
+  "version": "6.9",
   "status": "running",
   "started": "2026-11-19T09:57:17.108801+00:00",
   "deadline": null,
@@ -11,10 +11,10 @@
       "cost": 16.149634964554693,
       "entry_fee": 0.0161335014630916,
       "entry_slippage": 0.008062719371859806,
-      "stop": 3.9574221428571423,
+      "stop": 4.154835832525871,
       "target": 4.411493571428571,
-      "peak_price": 4.18,
-      "last_price": 4.18,
+      "peak_price": 4.2,
+      "last_price": 4.2,
       "opened": "2026-12-19T15:48:25.271185+00:00",
       "entry_score": 84.25,
       "risk_multiplier": 0.75,
@@ -490,8 +490,8 @@
   },
   "daily_date": "2026-12-20",
   "daily_start_equity": 96.98760348775915,
-  "last_report": "2026-12-20T08:32:53.918587+00:00",
-  "scan_count": 201,
+  "last_report": "2026-12-20T08:40:30.555620+00:00",
+  "scan_count": 202,
   "shadow_active": {
     "INITUSDT": {
       "symbol": "INITUSDT",
@@ -1510,6 +1510,24 @@
       ],
       "snapshots": {},
       "status": "IZLENIYOR"
+    },
+    "UNIUSDT": {
+      "symbol": "UNIUSDT",
+      "created": "2026-12-20T08:40:30.031240+00:00",
+      "entry_price": 229.14528000000004,
+      "score": 67.75,
+      "daily_score": 70,
+      "four_hour_score": 88,
+      "weekly_score": 23,
+      "daily_atr_percent": 5.885829286992077,
+      "four_hour_atr_percent": 2.5092639918221304,
+      "volume_ratio": 0.9602221985231139,
+      "risk_label": "ORTA",
+      "reasons": [
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {},
+      "status": "IZLENIYOR"
     }
   },
   "shadow_history": [
@@ -2498,5 +2516,6 @@
       "final_price": 4.414,
       "final_change_percent": 11.464646464646467
     }
-  ]
+  ],
+  "initial_balance": 100.0
 }
