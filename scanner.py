@@ -8,13 +8,14 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 # =========================================================
-# MASA TARAYICI 6.8
-# GELISTIRILMIS KISA VADELI PUANLAMA
-# GELISTIRILMIS GOLGE SINYAL VE PERFORMANS TAKIBI
+# MASA TARAYICI 6.9
+# DAHA SECICI GIRIS FILTRELERI
+# KOMISYON VE KAYMA DUZELTMELI KAR KORUMA
+# GELISMIS GOLGE SINYAL TAKIBI
 # GERCEK EMIR GONDERMEZ
 # =========================================================
 
-VERSION = "6.8"
+VERSION = "6.9"
 BASE_URL = "https://data-api.binance.vision"
 STATE_FILE = "paper_state.json"
 REAL_ORDERS_ENABLED = False
@@ -32,16 +33,16 @@ MIN_TRADE_VALUE = 1.0
 # ATR / STOP / HEDEF
 ATR_STOP_MULTIPLIER = 1.5
 ATR_TARGET_MULTIPLIER = 2.4
-MAX_ATR_PERCENT = 0.10
-MAX_4H_ATR_PERCENT = 0.055
+MAX_ATR_PERCENT = 0.075
+MAX_4H_ATR_PERCENT = 0.045
 MAX_STOP_PERCENT = 0.045
 MAX_TARGET_PERCENT = 0.10
 
-# KADEMELI KAR KORUMA
+# NET KAR KORUMA
 PROFIT_LOCK_1_ACTIVATION = 0.012
-PROFIT_LOCK_1_LEVEL = 0.005
+PROFIT_LOCK_1_LEVEL = 0.003
 PROFIT_LOCK_2_ACTIVATION = 0.020
-PROFIT_LOCK_2_LEVEL = 0.010
+PROFIT_LOCK_2_LEVEL = 0.008
 TRAILING_ACTIVATION = 0.030
 TRAILING_DISTANCE_MIN = 0.010
 TRAILING_DISTANCE_MAX = 0.018
@@ -61,10 +62,10 @@ REPORT_EVERY_SCAN = True
 DAILY_BUY_SCORE_MIN = 45
 FOUR_HOUR_BUY_SCORE_MIN = 54
 WEEKLY_RISK_SCORE_MIN = 25
-MIN_VOLUME_RATIO = 0.65
-MIN_ENTRY_RSI = 38
-MAX_ENTRY_RSI = 78
-COMBINED_BUY_SCORE_MIN = 64
+MIN_VOLUME_RATIO = 0.85
+MIN_ENTRY_RSI = 42
+MAX_ENTRY_RSI = 72
+COMBINED_BUY_SCORE_MIN = 68
 
 # PUAN AGIRLIKLARI
 DAILY_WEIGHT = 0.25
@@ -90,10 +91,10 @@ SHADOW_MAX_AGE_HOURS = 48
 
 # ATR RISK CARPANLARI
 RISK_LEVELS = [
-    (0.025, 1.00, "NORMAL"),
-    (0.035, 0.75, "ORTA"),
-    (0.045, 0.50, "YUKSEK"),
-    (0.055, 0.25, "COK YUKSEK")
+    (0.020, 1.00, "NORMAL"),
+    (0.030, 0.75, "ORTA"),
+    (0.040, 0.50, "YUKSEK"),
+    (0.045, 0.25, "COK YUKSEK")
 ]
 
 STABLECOINS = {
@@ -314,6 +315,7 @@ def get_symbols(usdt_try, existing_symbols=None):
             selected_bases.add(base)
             try_count += 1
 
+    # Acik pozisyonlar tarama listesinden dusurulmez.
     for symbol in existing_symbols:
         if symbol in allowed and symbol not in selected:
             selected.append(symbol)
@@ -645,7 +647,7 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
 
         volatility_penalty = 0.0
 
-        if daily_atr_ratio > 0.075 or four_hour_atr_ratio > 0.035:
+        if daily_atr_ratio > 0.060 or four_hour_atr_ratio > 0.030:
             volatility_penalty = VOLATILITY_SCORE_PENALTY
             combined_score -= volatility_penalty
 
@@ -705,6 +707,7 @@ def new_state():
         "version": VERSION,
         "status": "running",
         "started": start.isoformat(),
+        "initial_balance": STARTING_BALANCE,
         "cash": STARTING_BALANCE,
         "positions": {},
         "trades": [],
@@ -747,7 +750,7 @@ def load_state():
     }
 
     if not required.issubset(state):
-        raise ValueError("Durum dosyasi eksik.")
+        raise ValueError("Durum dosyasi eksik. Dosya sifirlanmadi.")
 
     if not isinstance(state["positions"], dict):
         raise ValueError("Pozisyon verisi gecersiz.")
@@ -755,16 +758,27 @@ def load_state():
     if not isinstance(state["trades"], list):
         raise ValueError("Islem gecmisi gecersiz.")
 
+    if not isinstance(state["cooldowns"], dict):
+        raise ValueError("Cooldown verisi gecersiz.")
+
     state["version"] = VERSION
     state["status"] = "running"
 
     state.setdefault("started", iso_now())
+    state.setdefault("initial_balance", STARTING_BALANCE)
     state.setdefault("last_report", None)
     state.setdefault("shadow_active", {})
     state.setdefault("shadow_history", [])
 
+    if not isinstance(state["shadow_active"], dict):
+        state["shadow_active"] = {}
+
+    if not isinstance(state["shadow_history"], list):
+        state["shadow_history"] = []
+
     for symbol, pos in state["positions"].items():
         entry = float(pos.get("entry", 0))
+
         pos.setdefault("peak_price", entry)
         pos.setdefault("last_price", entry)
         pos.setdefault("stop", entry * 0.95)
@@ -821,6 +835,30 @@ def daily_loss_percent(state, current_prices):
 
 def daily_loss_limit_reached(state, current_prices):
     return daily_loss_percent(state, current_prices) >= MAX_DAILY_LOSS * 100
+
+
+# =========================================================
+# NET KAR HEDEFI ICIN STOP FIYATI
+# =========================================================
+
+def price_for_net_gain(entry, desired_gain):
+    """
+    Giris maliyeti ve tahmini cikis komisyonu/kaymasi
+    hesaba katilarak hedef net getiriye uygun piyasa fiyati.
+    """
+    denominator = (1 - SLIPPAGE_RATE) * (1 - FEE_RATE)
+
+    if denominator <= 0:
+        return entry
+
+    required = (
+        entry
+        * (1 + FEE_RATE)
+        * (1 + desired_gain)
+        / denominator
+    )
+
+    return required
 
 
 # =========================================================
@@ -900,12 +938,19 @@ def manage_positions(state, current_prices, market):
         gain = price / entry - 1.0
         peak_gain = pos["peak_price"] / entry - 1.0
 
+        # Net kar hedefi icin komisyon/kayma payli stop.
         if peak_gain >= PROFIT_LOCK_1_ACTIVATION:
-            lock_stop = entry * (1.0 + PROFIT_LOCK_1_LEVEL)
+            lock_stop = price_for_net_gain(
+                entry,
+                PROFIT_LOCK_1_LEVEL
+            )
             pos["stop"] = max(float(pos["stop"]), lock_stop)
 
         if peak_gain >= PROFIT_LOCK_2_ACTIVATION:
-            lock_stop = entry * (1.0 + PROFIT_LOCK_2_LEVEL)
+            lock_stop = price_for_net_gain(
+                entry,
+                PROFIT_LOCK_2_LEVEL
+            )
             pos["stop"] = max(float(pos["stop"]), lock_stop)
 
         if peak_gain >= TRAILING_ACTIVATION:
@@ -917,7 +962,10 @@ def manage_positions(state, current_prices, market):
             )
 
             if peak_gain >= TRAILING_TIGHTEN_ACTIVATION:
-                trail_distance = min(trail_distance, TRAILING_TIGHT_DISTANCE)
+                trail_distance = min(
+                    trail_distance,
+                    TRAILING_TIGHT_DISTANCE
+                )
 
             trailing_stop = pos["peak_price"] * (1.0 - trail_distance)
             pos["stop"] = max(float(pos["stop"]), trailing_stop)
@@ -1073,10 +1121,10 @@ def update_shadow_candidates(state, current_prices, market):
             completed_symbols.append(symbol)
             continue
 
-        # Aday daha sonra gercek AL sinyaline donusurse
-        # golge kaydi ayri bir sonuc olarak tamamlanir.
         current_analysis = market.get(symbol)
 
+        # AL sinyaline donusen aday, sanal pozisyon acilmadan
+        # once buradan tamamlanabilir. Gercek islemle karistirilmaz.
         if current_analysis and current_analysis.get("buy_signal"):
             result = finish_shadow_record(
                 record,
@@ -1090,8 +1138,6 @@ def update_shadow_candidates(state, current_prices, market):
             completed_symbols.append(symbol)
             continue
 
-        # Her olcum, hedef sureye ulasilan ilk taramada kaydedilir.
-        # Gercek olcum gecikmesi de ayrica saklanir.
         for horizon in SHADOW_HORIZONS:
             key = str(horizon)
 
@@ -1109,7 +1155,6 @@ def update_shadow_candidates(state, current_prices, market):
                     )
                 }
 
-        # 24 saat doldugunda kaydi tamamla.
         if elapsed_hours >= 24:
             result = finish_shadow_record(
                 record,
@@ -1241,6 +1286,9 @@ def open_positions(state, market, current_prices):
         if item["daily_atr_ratio"] > MAX_ATR_PERCENT:
             continue
 
+        if item["four_hour"]["volume_ratio"] < MIN_VOLUME_RATIO:
+            continue
+
         risk_multiplier = item["risk_multiplier"]
 
         if risk_multiplier <= 0:
@@ -1319,7 +1367,7 @@ def open_positions(state, market, current_prices):
             "entry_atr_ratio": item["atr_ratio"]
         }
 
-        # Pozisyona donusen coin artik golge aday olarak tutulmaz.
+        # Sanal pozisyona donusen aday golge listesinden cikar.
         shadow = state.get("shadow_active", {}).pop(symbol, None)
 
         if shadow:
@@ -1517,6 +1565,10 @@ def report(state, symbols, market, current_prices):
     trades = state["trades"]
     stats = performance_stats(trades)
 
+    initial_balance = float(
+        state.get("initial_balance", STARTING_BALANCE)
+    )
+
     daily_candidates = sum(
         item["daily"]["buy_score"] >= DAILY_BUY_SCORE_MIN
         for item in market.values()
@@ -1631,7 +1683,11 @@ def report(state, symbols, market, current_prices):
             f"Risk: {pos.get('volatility_label', 'BILINMIYOR')}"
         )
 
-    positions_text = "\n".join(position_lines) if position_lines else "Acik pozisyon yok."
+    positions_text = (
+        "\n".join(position_lines)
+        if position_lines
+        else "Acik pozisyon yok."
+    )
 
     watchlist = sorted(
         market.items(),
@@ -1674,7 +1730,11 @@ def report(state, symbols, market, current_prices):
         if len(watchlist_lines) >= WATCHLIST_LIMIT:
             break
 
-    watchlist_text = "\n".join(watchlist_lines) if watchlist_lines else "Izleme listesine uygun aday yok."
+    watchlist_text = (
+        "\n".join(watchlist_lines)
+        if watchlist_lines
+        else "Izleme listesine uygun aday yok."
+    )
 
     rejected = rejection_report(market)
 
@@ -1686,7 +1746,11 @@ def report(state, symbols, market, current_prices):
     loss_percent = daily_loss_percent(state, current_prices)
     loss_limit = daily_loss_limit_reached(state, current_prices)
 
-    risk_status = "YENI ALIM DURDURULDU" if loss_limit else "AKTIF"
+    risk_status = (
+        "YENI ALIM DURDURULDU"
+        if loss_limit
+        else "AKTIF"
+    )
 
     fees = commission_summary(state)
 
@@ -1736,9 +1800,14 @@ def report(state, symbols, market, current_prices):
             if created else 0
         )
 
-        current = current_prices.get(symbol, record["entry_price"])
+        current = current_prices.get(
+            symbol,
+            record["entry_price"]
+        )
 
-        change = (current / record["entry_price"] - 1) * 100
+        change = (
+            current / record["entry_price"] - 1
+        ) * 100
 
         active_shadow_lines.append(
             f"{symbol}: {record['score']:.1f} puan | "
@@ -1779,15 +1848,18 @@ def report(state, symbols, market, current_prices):
         f"Birlesik AL sinyali: {combined}\n"
         f"Gunluk onayi eksik izleme: {daily_missing_watch}\n"
         "------------------------\n"
-        "6.8 PUANLAMA MODELI:\n"
+        "6.9 PUANLAMA MODELI:\n"
         f"Gunluk agirlik: %{DAILY_WEIGHT * 100:.0f}\n"
         f"4 saatlik agirlik: %{FOUR_HOUR_WEIGHT * 100:.0f}\n"
         f"Haftalik agirlik: %{WEEKLY_WEIGHT * 100:.0f}\n"
         f"Gunluk minimum: {DAILY_BUY_SCORE_MIN}\n"
         f"4 saatlik minimum: {FOUR_HOUR_BUY_SCORE_MIN}\n"
+        f"4 saatlik RSI: {MIN_ENTRY_RSI}-{MAX_ENTRY_RSI}\n"
+        f"Minimum hacim: {MIN_VOLUME_RATIO:.2f}x\n"
+        f"Gunluk ATR ust siniri: %{MAX_ATR_PERCENT * 100:.2f}\n"
+        f"4 saatlik ATR ust siniri: %{MAX_4H_ATR_PERCENT * 100:.2f}\n"
         f"Birlesik AL esigi: {COMBINED_BUY_SCORE_MIN}\n"
-        "Kar koruma: %1.2 / %2.0 kademeli\n"
-        "Izleyen stop: %3.0 kar sonrasi aktif\n"
+        "Net kar koruma: komisyon ve kayma hesaba katilir\n"
         "SAT sinyali: %1.0 ustu karda tek basina kapatmaz\n"
         "------------------------\n"
         "ATR RISK SINIFLANDIRMASI:\n"
@@ -1812,7 +1884,7 @@ def report(state, symbols, market, current_prices):
         "------------------------\n"
         f"Sanal nakit: {state['cash']:.2f} TL\n"
         f"Portfoy: {value:.2f} TL\n"
-        f"Toplam K/Z: {value - STARTING_BALANCE:+.2f} TL\n"
+        f"Toplam K/Z: {value - initial_balance:+.2f} TL\n"
         f"Acik pozisyon K/Z: {unrealized:+.2f} TL\n"
         f"Hesaplanan toplam komisyon: {fees:.4f} TL\n"
         "------------------------\n"
@@ -1867,10 +1939,8 @@ def main():
         state["scan_count"] = int(state.get("scan_count", 0)) + 1
         state["status"] = "running"
 
-        # Onceki golge adaylarini yeni piyasa verisiyle guncelle.
         update_shadow_candidates(state, current_prices, market)
 
-        # Yeni izleme adaylarini ekle.
         added_shadows = add_shadow_candidates(state, market)
 
         daily_loss_percent(state, current_prices)
