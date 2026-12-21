@@ -31,7 +31,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install requests PyMuPDF
-          python -c "import fitz; print('PDF OKUMA MODULU HAZIR')"
+          python -c "import pymupdf; print('PDF OKUMA HAZIR')"
 
       - name: TJK analizini çalıştır
         env:
@@ -43,6 +43,12 @@ jobs:
         run: |
           git config user.name "TJK Analiz Bot"
           git config user.email "actions@github.com"
-          git add tjk_state.json
-          git diff --cached --quiet || git commit -m "TJK analiz kaydi"
-          git push
+
+          if [ -f tjk_state.json ]; then
+            git add tjk_state.json
+            git diff --cached --quiet || git commit -m "TJK analiz kaydi"
+            git push
+          else
+            echo "Henüz tahmin kaydı oluşturulmadı."
+            echo "PDF veri kaynağı düzeltilmeyi bekliyor."
+          fi
