@@ -1,5 +1,5 @@
 {
-  "version": "7.1",
+  "version": "7.2",
   "status": "running",
   "started": "2026-11-19T09:57:17.108801+00:00",
   "deadline": null,
@@ -13,14 +13,15 @@
       "entry_slippage": 0.002506295905626235,
       "stop": 3.9747863999999997,
       "target": 4.575222857142856,
-      "peak_price": 4.19,
-      "last_price": 4.19,
+      "peak_price": 4.21,
+      "last_price": 4.21,
       "opened": "2026-12-21T06:25:12.868495+00:00",
       "entry_score": 85.0,
       "risk_multiplier": 0.25,
       "volatility_label": "COK YUKSEK",
       "risk_budget": 0.2407247091436562,
-      "entry_atr_ratio": 0.04138049450549451
+      "entry_atr_ratio": 0.04138049450549451,
+      "net_reward_risk": 0.0
     }
   },
   "trades": [
@@ -508,8 +509,8 @@
   },
   "daily_date": "2026-12-21",
   "daily_start_equity": 96.76675282373373,
-  "last_report": "2026-12-21T08:18:26.214121+00:00",
-  "scan_count": 209,
+  "last_report": "2026-12-21T08:24:53.407300+00:00",
+  "scan_count": 210,
   "shadow_active": {
     "PORTOTRY": {
       "symbol": "PORTOTRY",
@@ -586,7 +587,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 0.23255199
+      "last_observed_price": 0.23229513999999998
     },
     "EIGENUSDT": {
       "symbol": "EIGENUSDT",
@@ -624,7 +625,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 3.9965859999999993
+      "last_observed_price": 3.981175
     },
     "SKYUSDT": {
       "symbol": "SKYUSDT",
@@ -662,7 +663,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 2.3460679
+      "last_observed_price": 2.3440130999999997
     },
     "UNIUSDT": {
       "symbol": "UNIUSDT",
@@ -700,7 +701,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 228.75061
+      "last_observed_price": 228.49376
     },
     "ALGOUSDT": {
       "symbol": "ALGOUSDT",
@@ -738,7 +739,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 5.260288
+      "last_observed_price": 5.2756989999999995
     },
     "INITUSDT": {
       "symbol": "INITUSDT",
@@ -776,7 +777,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 17.666142999999998
+      "last_observed_price": 17.4899439
     },
     "CKBTRY": {
       "symbol": "CKBTRY",
@@ -814,7 +815,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 0.0693
+      "last_observed_price": 0.0699
     },
     "STRKUSDT": {
       "symbol": "STRKUSDT",
@@ -852,7 +853,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 2.6152466999999997
+      "last_observed_price": 2.6368221
     },
     "ETHUSDT": {
       "symbol": "ETHUSDT",
@@ -891,7 +892,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 77401.7475
+      "last_observed_price": 77281.5417
     },
     "ENAUSDT": {
       "symbol": "ENAUSDT",
@@ -930,7 +931,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 6.359605999999999
+      "last_observed_price": 6.354469
     },
     "ARBTRY": {
       "symbol": "ARBTRY",
@@ -968,7 +969,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 5.56
+      "last_observed_price": 5.54
     },
     "DOGEUSDT": {
       "symbol": "DOGEUSDT",
@@ -1007,7 +1008,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 2.4744928999999996
+      "last_observed_price": 2.4693559
     },
     "PUMPUSDT": {
       "symbol": "PUMPUSDT",
@@ -1085,7 +1086,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 0.00020548
+      "last_observed_price": 0.0002049663
     },
     "DODOUSDT": {
       "symbol": "DODOUSDT",
@@ -1123,7 +1124,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 2.0383616
+      "last_observed_price": 2.0321971999999997
     },
     "LUNATRY": {
       "symbol": "LUNATRY",
@@ -1162,7 +1163,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 1.419
+      "last_observed_price": 1.413
     },
     "LTCUSDT": {
       "symbol": "LTCUSDT",
@@ -1194,7 +1195,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 2168.3277
+      "last_observed_price": 2163.7043999999996
     },
     "LUNCTRY": {
       "symbol": "LUNCTRY",
@@ -1226,7 +1227,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 0.001888
+      "last_observed_price": 0.00188
     },
     "BARDTRY": {
       "symbol": "BARDTRY",
@@ -1258,7 +1259,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 4.13
+      "last_observed_price": 4.12
     },
     "ARBUSDT": {
       "symbol": "ARBUSDT",
@@ -1289,7 +1290,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 5.553097
+      "last_observed_price": 5.5325489999999995
     },
     "LINKUSDT": {
       "symbol": "LINKUSDT",
@@ -1321,7 +1322,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 400.94284999999996
+      "last_observed_price": 400.42915
     },
     "EGLDUSDT": {
       "symbol": "EGLDUSDT",
@@ -1353,7 +1354,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 132.02089999999998
+      "last_observed_price": 131.86679
     },
     "BARDUSDT": {
       "symbol": "BARDUSDT",
@@ -1385,7 +1386,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 4.130148
+      "last_observed_price": 4.125011
     },
     "PHATRY": {
       "symbol": "PHATRY",
@@ -1417,7 +1418,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 1.31
+      "last_observed_price": 1.32
     },
     "RESOLVUSDT": {
       "symbol": "RESOLVUSDT",
@@ -1449,7 +1450,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 0.5136999999999999
+      "last_observed_price": 0.5142137
     },
     "LUNAUSDT": {
       "symbol": "LUNAUSDT",
@@ -1480,7 +1481,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 1.4188394
+      "last_observed_price": 1.4178119999999999
     },
     "RARETRY": {
       "symbol": "RARETRY",
@@ -1512,7 +1513,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 0.482
+      "last_observed_price": 0.4849
     },
     "LISTATRY": {
       "symbol": "LISTATRY",
@@ -1536,7 +1537,34 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 5.25
+      "last_observed_price": 5.22
+    },
+    "ZKTRY": {
+      "symbol": "ZKTRY",
+      "created": "2026-12-21T08:24:52.798339+00:00",
+      "entry_price": 0.333,
+      "last_observed_price": 0.333,
+      "score": 53.0,
+      "score_band": "50-59",
+      "daily_score": 60,
+      "four_hour_score": 100,
+      "weekly_score": 15,
+      "daily_atr_percent": 7.057057057057057,
+      "four_hour_atr_percent": 3.346203346203348,
+      "volume_ratio": 8.511202068903657,
+      "risk_label": "YUKSEK",
+      "net_reward_risk": 1.637056124928717,
+      "reasons": [
+        "HAFTALIK_RISK",
+        "FIYAT_ASIRI_UZAK",
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {},
+      "missed_horizons": [],
+      "converted_to_buy": false,
+      "converted_at": null,
+      "converted_to_position": false,
+      "status": "IZLENIYOR"
     }
   },
   "shadow_history": [
