@@ -1,5 +1,5 @@
 {
-  "version": "7.2",
+  "version": "7.3",
   "status": "running",
   "started": "2026-11-19T09:57:17.108801+00:00",
   "deadline": null,
@@ -509,8 +509,8 @@
   },
   "daily_date": "2026-12-21",
   "daily_start_equity": 96.76675282373373,
-  "last_report": "2026-12-21T08:24:53.407300+00:00",
-  "scan_count": 210,
+  "last_report": "2026-12-21T08:29:39.042875+00:00",
+  "scan_count": 211,
   "shadow_active": {
     "PORTOTRY": {
       "symbol": "PORTOTRY",
@@ -549,7 +549,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 16.17
+      "last_observed_price": 16.17,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "VETUSDT": {
       "symbol": "VETUSDT",
@@ -587,7 +589,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 0.23229513999999998
+      "last_observed_price": 0.23352210000000004,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "EIGENUSDT": {
       "symbol": "EIGENUSDT",
@@ -625,7 +629,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 3.981175
+      "last_observed_price": 3.9716739999999997,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "SKYUSDT": {
       "symbol": "SKYUSDT",
@@ -663,7 +669,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 2.3440130999999997
+      "last_observed_price": 2.3264864000000003,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "UNIUSDT": {
       "symbol": "UNIUSDT",
@@ -701,7 +709,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 228.49376
+      "last_observed_price": 228.53824000000003,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "ALGOUSDT": {
       "symbol": "ALGOUSDT",
@@ -739,7 +749,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 5.2756989999999995
+      "last_observed_price": 5.271588,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "INITUSDT": {
       "symbol": "INITUSDT",
@@ -777,7 +789,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 17.4899439
+      "last_observed_price": 17.545756200000003,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "CKBTRY": {
       "symbol": "CKBTRY",
@@ -815,7 +829,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 0.0699
+      "last_observed_price": 0.0701,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "STRKUSDT": {
       "symbol": "STRKUSDT",
@@ -853,7 +869,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 2.6368221
+      "last_observed_price": 2.6337388,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "ETHUSDT": {
       "symbol": "ETHUSDT",
@@ -892,7 +910,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 77281.5417
+      "last_observed_price": 77298.1272,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "ENAUSDT": {
       "symbol": "ENAUSDT",
@@ -931,7 +951,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 6.354469
+      "last_observed_price": 6.350568,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "ARBTRY": {
       "symbol": "ARBTRY",
@@ -969,7 +991,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 5.54
+      "last_observed_price": 5.53,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "DOGEUSDT": {
       "symbol": "DOGEUSDT",
@@ -1008,7 +1032,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 2.4693559
+      "last_observed_price": 2.46624,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "PUMPUSDT": {
       "symbol": "PUMPUSDT",
@@ -1047,7 +1073,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 0.14172983
+      "last_observed_price": 0.14186018,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "PEPEUSDT": {
       "symbol": "PEPEUSDT",
@@ -1086,7 +1114,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 0.0002049663
+      "last_observed_price": 0.0002050062,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "DODOUSDT": {
       "symbol": "DODOUSDT",
@@ -1124,7 +1154,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 2.0321971999999997
+      "last_observed_price": 2.0356756000000003,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "LUNATRY": {
       "symbol": "LUNATRY",
@@ -1163,7 +1195,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 1.413
+      "last_observed_price": 1.416,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "LTCUSDT": {
       "symbol": "LTCUSDT",
@@ -1195,7 +1229,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 2163.7043999999996
+      "last_observed_price": 2156.4186,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "LUNCTRY": {
       "symbol": "LUNCTRY",
@@ -1227,7 +1263,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 0.00188
+      "last_observed_price": 0.001876,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "BARDTRY": {
       "symbol": "BARDTRY",
@@ -1259,7 +1297,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 4.12
+      "last_observed_price": 4.1,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "ARBUSDT": {
       "symbol": "ARBUSDT",
@@ -1290,7 +1330,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 5.5325489999999995
+      "last_observed_price": 5.533626000000001,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "LINKUSDT": {
       "symbol": "LINKUSDT",
@@ -1322,7 +1364,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 400.42915
+      "last_observed_price": 399.83916000000005,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "EGLDUSDT": {
       "symbol": "EGLDUSDT",
@@ -1354,7 +1398,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 131.86679
+      "last_observed_price": 131.68694000000002,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "BARDUSDT": {
       "symbol": "BARDUSDT",
@@ -1386,7 +1432,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 4.125011
+      "last_observed_price": 4.105262,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "PHATRY": {
       "symbol": "PHATRY",
@@ -1418,7 +1466,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 1.32
+      "last_observed_price": 1.32,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "RESOLVUSDT": {
       "symbol": "RESOLVUSDT",
@@ -1450,7 +1500,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 0.5142137
+      "last_observed_price": 0.5148275999999999,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "LUNAUSDT": {
       "symbol": "LUNAUSDT",
@@ -1481,7 +1533,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 1.4178119999999999
+      "last_observed_price": 1.4150052,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "RARETRY": {
       "symbol": "RARETRY",
@@ -1513,7 +1567,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 0.4849
+      "last_observed_price": 0.485,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "LISTATRY": {
       "symbol": "LISTATRY",
@@ -1537,13 +1593,15 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 5.22
+      "last_observed_price": 5.21,
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     },
     "ZKTRY": {
       "symbol": "ZKTRY",
       "created": "2026-12-21T08:24:52.798339+00:00",
       "entry_price": 0.333,
-      "last_observed_price": 0.333,
+      "last_observed_price": 0.341,
       "score": 53.0,
       "score_band": "50-59",
       "daily_score": 60,
@@ -1564,7 +1622,9 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "status": "IZLENIYOR"
+      "status": "IZLENIYOR",
+      "cohort_version": "LEGACY",
+      "schema_version": 1
     }
   },
   "shadow_history": [
