@@ -16,7 +16,7 @@ concurrency:
 jobs:
   analyze:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
       - name: Depoyu indir
@@ -26,10 +26,13 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: "pip"
 
       - name: Paketleri kur
         run: |
-          pip install requests beautifulsoup4
+          python -m pip install --upgrade pip
+          python -m pip install requests PyMuPDF
+          python -c "import fitz; print('PDF OKUMA MODULU HAZIR')"
 
       - name: TJK analizini çalıştır
         env:
