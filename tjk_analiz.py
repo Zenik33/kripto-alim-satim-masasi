@@ -11,12 +11,12 @@ from html.parser import HTMLParser
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 # =========================================================
-# TJK AT YARISI ANALIZI v3.8
-# EKSIK VERI KONTROLLU PUANLAMA
+# TJK AT YARISI ANALIZI v3.9
+# YAKIN ADAY GRUBU + EKSIK VERI KONTROLU
 # SADECE ANALIZ - GERCEK BAHIS YOK
 # =========================================================
 
-VERSION = "3.8"
+VERSION = "3.9"
 
 BASE_URL = "https://tjkbulten.com"
 
@@ -33,6 +33,9 @@ TRACKS = {
 TIMEOUT = 30
 MAX_WORKERS = 7
 TOP_HORSES = 5
+
+# Liderin en fazla 3 puan gerisindeki atlar yakin aday grubudur.
+CLOSE_GAP = 3.0
 
 STATE_FILE = "tjk_state.json"
 
@@ -99,7 +102,7 @@ def parse_number(value):
 
 # =========================================================
 # HTML TABLO OKUYUCU
-# v3.7'DE CALISAN YONTEM KORUNDU
+# v3.8'DE CALISAN YONTEM KORUNDU
 # =========================================================
 
 class TableParser(HTMLParser):
@@ -651,10 +654,7 @@ def calculate_form_score(form):
 
 # =========================================================
 # KOSU PUANLAMA
-#
-# Form ve HP birlikte zorunlu.
-# Bu iki temel veri yoksa at puan siralamasina giremez.
-# Kilo tek basina atı lider yapamaz.
+# Form ve HP olmadan at siralamaya giremez.
 # =========================================================
 
 def calculate_race_scores(horses):
@@ -688,15 +688,12 @@ def calculate_race_scores(horses):
         hp = horse["hp"]
         weight = horse["weight"]
 
-        # Form verisi kontrolü
         if form_score is None:
             missing.append("Form")
 
-        # HP verisi kontrolü
         if hp is None:
             missing.append("HP")
 
-        # Kilo puanı
         if weight is None:
             weight_score = None
             missing.append("Kilo")
@@ -712,7 +709,6 @@ def calculate_race_scores(horses):
                 (weight_max - weight_min)
             ) * 100
 
-        # HP puanı
         if hp is None:
 
             hp_score = None
@@ -728,7 +724,6 @@ def calculate_race_scores(horses):
                 (hp_max - hp_min)
             ) * 100
 
-        # Temel iki veri olmadan sıralamaya katılma.
         if form_score is None or hp_score is None:
 
             horse["score"] = None
@@ -737,9 +732,6 @@ def calculate_race_scores(horses):
 
         else:
 
-            # Form %55, HP %35, kilo %10.
-            # Kilo verisi eksikse kalan iki bileşen
-            # kendi ağırlıkları oranında normalize edilir.
             components = [
                 (form_score, 0.55),
                 (hp_score, 0.35),
@@ -788,7 +780,6 @@ def calculate_race_scores(horses):
 
         horse["missing"] = missing
 
-    # Önce sıralamaya uygun atlar, sonra eksik verili atlar.
     horses.sort(
         key=lambda horse: (
             horse["eligible"],
@@ -1037,7 +1028,7 @@ def analyze_track(track_name, slug, date_slug):
 
 
 # =========================================================
-# RAPOR
+# RAPOR YARDIMCILARI
 # =========================================================
 
 def gap_label(gap):
@@ -1105,6 +1096,23 @@ def format_unranked_horse(horse):
     )
 
 
+def get_close_group(ranked):
+
+    if not ranked:
+        return []
+
+    leader_score = ranked[0]["score"]
+
+    return [
+        horse for horse in ranked
+        if leader_score - horse["score"] <= CLOSE_GAP
+    ]
+
+
+# =========================================================
+# RAPOR
+# =========================================================
+
 def build_report(results, date_label):
 
     lines = [
@@ -1117,6 +1125,7 @@ def build_report(results, date_label):
         "Form veya HP eksikse at puan siralamasina girmez.",
         "Jokey bilgisi gosterilir; performans puana dahil degildir.",
         f"Siralanan atlarda ilk {TOP_HORSES} gosterilir.",
+        f"Lidere {CLOSE_GAP:.1f} puan yakin atlar yakin aday grubudur.",
         "Eksik verili atlar ayri listelenir.",
         "--------------------------",
         "",
@@ -1132,6 +1141,7 @@ def build_report(results, date_label):
     total_horses = 0
     ranked_horses = 0
     unranked_horses = 0
+    close_group_count = 0
 
     for result in results:
 
@@ -1224,6 +1234,9 @@ def build_report(results, date_label):
                 f"Eksik verili: {len(unranked)}"
             )
 
+            close_group = get_close_group(ranked)
+            close_group_count += len(close_group)
+
             if ranked:
 
                 leader_score = ranked[0]["score"]
@@ -1255,6 +1268,33 @@ def build_report(results, date_label):
                             leader_score
                         )
                     )
+
+                if len(close_group) >= 2:
+
+                    lines.extend([
+                        "",
+                        "YAKIN ADAY GRUBU",
+                    ])
+
+                    for horse in close_group:
+
+                        difference = round(
+                            leader_score - horse["score"],
+                            1
+                        )
+
+                        lines.append(
+                            f"No {horse['number']} {horse['name']} "
+                            f"({horse['score']:.1f} puan, "
+                            f"liderden {difference:.1f} puan geride)"
+                        )
+
+                elif len(close_group) == 1:
+
+                    lines.extend([
+                        "",
+                        "Yakin aday grubu olusmadi; lider tek basina bu esigi karsiliyor.",
+                    ])
 
             else:
 
@@ -1293,8 +1333,10 @@ def build_report(results, date_label):
         f"Analiz edilen at: {total_horses}",
         f"Puan siralamasina giren at: {ranked_horses}",
         f"Eksik veri nedeniyle siralanmayan at: {unranked_horses}",
+        f"Yakin aday grubundaki at sayisi: {close_group_count}",
         "",
         "Not: Puanlar kazanma olasiligi veya kazanc garantisi degildir.",
+        "Yakin aday grubu kesin sonuc veya bahis tavsiyesi degildir.",
         "Sistem gercek bahis islemi yapmaz.",
     ])
 
@@ -1424,6 +1466,18 @@ def save_state(results, date_label):
                 "horses": [],
             }
 
+            ranked = [
+                horse for horse in horses
+                if horse["eligible"]
+            ]
+
+            close_group = get_close_group(ranked)
+
+            close_numbers = {
+                horse["number"]
+                for horse in close_group
+            }
+
             for horse in horses:
 
                 race_data["horses"].append({
@@ -1432,6 +1486,9 @@ def save_state(results, date_label):
                     "jockey": horse["jockey"],
                     "score": horse["score"],
                     "eligible": horse["eligible"],
+                    "close_group": (
+                        horse["number"] in close_numbers
+                    ),
                     "hp": horse["hp"],
                     "weight": horse["weight"],
                     "form": horse["form"],
