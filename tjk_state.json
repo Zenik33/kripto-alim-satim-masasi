@@ -1,7 +1,7 @@
 {
-  "version": "3.6",
+  "version": "3.7",
   "date": "21.12.2026",
-  "updated_at": "2026-12-21T12:23:12.003395+03:00",
+  "updated_at": "2026-12-21T12:25:27.961268+03:00",
   "tracks": [
     {
       "track": "Adana",
@@ -46,74 +46,90 @@
             {
               "number": 1,
               "name": "BORN HERO",
-              "jockey": "E.AKPINAR EFE AKPINAR",
+              "jockey": "E.AKPINAR",
               "score": 75.7,
               "hp": 66.0,
               "weight": 59.5,
-              "form": "4 4 3 1 5 1"
+              "form": "4 4 3 1 5 1",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 3,
               "name": "CROWN JEWEL",
-              "jockey": "Y.GÖKÇE YİĞİTCAN GÖKÇE",
+              "jockey": "Y.GÖKÇE",
               "score": 68.2,
               "hp": 61.0,
               "weight": 58.0,
-              "form": "5 4 2 1 9 1"
+              "form": "5 4 2 1 9 1",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 7,
               "name": "MY SON ATEŞ",
-              "jockey": "N.AVCİ NEVZAT AVCİ",
+              "jockey": "N.AVCİ",
               "score": 55.9,
               "hp": 46.0,
               "weight": 52.5,
-              "form": "6 6 4 3 2 2"
+              "form": "6 6 4 3 2 2",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 2,
               "name": "BEYLERİNBEYİ",
-              "jockey": "M.KAYA MEHMET KAYA",
+              "jockey": "M.KAYA",
               "score": 53.8,
               "hp": 63.0,
               "weight": 61.0,
-              "form": "6 6 3 2 6 6"
+              "form": "6 6 3 2 6 6",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 6,
               "name": "LAKE EAGLE",
-              "jockey": "C.ALTUN CEM ALTUN",
+              "jockey": "C.ALTUN",
               "score": 48.7,
               "hp": 52.0,
               "weight": 55.5,
-              "form": "4 1 5 7 8 2"
+              "form": "4 1 5 7 8 2",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 4,
               "name": "COME AND SEE",
-              "jockey": "M.M.BİLGİN MUHAMMED MİR BİLGİN",
+              "jockey": "M.M.BİLGİN",
               "score": 48.6,
               "hp": 55.0,
               "weight": 57.0,
-              "form": "2 2 2 7 3 0"
+              "form": "2 2 2 7 3 0",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 5,
               "name": "AFTER BURNER",
-              "jockey": "H.ÇİZİK HIŞMAN ÇİZİK",
+              "jockey": "H.ÇİZİK",
               "score": 43.2,
               "hp": 54.0,
               "weight": 56.5,
-              "form": "7 5 2 7 0 4"
+              "form": "7 5 2 7 0 4",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 8,
               "name": "DRAGON OF SONG",
-              "jockey": "H.GÖKÇE HALİT GÖKÇE",
+              "jockey": "H.GÖKÇE",
               "score": 14.2,
               "hp": 36.0,
               "weight": 52.0,
-              "form": "9 8 6 9 7 0"
+              "form": "9 8 6 9 7 0",
+              "confidence": "Normal",
+              "missing": []
             }
           ]
         },
@@ -123,101 +139,123 @@
             {
               "number": 3,
               "name": "TATARUŞAĞI",
-              "jockey": "H.GÖKÇE HALİT GÖKÇE",
+              "jockey": "H.GÖKÇE",
               "score": 66.6,
               "hp": 65.0,
               "weight": 58.5,
-              "form": "8 8 4 4 2 2"
+              "form": "8 8 4 4 2 2",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 5,
               "name": "GÜRSELHAN",
-              "jockey": "H.ŞİMŞEK HÜSEYİN ŞİMŞEK",
+              "jockey": "H.ŞİMŞEK",
               "score": 59.6,
               "hp": 56.0,
               "weight": 58.5,
-              "form": "6 3 5 3 5 1"
+              "form": "6 3 5 3 5 1",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 9,
               "name": "ÇUBUKLU",
-              "jockey": "İ.DİNAR İSMAİL DİNAR",
+              "jockey": "İ.DİNAR",
               "score": 59.0,
               "hp": 47.0,
               "weight": 52.5,
-              "form": "5 9 3 6 2 1"
+              "form": "5 9 3 6 2 1",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 2,
               "name": "ESKİ TOPRAK",
-              "jockey": "Y.GÖKÇE YİĞİTCAN GÖKÇE",
+              "jockey": "Y.GÖKÇE",
               "score": 56.7,
               "hp": 65.0,
               "weight": 61.0,
-              "form": "4 8 5 0 5 1"
+              "form": "4 8 5 0 5 1",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 1,
               "name": "SANCARLI BEY",
-              "jockey": "E.AKPINAR EFE AKPINAR",
+              "jockey": "E.AKPINAR",
               "score": 55.2,
               "hp": 68.0,
               "weight": 60.0,
-              "form": "5 3 0 5 7 3"
+              "form": "5 3 0 5 7 3",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 6,
               "name": "ERSELEFE",
-              "jockey": "M.ÇİÇEK MUSTAFA ÇİÇEK",
+              "jockey": "M.ÇİÇEK",
               "score": 50.6,
               "hp": 53.0,
               "weight": 55.5,
-              "form": "0 5 5 5 1 7"
+              "form": "0 5 5 5 1 7",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 10,
               "name": "GEWRE",
-              "jockey": "O.ATMACA ONUR ATMACA",
+              "jockey": "O.ATMACA",
               "score": 49.2,
               "hp": 46.0,
               "weight": 52.0,
-              "form": "0 0 6 6 3 2"
+              "form": "0 0 6 6 3 2",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 7,
               "name": "KARANİMO",
-              "jockey": "C.ALTUN CEM ALTUN",
+              "jockey": "C.ALTUN",
               "score": 48.7,
               "hp": 53.0,
               "weight": 57.0,
-              "form": "2 7 2 2 4 9"
+              "form": "2 7 2 2 4 9",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 4,
               "name": "TOPRAK BEYİ",
-              "jockey": "A.ASLAN ADEM ASLAN",
+              "jockey": "A.ASLAN",
               "score": 37.6,
               "hp": 57.0,
               "weight": 59.0,
-              "form": "9 0 0 5 0 4"
+              "form": "9 0 0 5 0 4",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 8,
               "name": "AKYEL ABİ",
-              "jockey": "O.YILDIZ ONUR YILDIZ",
+              "jockey": "O.YILDIZ",
               "score": 27.1,
               "hp": 47.0,
               "weight": 54.0,
-              "form": "0 6 0 8 0 7"
+              "form": "0 6 0 8 0 7",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 11,
               "name": "GÖKTÜRK BEY",
-              "jockey": "S.TIRPAN SERCAN TIRPAN",
+              "jockey": "S.TIRPAN",
               "score": 17.3,
               "hp": 31.0,
               "weight": 52.0,
-              "form": "3 8 0 0 0 5"
+              "form": "3 8 0 0 0 5",
+              "confidence": "Normal",
+              "missing": []
             }
           ]
         },
@@ -227,101 +265,123 @@
             {
               "number": 2,
               "name": "POWER SPEED",
-              "jockey": "K.GÖKÇE KAANCAN GÖKÇE",
+              "jockey": "K.GÖKÇE",
               "score": 73.9,
               "hp": 79.0,
               "weight": 60.0,
-              "form": "1 1 3 3 1 3"
+              "form": "1 1 3 3 1 3",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 4,
               "name": "NEJDET BAŞKAN",
-              "jockey": "N.AVCİ NEVZAT AVCİ",
+              "jockey": "N.AVCİ",
               "score": 66.6,
               "hp": 76.0,
               "weight": 59.5,
-              "form": "3 1 6 3 2 2"
+              "form": "3 1 6 3 2 2",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 5,
               "name": "STORM QUEEN",
-              "jockey": "M.KAYA MEHMET KAYA",
+              "jockey": "M.KAYA",
               "score": 64.1,
               "hp": 76.0,
               "weight": 59.5,
-              "form": "4 6 5 4 1 2"
+              "form": "4 6 5 4 1 2",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 11,
               "name": "WOODLAND CRY",
-              "jockey": "B.ÇETİN BARAN ÇETİN",
+              "jockey": "B.ÇETİN",
               "score": 51.2,
               "hp": 58.0,
               "weight": 51.5,
-              "form": "4 5 3 1 2 2"
+              "form": "4 5 3 1 2 2",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 6,
               "name": "MİKEA",
-              "jockey": "H.ÇİZİK HIŞMAN ÇİZİK",
+              "jockey": "H.ÇİZİK",
               "score": 50.7,
               "hp": 73.0,
               "weight": 59.0,
-              "form": "4 5 4 2 2 8"
+              "form": "4 5 4 2 2 8",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 3,
               "name": "BLIZZARD",
-              "jockey": "O.YILDIZ ONUR YILDIZ",
+              "jockey": "O.YILDIZ",
               "score": 48.6,
               "hp": 78.0,
               "weight": 60.5,
-              "form": "6 0 2 6 3 8"
+              "form": "6 0 2 6 3 8",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 7,
               "name": "DAELLA",
-              "jockey": "M.M.BİLGİN MUHAMMED MİR BİLGİN",
+              "jockey": "M.M.BİLGİN",
               "score": 48.2,
               "hp": 72.0,
               "weight": 57.5,
-              "form": "5 1 3 6 5 5"
+              "form": "5 1 3 6 5 5",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 1,
               "name": "GRAND MISSION",
-              "jockey": "H.TURAN HÜSEYİN TURAN",
+              "jockey": "H.TURAN",
               "score": 47.1,
               "hp": 81.0,
               "weight": 60.0,
-              "form": "3 6 8 7 4 8"
+              "form": "3 6 8 7 4 8",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 8,
               "name": "SERCAN BEY",
-              "jockey": "K.TOKAÇOĞLU KADİR TOKAÇOĞLU",
+              "jockey": "K.TOKAÇOĞLU",
               "score": 40.4,
               "hp": 66.0,
               "weight": 54.5,
-              "form": "1 1 1 6 6 0"
+              "form": "1 1 1 6 6 0",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 10,
               "name": "RICARDO",
-              "jockey": "C.ALTUN CEM ALTUN",
+              "jockey": "C.ALTUN",
               "score": 29.5,
               "hp": 61.0,
               "weight": 53.0,
-              "form": "4 1 5 7 4 0"
+              "form": "4 1 5 7 4 0",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 9,
               "name": "KUZEY EFESİ",
-              "jockey": "O.ATMACA ONUR ATMACA",
+              "jockey": "O.ATMACA",
               "score": 26.3,
               "hp": 61.0,
               "weight": 53.0,
-              "form": "0 0 5 4 4 0"
+              "form": "0 0 5 4 4 0",
+              "confidence": "Normal",
+              "missing": []
             }
           ]
         },
@@ -329,103 +389,136 @@
           "race": 4,
           "horses": [
             {
-              "number": 3,
-              "name": "ŞENSOY",
-              "jockey": "H.TURAN HÜSEYİN TURAN",
-              "score": 56.9,
-              "hp": 34.0,
-              "weight": 59.0,
-              "form": "0 3 3 4 7 2"
-            },
-            {
               "number": 5,
               "name": "BÜYÜK İHTİMAL",
-              "jockey": "E.AKPINAR EFE AKPINAR",
-              "score": 53.6,
+              "jockey": "E.AKPINAR",
+              "score": 85.7,
               "hp": null,
               "weight": 55.0,
-              "form": "- - - - - -"
-            },
-            {
-              "number": 1,
-              "name": "SERTESEN",
-              "jockey": "A.İNCİ ALİCAN İNCİ",
-              "score": 51.2,
-              "hp": 37.0,
-              "weight": 61.0,
-              "form": "2 2 8 5 7 6"
+              "form": "- - - - - -",
+              "confidence": "Dusuk veri",
+              "missing": [
+                "Form",
+                "HP"
+              ]
             },
             {
               "number": 4,
               "name": "BERATALP",
-              "jockey": "O.EREN OĞUZ EREN",
-              "score": 50.7,
+              "jockey": "O.EREN",
+              "score": 57.1,
               "hp": null,
               "weight": 57.0,
-              "form": "- - - - - -"
+              "form": "- - - - - -",
+              "confidence": "Dusuk veri",
+              "missing": [
+                "Form",
+                "HP"
+              ]
             },
             {
               "number": 10,
               "name": "OĞLUM ATA",
-              "jockey": "K.TOKAÇOĞLU KADİR TOKAÇOĞLU",
-              "score": 50.7,
+              "jockey": "K.TOKAÇOĞLU",
+              "score": 57.1,
               "hp": null,
               "weight": 57.0,
-              "form": "- - - - - -"
+              "form": "- - - - - -",
+              "confidence": "Dusuk veri",
+              "missing": [
+                "Form",
+                "HP"
+              ]
+            },
+            {
+              "number": 3,
+              "name": "ŞENSOY",
+              "jockey": "H.TURAN",
+              "score": 56.9,
+              "hp": 34.0,
+              "weight": 59.0,
+              "form": "0 3 3 4 7 2",
+              "confidence": "Normal",
+              "missing": []
+            },
+            {
+              "number": 1,
+              "name": "SERTESEN",
+              "jockey": "A.İNCİ",
+              "score": 51.2,
+              "hp": 37.0,
+              "weight": 61.0,
+              "form": "2 2 8 5 7 6",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 9,
               "name": "KRAL YENİKÖYLÜ",
-              "jockey": "O.GÖKÇE OKAN GÖKÇE",
-              "score": 49.8,
+              "jockey": "O.GÖKÇE",
+              "score": 49.7,
               "hp": null,
               "weight": 57.0,
-              "form": "- - - - 6 3"
+              "form": "- - - - 6 3",
+              "confidence": "Eksik veri",
+              "missing": [
+                "HP"
+              ]
             },
             {
               "number": 7,
               "name": "ÇAKIRYELE",
-              "jockey": "N.AVCİ NEVZAT AVCİ",
+              "jockey": "N.AVCİ",
               "score": 45.3,
               "hp": 31.0,
               "weight": 57.0,
-              "form": "- 4 8 8 2 5"
+              "form": "- 4 8 8 2 5",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 2,
               "name": "BARLABEY",
-              "jockey": "M.M.BİLGİN MUHAMMED MİR BİLGİN",
+              "jockey": "M.M.BİLGİN",
               "score": 37.0,
               "hp": 32.0,
               "weight": 60.0,
-              "form": "6 5 7 4 6 7"
+              "form": "6 5 7 4 6 7",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 11,
               "name": "SERT GÖZ",
-              "jockey": "Y.Ş.GÜMÜŞ YASİN ŞEREF GÜMÜŞ",
+              "jockey": "Y.Ş.GÜMÜŞ",
               "score": 28.2,
               "hp": 26.0,
               "weight": 54.0,
-              "form": "- 0 7 3 5 0"
+              "form": "- 0 7 3 5 0",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 6,
               "name": "CABALLO",
-              "jockey": "O.YILDIZ ONUR YILDIZ",
+              "jockey": "O.YILDIZ",
               "score": 24.6,
               "hp": 26.0,
               "weight": 57.0,
-              "form": "0 6 6 9 3 7"
+              "form": "0 6 6 9 3 7",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 8,
               "name": "KALEMEYDAN",
-              "jockey": "M.TURAN MAHMUT TURAN",
+              "jockey": "M.TURAN",
               "score": 15.9,
               "hp": 24.0,
               "weight": 57.0,
-              "form": "0 4 7 4 7 0"
+              "form": "0 4 7 4 7 0",
+              "confidence": "Normal",
+              "missing": []
             }
           ]
         },
@@ -435,83 +528,101 @@
             {
               "number": 1,
               "name": "UÇAN YAPRAK",
-              "jockey": "M.KAYA MEHMET KAYA",
+              "jockey": "M.KAYA",
               "score": 69.9,
               "hp": 99.0,
               "weight": 62.5,
-              "form": "1 1 3 3 3 2"
+              "form": "1 1 3 3 3 2",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 3,
               "name": "BALKI TAY",
-              "jockey": "H.ÇİZİK HIŞMAN ÇİZİK",
+              "jockey": "H.ÇİZİK",
               "score": 63.4,
               "hp": 91.0,
               "weight": 59.5,
-              "form": "1 2 8 2 4 1"
+              "form": "1 2 8 2 4 1",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 9,
               "name": "IŞIK GECE",
-              "jockey": "M.ÇİÇEK MUSTAFA ÇİÇEK",
+              "jockey": "M.ÇİÇEK",
               "score": 55.2,
               "hp": 103.0,
               "weight": 55.5,
-              "form": "3 8 4 7 6 0"
+              "form": "3 8 4 7 6 0",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 7,
               "name": "SURERTAY",
-              "jockey": "O.YILDIZ ONUR YILDIZ",
+              "jockey": "O.YILDIZ",
               "score": 44.1,
               "hp": 85.0,
               "weight": 59.5,
-              "form": "5 6 3 3 2 8"
+              "form": "5 6 3 3 2 8",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 2,
               "name": "TANTARIK",
-              "jockey": "N.AVCİ NEVZAT AVCİ",
+              "jockey": "N.AVCİ",
               "score": 44.0,
               "hp": 76.0,
               "weight": 60.0,
-              "form": "1 6 3 4 4 1"
+              "form": "1 6 3 4 4 1",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 6,
               "name": "EDİZBARIŞ",
-              "jockey": "Y.Ş.GÜMÜŞ YASİN ŞEREF GÜMÜŞ",
+              "jockey": "Y.Ş.GÜMÜŞ",
               "score": 42.6,
               "hp": 89.0,
               "weight": 59.5,
-              "form": "5 9 6 0 9 1"
+              "form": "5 9 6 0 9 1",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 8,
               "name": "MAHÇİÇEK",
-              "jockey": "S.TIRPAN SERCAN TIRPAN",
+              "jockey": "S.TIRPAN",
               "score": 33.9,
               "hp": 71.0,
               "weight": 59.0,
-              "form": "3 8 4 1 1 0"
+              "form": "3 8 4 1 1 0",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 5,
               "name": "CANASİLİM",
-              "jockey": "M.M.BİLGİN MUHAMMED MİR BİLGİN",
+              "jockey": "M.M.BİLGİN",
               "score": 32.8,
               "hp": 82.0,
               "weight": 59.5,
-              "form": "3 6 6 6 7 4"
+              "form": "3 6 6 6 7 4",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 4,
               "name": "BARBUDA",
-              "jockey": "İ.DİNAR İSMAİL DİNAR",
+              "jockey": "İ.DİNAR",
               "score": 30.9,
               "hp": 77.0,
               "weight": 59.5,
-              "form": "3 2 5 5 3 9"
+              "form": "3 2 5 5 3 9",
+              "confidence": "Normal",
+              "missing": []
             }
           ]
         },
@@ -521,74 +632,90 @@
             {
               "number": 2,
               "name": "ALL FIRST",
-              "jockey": "A.ASLAN ADEM ASLAN",
+              "jockey": "A.ASLAN",
               "score": 76.5,
               "hp": 52.0,
               "weight": 57.0,
-              "form": "- - 7 1 1 3"
+              "form": "- - 7 1 1 3",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 5,
               "name": "ROGER KING",
-              "jockey": "O.YILDIZ ONUR YILDIZ",
+              "jockey": "O.YILDIZ",
               "score": 75.1,
               "hp": 51.0,
               "weight": 57.0,
-              "form": "- - 6 6 1 1"
+              "form": "- - 6 6 1 1",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 7,
               "name": "PERSIAN MEMO",
-              "jockey": "H.ÇİZİK HIŞMAN ÇİZİK",
+              "jockey": "H.ÇİZİK",
               "score": 53.8,
               "hp": 42.0,
               "weight": 55.0,
-              "form": "- - 5 1 2 5"
+              "form": "- - 5 1 2 5",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 1,
               "name": "DRAGON VICTORY",
-              "jockey": "A.CEYLAN ADEM CEYLAN",
+              "jockey": "A.CEYLAN",
               "score": 50.8,
               "hp": 51.0,
               "weight": 57.0,
-              "form": "1 4 5 8 5 5"
+              "form": "1 4 5 8 5 5",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 4,
               "name": "NALDÖKEN",
-              "jockey": "O.ATMACA ONUR ATMACA",
+              "jockey": "O.ATMACA",
               "score": 47.5,
               "hp": 49.0,
               "weight": 57.0,
-              "form": "6 2 4 2 6 0"
+              "form": "6 2 4 2 6 0",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 3,
               "name": "ASALETHAN",
-              "jockey": "M.TURAN MAHMUT TURAN",
+              "jockey": "M.TURAN",
               "score": 46.5,
               "hp": 45.0,
               "weight": 57.0,
-              "form": "- 1 6 2 6 3"
+              "form": "- 1 6 2 6 3",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 6,
               "name": "LAST BREATH",
-              "jockey": "C.ALTUN CEM ALTUN",
+              "jockey": "C.ALTUN",
               "score": 45.5,
               "hp": 42.0,
               "weight": 55.0,
-              "form": "- 8 7 1 7 3"
+              "form": "- 8 7 1 7 3",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 8,
               "name": "MOON ASH",
-              "jockey": "T.ALICI TUGAY ALICI",
+              "jockey": "T.ALICI",
               "score": 24.7,
               "hp": 38.0,
               "weight": 55.0,
-              "form": "7 1 6 4 0 7"
+              "form": "7 1 6 4 0 7",
+              "confidence": "Normal",
+              "missing": []
             }
           ]
         },
@@ -598,110 +725,134 @@
             {
               "number": 1,
               "name": "DUCENS MULIER",
-              "jockey": "Y.GÖKÇE YİĞİTCAN GÖKÇE",
+              "jockey": "Y.GÖKÇE",
               "score": 61.7,
               "hp": 81.0,
               "weight": 60.0,
-              "form": "9 7 4 4 7 1"
+              "form": "9 7 4 4 7 1",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 9,
               "name": "MEGA LOVE",
-              "jockey": "M.TURAN MAHMUT TURAN",
+              "jockey": "M.TURAN",
               "score": 56.9,
               "hp": 66.0,
               "weight": 57.0,
-              "form": "9 8 4 9 2 3"
+              "form": "9 8 4 9 2 3",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 3,
               "name": "BOREAL",
-              "jockey": "E.AKPINAR EFE AKPINAR",
+              "jockey": "E.AKPINAR",
               "score": 48.4,
               "hp": 47.0,
               "weight": 56.5,
-              "form": "3 7 0 2 2 7"
+              "form": "3 7 0 2 2 7",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 6,
               "name": "FLOWING FLOOD",
-              "jockey": "B.ÇETİN BARAN ÇETİN",
+              "jockey": "B.ÇETİN",
               "score": 44.2,
               "hp": 39.0,
               "weight": 54.5,
-              "form": "3 0 0 5 2 6"
+              "form": "3 0 0 5 2 6",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 7,
               "name": "RISING PEARL",
-              "jockey": "A.İNCİ ALİCAN İNCİ",
+              "jockey": "A.İNCİ",
               "score": 43.9,
               "hp": 45.0,
               "weight": 58.5,
-              "form": "2 7 1 4 4 7"
+              "form": "2 7 1 4 4 7",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 10,
               "name": "MEVLÜDE HATUN",
-              "jockey": "O.YILDIZ ONUR YILDIZ",
+              "jockey": "O.YILDIZ",
               "score": 43.6,
               "hp": 33.0,
               "weight": 56.5,
-              "form": "2 4 3 3 5 5"
+              "form": "2 4 3 3 5 5",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 8,
               "name": "YAĞIZ BİKE",
-              "jockey": "Y.Ş.GÜMÜŞ YASİN ŞEREF GÜMÜŞ",
+              "jockey": "Y.Ş.GÜMÜŞ",
               "score": 40.0,
               "hp": 39.0,
               "weight": 54.5,
-              "form": "6 8 5 3 0 5"
+              "form": "6 8 5 3 0 5",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 2,
               "name": "TOROS GÜZELİ",
-              "jockey": "M.TEKPETEK MUSTAFA TEKPETEK",
+              "jockey": "M.TEKPETEK",
               "score": 37.1,
               "hp": 52.0,
               "weight": 59.0,
-              "form": "0 8 5 0 7 3"
+              "form": "0 8 5 0 7 3",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 5,
               "name": "İŞİN ASLI",
-              "jockey": "T.ALICI TUGAY ALICI",
+              "jockey": "T.ALICI",
               "score": 29.8,
               "hp": 41.0,
               "weight": 60.0,
-              "form": "6 5 5 0 7 4"
+              "form": "6 5 5 0 7 4",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 4,
               "name": "ERİKDALI",
-              "jockey": "H.TURAN HÜSEYİN TURAN",
+              "jockey": "H.TURAN",
               "score": 24.9,
               "hp": 38.0,
               "weight": 56.5,
-              "form": "4 6 8 7 0 0"
+              "form": "4 6 8 7 0 0",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 12,
               "name": "EMERY",
-              "jockey": "C.ALTUN CEM ALTUN",
+              "jockey": "C.ALTUN",
               "score": 17.8,
               "hp": 25.0,
               "weight": 54.5,
-              "form": "0 0 0 9 0 0"
+              "form": "0 0 0 9 0 0",
+              "confidence": "Normal",
+              "missing": []
             },
             {
               "number": 11,
               "name": "ASYA MİLA",
-              "jockey": "A.ASLAN ADEM ASLAN",
+              "jockey": "A.ASLAN",
               "score": 9.8,
               "hp": 9.0,
               "weight": 56.0,
-              "form": "0 6 8 0 9 8"
+              "form": "0 6 8 0 9 8",
+              "confidence": "Normal",
+              "missing": []
             }
           ]
         }
