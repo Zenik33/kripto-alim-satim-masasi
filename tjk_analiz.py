@@ -1,26 +1,25 @@
 
 import os
 import re
-import json
 import time
 import unicodedata
-import urllib.parse
-import urllib.request
 from datetime import datetime, timezone, timedelta
 from html.parser import HTMLParser
 
 import requests
 
 # =========================================================
-# TJK AT YARISI ANALIZI v3.2
-# YAPILANDIRILMIS YARIS TABLOSU OKUMA
+# TJK AT YARISI ANALIZI v3.3
+# GELISTIRILMIS TABLO OKUMA VE PUAN FARKI
 # SADECE ANALIZ YAPAR - BAHIS OYNATMAZ
 # =========================================================
 
-VERSION = "3.2"
+VERSION = "3.3"
 
 BASE_URL = "https://tjkbulten.com"
 
+# Kullanıcının seçtiği hipodromlar.
+# Diyarbakır, Elazığ ve Şanlıurfa kapsam dışıdır.
 HIPODROMLAR = {
     "Adana": "adana",
     "Ankara": "ankara",
@@ -32,10 +31,18 @@ HIPODROMLAR = {
 }
 
 AYLAR = {
-    1: "ocak", 2: "subat", 3: "mart",
-    4: "nisan", 5: "mayis", 6: "haziran",
-    7: "temmuz", 8: "agustos", 9: "eylul",
-    10: "ekim", 11: "kasim", 12: "aralik"
+    1: "ocak",
+    2: "subat",
+    3: "mart",
+    4: "nisan",
+    5: "mayis",
+    6: "haziran",
+    7: "temmuz",
+    8: "agustos",
+    9: "eylul",
+    10: "ekim",
+    11: "kasim",
+    12: "aralik",
 }
 
 HEADERS = {
@@ -49,6 +56,10 @@ TIMEOUT = 25
 MIN_AT_SAYISI = 2
 MAX_TELEGRAM_LENGTH = 3800
 
+SESSION = requests.Session()
+SESSION.headers.update(HEADERS)
+
+
 # =========================================================
 # HTML TABLO OKUYUCU
 # =========================================================
@@ -57,6 +68,7 @@ class TableParser(HTMLParser):
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
+
         self.tables = []
         self.table = None
         self.row = None
@@ -68,17 +80,21 @@ class TableParser(HTMLParser):
         tag = tag.lower()
 
         if tag == "table":
+
             if self.table is None:
                 self.table = []
 
         elif tag == "tr" and self.table is not None:
+
             self.row = []
 
         elif tag in ("td", "th") and self.row is not None:
+
             self.cell = []
             self.in_cell = True
 
         elif tag == "br" and self.in_cell:
+
             self.cell.append(" ")
 
     def handle_data(self, data):
@@ -91,19 +107,26 @@ class TableParser(HTMLParser):
         tag = tag.lower()
 
         if tag in ("td", "th") and self.in_cell:
+
             value = " ".join(" ".join(self.cell).split())
+
             self.row.append(value)
+
             self.cell = None
             self.in_cell = False
 
         elif tag == "tr" and self.row is not None:
+
             if self.table is not None and self.row:
                 self.table.append(self.row)
+
             self.row = None
 
         elif tag == "table" and self.table is not None:
+
             if self.table:
                 self.tables.append(self.table)
+
             self.table = None
 
 
@@ -116,23 +139,29 @@ def normalize(text):
     text = str(text or "").strip().lower()
 
     text = unicodedata.normalize("NFKD", text)
+
     text = "".join(
         c for c in text
         if not unicodedata.combining(c)
     )
 
     text = text.replace("ı", "i")
+
     text = re.sub(r"\s+", " ", text)
 
-    return text
+    return text.strip()
 
 
 def clean_number(value):
 
     value = str(value or "").strip()
+
     value = value.replace(",", ".")
 
-    match = re.search(r"-?\d+(?:\.\d+)?", value)
+    match = re.search(
+        r"-?\d+(?:\.\d+)?",
+        value
+    )
 
     if not match:
         return None
@@ -152,44 +181,117 @@ def extract_form(value):
     if not digits:
         return []
 
-    return [int(x) for x in digits[-6:]]
+    return [
+        int(x)
+        for x in digits[-6:]
+    ]
 
 
 def clean_horse_name(value):
 
     value = str(value or "").strip()
 
+    # At numarasını isimden ayır.
     value = re.sub(
-        r"\b(KG|DB|SK|SKG|KUL|GKR|KDB)\b",
-        " ",
-        value,
-        flags=re.IGNORECASE
+        r"^\s*\d+\s*[\.\-)]?\s*",
+        "",
+        value
     )
 
-    value = re.sub(r"\s+", " ", value)
+    # Aksesuar ve açıklama başladığında devamını sil.
+    accessory_patterns = [
+        r"kapalı\s+gözlük",
+        r"kapali\s+gozluk",
+        r"starta\s+kadar",
+        r"dil\s+bağı",
+        r"dil\s+bagi",
+        r"kulaklık",
+        r"kulaklik",
+        r"burun\s+bandı",
+        r"burun\s+bandi",
+        r"önden\s+giriş",
+        r"onden\s+giris",
+        r"son\s+koşusunda",
+        r"son\s+kosusunda",
+        r"\bBB\b",
+        r"\bDB\b",
+        r"\bSKG\b",
+        r"\bSK\b",
+        r"\bKG\b",
+        r"\bGKR\b",
+    ]
 
-    return value.strip(" -|")
+    cut_positions = []
+
+    for pattern in accessory_patterns:
+
+        match = re.search(
+            pattern,
+            value,
+            flags=re.IGNORECASE
+        )
+
+        if match:
+            cut_positions.append(match.start())
+
+    if cut_positions:
+
+        value = value[:min(cut_positions)]
+
+    value = re.sub(
+        r"\s+",
+        " ",
+        value
+    )
+
+    return value.strip(" -|.,;")
 
 
 # =========================================================
-# YARIS TABLOSU SUTUNLARINI BUL
+# TABLO SUTUNLARINI BUL
 # =========================================================
 
 def find_column(headers, alternatives):
 
-    normalized = [normalize(x) for x in headers]
+    normalized = [
+        normalize(x)
+        for x in headers
+    ]
 
+    # Önce tam eşleşme ara.
     for alternative in alternatives:
 
         target = normalize(alternative)
 
         for index, header in enumerate(normalized):
 
-            if target == header or target in header:
+            if header == target:
+                return index
+
+    # Sonra yalnızca uzun ve anlamlı başlıkları ara.
+    # "at" veya "no" gibi kısa ifadeler yanlış sütun
+    # eşleşmesine neden olmasın.
+    for alternative in alternatives:
+
+        target = normalize(alternative)
+
+        if len(target) < 4:
+            continue
+
+        for index, header in enumerate(normalized):
+
+            if (
+                header.startswith(target)
+                or target in header
+            ):
                 return index
 
     return None
 
+
+# =========================================================
+# YARIS TABLOSUNU ANALIZ ET
+# =========================================================
 
 def parse_race_table(table, race_number):
 
@@ -198,15 +300,22 @@ def parse_race_table(table, race_number):
 
     header_index = None
 
-    for i, row in enumerate(table[:5]):
+    for i, row in enumerate(table[:8]):
 
-        joined = " ".join(normalize(x) for x in row)
+        joined = " ".join(
+            normalize(x)
+            for x in row
+        )
 
-        if (
-            ("kilo" in joined)
-            and ("jokey" in joined)
-            and ("son 6" in joined or "son6" in joined)
-        ):
+        has_weight = "kilo" in joined
+        has_jockey = "jokey" in joined or "jockey" in joined
+        has_form = (
+            "son 6" in joined
+            or "son6" in joined
+        )
+
+        if has_weight and has_jockey and has_form:
+
             header_index = i
             break
 
@@ -216,42 +325,80 @@ def parse_race_table(table, race_number):
     headers = table[header_index]
 
     columns = {
-        "number": find_column(headers, ["no", "sira"]),
-        "name": find_column(headers, ["at ismi", "at adi", "at"]),
-        "weight": find_column(headers, ["kilo"]),
-        "jockey": find_column(headers, ["jokey"]),
-        "form": find_column(headers, ["son 6", "son6"]),
-        "handicap": find_column(headers, ["hnd", "handikap"]),
-        "days": find_column(headers, ["kgs"]),
+        "number": find_column(
+            headers,
+            ["no", "sira", "at no"]
+        ),
+
+        "name": find_column(
+            headers,
+            ["at ismi", "at adi", "at"]
+        ),
+
+        "weight": find_column(
+            headers,
+            ["kilo"]
+        ),
+
+        "jockey": find_column(
+            headers,
+            ["jokey", "jockey"]
+        ),
+
+        "form": find_column(
+            headers,
+            ["son 6", "son6", "son 6 yaris"]
+        ),
+
+        "handicap": find_column(
+            headers,
+            ["hnd", "hp", "handikap"]
+        ),
+
+        "days": find_column(
+            headers,
+            ["kgs"]
+        ),
     }
 
-    if (
-        columns["name"] is None
-        or columns["weight"] is None
-        or columns["form"] is None
-        or columns["handicap"] is None
-    ):
+    required = [
+        "name",
+        "weight",
+        "form",
+        "handicap",
+    ]
+
+    if any(columns[x] is None for x in required):
         return []
+
+    required_indexes = [
+        columns[x]
+        for x in required
+    ]
+
+    max_required_index = max(required_indexes)
 
     horses = []
 
     for row in table[header_index + 1:]:
 
-        if len(row) <= max(
-            columns["name"],
-            columns["weight"],
-            columns["form"],
-            columns["handicap"]
-        ):
+        if len(row) <= max_required_index:
             continue
 
-        name = clean_horse_name(row[columns["name"]])
+        raw_name = row[columns["name"]]
+
+        name = clean_horse_name(raw_name)
 
         if not name or len(name) < 2:
             continue
 
-        weight = clean_number(row[columns["weight"]])
-        handicap = clean_number(row[columns["handicap"]])
+        weight = clean_number(
+            row[columns["weight"]]
+        )
+
+        handicap = clean_number(
+            row[columns["handicap"]]
+        )
 
         if weight is None or handicap is None:
             continue
@@ -262,7 +409,9 @@ def parse_race_table(table, race_number):
         if not 0 <= handicap <= 200:
             continue
 
-        form = extract_form(row[columns["form"]])
+        form = extract_form(
+            row[columns["form"]]
+        )
 
         if not form:
             continue
@@ -270,21 +419,40 @@ def parse_race_table(table, race_number):
         number = None
 
         if columns["number"] is not None:
-            number = clean_number(row[columns["number"]])
+
+            if len(row) > columns["number"]:
+
+                number = clean_number(
+                    row[columns["number"]]
+                )
 
         jockey = ""
 
         if columns["jockey"] is not None:
-            jockey = row[columns["jockey"]].strip()
+
+            if len(row) > columns["jockey"]:
+
+                jockey = str(
+                    row[columns["jockey"]]
+                ).strip()
 
         days = None
 
         if columns["days"] is not None:
-            days = clean_number(row[columns["days"]])
+
+            if len(row) > columns["days"]:
+
+                days = clean_number(
+                    row[columns["days"]]
+                )
 
         horses.append({
             "race": race_number,
-            "number": int(number) if number is not None else 0,
+            "number": (
+                int(number)
+                if number is not None
+                else 0
+            ),
             "name": name,
             "weight": weight,
             "jockey": jockey,
@@ -312,28 +480,55 @@ def get_program_url(track_slug, date_text):
 
 def get_track_data(track_name, track_slug, date_text):
 
-    url = get_program_url(track_slug, date_text)
+    url = get_program_url(
+        track_slug,
+        date_text
+    )
 
     try:
 
-        response = requests.get(
+        response = SESSION.get(
             url,
-            headers=HEADERS,
             timeout=TIMEOUT
         )
 
         if response.status_code == 404:
+
             return {
                 "status": "no_program",
-                "races": []
+                "races": [],
+                "url": url,
             }
 
         response.raise_for_status()
 
+        page_text = normalize(response.text)
+
+        no_program_phrases = [
+            "bugun yaris bulunmamaktadir",
+            "bugun program bulunmamaktadir",
+            "yaris programi bulunamadi",
+            "program bulunamadi",
+            "yaris yoktur",
+        ]
+
+        if any(
+            phrase in page_text
+            for phrase in no_program_phrases
+        ):
+
+            return {
+                "status": "no_program",
+                "races": [],
+                "url": url,
+            }
+
         parser = TableParser()
+
         parser.feed(response.text)
 
         races = []
+
         race_number = 0
 
         for table in parser.tables:
@@ -344,6 +539,7 @@ def get_track_data(track_name, track_slug, date_text):
             )
 
             if horses:
+
                 race_number += 1
 
                 for horse in horses:
@@ -352,30 +548,37 @@ def get_track_data(track_name, track_slug, date_text):
                 races.append(horses)
 
         if not races:
+
             return {
                 "status": "unreadable",
                 "races": [],
-                "url": url
+                "url": url,
             }
 
         return {
             "status": "success",
             "races": races,
-            "url": url
+            "url": url,
         }
 
     except requests.exceptions.HTTPError as exc:
 
-        if exc.response is not None and exc.response.status_code == 404:
+        if (
+            exc.response is not None
+            and exc.response.status_code == 404
+        ):
+
             return {
                 "status": "no_program",
-                "races": []
+                "races": [],
+                "url": url,
             }
 
         return {
             "status": "error",
             "races": [],
-            "error": str(exc)
+            "url": url,
+            "error": str(exc),
         }
 
     except Exception as exc:
@@ -383,12 +586,13 @@ def get_track_data(track_name, track_slug, date_text):
         return {
             "status": "error",
             "races": [],
-            "error": str(exc)
+            "url": url,
+            "error": str(exc),
         }
 
 
 # =========================================================
-# PUANLAMA
+# FORM PUANI
 # =========================================================
 
 def form_score(form):
@@ -396,7 +600,14 @@ def form_score(form):
     if not form:
         return 0
 
-    weights = [1.0, 0.85, 0.70, 0.55, 0.40, 0.25]
+    weights = [
+        1.0,
+        0.85,
+        0.70,
+        0.55,
+        0.40,
+        0.25,
+    ]
 
     total = 0
     weight_total = 0
@@ -435,6 +646,10 @@ def form_score(form):
     return total / weight_total
 
 
+# =========================================================
+# PUANLAMA
+# =========================================================
+
 def calculate_scores(horses):
 
     if not horses:
@@ -459,22 +674,30 @@ def calculate_scores(horses):
     for horse in horses:
 
         if max_hp == min_hp:
+
             hp_score = 50
+
         else:
+
             hp_score = (
                 (horse["handicap"] - min_hp)
                 / (max_hp - min_hp)
             ) * 100
 
         if max_weight == min_weight:
+
             weight_score = 50
+
         else:
+
             weight_score = (
                 (max_weight - horse["weight"])
                 / (max_weight - min_weight)
             ) * 100
 
-        recent_form = form_score(horse["form"])
+        recent_form = form_score(
+            horse["form"]
+        )
 
         total = (
             recent_form * 0.55
@@ -482,10 +705,25 @@ def calculate_scores(horses):
             + weight_score * 0.10
         )
 
-        horse["form_score"] = round(recent_form, 1)
-        horse["hp_score"] = round(hp_score, 1)
-        horse["weight_score"] = round(weight_score, 1)
-        horse["score"] = round(total, 1)
+        horse["form_score"] = round(
+            recent_form,
+            1
+        )
+
+        horse["hp_score"] = round(
+            hp_score,
+            1
+        )
+
+        horse["weight_score"] = round(
+            weight_score,
+            1
+        )
+
+        horse["score"] = round(
+            total,
+            1
+        )
 
     horses.sort(
         key=lambda x: x["score"],
@@ -493,6 +731,21 @@ def calculate_scores(horses):
     )
 
     return horses
+
+
+# =========================================================
+# PUAN FARKI YORUMU
+# =========================================================
+
+def gap_description(gap):
+
+    if gap >= 8:
+        return "Belirgin puan farki"
+
+    if gap >= 3:
+        return "Orta duzey puan farki"
+
+    return "Yakin puanlama"
 
 
 # =========================================================
@@ -516,7 +769,15 @@ def build_report(results, report_date):
     )
 
     lines.append(
-        "Bu puanlar kazanma olasiligi degildir."
+        "Puanlar kazanma olasiligi degildir."
+    )
+
+    lines.append(
+        "Gercek bahis islemi yapilmaz."
+    )
+
+    lines.append(
+        "Puanlama: Form %55 | HP %35 | Kilo %10"
     )
 
     lines.append("--------------------------")
@@ -543,6 +804,12 @@ def build_report(results, report_date):
                 f"\n{track_name}: Veri okunamadi."
             )
 
+            if result.get("error"):
+
+                lines.append(
+                    f"Hata: {result['error'][:180]}"
+                )
+
             continue
 
         total_tracks += 1
@@ -564,9 +831,28 @@ def build_report(results, report_date):
             total_races += 1
             total_horses += len(scored)
 
+            first_score = scored[0]["score"]
+
+            second_score = (
+                scored[1]["score"]
+                if len(scored) > 1
+                else first_score
+            )
+
+            first_second_gap = round(
+                first_score - second_score,
+                1
+            )
+
             lines.append(
                 f"\n{race_index}. Kosu | "
                 f"{len(scored)} at"
+            )
+
+            lines.append(
+                f"1.-2. puan farki: "
+                f"{first_second_gap:.1f} | "
+                f"{gap_description(first_second_gap)}"
             )
 
             for rank, horse in enumerate(
@@ -579,13 +865,39 @@ def build_report(results, report_date):
                     for x in horse["form"]
                 )
 
+                leader_gap = round(
+                    first_score - horse["score"],
+                    1
+                )
+
+                jockey = (
+                    horse["jockey"]
+                    if horse["jockey"]
+                    else "Belirtilmemis"
+                )
+
                 lines.append(
-                    f"{rank}) {horse['number']} "
-                    f"{horse['name']} "
-                    f"| Puan {horse['score']:.1f} "
-                    f"| HP {horse['handicap']:.0f} "
-                    f"| Kilo {horse['weight']:g} "
-                    f"| Son6 {form_text}"
+                    f"\n{rank}) "
+                    f"No {horse['number']} "
+                    f"{horse['name']}"
+                )
+
+                lines.append(
+                    f"Puan: {horse['score']:.1f} "
+                    f"| Liderden fark: {leader_gap:.1f}"
+                )
+
+                lines.append(
+                    f"Jokey: {jockey}"
+                )
+
+                lines.append(
+                    f"HP: {horse['handicap']:.0f} "
+                    f"| Kilo: {horse['weight']:g}"
+                )
+
+                lines.append(
+                    f"Son 6: {form_text}"
                 )
 
     lines.append(
@@ -612,21 +924,32 @@ def build_report(results, report_date):
 
 
 # =========================================================
-# TELEGRAM
+# TELEGRAM GONDERIMI
 # =========================================================
 
 def send_telegram(message):
 
-    token = os.getenv("TELEGRAM_BOT_TOKEN")
-    chat_id = os.getenv("TELEGRAM_CHAT_ID")
+    token = os.getenv(
+        "TELEGRAM_BOT_TOKEN"
+    )
+
+    chat_id = os.getenv(
+        "TELEGRAM_CHAT_ID"
+    )
 
     if not token or not chat_id:
-        print("Telegram bilgileri bulunamadi.")
+
+        print(
+            "Telegram bilgileri bulunamadi."
+        )
+
         print(message)
+
         return False
 
     url = (
-        f"https://api.telegram.org/bot{token}/sendMessage"
+        f"https://api.telegram.org/"
+        f"bot{token}/sendMessage"
     )
 
     chunks = []
@@ -642,7 +965,10 @@ def send_telegram(message):
         if cut < 1:
             cut = MAX_TELEGRAM_LENGTH
 
-        chunks.append(message[:cut])
+        chunks.append(
+            message[:cut]
+        )
+
         message = message[cut:].lstrip()
 
     chunks.append(message)
@@ -653,7 +979,7 @@ def send_telegram(message):
 
             payload = {
                 "chat_id": chat_id,
-                "text": chunk
+                "text": chunk,
             }
 
             response = requests.post(
@@ -667,7 +993,10 @@ def send_telegram(message):
             data = response.json()
 
             if not data.get("ok"):
-                raise RuntimeError(str(data))
+
+                raise RuntimeError(
+                    str(data)
+                )
 
             time.sleep(1)
 
@@ -693,9 +1022,13 @@ def main():
         timedelta(hours=3)
     )
 
-    now = datetime.now(turkey_time)
+    now = datetime.now(
+        turkey_time
+    )
 
-    report_date = now.strftime("%d.%m.%Y")
+    report_date = now.strftime(
+        "%d.%m.%Y"
+    )
 
     date_text = (
         f"{now.day:02d}-"
@@ -726,7 +1059,9 @@ def main():
 
         if result["status"] == "success":
 
-            race_count = len(result["races"])
+            race_count = len(
+                result["races"]
+            )
 
             horse_count = sum(
                 len(race)
@@ -748,8 +1083,7 @@ def main():
         else:
 
             print(
-                f"{track_name}: "
-                f"Veri sorunu - "
+                f"{track_name}: Veri sorunu - "
                 f"{result.get('error', 'Tablo okunamadi')}"
             )
 
@@ -758,11 +1092,13 @@ def main():
         report_date
     )
 
-    print("\n" + report)
+    print(
+        "\n" + report
+    )
 
     send_telegram(report)
 
-    # Son raporu yerel dosyaya kaydet.
+    # Son raporu kaydet.
     try:
 
         with open(
