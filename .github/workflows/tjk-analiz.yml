@@ -1,0 +1,46 @@
+
+name: TJK Yaris Analiz
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tjk-yaris-analiz
+  cancel-in-progress: false
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Paketleri kur
+        run: |
+          pip install requests beautifulsoup4
+
+      - name: TJK analizini çalıştır
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python tjk_analiz.py
+
+      - name: Durumu kaydet
+        run: |
+          git config user.name "TJK Analiz Bot"
+          git config user.email "actions@github.com"
+          git add tjk_state.json
+          git diff --cached --quiet || git commit -m "TJK analiz kaydi"
+          git push
