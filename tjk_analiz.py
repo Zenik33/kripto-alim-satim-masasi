@@ -2,38 +2,35 @@
 import os
 import re
 import json
+import time
 import hashlib
 import requests
-import fitz
+import pymupdf
 from datetime import datetime
 from zoneinfo import ZoneInfo
-from urllib.parse import quote
+from urllib.parse import urljoin
+from html.parser import HTMLParser
 
-VERSION = "2.0"
+VERSION = "2.1"
+
+TJK_URL = (
+    "https://www.tjk.org/TR/YarisSever/Info/Page/"
+    "GunlukYarisProgrami"
+)
+
 STATE_FILE = "tjk_state.json"
-BASE_URL = "https://medya-cdn.tjk.org/resmiprogram"
+TR = ZoneInfo("Europe/Istanbul")
 
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
 
-TR = ZoneInfo("Europe/Istanbul")
-
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 Chrome/120 Safari/537.36"
+    ),
+    "Accept-Language": "tr-TR,tr;q=0.9"
 }
-
-TRACKS = [
-    "Adana",
-    "Ankara",
-    "Antalya",
-    "Bursa",
-    "Diyarbakır",
-    "Elazığ",
-    "İstanbul",
-    "İzmir",
-    "Kocaeli",
-    "Şanlıurfa"
-]
 
 POINTS = {
     "1": 100,
@@ -48,89 +45,26 @@ POINTS = {
     "0": 0
 }
 
+SESSION = requests.Session()
+SESSION.headers.update(HEADERS)
+
+
+class LinkParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() != "a":
+            return
+
+        for key, value in attrs:
+            if key.lower() == "href" and value:
+                self.links.append(value)
+
 
 def now():
     return datetime.now(TR)
-
-
-def telegram(message):
-    if not BOT_TOKEN or not CHAT_ID:
-        print("Telegram token veya chat ID eksik.")
-        return False
-
-    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-
-    try:
-        response = requests.post(
-            url,
-            data={
-                "chat_id": CHAT_ID,
-                "text": message,
-                "disable_web_page_preview": True
-            },
-            timeout=25
-        )
-        response.raise_for_status()
-        return True
-    except Exception as error:
-        print("Telegram gönderim hatası:", error)
-        return False
-
-
-def send_long_message(message):
-    limit = 3800
-    parts = []
-
-    while len(message) > limit:
-        cut = message.rfind("\n", 0, limit)
-        if cut < 100:
-            cut = limit
-        parts.append(message[:cut])
-        message = message[cut:].lstrip()
-
-    if message:
-        parts.append(message)
-
-    success = True
-
-    for part in parts:
-        if not telegram(part):
-            success = False
-            break
-
-    return success
-
-
-def load_state():
-    if not os.path.exists(STATE_FILE):
-        return {
-            "sent": [],
-            "predictions": {}
-        }
-
-    try:
-        with open(STATE_FILE, "r", encoding="utf-8") as file:
-            data = json.load(file)
-
-        data.setdefault("sent", [])
-        data.setdefault("predictions", {})
-        return data
-
-    except Exception:
-        return {
-            "sent": [],
-            "predictions": {}
-        }
-
-
-def save_state(state):
-    with open(STATE_FILE, "w", encoding="utf-8") as file:
-        json.dump(
-            state,
-            file,
-            ensure_ascii=False,
-            indent=2
-        )
 
 
 def clean(value):
@@ -141,7 +75,7 @@ def clean(value):
     ).strip()
 
 
-def normalized(value):
+def normalize(value):
     value = clean(value).upper()
 
     replacements = {
@@ -159,13 +93,197 @@ def normalized(value):
     return value
 
 
+def telegram(message):
+    if not BOT_TOKEN or not CHAT_ID:
+        print("Telegram token veya chat ID eksik.")
+        return False
+
+    url = (
+        f"https://api.telegram.org/"
+        f"bot{BOT_TOKEN}/sendMessage"
+    )
+
+    try:
+        response = SESSION.post(
+            url,
+            data={
+                "chat_id": CHAT_ID,
+                "text": message,
+                "disable_web_page_preview": True
+            },
+            timeout=30
+        )
+
+        response.raise_for_status()
+        result = response.json()
+
+        if not result.get("ok"):
+            print("Telegram API başarısız:", result)
+            return False
+
+        return True
+
+    except Exception as error:
+        print("Telegram hatası:", error)
+        return False
+
+
+def send_long_message(message):
+    limit = 3800
+    parts = []
+
+    while len(message) > limit:
+        cut = message.rfind("\n", 0, limit)
+
+        if cut < 100:
+            cut = limit
+
+        parts.append(message[:cut])
+        message = message[cut:].lstrip()
+
+    if message:
+        parts.append(message)
+
+    for part in parts:
+        if not telegram(part):
+            return False
+
+    return True
+
+
+def load_state():
+    if not os.path.exists(STATE_FILE):
+        return {
+            "sent": [],
+            "predictions": {}
+        }
+
+    try:
+        with open(STATE_FILE, "r", encoding="utf-8") as file:
+            state = json.load(file)
+
+        state.setdefault("sent", [])
+        state.setdefault("predictions", {})
+
+        return state
+
+    except Exception as error:
+        print("Durum dosyası okunamadı:", error)
+
+        return {
+            "sent": [],
+            "predictions": {}
+        }
+
+
+def save_state(state):
+    with open(STATE_FILE, "w", encoding="utf-8") as file:
+        json.dump(
+            state,
+            file,
+            ensure_ascii=False,
+            indent=2
+        )
+
+
+def get_daily_program_html():
+    response = SESSION.get(
+        TJK_URL,
+        timeout=40
+    )
+
+    response.raise_for_status()
+    response.encoding = response.apparent_encoding
+
+    print("TJK günlük program sayfasına erişildi.")
+
+    return response.text
+
+
+def discover_pdf_links(html):
+    """
+    Günlük program sayfasındaki doğrudan PDF bağlantılarını bulur.
+    Sabit dosya numarası veya hipodrom URL'si uydurmaz.
+    """
+
+    parser = LinkParser()
+    parser.feed(html)
+
+    candidates = []
+
+    for href in parser.links:
+        url = urljoin(TJK_URL, href)
+
+        if (
+            "medya-cdn.tjk.org" in url.lower()
+            and ".pdf" in url.lower()
+            and "gunlukyarisprogrami" in url.lower()
+        ):
+            candidates.append(url)
+
+    # HTML veya JavaScript içindeki doğrudan PDF adreslerini de ara.
+    patterns = re.findall(
+        r"""https?://[^"'<> ]+?\.pdf(?:\?[^"'<> ]*)?""",
+        html,
+        flags=re.IGNORECASE
+    )
+
+    for url in patterns:
+        if (
+            "medya-cdn.tjk.org" in url.lower()
+            and "gunlukyarisprogrami" in url.lower()
+        ):
+            candidates.append(url)
+
+    # Aynı bağlantıları temizle.
+    unique = list(dict.fromkeys(candidates))
+
+    print(
+        "Bulunan doğrudan TJK PDF bağlantısı:",
+        len(unique)
+    )
+
+    return unique
+
+
+def download_pdf(url):
+    try:
+        response = SESSION.get(
+            url,
+            timeout=45
+        )
+
+        if response.status_code != 200:
+            print(
+                "PDF indirilemedi:",
+                response.status_code,
+                url
+            )
+            return None
+
+        content = response.content
+
+        if not content.startswith(b"%PDF"):
+            print("Bağlantı PDF dosyası döndürmedi:", url)
+            return None
+
+        return content
+
+    except Exception as error:
+        print("PDF indirme hatası:", error)
+        return None
+
+
 def parse_number(value):
     value = clean(value).replace(",", ".")
 
     if not value or value in ["-", "—", "–"]:
         return None
 
-    match = re.search(r"\d+(?:\.\d+)?", value)
+    match = re.search(
+        r"\d+(?:\.\d+)?",
+        value
+    )
 
     if not match:
         return None
@@ -176,68 +294,33 @@ def parse_number(value):
         return None
 
 
-def get_pdf_url(track, race_date):
-    date_folder = race_date.strftime("%Y%m%d")
-    filename = (
-        f"{date_folder}-resmi-program-{track}.pdf"
-    )
+def find_column(headers, alternatives):
+    normalized_headers = [
+        normalize(header)
+        for header in headers
+    ]
 
-    return (
-        f"{BASE_URL}/"
-        f"{race_date.year}/"
-        f"{quote(filename, safe='-_.')}"
-    )
-
-
-def download_pdf(track, race_date):
-    url = get_pdf_url(track, race_date)
-
-    try:
-        response = requests.get(
-            url,
-            headers=HEADERS,
-            timeout=35
-        )
-
-        if response.status_code != 200:
-            print(
-                f"{track}: PDF bulunamadı "
-                f"(HTTP {response.status_code})"
-            )
-            return None
-
-        content = response.content
-
-        if not content.startswith(b"%PDF"):
-            print(f"{track}: Gelen dosya PDF değil.")
-            return None
-
-        print(f"{track}: PDF indirildi.")
-        return content, url
-
-    except Exception as error:
-        print(f"{track}: İndirme hatası: {error}")
-        return None
-
-
-def find_column(headers, words):
-    for index, header in enumerate(headers):
-        h = normalized(header)
-
-        if any(word in h for word in words):
-            return index
+    for index, header in enumerate(normalized_headers):
+        for alternative in alternatives:
+            if alternative in header:
+                return index
 
     return None
 
 
-def get_cell(row, index):
+def cell(row, index):
     if index is None or index >= len(row):
         return ""
 
     return clean(row[index])
 
 
-def get_form_score(form):
+def form_score(form):
+    """
+    Son 6 yarıştaki sıralamalara göre
+    basit geçmiş performans puanı.
+    """
+
     form = clean(form)
 
     digits = re.findall(r"\d", form)
@@ -247,215 +330,294 @@ def get_form_score(form):
 
     digits = digits[-6:]
 
-    scores = [
+    values = [
         POINTS.get(digit, 0)
         for digit in digits
     ]
 
-    return sum(scores) / len(scores)
+    return sum(values) / len(values)
 
 
-def get_horse_score(handicap, form):
-    hp_score = None
-    recent_score = get_form_score(form)
+def horse_score(handicap, form):
+    recent = form_score(form)
 
     if handicap is not None:
-        hp_score = min(max(handicap, 0), 100)
+        hp = min(max(handicap, 0), 100)
+    else:
+        hp = None
 
-    if hp_score is not None and recent_score is not None:
-        score = hp_score * 0.40 + recent_score * 0.60
-        basis = "HP %40 + son yarışlar %60"
+    if hp is not None and recent is not None:
+        score = hp * 0.40 + recent * 0.60
+        basis = "HP %40 + son yarış %60"
 
-    elif recent_score is not None:
-        score = recent_score
-        basis = "Yalnızca son yarışlar"
+    elif recent is not None:
+        score = recent
+        basis = "Son yarış performansı"
 
-    elif hp_score is not None:
-        score = hp_score
-        basis = "Yalnızca handikap puanı"
+    elif hp is not None:
+        score = hp
+        basis = "Handikap puanı"
 
     else:
-        return None, "Yeterli veri yok"
+        return None, "Veri yetersiz"
 
     return round(score, 1), basis
 
 
-def race_name_from_text(text, fallback):
+def get_track_name(text, url):
     match = re.search(
-        r"(\d+)\s*\.?\s*KOŞU\s*[-—]?\s*([0-9:.]+)?",
-        normalized(text)
+        r"([A-Za-zÇĞİÖŞÜçğıöşü ]+)\s+Hipodromu",
+        text,
+        flags=re.IGNORECASE
     )
 
     if match:
-        number = match.group(1)
-        hour = match.group(2) or ""
-        return f"{number}. Koşu {hour}".strip()
+        return clean(match.group(1))
 
-    return fallback
+    filename = url.rsplit("/", 1)[-1]
+
+    match = re.search(
+        r"\d{4}-\d{2}-\d{2}-(.+?)-GunlukYarisProgrami",
+        filename,
+        flags=re.IGNORECASE
+    )
+
+    if match:
+        return clean(match.group(1))
+
+    return "Hipodrom bilgisi bulunamadı"
 
 
-def extract_races(pdf_bytes, track):
+def get_race_name(text, page_number):
+    match = re.search(
+        r"(\d+)\s*\.?\s*KOŞU\s*[-–—]\s*SAAT\s*:\s*([0-9:.]+)",
+        normalize(text)
+    )
+
+    if match:
+        return (
+            f"{match.group(1)}. Koşu "
+            f"- Saat {match.group(2)}"
+        )
+
+    match = re.search(
+        r"(\d+)\s*\.?\s*KOŞU",
+        normalize(text)
+    )
+
+    if match:
+        return f"{match.group(1)}. Koşu"
+
+    return f"Sayfa {page_number + 1}"
+
+
+def find_horse_tables(page):
+    try:
+        result = page.find_tables()
+        return result.tables
+    except Exception as error:
+        print("PDF tablo bulma hatası:", error)
+        return []
+
+
+def parse_page(page, track, page_number):
+    page_text = page.get_text("text")
+
+    race_name = get_race_name(
+        page_text,
+        page_number
+    )
+
+    horses = []
+    tables = find_horse_tables(page)
+
+    for table in tables:
+        try:
+            rows = table.extract()
+        except Exception:
+            continue
+
+        if not rows or len(rows) < 2:
+            continue
+
+        header_index = None
+
+        for index, row in enumerate(rows[:5]):
+            header_text = normalize(
+                " ".join(clean(x) for x in row)
+            )
+
+            if (
+                ("AT" in header_text or "FORMA" in header_text)
+                and (
+                    "JOKEY" in header_text
+                    or "KILO" in header_text
+                )
+            ):
+                header_index = index
+                break
+
+        if header_index is None:
+            continue
+
+        headers = [
+            normalize(x)
+            for x in rows[header_index]
+        ]
+
+        name_col = find_column(
+            headers,
+            ["AT ISMI", "AT ADI", "AT"]
+        )
+
+        weight_col = find_column(
+            headers,
+            ["SIKLET", "KILO"]
+        )
+
+        jockey_col = find_column(
+            headers,
+            ["JOKEY"]
+        )
+
+        trainer_col = find_column(
+            headers,
+            ["ANTRENOR"]
+        )
+
+        hp_col = find_column(
+            headers,
+            ["H.P.", "H.P", "HP"]
+        )
+
+        form_col = find_column(
+            headers,
+            ["SON 6", "SON6"]
+        )
+
+        number_col = find_column(
+            headers,
+            ["FORMA", "SIRA", "NO"]
+        )
+
+        if name_col is None:
+            continue
+
+        for row in rows[header_index + 1:]:
+            name = cell(row, name_col)
+
+            if not name:
+                continue
+
+            if normalize(name) in [
+                "AT",
+                "AT ADI",
+                "AT ISMI"
+            ]:
+                continue
+
+            # At ismi sütununda yalnızca anlamlı metin kabul edilir.
+            if not re.search(
+                r"[A-Za-zÇĞİÖŞÜçğıöşü]",
+                name
+            ):
+                continue
+
+            hp = parse_number(
+                cell(row, hp_col)
+            )
+
+            weight = parse_number(
+                cell(row, weight_col)
+            )
+
+            form = cell(row, form_col)
+
+            score, basis = horse_score(
+                hp,
+                form
+            )
+
+            if score is None:
+                continue
+
+            horses.append({
+                "number": cell(row, number_col),
+                "name": name,
+                "jockey": cell(row, jockey_col),
+                "trainer": cell(row, trainer_col),
+                "weight": weight,
+                "handicap": hp,
+                "form": form,
+                "score": score,
+                "basis": basis
+            })
+
+    unique = {}
+
+    for horse in horses:
+        unique[normalize(horse["name"])] = horse
+
+    horses = list(unique.values())
+
+    if len(horses) < 2:
+        return None
+
+    horses.sort(
+        key=lambda horse: horse["score"],
+        reverse=True
+    )
+
+    return {
+        "track": track,
+        "race": race_name,
+        "horses": horses
+    }
+
+
+def parse_pdf(pdf_bytes, url):
     races = []
 
     try:
-        document = fitz.open(
+        document = pymupdf.open(
             stream=pdf_bytes,
             filetype="pdf"
         )
     except Exception as error:
-        print(f"{track}: PDF açılamadı: {error}")
+        print("PDF açılamadı:", error)
         return races
 
-    table_counter = 0
+    first_page_text = ""
+
+    if len(document) > 0:
+        first_page_text = document[0].get_text("text")
+
+    track = get_track_name(
+        first_page_text,
+        url
+    )
+
+    print(
+        f"PDF okunuyor: {track} | "
+        f"Sayfa: {len(document)}"
+    )
 
     for page_number, page in enumerate(document):
-        page_text = page.get_text("text")
-        current_race = race_name_from_text(
-            page_text,
-            f"{track} - Sayfa {page_number + 1}"
+        race = parse_page(
+            page,
+            track,
+            page_number
         )
 
-        try:
-            finder = page.find_tables()
-            tables = finder.tables
-        except Exception as error:
-            print(
-                f"{track}: Tablo okunamadı "
-                f"(sayfa {page_number + 1}): {error}"
-            )
-            continue
-
-        for table in tables:
-            try:
-                rows = table.extract()
-            except Exception:
-                continue
-
-            if not rows or len(rows) < 2:
-                continue
-
-            header_index = None
-
-            for i, row in enumerate(rows[:4]):
-                header_text = normalized(" ".join(
-                    clean(cell) for cell in row
-                ))
-
-                if (
-                    "AT" in header_text
-                    and (
-                        "JOKEY" in header_text
-                        or "KILO" in header_text
-                    )
-                ):
-                    header_index = i
-                    break
-
-            if header_index is None:
-                continue
-
-            headers = [
-                normalized(cell)
-                for cell in rows[header_index]
-            ]
-
-            at_col = find_column(
-                headers,
-                ["AT ADI", "AT ISMI", "AT"]
-            )
-            kilo_col = find_column(headers, ["KILO"])
-            jockey_col = find_column(headers, ["JOKEY"])
-            trainer_col = find_column(headers, ["ANTRENOR"])
-            hp_col = find_column(headers, ["H.P.", "H.P", "HP"])
-            form_col = find_column(
-                headers,
-                ["SON 6", "SON6", "SON YARIS"]
-            )
-            number_col = find_column(headers, ["NO"])
-
-            if at_col is None:
-                continue
-
-            horses = []
-
-            for row in rows[header_index + 1:]:
-                if not row or at_col >= len(row):
-                    continue
-
-                name = get_cell(row, at_col)
-
-                if not name:
-                    continue
-
-                name_norm = normalized(name)
-
-                if name_norm in [
-                    "AT",
-                    "AT ADI",
-                    "AT ISMI",
-                    "NO"
-                ]:
-                    continue
-
-                if len(name) < 2:
-                    continue
-
-                hp = parse_number(
-                    get_cell(row, hp_col)
-                )
-
-                form = get_cell(row, form_col)
-
-                score, basis = get_horse_score(
-                    hp,
-                    form
-                )
-
-                if score is None:
-                    continue
-
-                horse = {
-                    "number": get_cell(row, number_col),
-                    "name": name,
-                    "jockey": get_cell(row, jockey_col),
-                    "trainer": get_cell(row, trainer_col),
-                    "weight": parse_number(
-                        get_cell(row, kilo_col)
-                    ),
-                    "handicap": hp,
-                    "form": form,
-                    "score": score,
-                    "basis": basis
-                }
-
-                horses.append(horse)
-
-            unique = {}
-
-            for horse in horses:
-                key = normalized(horse["name"])
-                unique[key] = horse
-
-            horses = list(unique.values())
-
-            if len(horses) < 2:
-                continue
-
-            horses.sort(
-                key=lambda horse: horse["score"],
-                reverse=True
-            )
-
-            table_counter += 1
-
-            races.append({
-                "track": track,
-                "race": current_race,
-                "table": table_counter,
-                "horses": horses
-            })
+        if race:
+            races.append(race)
 
     document.close()
+
+    print(
+        f"{track}: {len(races)} koşu tablosu okundu."
+    )
+
     return races
 
 
@@ -463,14 +625,15 @@ def build_report(races, race_date):
     lines = [
         f"TJK YARIS ANALIZ MASASI v{VERSION}",
         f"Tarih: {race_date.strftime('%d.%m.%Y')}",
-        f"Rapor saati: {now().strftime('%H:%M')}",
-        f"Bulunan koşu tablosu: {len(races)}",
-        "Kaynak: TJK resmi program PDF",
+        f"Rapor: {now().strftime('%H:%M')} TSİ",
+        f"Okunan koşu sayısı: {len(races)}",
         "",
-        "Puanlama: HP ve son 6 yarış verisi.",
-        "Bu puanlar kazanma olasılığı değildir.",
-        "Eksik veri için puan uydurulmaz.",
-        "------------------------------"
+        "Kaynak: TJK resmi günlük program PDF",
+        "Puanlama: HP ve son 6 yarış bilgisi.",
+        "Puanlar kazanma olasılığı değildir.",
+        "Eksik veriler için puan uydurulmaz.",
+        "Kesin kazanç garantisi yoktur.",
+        "--------------------------------"
     ]
 
     for race in races:
@@ -484,6 +647,7 @@ def build_report(races, race_date):
             1
         ):
             number = horse["number"] or "?"
+
             lines.append(
                 f"{rank}. ({number}) {horse['name']} "
                 f"| Puan: {horse['score']:.1f}"
@@ -494,6 +658,11 @@ def build_report(races, race_date):
             if horse["jockey"]:
                 details.append(
                     f"Jokey: {horse['jockey']}"
+                )
+
+            if horse["trainer"]:
+                details.append(
+                    f"Antrenör: {horse['trainer']}"
                 )
 
             if horse["weight"] is not None:
@@ -508,82 +677,102 @@ def build_report(races, race_date):
 
             if horse["form"]:
                 details.append(
-                    f"Son yarış: {horse['form']}"
+                    f"Son 6: {horse['form']}"
                 )
 
             if details:
-                lines.append("   " + " | ".join(details))
+                lines.append(
+                    "   " + " | ".join(details)
+                )
 
         if len(race["horses"]) >= 4:
             surprise = race["horses"][3]
 
             lines.append(
                 f"Sürpriz izleme: {surprise['name']} "
-                f"({surprise['score']:.1f})"
+                f"| {surprise['score']:.1f}"
             )
 
-        lines.append("------------------------------")
+        lines.append(
+            "--------------------------------"
+        )
 
     return "\n".join(lines)
 
 
 def main():
-    print(f"TJK Analiz Masası v{VERSION} başladı.")
+    print(
+        f"TJK Yarış Analiz Masası v{VERSION} başladı."
+    )
 
     state = load_state()
     race_date = now().date()
 
+    try:
+        html = get_daily_program_html()
+
+    except Exception as error:
+        message = (
+            "TJK PROGRAM SAYFASI HATASI\n"
+            f"{type(error).__name__}: {str(error)[:500]}"
+        )
+
+        print(message)
+        telegram(message)
+        return
+
+    pdf_links = discover_pdf_links(html)
+
+    if not pdf_links:
+        message = (
+            "TJK PDF BULUNAMADI\n"
+            "Günlük program sayfasına erişildi ancak "
+            "doğrudan PDF bağlantısı bulunamadı.\n"
+            "TJK sayfasının bağlantı yapısı değişmiş "
+            "veya PDF bağlantıları farklı yöntemle "
+            "yükleniyor olabilir.\n"
+            "Tahmin üretilmedi."
+        )
+
+        print(message)
+        telegram(message)
+        return
+
     all_races = []
-    downloaded = []
-    failed = []
+    downloaded_count = 0
 
-    for track in TRACKS:
-        result = download_pdf(track, race_date)
+    for index, url in enumerate(pdf_links, 1):
+        print(
+            f"PDF {index}/{len(pdf_links)} indiriliyor."
+        )
 
-        if result is None:
-            failed.append(track)
+        pdf_bytes = download_pdf(url)
+
+        if pdf_bytes is None:
             continue
 
-        pdf_bytes, pdf_url = result
-        downloaded.append({
-            "track": track,
-            "url": pdf_url
-        })
+        downloaded_count += 1
 
-        races = extract_races(
+        races = parse_pdf(
             pdf_bytes,
-            track
+            url
         )
 
         all_races.extend(races)
 
         time.sleep(0.5)
 
-    if not downloaded:
-        message = (
-            "TJK ANALİZ UYARISI\n"
-            "Bugünün resmi program PDF dosyalarına "
-            "ulaşılamadı.\n"
-            "Program henüz yayımlanmamış veya "
-            "dosya adresi değişmiş olabilir.\n"
-            "Tahmin üretilmedi."
-        )
-
-        telegram(message)
-        print(message)
-        return
-
     if not all_races:
         message = (
             "TJK PDF OKUMA UYARISI\n"
-            f"İndirilen PDF sayısı: {len(downloaded)}\n"
-            "Ancak PDF içindeki at tabloları "
-            "otomatik okunamadı.\n"
+            f"Bulunan PDF bağlantısı: {len(pdf_links)}\n"
+            f"İndirilen PDF: {downloaded_count}\n"
+            "Ancak okunabilir at tablosu bulunamadı.\n"
             "Yanlış tahmin gönderilmedi."
         )
 
-        telegram(message)
         print(message)
+        telegram(message)
         return
 
     report = build_report(
@@ -603,7 +792,7 @@ def main():
     ).hexdigest()
 
     if fingerprint in state["sent"]:
-        print("Aynı tahmin raporu daha önce gönderilmiş.")
+        print("Bu rapor daha önce gönderilmiş.")
         return
 
     if send_long_message(report):
@@ -614,17 +803,18 @@ def main():
             "date": race_date.isoformat(),
             "created_at": now().isoformat(),
             "races": all_races,
-            "pdfs": downloaded,
+            "pdf_links": pdf_links,
             "result_checked": False
         }
 
         save_state(state)
-        print("Analiz raporu gönderildi.")
+
+        print("Analiz raporu Telegram'a gönderildi.")
 
     print(
-        f"İndirilen PDF: {len(downloaded)} | "
-        f"Okunan koşu: {len(all_races)} | "
-        f"Bulunamayan hipodrom: {len(failed)}"
+        f"PDF bağlantısı: {len(pdf_links)} | "
+        f"İndirilen: {downloaded_count} | "
+        f"Okunan koşu: {len(all_races)}"
     )
 
 
