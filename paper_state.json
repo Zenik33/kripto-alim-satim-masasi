@@ -14,7 +14,7 @@
       "stop": 3.9747863999999997,
       "target": 4.575222857142856,
       "peak_price": 4.21,
-      "last_price": 4.21,
+      "last_price": 4.0,
       "opened": "2026-12-21T06:25:12.868495+00:00",
       "entry_score": 85.0,
       "risk_multiplier": 0.25,
@@ -509,615 +509,9 @@
   },
   "daily_date": "2026-12-21",
   "daily_start_equity": 96.76675282373373,
-  "last_report": "2026-12-21T08:29:39.042875+00:00",
-  "scan_count": 211,
+  "last_report": "2026-12-21T15:59:16.953346+00:00",
+  "scan_count": 212,
   "shadow_active": {
-    "PORTOTRY": {
-      "symbol": "PORTOTRY",
-      "created": "2026-12-20T08:32:53.122184+00:00",
-      "entry_price": 16.71,
-      "score": 56.5,
-      "daily_score": 85,
-      "four_hour_score": 85,
-      "weekly_score": 15,
-      "daily_atr_percent": 25.48944173719757,
-      "four_hour_atr_percent": 4.518252543387192,
-      "volume_ratio": 0.6613748824346257,
-      "risk_label": "COK YUKSEK",
-      "reasons": [
-        "ASIRI_OYNAKLIK",
-        "BIRLESIK_PUAN"
-      ],
-      "snapshots": {
-        "4": {
-          "price": 16.73,
-          "change_percent": 0.11968880909634105,
-          "recorded": "2026-12-20T13:11:55.144944+00:00",
-          "actual_elapsed_hours": 4.651,
-          "delay_minutes": 39.0
-        },
-        "12": {
-          "price": 16.28,
-          "change_percent": -2.5733093955715103,
-          "recorded": "2026-12-20T21:19:17.155281+00:00",
-          "actual_elapsed_hours": 12.773,
-          "delay_minutes": 46.4
-        }
-      },
-      "status": "IZLENIYOR",
-      "missed_horizons": [],
-      "converted_to_buy": false,
-      "converted_at": null,
-      "converted_to_position": false,
-      "last_observed_price": 16.17,
-      "cohort_version": "LEGACY",
-      "schema_version": 1
-    },
-    "VETUSDT": {
-      "symbol": "VETUSDT",
-      "created": "2026-12-20T08:32:53.122193+00:00",
-      "entry_price": 0.23053499999999996,
-      "score": 54.75,
-      "daily_score": 75,
-      "four_hour_score": 90,
-      "weekly_score": 0,
-      "daily_atr_percent": 6.041269841269843,
-      "four_hour_atr_percent": 4.384126984126986,
-      "volume_ratio": 6.153059732528883,
-      "risk_label": "YUKSEK",
-      "reasons": [
-        "BIRLESIK_PUAN"
-      ],
-      "snapshots": {
-        "4": {
-          "price": 0.23368296000000002,
-          "change_percent": 1.3655019845143057,
-          "recorded": "2026-12-20T13:11:55.144948+00:00",
-          "actual_elapsed_hours": 4.651,
-          "delay_minutes": 39.0
-        },
-        "12": {
-          "price": 0.23615865,
-          "change_percent": 2.439390981846601,
-          "recorded": "2026-12-20T21:19:17.155287+00:00",
-          "actual_elapsed_hours": 12.773,
-          "delay_minutes": 46.4
-        }
-      },
-      "status": "IZLENIYOR",
-      "missed_horizons": [],
-      "converted_to_buy": false,
-      "converted_at": null,
-      "converted_to_position": false,
-      "last_observed_price": 0.23352210000000004,
-      "cohort_version": "LEGACY",
-      "schema_version": 1
-    },
-    "EIGENUSDT": {
-      "symbol": "EIGENUSDT",
-      "created": "2026-12-20T08:32:53.122199+00:00",
-      "entry_price": 4.5236089999999995,
-      "score": 53.0,
-      "daily_score": 65,
-      "four_hour_score": 90,
-      "weekly_score": 5,
-      "daily_atr_percent": 6.892088658793076,
-      "four_hour_atr_percent": 4.6351723022164695,
-      "volume_ratio": 1.7479329893200335,
-      "risk_label": "COK YUKSEK",
-      "reasons": [
-        "BIRLESIK_PUAN"
-      ],
-      "snapshots": {
-        "4": {
-          "price": 4.528024,
-          "change_percent": 0.09759906304900312,
-          "recorded": "2026-12-20T13:11:55.144952+00:00",
-          "actual_elapsed_hours": 4.651,
-          "delay_minutes": 39.0
-        },
-        "12": {
-          "price": 4.154215,
-          "change_percent": -8.165913543809822,
-          "recorded": "2026-12-20T21:19:17.155291+00:00",
-          "actual_elapsed_hours": 12.773,
-          "delay_minutes": 46.4
-        }
-      },
-      "status": "IZLENIYOR",
-      "missed_horizons": [],
-      "converted_to_buy": false,
-      "converted_at": null,
-      "converted_to_position": false,
-      "last_observed_price": 3.9716739999999997,
-      "cohort_version": "LEGACY",
-      "schema_version": 1
-    },
-    "SKYUSDT": {
-      "symbol": "SKYUSDT",
-      "created": "2026-12-20T08:32:53.122204+00:00",
-      "entry_price": 2.3996131999999997,
-      "score": 50.25,
-      "daily_score": 75,
-      "four_hour_score": 80,
-      "weekly_score": 10,
-      "daily_atr_percent": 7.078809320483104,
-      "four_hour_atr_percent": 3.50128095644748,
-      "volume_ratio": 1.0792869934171594,
-      "risk_label": "YUKSEK",
-      "reasons": [
-        "BIRLESIK_PUAN"
-      ],
-      "snapshots": {
-        "4": {
-          "price": 2.3578544,
-          "change_percent": -1.7402304671436108,
-          "recorded": "2026-12-20T13:11:55.144956+00:00",
-          "actual_elapsed_hours": 4.651,
-          "delay_minutes": 39.0
-        },
-        "12": {
-          "price": 2.3045880000000003,
-          "change_percent": -3.960021556807547,
-          "recorded": "2026-12-20T21:19:17.155297+00:00",
-          "actual_elapsed_hours": 12.773,
-          "delay_minutes": 46.4
-        }
-      },
-      "status": "IZLENIYOR",
-      "missed_horizons": [],
-      "converted_to_buy": false,
-      "converted_at": null,
-      "converted_to_position": false,
-      "last_observed_price": 2.3264864000000003,
-      "cohort_version": "LEGACY",
-      "schema_version": 1
-    },
-    "UNIUSDT": {
-      "symbol": "UNIUSDT",
-      "created": "2026-12-20T08:40:30.031240+00:00",
-      "entry_price": 229.14528000000004,
-      "score": 67.75,
-      "daily_score": 70,
-      "four_hour_score": 88,
-      "weekly_score": 23,
-      "daily_atr_percent": 5.885829286992077,
-      "four_hour_atr_percent": 2.5092639918221304,
-      "volume_ratio": 0.9602221985231139,
-      "risk_label": "ORTA",
-      "reasons": [
-        "BIRLESIK_PUAN"
-      ],
-      "snapshots": {
-        "4": {
-          "price": 233.01631999999998,
-          "change_percent": 1.689338746143898,
-          "recorded": "2026-12-20T13:11:55.144960+00:00",
-          "actual_elapsed_hours": 4.524,
-          "delay_minutes": 31.4
-        },
-        "12": {
-          "price": 228.6102,
-          "change_percent": -0.23351124666414202,
-          "recorded": "2026-12-20T21:19:17.155302+00:00",
-          "actual_elapsed_hours": 12.646,
-          "delay_minutes": 38.8
-        }
-      },
-      "status": "IZLENIYOR",
-      "missed_horizons": [],
-      "converted_to_buy": false,
-      "converted_at": null,
-      "converted_to_position": false,
-      "last_observed_price": 228.53824000000003,
-      "cohort_version": "LEGACY",
-      "schema_version": 1
-    },
-    "ALGOUSDT": {
-      "symbol": "ALGOUSDT",
-      "created": "2026-12-20T13:11:55.144992+00:00",
-      "entry_price": 5.610032,
-      "score": 75.55,
-      "daily_score": 85,
-      "four_hour_score": 98,
-      "weekly_score": 50,
-      "daily_atr_percent": 10.250718203186212,
-      "four_hour_atr_percent": 3.2580308174458077,
-      "volume_ratio": 0.8833424435874663,
-      "risk_label": "YUKSEK",
-      "reasons": [
-        "ASIRI_OYNAKLIK"
-      ],
-      "snapshots": {
-        "4": {
-          "price": 5.757456,
-          "change_percent": 2.6278637982813713,
-          "recorded": "2026-12-20T17:49:23.622435+00:00",
-          "actual_elapsed_hours": 4.625,
-          "delay_minutes": 37.5
-        },
-        "12": {
-          "price": 5.29317,
-          "change_percent": -5.6481317753624305,
-          "recorded": "2026-12-21T06:25:12.392106+00:00",
-          "actual_elapsed_hours": 17.221,
-          "delay_minutes": 313.3
-        }
-      },
-      "status": "IZLENIYOR",
-      "missed_horizons": [],
-      "converted_to_buy": false,
-      "converted_at": null,
-      "converted_to_position": false,
-      "last_observed_price": 5.271588,
-      "cohort_version": "LEGACY",
-      "schema_version": 1
-    },
-    "INITUSDT": {
-      "symbol": "INITUSDT",
-      "created": "2026-12-20T13:11:55.144998+00:00",
-      "entry_price": 16.507032000000002,
-      "score": 74.25,
-      "daily_score": 90,
-      "four_hour_score": 75,
-      "weekly_score": 85,
-      "daily_atr_percent": 15.209914347845386,
-      "four_hour_atr_percent": 11.351129454577729,
-      "volume_ratio": 1.226269345703044,
-      "risk_label": "ASIRI_OYNAK",
-      "reasons": [
-        "ASIRI_OYNAKLIK"
-      ],
-      "snapshots": {
-        "4": {
-          "price": 17.1485904,
-          "change_percent": 3.8865763391020103,
-          "recorded": "2026-12-20T17:49:23.622439+00:00",
-          "actual_elapsed_hours": 4.625,
-          "delay_minutes": 37.5
-        },
-        "12": {
-          "price": 16.29063,
-          "change_percent": -1.3109685617620603,
-          "recorded": "2026-12-21T06:25:12.392113+00:00",
-          "actual_elapsed_hours": 17.221,
-          "delay_minutes": 313.3
-        }
-      },
-      "status": "IZLENIYOR",
-      "missed_horizons": [],
-      "converted_to_buy": false,
-      "converted_at": null,
-      "converted_to_position": false,
-      "last_observed_price": 17.545756200000003,
-      "cohort_version": "LEGACY",
-      "schema_version": 1
-    },
-    "CKBTRY": {
-      "symbol": "CKBTRY",
-      "created": "2026-12-20T13:11:55.145002+00:00",
-      "entry_price": 0.0727,
-      "score": 73.0,
-      "daily_score": 85,
-      "four_hour_score": 90,
-      "weekly_score": 65,
-      "daily_atr_percent": 17.960306543525252,
-      "four_hour_atr_percent": 4.038121438396544,
-      "volume_ratio": 2.4704411763541008,
-      "risk_label": "COK YUKSEK",
-      "reasons": [
-        "ASIRI_OYNAKLIK"
-      ],
-      "snapshots": {
-        "4": {
-          "price": 0.074,
-          "change_percent": 1.7881705639614776,
-          "recorded": "2026-12-20T17:49:23.622443+00:00",
-          "actual_elapsed_hours": 4.625,
-          "delay_minutes": 37.5
-        },
-        "12": {
-          "price": 0.0734,
-          "change_percent": 0.9628610729023546,
-          "recorded": "2026-12-21T06:25:12.392119+00:00",
-          "actual_elapsed_hours": 17.221,
-          "delay_minutes": 313.3
-        }
-      },
-      "status": "IZLENIYOR",
-      "missed_horizons": [],
-      "converted_to_buy": false,
-      "converted_at": null,
-      "converted_to_position": false,
-      "last_observed_price": 0.0701,
-      "cohort_version": "LEGACY",
-      "schema_version": 1
-    },
-    "STRKUSDT": {
-      "symbol": "STRKUSDT",
-      "created": "2026-12-20T13:11:55.145014+00:00",
-      "entry_price": 2.5583592,
-      "score": 68.3,
-      "daily_score": 95,
-      "four_hour_score": 88,
-      "weekly_score": 25,
-      "daily_atr_percent": 18.490679494888752,
-      "four_hour_atr_percent": 4.927984422873178,
-      "volume_ratio": 0.9696686139742302,
-      "risk_label": "ASIRI_OYNAK",
-      "reasons": [
-        "ASIRI_OYNAKLIK"
-      ],
-      "snapshots": {
-        "4": {
-          "price": 2.7076992,
-          "change_percent": 5.8373351169765275,
-          "recorded": "2026-12-20T17:49:23.622446+00:00",
-          "actual_elapsed_hours": 4.625,
-          "delay_minutes": 37.5
-        },
-        "12": {
-          "price": 2.6691966000000003,
-          "change_percent": 4.332362711225235,
-          "recorded": "2026-12-21T06:25:12.392124+00:00",
-          "actual_elapsed_hours": 17.221,
-          "delay_minutes": 313.3
-        }
-      },
-      "status": "IZLENIYOR",
-      "missed_horizons": [],
-      "converted_to_buy": false,
-      "converted_at": null,
-      "converted_to_position": false,
-      "last_observed_price": 2.6337388,
-      "cohort_version": "LEGACY",
-      "schema_version": 1
-    },
-    "ETHUSDT": {
-      "symbol": "ETHUSDT",
-      "created": "2026-12-20T13:11:55.145019+00:00",
-      "entry_price": 80614.2112,
-      "score": 56.25,
-      "daily_score": 60,
-      "four_hour_score": 85,
-      "weekly_score": 15,
-      "daily_atr_percent": 5.8901172998142535,
-      "four_hour_atr_percent": 2.1266270941851713,
-      "volume_ratio": 0.43294881817069647,
-      "risk_label": "ORTA",
-      "reasons": [
-        "4_SAAT_HACIM",
-        "BIRLESIK_PUAN"
-      ],
-      "snapshots": {
-        "4": {
-          "price": 79556.64,
-          "change_percent": -1.311891767291773,
-          "recorded": "2026-12-20T17:49:23.622450+00:00",
-          "actual_elapsed_hours": 4.625,
-          "delay_minutes": 37.5
-        },
-        "12": {
-          "price": 78154.4259,
-          "change_percent": -3.051304805175592,
-          "recorded": "2026-12-21T06:25:12.392129+00:00",
-          "actual_elapsed_hours": 17.221,
-          "delay_minutes": 313.3
-        }
-      },
-      "status": "IZLENIYOR",
-      "missed_horizons": [],
-      "converted_to_buy": false,
-      "converted_at": null,
-      "converted_to_position": false,
-      "last_observed_price": 77298.1272,
-      "cohort_version": "LEGACY",
-      "schema_version": 1
-    },
-    "ENAUSDT": {
-      "symbol": "ENAUSDT",
-      "created": "2026-12-20T13:11:55.145023+00:00",
-      "entry_price": 6.538200000000001,
-      "score": 55.0,
-      "daily_score": 85,
-      "four_hour_score": 80,
-      "weekly_score": 25,
-      "daily_atr_percent": 8.974789915966387,
-      "four_hour_atr_percent": 3.87675070028011,
-      "volume_ratio": 1.357904438706563,
-      "risk_label": "YUKSEK",
-      "reasons": [
-        "ASIRI_OYNAKLIK",
-        "BIRLESIK_PUAN"
-      ],
-      "snapshots": {
-        "4": {
-          "price": 6.507312000000001,
-          "change_percent": -0.4724236028264661,
-          "recorded": "2026-12-20T17:49:23.622453+00:00",
-          "actual_elapsed_hours": 4.625,
-          "delay_minutes": 37.5
-        },
-        "12": {
-          "price": 6.408333000000001,
-          "change_percent": -1.9862806276956912,
-          "recorded": "2026-12-21T06:25:12.392134+00:00",
-          "actual_elapsed_hours": 17.221,
-          "delay_minutes": 313.3
-        }
-      },
-      "status": "IZLENIYOR",
-      "missed_horizons": [],
-      "converted_to_buy": false,
-      "converted_at": null,
-      "converted_to_position": false,
-      "last_observed_price": 6.350568,
-      "cohort_version": "LEGACY",
-      "schema_version": 1
-    },
-    "ARBTRY": {
-      "symbol": "ARBTRY",
-      "created": "2026-12-20T13:11:55.145026+00:00",
-      "entry_price": 5.9,
-      "score": 55.0,
-      "daily_score": 70,
-      "four_hour_score": 90,
-      "weekly_score": 10,
-      "daily_atr_percent": 6.525423728813558,
-      "four_hour_atr_percent": 2.2518159806295417,
-      "volume_ratio": 1.69229175769427,
-      "risk_label": "ORTA",
-      "reasons": [
-        "BIRLESIK_PUAN"
-      ],
-      "snapshots": {
-        "4": {
-          "price": 5.77,
-          "change_percent": -2.2033898305084842,
-          "recorded": "2026-12-20T17:49:23.622456+00:00",
-          "actual_elapsed_hours": 4.625,
-          "delay_minutes": 37.5
-        },
-        "12": {
-          "price": 5.65,
-          "change_percent": -4.23728813559322,
-          "recorded": "2026-12-21T06:25:12.392139+00:00",
-          "actual_elapsed_hours": 17.221,
-          "delay_minutes": 313.3
-        }
-      },
-      "status": "IZLENIYOR",
-      "missed_horizons": [],
-      "converted_to_buy": false,
-      "converted_at": null,
-      "converted_to_position": false,
-      "last_observed_price": 5.53,
-      "cohort_version": "LEGACY",
-      "schema_version": 1
-    },
-    "DOGEUSDT": {
-      "symbol": "DOGEUSDT",
-      "created": "2026-12-20T13:11:55.145029+00:00",
-      "entry_price": 2.6009216,
-      "score": 54.45,
-      "daily_score": 60,
-      "four_hour_score": 85,
-      "weekly_score": 3,
-      "daily_atr_percent": 5.314894096439837,
-      "four_hour_atr_percent": 2.018082469580891,
-      "volume_ratio": 0.5844494001131411,
-      "risk_label": "ORTA",
-      "reasons": [
-        "4_SAAT_HACIM",
-        "BIRLESIK_PUAN"
-      ],
-      "snapshots": {
-        "4": {
-          "price": 2.5495104,
-          "change_percent": -1.9766531986200597,
-          "recorded": "2026-12-20T17:49:23.622460+00:00",
-          "actual_elapsed_hours": 4.625,
-          "delay_minutes": 37.5
-        },
-        "12": {
-          "price": 2.4980679,
-          "change_percent": -3.954509816828,
-          "recorded": "2026-12-21T06:25:12.392144+00:00",
-          "actual_elapsed_hours": 17.221,
-          "delay_minutes": 313.3
-        }
-      },
-      "status": "IZLENIYOR",
-      "missed_horizons": [],
-      "converted_to_buy": false,
-      "converted_at": null,
-      "converted_to_position": false,
-      "last_observed_price": 2.46624,
-      "cohort_version": "LEGACY",
-      "schema_version": 1
-    },
-    "PUMPUSDT": {
-      "symbol": "PUMPUSDT",
-      "created": "2026-12-20T13:11:55.145034+00:00",
-      "entry_price": 0.14891712,
-      "score": 51.25,
-      "daily_score": 73,
-      "four_hour_score": 80,
-      "weekly_score": 20,
-      "daily_atr_percent": 6.604191263282172,
-      "four_hour_atr_percent": 2.681031090121997,
-      "volume_ratio": 0.3906619205265522,
-      "risk_label": "ORTA",
-      "reasons": [
-        "4_SAAT_HACIM",
-        "BIRLESIK_PUAN"
-      ],
-      "snapshots": {
-        "4": {
-          "price": 0.14678687999999998,
-          "change_percent": -1.4304869715449864,
-          "recorded": "2026-12-20T17:49:23.622464+00:00",
-          "actual_elapsed_hours": 4.625,
-          "delay_minutes": 37.5
-        },
-        "12": {
-          "price": 0.1433781,
-          "change_percent": -3.7195320457446224,
-          "recorded": "2026-12-21T06:25:12.392149+00:00",
-          "actual_elapsed_hours": 17.221,
-          "delay_minutes": 313.3
-        }
-      },
-      "status": "IZLENIYOR",
-      "missed_horizons": [],
-      "converted_to_buy": false,
-      "converted_at": null,
-      "converted_to_position": false,
-      "last_observed_price": 0.14186018,
-      "cohort_version": "LEGACY",
-      "schema_version": 1
-    },
-    "PEPEUSDT": {
-      "symbol": "PEPEUSDT",
-      "created": "2026-12-20T13:11:55.145037+00:00",
-      "entry_price": 0.00021127360000000004,
-      "score": 50.75,
-      "daily_score": 80,
-      "four_hour_score": 75,
-      "weekly_score": 25,
-      "daily_atr_percent": 6.7787794729542314,
-      "four_hour_atr_percent": 3.0686546463245494,
-      "volume_ratio": 0.3804631132351298,
-      "risk_label": "YUKSEK",
-      "reasons": [
-        "4_SAAT_HACIM",
-        "BIRLESIK_PUAN"
-      ],
-      "snapshots": {
-        "4": {
-          "price": 0.0002085216,
-          "change_percent": -1.3025763748996777,
-          "recorded": "2026-12-20T17:49:23.622467+00:00",
-          "actual_elapsed_hours": 4.625,
-          "delay_minutes": 37.5
-        },
-        "12": {
-          "price": 0.0002065878,
-          "change_percent": -2.217882404616589,
-          "recorded": "2026-12-21T06:25:12.392154+00:00",
-          "actual_elapsed_hours": 17.221,
-          "delay_minutes": 313.3
-        }
-      },
-      "status": "IZLENIYOR",
-      "missed_horizons": [],
-      "converted_to_buy": false,
-      "converted_at": null,
-      "converted_to_position": false,
-      "last_observed_price": 0.0002050062,
-      "cohort_version": "LEGACY",
-      "schema_version": 1
-    },
     "DODOUSDT": {
       "symbol": "DODOUSDT",
       "created": "2026-12-20T17:49:23.622509+00:00",
@@ -1154,7 +548,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 2.0356756000000003,
+      "last_observed_price": 2.0463498,
       "cohort_version": "LEGACY",
       "schema_version": 1
     },
@@ -1195,7 +589,7 @@
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 1.416,
+      "last_observed_price": 1.376,
       "cohort_version": "LEGACY",
       "schema_version": 1
     },
@@ -1225,11 +619,13 @@
         }
       },
       "status": "IZLENIYOR",
-      "missed_horizons": [],
+      "missed_horizons": [
+        12
+      ],
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 2156.4186,
+      "last_observed_price": 2138.3379,
       "cohort_version": "LEGACY",
       "schema_version": 1
     },
@@ -1259,11 +655,13 @@
         }
       },
       "status": "IZLENIYOR",
-      "missed_horizons": [],
+      "missed_horizons": [
+        12
+      ],
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 0.001876,
+      "last_observed_price": 0.001859,
       "cohort_version": "LEGACY",
       "schema_version": 1
     },
@@ -1293,11 +691,13 @@
         }
       },
       "status": "IZLENIYOR",
-      "missed_horizons": [],
+      "missed_horizons": [
+        12
+      ],
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 4.1,
+      "last_observed_price": 4.08,
       "cohort_version": "LEGACY",
       "schema_version": 1
     },
@@ -1326,11 +726,13 @@
         }
       },
       "status": "IZLENIYOR",
-      "missed_horizons": [],
+      "missed_horizons": [
+        12
+      ],
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 5.533626000000001,
+      "last_observed_price": 5.339421000000001,
       "cohort_version": "LEGACY",
       "schema_version": 1
     },
@@ -1360,11 +762,13 @@
         }
       },
       "status": "IZLENIYOR",
-      "missed_horizons": [],
+      "missed_horizons": [
+        12
+      ],
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 399.83916000000005,
+      "last_observed_price": 396.06273,
       "cohort_version": "LEGACY",
       "schema_version": 1
     },
@@ -1394,11 +798,13 @@
         }
       },
       "status": "IZLENIYOR",
-      "missed_horizons": [],
+      "missed_horizons": [
+        12
+      ],
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 131.68694000000002,
+      "last_observed_price": 124.26102,
       "cohort_version": "LEGACY",
       "schema_version": 1
     },
@@ -1428,11 +834,13 @@
         }
       },
       "status": "IZLENIYOR",
-      "missed_horizons": [],
+      "missed_horizons": [
+        12
+      ],
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 4.105262,
+      "last_observed_price": 4.070088,
       "cohort_version": "LEGACY",
       "schema_version": 1
     },
@@ -1462,11 +870,13 @@
         }
       },
       "status": "IZLENIYOR",
-      "missed_horizons": [],
+      "missed_horizons": [
+        12
+      ],
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 1.32,
+      "last_observed_price": 1.3,
       "cohort_version": "LEGACY",
       "schema_version": 1
     },
@@ -1496,11 +906,13 @@
         }
       },
       "status": "IZLENIYOR",
-      "missed_horizons": [],
+      "missed_horizons": [
+        12
+      ],
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 0.5148275999999999,
+      "last_observed_price": 0.4686768,
       "cohort_version": "LEGACY",
       "schema_version": 1
     },
@@ -1529,11 +941,13 @@
         }
       },
       "status": "IZLENIYOR",
-      "missed_horizons": [],
+      "missed_horizons": [
+        12
+      ],
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 1.4150052,
+      "last_observed_price": 1.3782798,
       "cohort_version": "LEGACY",
       "schema_version": 1
     },
@@ -1563,11 +977,13 @@
         }
       },
       "status": "IZLENIYOR",
-      "missed_horizons": [],
+      "missed_horizons": [
+        12
+      ],
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 0.485,
+      "last_observed_price": 0.4699,
       "cohort_version": "LEGACY",
       "schema_version": 1
     },
@@ -1589,11 +1005,13 @@
       ],
       "snapshots": {},
       "status": "IZLENIYOR",
-      "missed_horizons": [],
+      "missed_horizons": [
+        4
+      ],
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
-      "last_observed_price": 5.21,
+      "last_observed_price": 5.02,
       "cohort_version": "LEGACY",
       "schema_version": 1
     },
@@ -1601,7 +1019,7 @@
       "symbol": "ZKTRY",
       "created": "2026-12-21T08:24:52.798339+00:00",
       "entry_price": 0.333,
-      "last_observed_price": 0.341,
+      "last_observed_price": 0.311,
       "score": 53.0,
       "score_band": "50-59",
       "daily_score": 60,
@@ -1618,13 +1036,76 @@
         "BIRLESIK_PUAN"
       ],
       "snapshots": {},
-      "missed_horizons": [],
+      "missed_horizons": [
+        4
+      ],
       "converted_to_buy": false,
       "converted_at": null,
       "converted_to_position": false,
       "status": "IZLENIYOR",
       "cohort_version": "LEGACY",
       "schema_version": 1
+    },
+    "STRKUSDT": {
+      "symbol": "STRKUSDT",
+      "created": "2026-12-21T15:59:16.009288+00:00",
+      "entry_price": 2.5258185,
+      "last_observed_price": 2.5258185,
+      "score": 71.5,
+      "score_band": "70-79",
+      "daily_score": 95,
+      "four_hour_score": 80,
+      "weekly_score": 75,
+      "daily_atr_percent": 17.793925301555007,
+      "four_hour_atr_percent": 6.467083272780118,
+      "volume_ratio": 1.4889341338665905,
+      "risk_label": "ASIRI_OYNAK",
+      "net_reward_risk": 2.0524224957938575,
+      "reasons": [
+        "HAFTALIK_RISK",
+        "FIYAT_ASIRI_UZAK",
+        "ASIRI_OYNAKLIK",
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {},
+      "missed_horizons": [],
+      "converted_to_buy": false,
+      "converted_at": null,
+      "converted_to_position": false,
+      "status": "IZLENIYOR",
+      "cohort_version": "7.3",
+      "schema_version": 2
+    },
+    "INITUSDT": {
+      "symbol": "INITUSDT",
+      "created": "2026-12-21T15:59:16.009305+00:00",
+      "entry_price": 13.1630346,
+      "last_observed_price": 13.1630346,
+      "score": 58.5,
+      "score_band": "50-59",
+      "daily_score": 90,
+      "four_hour_score": 45,
+      "weekly_score": 75,
+      "daily_atr_percent": 20.91908442927417,
+      "four_hour_atr_percent": 16.613682249662574,
+      "volume_ratio": 0.6550885934161075,
+      "risk_label": "ASIRI_OYNAK",
+      "net_reward_risk": 2.052422495793858,
+      "reasons": [
+        "4_SAATLIK_TREND",
+        "4_SAAT_HACIM",
+        "4_SAAT_TREND_ONAYI",
+        "ASIRI_OYNAKLIK",
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {},
+      "missed_horizons": [],
+      "converted_to_buy": false,
+      "converted_at": null,
+      "converted_to_position": false,
+      "status": "IZLENIYOR",
+      "cohort_version": "7.3",
+      "schema_version": 2
     }
   },
   "shadow_history": [
@@ -4035,6 +3516,702 @@
       "completion_reason": "24_SAAT_TAMAMLANDI",
       "final_price": 132.3,
       "final_change_percent": -10.244233378561729
+    },
+    {
+      "symbol": "PORTOTRY",
+      "created": "2026-12-20T08:32:53.122184+00:00",
+      "entry_price": 16.71,
+      "score": 56.5,
+      "daily_score": 85,
+      "four_hour_score": 85,
+      "weekly_score": 15,
+      "daily_atr_percent": 25.48944173719757,
+      "four_hour_atr_percent": 4.518252543387192,
+      "volume_ratio": 0.6613748824346257,
+      "risk_label": "COK YUKSEK",
+      "reasons": [
+        "ASIRI_OYNAKLIK",
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {
+        "4": {
+          "price": 16.73,
+          "change_percent": 0.11968880909634105,
+          "recorded": "2026-12-20T13:11:55.144944+00:00",
+          "actual_elapsed_hours": 4.651,
+          "delay_minutes": 39.0
+        },
+        "12": {
+          "price": 16.28,
+          "change_percent": -2.5733093955715103,
+          "recorded": "2026-12-20T21:19:17.155281+00:00",
+          "actual_elapsed_hours": 12.773,
+          "delay_minutes": 46.4
+        }
+      },
+      "status": "TAMAMLANDI",
+      "missed_horizons": [
+        24
+      ],
+      "converted_to_buy": false,
+      "converted_at": null,
+      "converted_to_position": false,
+      "last_observed_price": 15.9,
+      "cohort_version": "LEGACY",
+      "schema_version": 1,
+      "completed": "2026-12-21T15:59:16.008942+00:00",
+      "completion_reason": "24_SAAT_OLCUM_TAMAMLANDI",
+      "final_price": 15.9,
+      "final_change_percent": -4.847396768402157
+    },
+    {
+      "symbol": "VETUSDT",
+      "created": "2026-12-20T08:32:53.122193+00:00",
+      "entry_price": 0.23053499999999996,
+      "score": 54.75,
+      "daily_score": 75,
+      "four_hour_score": 90,
+      "weekly_score": 0,
+      "daily_atr_percent": 6.041269841269843,
+      "four_hour_atr_percent": 4.384126984126986,
+      "volume_ratio": 6.153059732528883,
+      "risk_label": "YUKSEK",
+      "reasons": [
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {
+        "4": {
+          "price": 0.23368296000000002,
+          "change_percent": 1.3655019845143057,
+          "recorded": "2026-12-20T13:11:55.144948+00:00",
+          "actual_elapsed_hours": 4.651,
+          "delay_minutes": 39.0
+        },
+        "12": {
+          "price": 0.23615865,
+          "change_percent": 2.439390981846601,
+          "recorded": "2026-12-20T21:19:17.155287+00:00",
+          "actual_elapsed_hours": 12.773,
+          "delay_minutes": 46.4
+        }
+      },
+      "status": "TAMAMLANDI",
+      "missed_horizons": [
+        24
+      ],
+      "converted_to_buy": false,
+      "converted_at": null,
+      "converted_to_position": false,
+      "last_observed_price": 0.22334094000000002,
+      "cohort_version": "LEGACY",
+      "schema_version": 1,
+      "completed": "2026-12-21T15:59:16.008975+00:00",
+      "completion_reason": "24_SAAT_OLCUM_TAMAMLANDI",
+      "final_price": 0.22334094000000002,
+      "final_change_percent": -3.1205934023033177
+    },
+    {
+      "symbol": "EIGENUSDT",
+      "created": "2026-12-20T08:32:53.122199+00:00",
+      "entry_price": 4.5236089999999995,
+      "score": 53.0,
+      "daily_score": 65,
+      "four_hour_score": 90,
+      "weekly_score": 5,
+      "daily_atr_percent": 6.892088658793076,
+      "four_hour_atr_percent": 4.6351723022164695,
+      "volume_ratio": 1.7479329893200335,
+      "risk_label": "COK YUKSEK",
+      "reasons": [
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {
+        "4": {
+          "price": 4.528024,
+          "change_percent": 0.09759906304900312,
+          "recorded": "2026-12-20T13:11:55.144952+00:00",
+          "actual_elapsed_hours": 4.651,
+          "delay_minutes": 39.0
+        },
+        "12": {
+          "price": 4.154215,
+          "change_percent": -8.165913543809822,
+          "recorded": "2026-12-20T21:19:17.155291+00:00",
+          "actual_elapsed_hours": 12.773,
+          "delay_minutes": 46.4
+        }
+      },
+      "status": "TAMAMLANDI",
+      "missed_horizons": [
+        24
+      ],
+      "converted_to_buy": false,
+      "converted_at": null,
+      "converted_to_position": false,
+      "last_observed_price": 3.736053,
+      "cohort_version": "LEGACY",
+      "schema_version": 1,
+      "completed": "2026-12-21T15:59:16.008991+00:00",
+      "completion_reason": "24_SAAT_OLCUM_TAMAMLANDI",
+      "final_price": 3.736053,
+      "final_change_percent": -17.40990434849695
+    },
+    {
+      "symbol": "SKYUSDT",
+      "created": "2026-12-20T08:32:53.122204+00:00",
+      "entry_price": 2.3996131999999997,
+      "score": 50.25,
+      "daily_score": 75,
+      "four_hour_score": 80,
+      "weekly_score": 10,
+      "daily_atr_percent": 7.078809320483104,
+      "four_hour_atr_percent": 3.50128095644748,
+      "volume_ratio": 1.0792869934171594,
+      "risk_label": "YUKSEK",
+      "reasons": [
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {
+        "4": {
+          "price": 2.3578544,
+          "change_percent": -1.7402304671436108,
+          "recorded": "2026-12-20T13:11:55.144956+00:00",
+          "actual_elapsed_hours": 4.651,
+          "delay_minutes": 39.0
+        },
+        "12": {
+          "price": 2.3045880000000003,
+          "change_percent": -3.960021556807547,
+          "recorded": "2026-12-20T21:19:17.155297+00:00",
+          "actual_elapsed_hours": 12.773,
+          "delay_minutes": 46.4
+        }
+      },
+      "status": "TAMAMLANDI",
+      "missed_horizons": [
+        24
+      ],
+      "converted_to_buy": false,
+      "converted_at": null,
+      "converted_to_position": false,
+      "last_observed_price": 2.2693824,
+      "cohort_version": "LEGACY",
+      "schema_version": 1,
+      "completed": "2026-12-21T15:59:16.009010+00:00",
+      "completion_reason": "24_SAAT_OLCUM_TAMAMLANDI",
+      "final_price": 2.2693824,
+      "final_change_percent": -5.4271580102993155
+    },
+    {
+      "symbol": "UNIUSDT",
+      "created": "2026-12-20T08:40:30.031240+00:00",
+      "entry_price": 229.14528000000004,
+      "score": 67.75,
+      "daily_score": 70,
+      "four_hour_score": 88,
+      "weekly_score": 23,
+      "daily_atr_percent": 5.885829286992077,
+      "four_hour_atr_percent": 2.5092639918221304,
+      "volume_ratio": 0.9602221985231139,
+      "risk_label": "ORTA",
+      "reasons": [
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {
+        "4": {
+          "price": 233.01631999999998,
+          "change_percent": 1.689338746143898,
+          "recorded": "2026-12-20T13:11:55.144960+00:00",
+          "actual_elapsed_hours": 4.524,
+          "delay_minutes": 31.4
+        },
+        "12": {
+          "price": 228.6102,
+          "change_percent": -0.23351124666414202,
+          "recorded": "2026-12-20T21:19:17.155302+00:00",
+          "actual_elapsed_hours": 12.646,
+          "delay_minutes": 38.8
+        }
+      },
+      "status": "TAMAMLANDI",
+      "missed_horizons": [
+        24
+      ],
+      "converted_to_buy": false,
+      "converted_at": null,
+      "converted_to_position": false,
+      "last_observed_price": 221.07977999999997,
+      "cohort_version": "LEGACY",
+      "schema_version": 1,
+      "completed": "2026-12-21T15:59:16.009022+00:00",
+      "completion_reason": "24_SAAT_OLCUM_TAMAMLANDI",
+      "final_price": 221.07977999999997,
+      "final_change_percent": -3.5198193914358966
+    },
+    {
+      "symbol": "ALGOUSDT",
+      "created": "2026-12-20T13:11:55.144992+00:00",
+      "entry_price": 5.610032,
+      "score": 75.55,
+      "daily_score": 85,
+      "four_hour_score": 98,
+      "weekly_score": 50,
+      "daily_atr_percent": 10.250718203186212,
+      "four_hour_atr_percent": 3.2580308174458077,
+      "volume_ratio": 0.8833424435874663,
+      "risk_label": "YUKSEK",
+      "reasons": [
+        "ASIRI_OYNAKLIK"
+      ],
+      "snapshots": {
+        "4": {
+          "price": 5.757456,
+          "change_percent": 2.6278637982813713,
+          "recorded": "2026-12-20T17:49:23.622435+00:00",
+          "actual_elapsed_hours": 4.625,
+          "delay_minutes": 37.5
+        },
+        "12": {
+          "price": 5.29317,
+          "change_percent": -5.6481317753624305,
+          "recorded": "2026-12-21T06:25:12.392106+00:00",
+          "actual_elapsed_hours": 17.221,
+          "delay_minutes": 313.3
+        }
+      },
+      "status": "TAMAMLANDI",
+      "missed_horizons": [
+        24
+      ],
+      "converted_to_buy": false,
+      "converted_at": null,
+      "converted_to_position": false,
+      "last_observed_price": 5.077332,
+      "cohort_version": "LEGACY",
+      "schema_version": 1,
+      "completed": "2026-12-21T15:59:16.009032+00:00",
+      "completion_reason": "24_SAAT_OLCUM_TAMAMLANDI",
+      "final_price": 5.077332,
+      "final_change_percent": -9.495489508794252
+    },
+    {
+      "symbol": "INITUSDT",
+      "created": "2026-12-20T13:11:55.144998+00:00",
+      "entry_price": 16.507032000000002,
+      "score": 74.25,
+      "daily_score": 90,
+      "four_hour_score": 75,
+      "weekly_score": 85,
+      "daily_atr_percent": 15.209914347845386,
+      "four_hour_atr_percent": 11.351129454577729,
+      "volume_ratio": 1.226269345703044,
+      "risk_label": "ASIRI_OYNAK",
+      "reasons": [
+        "ASIRI_OYNAKLIK"
+      ],
+      "snapshots": {
+        "4": {
+          "price": 17.1485904,
+          "change_percent": 3.8865763391020103,
+          "recorded": "2026-12-20T17:49:23.622439+00:00",
+          "actual_elapsed_hours": 4.625,
+          "delay_minutes": 37.5
+        },
+        "12": {
+          "price": 16.29063,
+          "change_percent": -1.3109685617620603,
+          "recorded": "2026-12-21T06:25:12.392113+00:00",
+          "actual_elapsed_hours": 17.221,
+          "delay_minutes": 313.3
+        }
+      },
+      "status": "TAMAMLANDI",
+      "missed_horizons": [
+        24
+      ],
+      "converted_to_buy": false,
+      "converted_at": null,
+      "converted_to_position": false,
+      "last_observed_price": 13.1630346,
+      "cohort_version": "LEGACY",
+      "schema_version": 1,
+      "completed": "2026-12-21T15:59:16.009044+00:00",
+      "completion_reason": "24_SAAT_OLCUM_TAMAMLANDI",
+      "final_price": 13.1630346,
+      "final_change_percent": -20.258017310440803
+    },
+    {
+      "symbol": "CKBTRY",
+      "created": "2026-12-20T13:11:55.145002+00:00",
+      "entry_price": 0.0727,
+      "score": 73.0,
+      "daily_score": 85,
+      "four_hour_score": 90,
+      "weekly_score": 65,
+      "daily_atr_percent": 17.960306543525252,
+      "four_hour_atr_percent": 4.038121438396544,
+      "volume_ratio": 2.4704411763541008,
+      "risk_label": "COK YUKSEK",
+      "reasons": [
+        "ASIRI_OYNAKLIK"
+      ],
+      "snapshots": {
+        "4": {
+          "price": 0.074,
+          "change_percent": 1.7881705639614776,
+          "recorded": "2026-12-20T17:49:23.622443+00:00",
+          "actual_elapsed_hours": 4.625,
+          "delay_minutes": 37.5
+        },
+        "12": {
+          "price": 0.0734,
+          "change_percent": 0.9628610729023546,
+          "recorded": "2026-12-21T06:25:12.392119+00:00",
+          "actual_elapsed_hours": 17.221,
+          "delay_minutes": 313.3
+        }
+      },
+      "status": "TAMAMLANDI",
+      "missed_horizons": [
+        24
+      ],
+      "converted_to_buy": false,
+      "converted_at": null,
+      "converted_to_position": false,
+      "last_observed_price": 0.065,
+      "cohort_version": "LEGACY",
+      "schema_version": 1,
+      "completed": "2026-12-21T15:59:16.009057+00:00",
+      "completion_reason": "24_SAAT_OLCUM_TAMAMLANDI",
+      "final_price": 0.065,
+      "final_change_percent": -10.591471801925723
+    },
+    {
+      "symbol": "STRKUSDT",
+      "created": "2026-12-20T13:11:55.145014+00:00",
+      "entry_price": 2.5583592,
+      "score": 68.3,
+      "daily_score": 95,
+      "four_hour_score": 88,
+      "weekly_score": 25,
+      "daily_atr_percent": 18.490679494888752,
+      "four_hour_atr_percent": 4.927984422873178,
+      "volume_ratio": 0.9696686139742302,
+      "risk_label": "ASIRI_OYNAK",
+      "reasons": [
+        "ASIRI_OYNAKLIK"
+      ],
+      "snapshots": {
+        "4": {
+          "price": 2.7076992,
+          "change_percent": 5.8373351169765275,
+          "recorded": "2026-12-20T17:49:23.622446+00:00",
+          "actual_elapsed_hours": 4.625,
+          "delay_minutes": 37.5
+        },
+        "12": {
+          "price": 2.6691966000000003,
+          "change_percent": 4.332362711225235,
+          "recorded": "2026-12-21T06:25:12.392124+00:00",
+          "actual_elapsed_hours": 17.221,
+          "delay_minutes": 313.3
+        }
+      },
+      "status": "TAMAMLANDI",
+      "missed_horizons": [
+        24
+      ],
+      "converted_to_buy": false,
+      "converted_at": null,
+      "converted_to_position": false,
+      "last_observed_price": 2.5258185,
+      "cohort_version": "LEGACY",
+      "schema_version": 1,
+      "completed": "2026-12-21T15:59:16.009069+00:00",
+      "completion_reason": "24_SAAT_OLCUM_TAMAMLANDI",
+      "final_price": 2.5258185,
+      "final_change_percent": -1.2719363254385718
+    },
+    {
+      "symbol": "ETHUSDT",
+      "created": "2026-12-20T13:11:55.145019+00:00",
+      "entry_price": 80614.2112,
+      "score": 56.25,
+      "daily_score": 60,
+      "four_hour_score": 85,
+      "weekly_score": 15,
+      "daily_atr_percent": 5.8901172998142535,
+      "four_hour_atr_percent": 2.1266270941851713,
+      "volume_ratio": 0.43294881817069647,
+      "risk_label": "ORTA",
+      "reasons": [
+        "4_SAAT_HACIM",
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {
+        "4": {
+          "price": 79556.64,
+          "change_percent": -1.311891767291773,
+          "recorded": "2026-12-20T17:49:23.622450+00:00",
+          "actual_elapsed_hours": 4.625,
+          "delay_minutes": 37.5
+        },
+        "12": {
+          "price": 78154.4259,
+          "change_percent": -3.051304805175592,
+          "recorded": "2026-12-21T06:25:12.392129+00:00",
+          "actual_elapsed_hours": 17.221,
+          "delay_minutes": 313.3
+        }
+      },
+      "status": "TAMAMLANDI",
+      "missed_horizons": [
+        24
+      ],
+      "converted_to_buy": false,
+      "converted_at": null,
+      "converted_to_position": false,
+      "last_observed_price": 76116.2985,
+      "cohort_version": "LEGACY",
+      "schema_version": 1,
+      "completed": "2026-12-21T15:59:16.009080+00:00",
+      "completion_reason": "24_SAAT_OLCUM_TAMAMLANDI",
+      "final_price": 76116.2985,
+      "final_change_percent": -5.579553075128274
+    },
+    {
+      "symbol": "ENAUSDT",
+      "created": "2026-12-20T13:11:55.145023+00:00",
+      "entry_price": 6.538200000000001,
+      "score": 55.0,
+      "daily_score": 85,
+      "four_hour_score": 80,
+      "weekly_score": 25,
+      "daily_atr_percent": 8.974789915966387,
+      "four_hour_atr_percent": 3.87675070028011,
+      "volume_ratio": 1.357904438706563,
+      "risk_label": "YUKSEK",
+      "reasons": [
+        "ASIRI_OYNAKLIK",
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {
+        "4": {
+          "price": 6.507312000000001,
+          "change_percent": -0.4724236028264661,
+          "recorded": "2026-12-20T17:49:23.622453+00:00",
+          "actual_elapsed_hours": 4.625,
+          "delay_minutes": 37.5
+        },
+        "12": {
+          "price": 6.408333000000001,
+          "change_percent": -1.9862806276956912,
+          "recorded": "2026-12-21T06:25:12.392134+00:00",
+          "actual_elapsed_hours": 17.221,
+          "delay_minutes": 313.3
+        }
+      },
+      "status": "TAMAMLANDI",
+      "missed_horizons": [
+        24
+      ],
+      "converted_to_buy": false,
+      "converted_at": null,
+      "converted_to_position": false,
+      "last_observed_price": 6.223329,
+      "cohort_version": "LEGACY",
+      "schema_version": 1,
+      "completed": "2026-12-21T15:59:16.009090+00:00",
+      "completion_reason": "24_SAAT_OLCUM_TAMAMLANDI",
+      "final_price": 6.223329,
+      "final_change_percent": -4.8158667523171665
+    },
+    {
+      "symbol": "ARBTRY",
+      "created": "2026-12-20T13:11:55.145026+00:00",
+      "entry_price": 5.9,
+      "score": 55.0,
+      "daily_score": 70,
+      "four_hour_score": 90,
+      "weekly_score": 10,
+      "daily_atr_percent": 6.525423728813558,
+      "four_hour_atr_percent": 2.2518159806295417,
+      "volume_ratio": 1.69229175769427,
+      "risk_label": "ORTA",
+      "reasons": [
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {
+        "4": {
+          "price": 5.77,
+          "change_percent": -2.2033898305084842,
+          "recorded": "2026-12-20T17:49:23.622456+00:00",
+          "actual_elapsed_hours": 4.625,
+          "delay_minutes": 37.5
+        },
+        "12": {
+          "price": 5.65,
+          "change_percent": -4.23728813559322,
+          "recorded": "2026-12-21T06:25:12.392139+00:00",
+          "actual_elapsed_hours": 17.221,
+          "delay_minutes": 313.3
+        }
+      },
+      "status": "TAMAMLANDI",
+      "missed_horizons": [
+        24
+      ],
+      "converted_to_buy": false,
+      "converted_at": null,
+      "converted_to_position": false,
+      "last_observed_price": 5.34,
+      "cohort_version": "LEGACY",
+      "schema_version": 1,
+      "completed": "2026-12-21T15:59:16.009099+00:00",
+      "completion_reason": "24_SAAT_OLCUM_TAMAMLANDI",
+      "final_price": 5.34,
+      "final_change_percent": -9.49152542372882
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "created": "2026-12-20T13:11:55.145029+00:00",
+      "entry_price": 2.6009216,
+      "score": 54.45,
+      "daily_score": 60,
+      "four_hour_score": 85,
+      "weekly_score": 3,
+      "daily_atr_percent": 5.314894096439837,
+      "four_hour_atr_percent": 2.018082469580891,
+      "volume_ratio": 0.5844494001131411,
+      "risk_label": "ORTA",
+      "reasons": [
+        "4_SAAT_HACIM",
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {
+        "4": {
+          "price": 2.5495104,
+          "change_percent": -1.9766531986200597,
+          "recorded": "2026-12-20T17:49:23.622460+00:00",
+          "actual_elapsed_hours": 4.625,
+          "delay_minutes": 37.5
+        },
+        "12": {
+          "price": 2.4980679,
+          "change_percent": -3.954509816828,
+          "recorded": "2026-12-21T06:25:12.392144+00:00",
+          "actual_elapsed_hours": 17.221,
+          "delay_minutes": 313.3
+        }
+      },
+      "status": "TAMAMLANDI",
+      "missed_horizons": [
+        24
+      ],
+      "converted_to_buy": false,
+      "converted_at": null,
+      "converted_to_position": false,
+      "last_observed_price": 2.456442,
+      "cohort_version": "LEGACY",
+      "schema_version": 1,
+      "completed": "2026-12-21T15:59:16.009109+00:00",
+      "completion_reason": "24_SAAT_OLCUM_TAMAMLANDI",
+      "final_price": 2.456442,
+      "final_change_percent": -5.554938680197052
+    },
+    {
+      "symbol": "PUMPUSDT",
+      "created": "2026-12-20T13:11:55.145034+00:00",
+      "entry_price": 0.14891712,
+      "score": 51.25,
+      "daily_score": 73,
+      "four_hour_score": 80,
+      "weekly_score": 20,
+      "daily_atr_percent": 6.604191263282172,
+      "four_hour_atr_percent": 2.681031090121997,
+      "volume_ratio": 0.3906619205265522,
+      "risk_label": "ORTA",
+      "reasons": [
+        "4_SAAT_HACIM",
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {
+        "4": {
+          "price": 0.14678687999999998,
+          "change_percent": -1.4304869715449864,
+          "recorded": "2026-12-20T17:49:23.622464+00:00",
+          "actual_elapsed_hours": 4.625,
+          "delay_minutes": 37.5
+        },
+        "12": {
+          "price": 0.1433781,
+          "change_percent": -3.7195320457446224,
+          "recorded": "2026-12-21T06:25:12.392149+00:00",
+          "actual_elapsed_hours": 17.221,
+          "delay_minutes": 313.3
+        }
+      },
+      "status": "TAMAMLANDI",
+      "missed_horizons": [
+        24
+      ],
+      "converted_to_buy": false,
+      "converted_at": null,
+      "converted_to_position": false,
+      "last_observed_price": 0.13541265000000002,
+      "cohort_version": "LEGACY",
+      "schema_version": 1,
+      "completed": "2026-12-21T15:59:16.009119+00:00",
+      "completion_reason": "24_SAAT_OLCUM_TAMAMLANDI",
+      "final_price": 0.13541265000000002,
+      "final_change_percent": -9.068446932092133
+    },
+    {
+      "symbol": "PEPEUSDT",
+      "created": "2026-12-20T13:11:55.145037+00:00",
+      "entry_price": 0.00021127360000000004,
+      "score": 50.75,
+      "daily_score": 80,
+      "four_hour_score": 75,
+      "weekly_score": 25,
+      "daily_atr_percent": 6.7787794729542314,
+      "four_hour_atr_percent": 3.0686546463245494,
+      "volume_ratio": 0.3804631132351298,
+      "risk_label": "YUKSEK",
+      "reasons": [
+        "4_SAAT_HACIM",
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {
+        "4": {
+          "price": 0.0002085216,
+          "change_percent": -1.3025763748996777,
+          "recorded": "2026-12-20T17:49:23.622467+00:00",
+          "actual_elapsed_hours": 4.625,
+          "delay_minutes": 37.5
+        },
+        "12": {
+          "price": 0.0002065878,
+          "change_percent": -2.217882404616589,
+          "recorded": "2026-12-21T06:25:12.392154+00:00",
+          "actual_elapsed_hours": 17.221,
+          "delay_minutes": 313.3
+        }
+      },
+      "status": "TAMAMLANDI",
+      "missed_horizons": [
+        24
+      ],
+      "converted_to_buy": false,
+      "converted_at": null,
+      "converted_to_position": false,
+      "last_observed_price": 0.0001993932,
+      "cohort_version": "LEGACY",
+      "schema_version": 1,
+      "completed": "2026-12-21T15:59:16.009128+00:00",
+      "completion_reason": "24_SAAT_OLCUM_TAMAMLANDI",
+      "final_price": 0.0001993932,
+      "final_change_percent": -5.623229783560291
     }
   ],
   "initial_balance": 100.0
