@@ -3,24 +3,24 @@
   "status": "running",
   "started": "2026-11-19T09:57:17.108801+00:00",
   "deadline": null,
-  "cash": 81.58987327110091,
+  "cash": 91.26977045219581,
   "positions": {
-    "MUBARAKTRY": {
-      "entry": 1.4537265,
-      "quantity": 10.382289248625044,
-      "cost": 15.108102020402706,
-      "entry_fee": 0.015093009011391316,
-      "entry_slippage": 0.007542733139124561,
-      "stop": 1.4617376427748405,
-      "target": 1.5713264999999998,
-      "peak_price": 1.481,
-      "last_price": 1.464,
-      "opened": "2026-12-20T07:00:21.875308+00:00",
-      "entry_score": 72.25,
-      "risk_multiplier": 0.75,
-      "volatility_label": "ORTA",
-      "risk_budget": 0.724464432546783,
-      "entry_atr_ratio": 0.033723331039229164
+    "MAGICTRY": {
+      "entry": 4.16208,
+      "quantity": 1.2049499546283362,
+      "cost": 5.020113205266665,
+      "entry_fee": 0.005015098107159505,
+      "entry_slippage": 0.002506295905626235,
+      "stop": 3.9747863999999997,
+      "target": 4.575222857142856,
+      "peak_price": 4.16208,
+      "last_price": 4.16,
+      "opened": "2026-12-21T06:25:12.868495+00:00",
+      "entry_score": 85.0,
+      "risk_multiplier": 0.25,
+      "volatility_label": "COK YUKSEK",
+      "risk_budget": 0.2407247091436562,
+      "entry_atr_ratio": 0.04138049450549451
     }
   },
   "trades": [
@@ -463,6 +463,23 @@
       "entry_score": 84.25,
       "risk_multiplier": 0.75,
       "volatility_label": "ORTA"
+    },
+    {
+      "symbol": "MUBARAKTRY",
+      "entry": 1.4537265,
+      "exit": 1.417291,
+      "quantity": 10.382289248625044,
+      "cost": 15.108102020402706,
+      "pnl": -0.40809163404114024,
+      "pnl_percent": -2.701144283312581,
+      "entry_fee": 0.015093009011391316,
+      "exit_fee": 0.014714725111473039,
+      "reason": "KADEMELI KAR KORUMA STOPU",
+      "opened": "2026-12-20T07:00:21.875308+00:00",
+      "closed": "2026-12-21T06:25:12.392301+00:00",
+      "entry_score": 72.25,
+      "risk_multiplier": 0.75,
+      "volatility_label": "ORTA"
     }
   ],
   "cooldowns": {
@@ -482,7 +499,7 @@
     "AAVE": "2026-12-19T20:47:34.383425+00:00",
     "LTC": "2026-12-19T20:47:34.383453+00:00",
     "ADA": "2026-12-19T20:47:34.383461+00:00",
-    "MUBARAK": "2026-12-20T03:48:24.832781+00:00",
+    "MUBARAK": "2026-12-21T18:25:12.392306+00:00",
     "PEPE": "2026-12-20T13:28:17.999265+00:00",
     "UNI": "2026-12-20T19:00:20.576560+00:00",
     "ETHFI": "2026-12-20T19:00:20.576589+00:00",
@@ -491,100 +508,9 @@
   },
   "daily_date": "2026-12-21",
   "daily_start_equity": 96.76675282373373,
-  "last_report": "2026-12-21T00:38:05.146700+00:00",
-  "scan_count": 206,
+  "last_report": "2026-12-21T06:25:13.726301+00:00",
+  "scan_count": 207,
   "shadow_active": {
-    "TAOUSDT": {
-      "symbol": "TAOUSDT",
-      "created": "2026-12-20T01:28:17.999212+00:00",
-      "entry_price": 9118.939999999999,
-      "score": 62.95,
-      "daily_score": 70,
-      "four_hour_score": 95,
-      "weekly_score": 3,
-      "daily_atr_percent": 5.999197431781701,
-      "four_hour_atr_percent": 2.9213483146067434,
-      "volume_ratio": 1.1488192113401898,
-      "risk_label": "ORTA",
-      "reasons": [
-        "BIRLESIK_PUAN"
-      ],
-      "snapshots": {
-        "4": {
-          "price": 8944.758,
-          "change_percent": -1.9101123595505531,
-          "recorded": "2026-12-20T07:00:20.576456+00:00"
-        },
-        "12": {
-          "price": 8844.192,
-          "change_percent": -3.012937907256763,
-          "recorded": "2026-12-20T17:49:23.622408+00:00",
-          "actual_elapsed_hours": 16.352,
-          "delay_minutes": 261.1
-        }
-      }
-    },
-    "FETUSDT": {
-      "symbol": "FETUSDT",
-      "created": "2026-12-20T01:28:17.999222+00:00",
-      "entry_price": 4.559469999999999,
-      "score": 53.7,
-      "daily_score": 45,
-      "four_hour_score": 100,
-      "weekly_score": 3,
-      "daily_atr_percent": 7.648475120385234,
-      "four_hour_atr_percent": 3.6195826645264857,
-      "volume_ratio": 1.84199506156359,
-      "risk_label": "YUKSEK",
-      "reasons": [
-        "BIRLESIK_PUAN"
-      ],
-      "snapshots": {
-        "4": {
-          "price": 4.298197,
-          "change_percent": -5.7303370786516705,
-          "recorded": "2026-12-20T07:00:20.576461+00:00"
-        },
-        "12": {
-          "price": 4.33992,
-          "change_percent": -4.81525264997903,
-          "recorded": "2026-12-20T17:49:23.622414+00:00",
-          "actual_elapsed_hours": 16.352,
-          "delay_minutes": 261.1
-        }
-      }
-    },
-    "ZILTRY": {
-      "symbol": "ZILTRY",
-      "created": "2026-12-20T01:28:17.999226+00:00",
-      "entry_price": 0.0464,
-      "score": 52.5,
-      "daily_score": 75,
-      "four_hour_score": 85,
-      "weekly_score": 5,
-      "daily_atr_percent": 9.482758620689655,
-      "four_hour_atr_percent": 6.81958128078818,
-      "volume_ratio": 0.7061908402863225,
-      "risk_label": "ASIRI_OYNAK",
-      "reasons": [
-        "ASIRI_OYNAKLIK",
-        "BIRLESIK_PUAN"
-      ],
-      "snapshots": {
-        "4": {
-          "price": 0.0453,
-          "change_percent": -2.370689655172409,
-          "recorded": "2026-12-20T07:00:20.576465+00:00"
-        },
-        "12": {
-          "price": 0.0469,
-          "change_percent": 1.0775862068965525,
-          "recorded": "2026-12-20T17:49:23.622418+00:00",
-          "actual_elapsed_hours": 16.352,
-          "delay_minutes": 261.1
-        }
-      }
-    },
     "VETTRY": {
       "symbol": "VETTRY",
       "created": "2026-12-20T07:00:20.576509+00:00",
@@ -839,6 +765,13 @@
           "recorded": "2026-12-20T17:49:23.622435+00:00",
           "actual_elapsed_hours": 4.625,
           "delay_minutes": 37.5
+        },
+        "12": {
+          "price": 5.29317,
+          "change_percent": -5.6481317753624305,
+          "recorded": "2026-12-21T06:25:12.392106+00:00",
+          "actual_elapsed_hours": 17.221,
+          "delay_minutes": 313.3
         }
       },
       "status": "IZLENIYOR"
@@ -865,6 +798,13 @@
           "recorded": "2026-12-20T17:49:23.622439+00:00",
           "actual_elapsed_hours": 4.625,
           "delay_minutes": 37.5
+        },
+        "12": {
+          "price": 16.29063,
+          "change_percent": -1.3109685617620603,
+          "recorded": "2026-12-21T06:25:12.392113+00:00",
+          "actual_elapsed_hours": 17.221,
+          "delay_minutes": 313.3
         }
       },
       "status": "IZLENIYOR"
@@ -891,6 +831,13 @@
           "recorded": "2026-12-20T17:49:23.622443+00:00",
           "actual_elapsed_hours": 4.625,
           "delay_minutes": 37.5
+        },
+        "12": {
+          "price": 0.0734,
+          "change_percent": 0.9628610729023546,
+          "recorded": "2026-12-21T06:25:12.392119+00:00",
+          "actual_elapsed_hours": 17.221,
+          "delay_minutes": 313.3
         }
       },
       "status": "IZLENIYOR"
@@ -917,6 +864,13 @@
           "recorded": "2026-12-20T17:49:23.622446+00:00",
           "actual_elapsed_hours": 4.625,
           "delay_minutes": 37.5
+        },
+        "12": {
+          "price": 2.6691966000000003,
+          "change_percent": 4.332362711225235,
+          "recorded": "2026-12-21T06:25:12.392124+00:00",
+          "actual_elapsed_hours": 17.221,
+          "delay_minutes": 313.3
         }
       },
       "status": "IZLENIYOR"
@@ -944,6 +898,13 @@
           "recorded": "2026-12-20T17:49:23.622450+00:00",
           "actual_elapsed_hours": 4.625,
           "delay_minutes": 37.5
+        },
+        "12": {
+          "price": 78154.4259,
+          "change_percent": -3.051304805175592,
+          "recorded": "2026-12-21T06:25:12.392129+00:00",
+          "actual_elapsed_hours": 17.221,
+          "delay_minutes": 313.3
         }
       },
       "status": "IZLENIYOR"
@@ -971,6 +932,13 @@
           "recorded": "2026-12-20T17:49:23.622453+00:00",
           "actual_elapsed_hours": 4.625,
           "delay_minutes": 37.5
+        },
+        "12": {
+          "price": 6.408333000000001,
+          "change_percent": -1.9862806276956912,
+          "recorded": "2026-12-21T06:25:12.392134+00:00",
+          "actual_elapsed_hours": 17.221,
+          "delay_minutes": 313.3
         }
       },
       "status": "IZLENIYOR"
@@ -997,6 +965,13 @@
           "recorded": "2026-12-20T17:49:23.622456+00:00",
           "actual_elapsed_hours": 4.625,
           "delay_minutes": 37.5
+        },
+        "12": {
+          "price": 5.65,
+          "change_percent": -4.23728813559322,
+          "recorded": "2026-12-21T06:25:12.392139+00:00",
+          "actual_elapsed_hours": 17.221,
+          "delay_minutes": 313.3
         }
       },
       "status": "IZLENIYOR"
@@ -1024,6 +999,13 @@
           "recorded": "2026-12-20T17:49:23.622460+00:00",
           "actual_elapsed_hours": 4.625,
           "delay_minutes": 37.5
+        },
+        "12": {
+          "price": 2.4980679,
+          "change_percent": -3.954509816828,
+          "recorded": "2026-12-21T06:25:12.392144+00:00",
+          "actual_elapsed_hours": 17.221,
+          "delay_minutes": 313.3
         }
       },
       "status": "IZLENIYOR"
@@ -1051,6 +1033,13 @@
           "recorded": "2026-12-20T17:49:23.622464+00:00",
           "actual_elapsed_hours": 4.625,
           "delay_minutes": 37.5
+        },
+        "12": {
+          "price": 0.1433781,
+          "change_percent": -3.7195320457446224,
+          "recorded": "2026-12-21T06:25:12.392149+00:00",
+          "actual_elapsed_hours": 17.221,
+          "delay_minutes": 313.3
         }
       },
       "status": "IZLENIYOR"
@@ -1078,6 +1067,13 @@
           "recorded": "2026-12-20T17:49:23.622467+00:00",
           "actual_elapsed_hours": 4.625,
           "delay_minutes": 37.5
+        },
+        "12": {
+          "price": 0.0002065878,
+          "change_percent": -2.217882404616589,
+          "recorded": "2026-12-21T06:25:12.392154+00:00",
+          "actual_elapsed_hours": 17.221,
+          "delay_minutes": 313.3
         }
       },
       "status": "IZLENIYOR"
@@ -1104,6 +1100,13 @@
           "recorded": "2026-12-21T00:38:04.756262+00:00",
           "actual_elapsed_hours": 6.811,
           "delay_minutes": 168.7
+        },
+        "12": {
+          "price": 2.1666024000000004,
+          "change_percent": -4.25640905986312,
+          "recorded": "2026-12-21T06:25:12.392160+00:00",
+          "actual_elapsed_hours": 12.597,
+          "delay_minutes": 35.8
         }
       },
       "status": "IZLENIYOR"
@@ -1131,6 +1134,13 @@
           "recorded": "2026-12-21T00:38:04.756269+00:00",
           "actual_elapsed_hours": 6.811,
           "delay_minutes": 168.7
+        },
+        "12": {
+          "price": 1.444,
+          "change_percent": -8.200890019071839,
+          "recorded": "2026-12-21T06:25:12.392166+00:00",
+          "actual_elapsed_hours": 12.597,
+          "delay_minutes": 35.8
         }
       },
       "status": "IZLENIYOR"
@@ -1151,7 +1161,15 @@
         "4_SAAT_HACIM",
         "BIRLESIK_PUAN"
       ],
-      "snapshots": {},
+      "snapshots": {
+        "4": {
+          "price": 2203.6032,
+          "change_percent": -1.7100271595015148,
+          "recorded": "2026-12-21T06:25:12.392170+00:00",
+          "actual_elapsed_hours": 9.099,
+          "delay_minutes": 305.9
+        }
+      },
       "status": "IZLENIYOR"
     },
     "LUNCTRY": {
@@ -1170,7 +1188,15 @@
         "GUNLUK_PUAN",
         "BIRLESIK_PUAN"
       ],
-      "snapshots": {},
+      "snapshots": {
+        "4": {
+          "price": 0.001896,
+          "change_percent": -2.9682702149437135,
+          "recorded": "2026-12-21T06:25:12.392175+00:00",
+          "actual_elapsed_hours": 9.099,
+          "delay_minutes": 305.9
+        }
+      },
       "status": "IZLENIYOR"
     },
     "BARDTRY": {
@@ -1189,7 +1215,15 @@
         "ASIRI_OYNAKLIK",
         "BIRLESIK_PUAN"
       ],
-      "snapshots": {},
+      "snapshots": {
+        "4": {
+          "price": 4.15,
+          "change_percent": -3.48837209302324,
+          "recorded": "2026-12-21T06:25:12.392180+00:00",
+          "actual_elapsed_hours": 9.099,
+          "delay_minutes": 305.9
+        }
+      },
       "status": "IZLENIYOR"
     },
     "ARBUSDT": {
@@ -1207,7 +1241,15 @@
       "reasons": [
         "BIRLESIK_PUAN"
       ],
-      "snapshots": {},
+      "snapshots": {
+        "4": {
+          "price": 5.642621999999999,
+          "change_percent": -0.6459939675770632,
+          "recorded": "2026-12-21T06:25:12.392185+00:00",
+          "actual_elapsed_hours": 9.099,
+          "delay_minutes": 305.9
+        }
+      },
       "status": "IZLENIYOR"
     },
     "LINKUSDT": {
@@ -1226,7 +1268,15 @@
         "4_SAAT_HACIM",
         "BIRLESIK_PUAN"
       ],
-      "snapshots": {},
+      "snapshots": {
+        "4": {
+          "price": 404.28513,
+          "change_percent": -0.7296918394374519,
+          "recorded": "2026-12-21T06:25:12.392190+00:00",
+          "actual_elapsed_hours": 9.099,
+          "delay_minutes": 305.9
+        }
+      },
       "status": "IZLENIYOR"
     },
     "EGLDUSDT": {
@@ -1245,7 +1295,15 @@
         "ASIRI_OYNAKLIK",
         "BIRLESIK_PUAN"
       ],
-      "snapshots": {},
+      "snapshots": {
+        "4": {
+          "price": 134.33346,
+          "change_percent": -3.7472198975088133,
+          "recorded": "2026-12-21T06:25:12.392194+00:00",
+          "actual_elapsed_hours": 5.785,
+          "delay_minutes": 107.1
+        }
+      },
       "status": "IZLENIYOR"
     },
     "BARDUSDT": {
@@ -1264,7 +1322,15 @@
         "ASIRI_OYNAKLIK",
         "BIRLESIK_PUAN"
       ],
-      "snapshots": {},
+      "snapshots": {
+        "4": {
+          "price": 4.152312,
+          "change_percent": -3.4296189245119124,
+          "recorded": "2026-12-21T06:25:12.392199+00:00",
+          "actual_elapsed_hours": 5.785,
+          "delay_minutes": 107.1
+        }
+      },
       "status": "IZLENIYOR"
     },
     "PHATRY": {
@@ -1283,7 +1349,15 @@
         "ASIRI_OYNAKLIK",
         "BIRLESIK_PUAN"
       ],
-      "snapshots": {},
+      "snapshots": {
+        "4": {
+          "price": 1.32,
+          "change_percent": -7.692307692307687,
+          "recorded": "2026-12-21T06:25:12.392204+00:00",
+          "actual_elapsed_hours": 5.785,
+          "delay_minutes": 107.1
+        }
+      },
       "status": "IZLENIYOR"
     },
     "RESOLVUSDT": {
@@ -1302,7 +1376,15 @@
         "ASIRI_OYNAKLIK",
         "BIRLESIK_PUAN"
       ],
-      "snapshots": {},
+      "snapshots": {
+        "4": {
+          "price": 0.524178,
+          "change_percent": -2.1465198018803977,
+          "recorded": "2026-12-21T06:25:12.392209+00:00",
+          "actual_elapsed_hours": 5.785,
+          "delay_minutes": 107.1
+        }
+      },
       "status": "IZLENIYOR"
     },
     "LUNAUSDT": {
@@ -1320,7 +1402,15 @@
       "reasons": [
         "BIRLESIK_PUAN"
       ],
-      "snapshots": {},
+      "snapshots": {
+        "4": {
+          "price": 1.444059,
+          "change_percent": -2.0403337194803584,
+          "recorded": "2026-12-21T06:25:12.392215+00:00",
+          "actual_elapsed_hours": 5.785,
+          "delay_minutes": 107.1
+        }
+      },
       "status": "IZLENIYOR"
     },
     "RARETRY": {
@@ -1339,7 +1429,15 @@
         "ASIRI_OYNAKLIK",
         "BIRLESIK_PUAN"
       ],
-      "snapshots": {},
+      "snapshots": {
+        "4": {
+          "price": 0.4958,
+          "change_percent": -1.4118114933386328,
+          "recorded": "2026-12-21T06:25:12.392220+00:00",
+          "actual_elapsed_hours": 5.785,
+          "delay_minutes": 107.1
+        }
+      },
       "status": "IZLENIYOR"
     }
   },
@@ -3539,6 +3637,130 @@
       "completion_reason": "24_SAAT_TAMAMLANDI",
       "final_price": 3036.0127,
       "final_change_percent": -1.6122368458363123
+    },
+    {
+      "symbol": "TAOUSDT",
+      "created": "2026-12-20T01:28:17.999212+00:00",
+      "entry_price": 9118.939999999999,
+      "score": 62.95,
+      "daily_score": 70,
+      "four_hour_score": 95,
+      "weekly_score": 3,
+      "daily_atr_percent": 5.999197431781701,
+      "four_hour_atr_percent": 2.9213483146067434,
+      "volume_ratio": 1.1488192113401898,
+      "risk_label": "ORTA",
+      "reasons": [
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {
+        "4": {
+          "price": 8944.758,
+          "change_percent": -1.9101123595505531,
+          "recorded": "2026-12-20T07:00:20.576456+00:00"
+        },
+        "12": {
+          "price": 8844.192,
+          "change_percent": -3.012937907256763,
+          "recorded": "2026-12-20T17:49:23.622408+00:00",
+          "actual_elapsed_hours": 16.352,
+          "delay_minutes": 261.1
+        },
+        "24": {
+          "price": 8767.134,
+          "change_percent": -3.857970334271299,
+          "recorded": "2026-12-21T06:25:12.392024+00:00",
+          "actual_elapsed_hours": 28.948,
+          "delay_minutes": 296.9
+        }
+      },
+      "completed": "2026-12-21T06:25:12.392049+00:00",
+      "completion_reason": "24_SAAT_TAMAMLANDI",
+      "final_price": 8767.134,
+      "final_change_percent": -3.857970334271299
+    },
+    {
+      "symbol": "FETUSDT",
+      "created": "2026-12-20T01:28:17.999222+00:00",
+      "entry_price": 4.559469999999999,
+      "score": 53.7,
+      "daily_score": 45,
+      "four_hour_score": 100,
+      "weekly_score": 3,
+      "daily_atr_percent": 7.648475120385234,
+      "four_hour_atr_percent": 3.6195826645264857,
+      "volume_ratio": 1.84199506156359,
+      "risk_label": "YUKSEK",
+      "reasons": [
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {
+        "4": {
+          "price": 4.298197,
+          "change_percent": -5.7303370786516705,
+          "recorded": "2026-12-20T07:00:20.576461+00:00"
+        },
+        "12": {
+          "price": 4.33992,
+          "change_percent": -4.81525264997903,
+          "recorded": "2026-12-20T17:49:23.622414+00:00",
+          "actual_elapsed_hours": 16.352,
+          "delay_minutes": 261.1
+        },
+        "24": {
+          "price": 4.085505,
+          "change_percent": -10.395177509666675,
+          "recorded": "2026-12-21T06:25:12.392058+00:00",
+          "actual_elapsed_hours": 28.948,
+          "delay_minutes": 296.9
+        }
+      },
+      "completed": "2026-12-21T06:25:12.392065+00:00",
+      "completion_reason": "24_SAAT_TAMAMLANDI",
+      "final_price": 4.085505,
+      "final_change_percent": -10.395177509666675
+    },
+    {
+      "symbol": "ZILTRY",
+      "created": "2026-12-20T01:28:17.999226+00:00",
+      "entry_price": 0.0464,
+      "score": 52.5,
+      "daily_score": 75,
+      "four_hour_score": 85,
+      "weekly_score": 5,
+      "daily_atr_percent": 9.482758620689655,
+      "four_hour_atr_percent": 6.81958128078818,
+      "volume_ratio": 0.7061908402863225,
+      "risk_label": "ASIRI_OYNAK",
+      "reasons": [
+        "ASIRI_OYNAKLIK",
+        "BIRLESIK_PUAN"
+      ],
+      "snapshots": {
+        "4": {
+          "price": 0.0453,
+          "change_percent": -2.370689655172409,
+          "recorded": "2026-12-20T07:00:20.576465+00:00"
+        },
+        "12": {
+          "price": 0.0469,
+          "change_percent": 1.0775862068965525,
+          "recorded": "2026-12-20T17:49:23.622418+00:00",
+          "actual_elapsed_hours": 16.352,
+          "delay_minutes": 261.1
+        },
+        "24": {
+          "price": 0.0442,
+          "change_percent": -4.741379310344818,
+          "recorded": "2026-12-21T06:25:12.392075+00:00",
+          "actual_elapsed_hours": 28.948,
+          "delay_minutes": 296.9
+        }
+      },
+      "completed": "2026-12-21T06:25:12.392080+00:00",
+      "completion_reason": "24_SAAT_TAMAMLANDI",
+      "final_price": 0.0442,
+      "final_change_percent": -4.741379310344818
     }
   ],
   "initial_balance": 100.0
