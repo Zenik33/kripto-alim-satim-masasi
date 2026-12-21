@@ -7,14 +7,13 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 # =========================================================
-# MASA TARAYICI 7.0
-# DAHA SECICI GIRIS FILTRELERI
-# KOMISYON VE KAYMA DUZELTME
-# GELISMIS GOLGE SINYAL TAKIBI
+# MASA TARAYICI 7.1
+# GELISTIRILMIS GOLGE SINYAL TAKIBI
+# KOMISYON VE KAYMA DAHIL
 # GERCEK EMIR GONDERMEZ
 # =========================================================
 
-VERSION = "7.0"
+VERSION = "7.1"
 BASE_URL = "https://data-api.binance.vision"
 STATE_FILE = "paper_state.json"
 REAL_ORDERS_ENABLED = False
@@ -37,7 +36,7 @@ MAX_4H_ATR_PERCENT = 0.045
 MAX_STOP_PERCENT = 0.045
 MAX_TARGET_PERCENT = 0.10
 
-# NET KAR KORUMA
+# KAR KORUMA
 PROFIT_LOCK_1_ACTIVATION = 0.012
 PROFIT_LOCK_1_LEVEL = 0.003
 PROFIT_LOCK_2_ACTIVATION = 0.020
@@ -87,6 +86,7 @@ SHADOW_MAX_ACTIVE = 50
 SHADOW_HISTORY_LIMIT = 500
 SHADOW_HORIZONS = [4, 12, 24]
 SHADOW_MAX_AGE_HOURS = 48
+SHADOW_SNAPSHOT_GRACE_MINUTES = 45
 
 # ATR RISK CARPANLARI
 RISK_LEVELS = [
@@ -108,7 +108,6 @@ LEVERAGED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR")
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
 
-
 # =========================================================
 # ZAMAN
 # =========================================================
@@ -116,10 +115,8 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
 def now():
     return datetime.now(timezone.utc)
 
-
 def iso_now():
     return now().isoformat()
-
 
 def parse_datetime(value):
     try:
@@ -129,7 +126,6 @@ def parse_datetime(value):
         return result
     except Exception:
         return None
-
 
 # =========================================================
 # TELEGRAM
@@ -142,7 +138,6 @@ def telegram(message):
         return False
 
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-
     chunks = [
         message[i:i + 3900]
         for i in range(0, len(message), 3900)
@@ -165,17 +160,14 @@ def telegram(message):
         try:
             with urllib.request.urlopen(request, timeout=25) as response:
                 result = json.loads(response.read().decode())
-
                 if not result.get("ok"):
                     success = False
                     print("Telegram API hatasi:", result)
-
         except Exception as exc:
             success = False
             print("Telegram gonderim hatasi:", exc)
 
     return success
-
 
 # =========================================================
 # BINANCE API
@@ -205,7 +197,6 @@ def http_get(path, params=None):
 
     raise RuntimeError(f"Binance API hatasi: {last_error}")
 
-
 def get_usdt_try_rate():
     data = http_get("/api/v3/ticker/price", {"symbol": "USDTTRY"})
     rate = float(data["price"])
@@ -214,7 +205,6 @@ def get_usdt_try_rate():
         raise RuntimeError("USDTTRY kuru gecersiz.")
 
     return rate
-
 
 # =========================================================
 # PARITE LISTESI
@@ -227,13 +217,11 @@ def base_asset(symbol):
         return symbol[:-3]
     return symbol
 
-
 def is_blocked_base(base):
     return (
         base in STABLECOINS
         or base.endswith(LEVERAGED_SUFFIXES)
     )
-
 
 def get_symbols(usdt_try, existing_symbols=None):
     existing_symbols = existing_symbols or set()
@@ -321,7 +309,6 @@ def get_symbols(usdt_try, existing_symbols=None):
 
     return selected, prices
 
-
 def convert_prices_to_try(prices, usdt_try):
     return {
         symbol: (
@@ -331,7 +318,6 @@ def convert_prices_to_try(prices, usdt_try):
         )
         for symbol, price in prices.items()
     }
-
 
 # =========================================================
 # MUM VERILERI
@@ -361,11 +347,11 @@ def get_klines(symbol, interval, limit=120):
             "close_time": int(row[6])
         }
 
+        # Acik mumlar analize alinmaz.
         if candle["close_time"] < current_ms:
             result.append(candle)
 
     return result
-
 
 # =========================================================
 # TEKNIK GOSTERGELER
@@ -384,7 +370,6 @@ def ema(values, period):
         )
 
     return result
-
 
 def rsi(values, period=14):
     if len(values) <= period:
@@ -416,7 +401,6 @@ def rsi(values, period=14):
     rs = avg_gain / avg_loss
     return 100.0 - (100.0 / (1.0 + rs))
 
-
 def atr(candles, period=14):
     if len(candles) <= period:
         return 0.0
@@ -434,7 +418,6 @@ def atr(candles, period=14):
         ))
 
     return sum(ranges[-period:]) / period
-
 
 # =========================================================
 # PUANLAMA
@@ -517,7 +500,6 @@ def analyze(candles):
         "above_ema50": closes[-1] > e50[-1]
     }
 
-
 # =========================================================
 # HAFTALIK RISK
 # =========================================================
@@ -538,7 +520,6 @@ def weekly_risk_check(weekly):
 
     return True, "GECTI"
 
-
 # =========================================================
 # ATR RISK SINIFLANDIRMASI
 # =========================================================
@@ -549,7 +530,6 @@ def volatility_risk(atr_ratio):
             return multiplier, label
 
     return 0.0, "ASIRI_OYNAK"
-
 
 # =========================================================
 # COIN ANALIZI
@@ -619,7 +599,7 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
         if not trend_confirmation:
             reasons.append("4_SAAT_TREND_ONAYI")
 
-        # Fiyat EMA20'den cok uzaklastiysa tepeden kovalamayi engelle.
+        # EMA20'den fazla uzaklasan fiyati kovalamayi engelle.
         extension = (
             four_hour["close"] / four_hour["ema20"] - 1.0
         ) if four_hour["ema20"] > 0 else 0.0
@@ -706,7 +686,6 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
         print(f"{symbol} analiz hatasi: {exc}")
         return None
 
-
 # =========================================================
 # DURUM DOSYASI
 # =========================================================
@@ -731,7 +710,6 @@ def new_state():
         "scan_count": 0
     }
 
-
 def save_state(state):
     temp = STATE_FILE + ".tmp"
 
@@ -739,7 +717,6 @@ def save_state(state):
         json.dump(state, file, ensure_ascii=False, indent=2)
 
     os.replace(temp, STATE_FILE)
-
 
 def load_state():
     if not os.path.exists(STATE_FILE):
@@ -787,6 +764,15 @@ def load_state():
     if not isinstance(state["shadow_history"], list):
         state["shadow_history"] = []
 
+    # Eski golge kayitlari yeni alanlarla uyumlu hale getirilir.
+    for record in state["shadow_active"].values():
+        record.setdefault("snapshots", {})
+        record.setdefault("missed_horizons", [])
+        record.setdefault("converted_to_buy", False)
+        record.setdefault("converted_at", None)
+        record.setdefault("converted_to_position", False)
+        record.setdefault("status", "IZLENIYOR")
+
     for symbol, pos in state["positions"].items():
         entry = float(pos.get("entry", 0))
 
@@ -801,7 +787,6 @@ def load_state():
         pos.setdefault("entry_atr_ratio", 0.02)
 
     return state
-
 
 # =========================================================
 # PORTFOY
@@ -820,7 +805,6 @@ def equity(state, current_prices):
         total += pos["quantity"] * liquidation
 
     return total
-
 
 # =========================================================
 # GUNLUK ZARAR KONTROLU
@@ -843,23 +827,17 @@ def daily_loss_percent(state, current_prices):
 
     return loss * 100
 
-
 def daily_loss_limit_reached(state, current_prices):
     return (
         daily_loss_percent(state, current_prices)
         >= MAX_DAILY_LOSS * 100
     )
 
-
 # =========================================================
 # NET KAR HEDEFI ICIN STOP FIYATI
 # =========================================================
 
 def price_for_net_gain(entry, desired_gain):
-    """
-    Giris maliyeti ve tahmini cikis komisyonu/kaymasi
-    hesaba katilarak hedef net getiriye uygun piyasa fiyati.
-    """
     denominator = (1 - SLIPPAGE_RATE) * (1 - FEE_RATE)
 
     if denominator <= 0:
@@ -873,7 +851,6 @@ def price_for_net_gain(entry, desired_gain):
     )
 
     return required
-
 
 # =========================================================
 # SANAL POZISYON KAPAT
@@ -926,7 +903,6 @@ def close_position(state, symbol, market_price, reason):
 
     return trade
 
-
 def already_holding_base(state, symbol):
     wanted = base_asset(symbol)
 
@@ -934,7 +910,6 @@ def already_holding_base(state, symbol):
         base_asset(held) == wanted
         for held in state["positions"]
     )
-
 
 # =========================================================
 # ACIK POZISYONLARI YONET
@@ -960,7 +935,6 @@ def manage_positions(state, current_prices, market):
         gain = price / entry - 1.0
         peak_gain = pos["peak_price"] / entry - 1.0
 
-        # Net kar hedefi icin komisyon/kayma payli stop.
         if peak_gain >= PROFIT_LOCK_1_ACTIVATION:
             lock_stop = price_for_net_gain(
                 entry,
@@ -1034,7 +1008,6 @@ def manage_positions(state, current_prices, market):
 
     return messages
 
-
 # =========================================================
 # GOLGE SINYAL YARDIMCILARI
 # =========================================================
@@ -1055,11 +1028,9 @@ def finish_shadow_record(record, current_price, reason):
 
     return result
 
-
 def trim_shadow_history(history):
     if len(history) > SHADOW_HISTORY_LIMIT:
         del history[:-SHADOW_HISTORY_LIMIT]
-
 
 # =========================================================
 # GOLGE SINYAL EKLE
@@ -1106,6 +1077,7 @@ def add_shadow_candidates(state, market):
             "symbol": symbol,
             "created": iso_now(),
             "entry_price": price,
+            "last_observed_price": price,
             "score": score,
             "daily_score": item["daily"]["buy_score"],
             "four_hour_score": item["four_hour"]["buy_score"],
@@ -1120,6 +1092,10 @@ def add_shadow_candidates(state, market):
             "risk_label": item["volatility_label"],
             "reasons": list(reasons),
             "snapshots": {},
+            "missed_horizons": [],
+            "converted_to_buy": False,
+            "converted_at": None,
+            "converted_to_position": False,
             "status": "IZLENIYOR"
         }
 
@@ -1128,23 +1104,23 @@ def add_shadow_candidates(state, market):
 
     return added
 
-
 # =========================================================
 # GOLGE SINYAL GUNCELLE
 # =========================================================
 
 def update_shadow_candidates(state, current_prices, market):
+    """
+    4/12/24 saat olcumlerini birbirinden bagimsiz tutar.
+
+    Hedef saatten sonraki ilk 45 dakika icinde olcum yapilir.
+    Pencere kacirilmissa gec fiyatla olcum uydurulmaz.
+    AL sinyaline donusum olcumleri erken bitirmez.
+    """
     active = state.setdefault("shadow_active", {})
     history = state.setdefault("shadow_history", [])
-
     completed_symbols = []
 
     for symbol, record in list(active.items()):
-        current_price = current_prices.get(symbol)
-
-        if current_price is None or current_price <= 0:
-            continue
-
         created = parse_datetime(record.get("created"))
 
         if created is None:
@@ -1153,7 +1129,7 @@ def update_shadow_candidates(state, current_prices, market):
 
         elapsed_hours = (
             now() - created
-        ).total_seconds() / 3600
+        ).total_seconds() / 3600.0
 
         entry_price = float(record.get("entry_price", 0))
 
@@ -1161,53 +1137,96 @@ def update_shadow_candidates(state, current_prices, market):
             completed_symbols.append(symbol)
             continue
 
-        current_analysis = market.get(symbol)
+        current_price = current_prices.get(symbol)
 
-        # AL sinyaline donusen aday, sanal pozisyon acilmadan
-        # once buradan tamamlanabilir. Gercek islemle karistirilmaz.
-        if current_analysis and current_analysis.get("buy_signal"):
-            result = finish_shadow_record(
-                record,
-                current_price,
-                "AL_SINYALINE_DONUSTU"
-            )
+        if current_price is None or current_price <= 0:
+            if elapsed_hours >= SHADOW_MAX_AGE_HOURS:
+                fallback_price = float(
+                    record.get("last_observed_price", entry_price)
+                )
 
-            if result:
-                history.append(result)
+                result = finish_shadow_record(
+                    record,
+                    fallback_price,
+                    "48_SAAT_SURE_DOLDU_FIYAT_VERISI_YOK"
+                )
 
-            completed_symbols.append(symbol)
+                if result:
+                    result["status"] = "SURE_DOLDU_FIYAT_EKSIK"
+                    history.append(result)
+
+                completed_symbols.append(symbol)
+
             continue
 
+        record["last_observed_price"] = current_price
+
+        record.setdefault("snapshots", {})
+        record.setdefault("missed_horizons", [])
+        record.setdefault("converted_to_buy", False)
+        record.setdefault("converted_at", None)
+        record.setdefault("converted_to_position", False)
+
+        current_analysis = market.get(symbol)
+
+        # AL sinyaline donusum kaydedilir, olcum takibi devam eder.
+        if current_analysis and current_analysis.get("buy_signal"):
+            if not record["converted_to_buy"]:
+                record["converted_to_buy"] = True
+                record["converted_at"] = iso_now()
+                record["status"] = (
+                    "AL_SINYALINE_DONUSTU_OLCUM_SURUYOR"
+                )
+
+        # Her ufuk yalnizca kendi zaman penceresinde olculur.
         for horizon in SHADOW_HORIZONS:
             key = str(horizon)
 
-            if elapsed_hours >= horizon and key not in record["snapshots"]:
-                change = (
-                    current_price / entry_price - 1
-                ) * 100
+            if (
+                key in record["snapshots"]
+                or horizon in record["missed_horizons"]
+            ):
+                continue
 
-                record["snapshots"][key] = {
-                    "price": current_price,
-                    "change_percent": change,
-                    "recorded": iso_now(),
-                    "actual_elapsed_hours": round(
-                        elapsed_hours,
-                        3
-                    ),
-                    "delay_minutes": round(
-                        max(0, elapsed_hours - horizon) * 60,
-                        1
-                    )
-                }
+            if elapsed_hours >= horizon:
+                delay_minutes = (elapsed_hours - horizon) * 60.0
 
-        if elapsed_hours >= 24:
+                if delay_minutes <= SHADOW_SNAPSHOT_GRACE_MINUTES:
+                    change = (
+                        current_price / entry_price - 1.0
+                    ) * 100.0
+
+                    record["snapshots"][key] = {
+                        "price": current_price,
+                        "change_percent": change,
+                        "recorded": iso_now(),
+                        "actual_elapsed_hours": round(
+                            elapsed_hours, 3
+                        ),
+                        "delay_minutes": round(
+                            delay_minutes, 1
+                        ),
+                        "on_time": True
+                    }
+                else:
+                    record["missed_horizons"].append(horizon)
+
+        all_horizons_resolved = all(
+            str(h) in record["snapshots"]
+            or h in record["missed_horizons"]
+            for h in SHADOW_HORIZONS
+        )
+
+        # Tum ufuklar olculdu veya kacirildiysa kayit tamamlanir.
+        if all_horizons_resolved and elapsed_hours >= 24:
             result = finish_shadow_record(
                 record,
                 current_price,
-                "24_SAAT_TAMAMLANDI"
+                "24_SAAT_OLCUM_TAMAMLANDI"
             )
 
             if result:
+                result["status"] = "TAMAMLANDI"
                 history.append(result)
 
             completed_symbols.append(symbol)
@@ -1216,10 +1235,11 @@ def update_shadow_candidates(state, current_prices, market):
             result = finish_shadow_record(
                 record,
                 current_price,
-                "IZLEME_SURESI_DOLDU"
+                "48_SAAT_SURE_DOLDU_EKSIK_OLCUM_OLABILIR"
             )
 
             if result:
+                result["status"] = "SURE_DOLDU"
                 history.append(result)
 
             completed_symbols.append(symbol)
@@ -1228,7 +1248,6 @@ def update_shadow_candidates(state, current_prices, market):
         active.pop(symbol, None)
 
     trim_shadow_history(history)
-
 
 # =========================================================
 # GOLGE SINYAL ISTATISTIKLERI
@@ -1240,43 +1259,44 @@ def shadow_statistics(history):
     for horizon in SHADOW_HORIZONS:
         changes = []
         delays = []
+        missed = 0
 
         for record in history:
-            snapshot = record.get("snapshots", {}).get(str(horizon))
+            snapshot = record.get(
+                "snapshots", {}
+            ).get(str(horizon))
 
-            if snapshot is not None:
+            if snapshot is not None and snapshot.get("on_time", True):
                 changes.append(
                     float(snapshot["change_percent"])
                 )
+
                 delays.append(
                     float(snapshot.get("delay_minutes", 0))
                 )
 
-        if changes:
-            result[horizon] = {
-                "count": len(changes),
-                "positive": sum(x > 0 for x in changes),
-                "negative": sum(x < 0 for x in changes),
-                "zero": sum(x == 0 for x in changes),
-                "average": sum(changes) / len(changes),
-                "best": max(changes),
-                "worst": min(changes),
-                "average_delay": sum(delays) / len(delays)
-            }
-        else:
-            result[horizon] = {
-                "count": 0,
-                "positive": 0,
-                "negative": 0,
-                "zero": 0,
-                "average": 0.0,
-                "best": 0.0,
-                "worst": 0.0,
-                "average_delay": 0.0
-            }
+            elif horizon in record.get("missed_horizons", []):
+                missed += 1
+
+        result[horizon] = {
+            "count": len(changes),
+            "positive": sum(x > 0 for x in changes),
+            "negative": sum(x < 0 for x in changes),
+            "zero": sum(x == 0 for x in changes),
+            "average": (
+                sum(changes) / len(changes)
+                if changes else 0.0
+            ),
+            "best": max(changes) if changes else 0.0,
+            "worst": min(changes) if changes else 0.0,
+            "average_delay": (
+                sum(delays) / len(delays)
+                if delays else 0.0
+            ),
+            "missed": missed
+        }
 
     return result
-
 
 # =========================================================
 # YENI SANAL POZISYON AC
@@ -1318,6 +1338,7 @@ def open_positions(state, market, current_prices):
             continue
 
         cooldown = state["cooldowns"].get(base)
+
         cooldown_time = (
             parse_datetime(cooldown) if cooldown else None
         )
@@ -1366,7 +1387,6 @@ def open_positions(state, market, current_prices):
         if stop <= 0 or stop_distance <= 0 or target_distance <= 0:
             continue
 
-        # Komisyon ve kayma sonrasi tahmini odul/risk orani.
         estimated_entry = entry_price * (1 + FEE_RATE)
 
         estimated_stop_exit = (
@@ -1377,8 +1397,13 @@ def open_positions(state, market, current_prices):
             target * (1 - SLIPPAGE_RATE) * (1 - FEE_RATE)
         )
 
-        net_risk_per_unit = estimated_entry - estimated_stop_exit
-        net_reward_per_unit = estimated_target_exit - estimated_entry
+        net_risk_per_unit = (
+            estimated_entry - estimated_stop_exit
+        )
+
+        net_reward_per_unit = (
+            estimated_target_exit - estimated_entry
+        )
 
         net_reward_risk = (
             net_reward_per_unit / net_risk_per_unit
@@ -1452,25 +1477,18 @@ def open_positions(state, market, current_prices):
             "net_reward_risk": net_reward_risk
         }
 
-        # Sanal pozisyona donusen aday golge listesinden cikar.
-        shadow = state.get("shadow_active", {}).pop(symbol, None)
+        # Pozisyona donusum golge olcumlerini erken bitirmez.
+        shadow = state.get("shadow_active", {}).get(symbol)
 
         if shadow:
-            shadow_result = finish_shadow_record(
-                shadow,
-                market_price,
-                "SANAL_POZISYONA_DONUSTU"
+            shadow["converted_to_position"] = True
+            shadow["converted_to_buy"] = True
+            shadow["converted_at"] = (
+                shadow.get("converted_at") or iso_now()
             )
-
-            if shadow_result:
-                state.setdefault(
-                    "shadow_history",
-                    []
-                ).append(shadow_result)
-
-                trim_shadow_history(
-                    state["shadow_history"]
-                )
+            shadow["status"] = (
+                "SANAL_POZISYONA_DONUSTU_OLCUM_SURUYOR"
+            )
 
         messages.append(
             f"SANAL ALIM: {symbol}\n"
@@ -1495,7 +1513,6 @@ def open_positions(state, market, current_prices):
         )
 
     return messages
-
 
 # =========================================================
 # TARAMA
@@ -1547,7 +1564,6 @@ def scan(existing_symbols=None):
 
     return symbols, market, current_prices
 
-
 # =========================================================
 # ELEME NEDENLERI
 # =========================================================
@@ -1566,7 +1582,6 @@ REJECTION_KEYS = [
     "BIRLESIK_PUAN"
 ]
 
-
 def rejection_report(market):
     counts = {key: 0 for key in REJECTION_KEYS}
 
@@ -1576,7 +1591,6 @@ def rejection_report(market):
                 counts[reason] += 1
 
     return counts
-
 
 def rejection_text(item):
     reasons = item.get("daily_reasons", [])
@@ -1602,7 +1616,6 @@ def rejection_text(item):
         labels.get(reason, reason)
         for reason in reasons
     )
-
 
 # =========================================================
 # PERFORMANS ISTATISTIKLERI
@@ -1669,7 +1682,6 @@ def performance_stats(trades):
         )
     }
 
-
 def commission_summary(state):
     total = 0.0
 
@@ -1681,7 +1693,6 @@ def commission_summary(state):
         total += float(pos.get("entry_fee", 0))
 
     return total
-
 
 # =========================================================
 # RAPOR
@@ -1911,7 +1922,8 @@ def report(state, symbols, market, current_prices):
             f"Ortalama %{s['average']:+.2f} | "
             f"En iyi %{s['best']:+.2f} | "
             f"En kotu %{s['worst']:+.2f} | "
-            f"Ort. gecikme {s['average_delay']:.1f} dk"
+            f"Ort. gecikme {s['average_delay']:.1f} dk | "
+            f"Kacirilan olcum {s['missed']}"
         )
 
     shadow_stats_text = (
@@ -1983,7 +1995,7 @@ def report(state, symbols, market, current_prices):
         f"Birlesik AL sinyali: {combined}\n"
         f"Gunluk onayi eksik izleme: {daily_missing_watch}\n"
         "------------------------\n"
-        "7.0 KARLILIK ODAKLI PUANLAMA:\n"
+        "7.1 KARLILIK ODAKLI PUANLAMA:\n"
         f"Gunluk agirlik: %{DAILY_WEIGHT * 100:.0f}\n"
         f"4 saatlik agirlik: %{FOUR_HOUR_WEIGHT * 100:.0f}\n"
         f"Haftalik agirlik: %{WEEKLY_WEIGHT * 100:.0f}\n"
@@ -2011,12 +2023,12 @@ def report(state, symbols, market, current_prices):
         "EN GUCLU ADAYLAR:\n"
         f"{watchlist_text}\n"
         "------------------------\n"
-        "GOLGE SINYAL TAKIBI:\n"
+        "GOLGE SINYAL TAKIBI (45 DK OLCUM PENCERESI):\n"
         f"Aktif golge adayi: {len(shadow_active)}\n"
         f"Tamamlanan golge kaydi: {len(shadow_history)}\n"
         f"{active_shadow_text}\n"
         "------------------------\n"
-        "GOLGE SONUC OZETI:\n"
+        "GOLGE SONUC OZETI (45 DK ICINDE ALINAN OLCUMLER):\n"
         f"{shadow_stats_text}\n"
         "------------------------\n"
         f"Sanal nakit: {state['cash']:.2f} TL\n"
@@ -2049,7 +2061,6 @@ def report(state, symbols, market, current_prices):
         "KAYMA: DAHIL\n"
         "GERCEK EMIR: KAPALI"
     )
-
 
 # =========================================================
 # ANA PROGRAM
@@ -2149,7 +2160,6 @@ def main():
             save_state(state)
 
         raise
-
 
 if __name__ == "__main__":
     main()
