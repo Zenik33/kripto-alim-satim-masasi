@@ -1,4 +1,3 @@
-
 import concurrent.futures
 import json
 import os
@@ -8,14 +7,14 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 # =========================================================
-# MASA TARAYICI 6.9
+# MASA TARAYICI 7.0
 # DAHA SECICI GIRIS FILTRELERI
-# KOMISYON VE KAYMA DUZELTMELI KAR KORUMA
+# KOMISYON VE KAYMA DUZELTME
 # GELISMIS GOLGE SINYAL TAKIBI
 # GERCEK EMIR GONDERMEZ
 # =========================================================
 
-VERSION = "6.9"
+VERSION = "7.0"
 BASE_URL = "https://data-api.binance.vision"
 STATE_FILE = "paper_state.json"
 REAL_ORDERS_ENABLED = False
@@ -59,18 +58,18 @@ MAX_WORKERS = 8
 REPORT_EVERY_SCAN = True
 
 # GIRIS FILTRELERI
-DAILY_BUY_SCORE_MIN = 45
-FOUR_HOUR_BUY_SCORE_MIN = 54
-WEEKLY_RISK_SCORE_MIN = 25
-MIN_VOLUME_RATIO = 0.85
-MIN_ENTRY_RSI = 42
-MAX_ENTRY_RSI = 72
-COMBINED_BUY_SCORE_MIN = 68
+DAILY_BUY_SCORE_MIN = 50
+FOUR_HOUR_BUY_SCORE_MIN = 58
+WEEKLY_RISK_SCORE_MIN = 35
+MIN_VOLUME_RATIO = 0.90
+MIN_ENTRY_RSI = 44
+MAX_ENTRY_RSI = 68
+COMBINED_BUY_SCORE_MIN = 72
 
 # PUAN AGIRLIKLARI
-DAILY_WEIGHT = 0.25
-FOUR_HOUR_WEIGHT = 0.60
-WEEKLY_WEIGHT = 0.15
+DAILY_WEIGHT = 0.30
+FOUR_HOUR_WEIGHT = 0.50
+WEEKLY_WEIGHT = 0.20
 
 WEEKLY_SELL_PENALTY = 12.0
 WEEKLY_WEAK_PENALTY = 6.0
@@ -91,9 +90,9 @@ SHADOW_MAX_AGE_HOURS = 48
 
 # ATR RISK CARPANLARI
 RISK_LEVELS = [
-    (0.020, 1.00, "NORMAL"),
-    (0.030, 0.75, "ORTA"),
-    (0.040, 0.50, "YUKSEK"),
+    (0.018, 1.00, "NORMAL"),
+    (0.028, 0.75, "ORTA"),
+    (0.038, 0.50, "YUKSEK"),
     (0.045, 0.25, "COK YUKSEK")
 ]
 
@@ -594,6 +593,9 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
         if is_blocked_base(base_asset(symbol)):
             reasons.append("STABLECOIN_VEYA_KALDIRACLI")
 
+        if not weekly_ok:
+            reasons.append("HAFTALIK_RISK")
+
         if daily["buy_score"] < DAILY_BUY_SCORE_MIN:
             reasons.append("GUNLUK_PUAN")
 
@@ -616,6 +618,14 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
 
         if not trend_confirmation:
             reasons.append("4_SAAT_TREND_ONAYI")
+
+        # Fiyat EMA20'den cok uzaklastiysa tepeden kovalamayi engelle.
+        extension = (
+            four_hour["close"] / four_hour["ema20"] - 1.0
+        ) if four_hour["ema20"] > 0 else 0.0
+
+        if extension > 0.035:
+            reasons.append("FIYAT_ASIRI_UZAK")
 
         if (
             price_try <= 0
@@ -682,6 +692,7 @@ def evaluate_symbol(symbol, raw_price, usdt_try):
             "volatility_label": volatility_label,
             "volatility_penalty": volatility_penalty,
             "weekly_penalty": weekly_penalty,
+            "ema20_extension": extension,
             "combined_raw": combined_raw,
             "daily_signal": daily["buy_score"] >= DAILY_BUY_SCORE_MIN,
             "buy_signal": buy_signal,
@@ -834,7 +845,10 @@ def daily_loss_percent(state, current_prices):
 
 
 def daily_loss_limit_reached(state, current_prices):
-    return daily_loss_percent(state, current_prices) >= MAX_DAILY_LOSS * 100
+    return (
+        daily_loss_percent(state, current_prices)
+        >= MAX_DAILY_LOSS * 100
+    )
 
 
 # =========================================================
@@ -886,7 +900,9 @@ def close_position(state, symbol, market_price, reason):
         "quantity": pos["quantity"],
         "cost": pos["cost"],
         "pnl": pnl,
-        "pnl_percent": 100 * pnl / pos["cost"] if pos["cost"] else 0,
+        "pnl_percent": (
+            100 * pnl / pos["cost"] if pos["cost"] else 0
+        ),
         "entry_fee": pos.get("entry_fee", 0),
         "exit_fee": exit_fee,
         "reason": reason,
@@ -894,7 +910,10 @@ def close_position(state, symbol, market_price, reason):
         "closed": iso_now(),
         "entry_score": pos.get("entry_score", 0),
         "risk_multiplier": pos.get("risk_multiplier", 1.0),
-        "volatility_label": pos.get("volatility_label", "BILINMIYOR")
+        "volatility_label": pos.get(
+            "volatility_label",
+            "BILINMIYOR"
+        )
     }
 
     state["trades"].append(trade)
@@ -933,7 +952,10 @@ def manage_positions(state, current_prices, market):
 
         entry = float(pos["entry"])
         pos["last_price"] = price
-        pos["peak_price"] = max(float(pos.get("peak_price", entry)), price)
+        pos["peak_price"] = max(
+            float(pos.get("peak_price", entry)),
+            price
+        )
 
         gain = price / entry - 1.0
         peak_gain = pos["peak_price"] / entry - 1.0
@@ -967,8 +989,14 @@ def manage_positions(state, current_prices, market):
                     TRAILING_TIGHT_DISTANCE
                 )
 
-            trailing_stop = pos["peak_price"] * (1.0 - trail_distance)
-            pos["stop"] = max(float(pos["stop"]), trailing_stop)
+            trailing_stop = (
+                pos["peak_price"] * (1.0 - trail_distance)
+            )
+
+            pos["stop"] = max(
+                float(pos["stop"]),
+                trailing_stop
+            )
 
         item = market.get(symbol, {})
         sell_signal = item.get("sell_signal", False)
@@ -987,7 +1015,12 @@ def manage_positions(state, current_prices, market):
             reason = "ONAYLI SAT SINYALI"
 
         if reason:
-            trade = close_position(state, symbol, price, reason)
+            trade = close_position(
+                state,
+                symbol,
+                price,
+                reason
+            )
 
             if trade:
                 messages.append(
@@ -1077,8 +1110,12 @@ def add_shadow_candidates(state, market):
             "daily_score": item["daily"]["buy_score"],
             "four_hour_score": item["four_hour"]["buy_score"],
             "weekly_score": item["weekly"]["buy_score"],
-            "daily_atr_percent": item["daily_atr_ratio"] * 100,
-            "four_hour_atr_percent": item["atr_ratio"] * 100,
+            "daily_atr_percent": (
+                item["daily_atr_ratio"] * 100
+            ),
+            "four_hour_atr_percent": (
+                item["atr_ratio"] * 100
+            ),
             "volume_ratio": item["four_hour"]["volume_ratio"],
             "risk_label": item["volatility_label"],
             "reasons": list(reasons),
@@ -1114,7 +1151,10 @@ def update_shadow_candidates(state, current_prices, market):
             completed_symbols.append(symbol)
             continue
 
-        elapsed_hours = (now() - created).total_seconds() / 3600
+        elapsed_hours = (
+            now() - created
+        ).total_seconds() / 3600
+
         entry_price = float(record.get("entry_price", 0))
 
         if entry_price <= 0:
@@ -1142,13 +1182,18 @@ def update_shadow_candidates(state, current_prices, market):
             key = str(horizon)
 
             if elapsed_hours >= horizon and key not in record["snapshots"]:
-                change = (current_price / entry_price - 1) * 100
+                change = (
+                    current_price / entry_price - 1
+                ) * 100
 
                 record["snapshots"][key] = {
                     "price": current_price,
                     "change_percent": change,
                     "recorded": iso_now(),
-                    "actual_elapsed_hours": round(elapsed_hours, 3),
+                    "actual_elapsed_hours": round(
+                        elapsed_hours,
+                        3
+                    ),
                     "delay_minutes": round(
                         max(0, elapsed_hours - horizon) * 60,
                         1
@@ -1200,8 +1245,12 @@ def shadow_statistics(history):
             snapshot = record.get("snapshots", {}).get(str(horizon))
 
             if snapshot is not None:
-                changes.append(float(snapshot["change_percent"]))
-                delays.append(float(snapshot.get("delay_minutes", 0)))
+                changes.append(
+                    float(snapshot["change_percent"])
+                )
+                delays.append(
+                    float(snapshot.get("delay_minutes", 0))
+                )
 
         if changes:
             result[horizon] = {
@@ -1269,7 +1318,9 @@ def open_positions(state, market, current_prices):
             continue
 
         cooldown = state["cooldowns"].get(base)
-        cooldown_time = parse_datetime(cooldown) if cooldown else None
+        cooldown_time = (
+            parse_datetime(cooldown) if cooldown else None
+        )
 
         if cooldown_time and now() < cooldown_time:
             continue
@@ -1287,6 +1338,9 @@ def open_positions(state, market, current_prices):
             continue
 
         if item["four_hour"]["volume_ratio"] < MIN_VOLUME_RATIO:
+            continue
+
+        if item.get("ema20_extension", 0.0) > 0.035:
             continue
 
         risk_multiplier = item["risk_multiplier"]
@@ -1312,6 +1366,28 @@ def open_positions(state, market, current_prices):
         if stop <= 0 or stop_distance <= 0 or target_distance <= 0:
             continue
 
+        # Komisyon ve kayma sonrasi tahmini odul/risk orani.
+        estimated_entry = entry_price * (1 + FEE_RATE)
+
+        estimated_stop_exit = (
+            stop * (1 - SLIPPAGE_RATE) * (1 - FEE_RATE)
+        )
+
+        estimated_target_exit = (
+            target * (1 - SLIPPAGE_RATE) * (1 - FEE_RATE)
+        )
+
+        net_risk_per_unit = estimated_entry - estimated_stop_exit
+        net_reward_per_unit = estimated_target_exit - estimated_entry
+
+        net_reward_risk = (
+            net_reward_per_unit / net_risk_per_unit
+            if net_risk_per_unit > 0 else 0.0
+        )
+
+        if net_reward_risk < 1.20:
+            continue
+
         current_equity = equity(state, current_prices)
 
         base_risk_budget = current_equity * RISK_PER_TRADE
@@ -1319,7 +1395,9 @@ def open_positions(state, market, current_prices):
 
         unit_risk = (
             stop_distance
-            + entry_price * (2 * FEE_RATE + 2 * SLIPPAGE_RATE)
+            + entry_price * (
+                2 * FEE_RATE + 2 * SLIPPAGE_RATE
+            )
         )
 
         if unit_risk <= 0:
@@ -1327,7 +1405,9 @@ def open_positions(state, market, current_prices):
 
         risk_quantity = risk_budget / unit_risk
 
-        risk_allocation = risk_quantity * entry_price * (1 + FEE_RATE)
+        risk_allocation = (
+            risk_quantity * entry_price * (1 + FEE_RATE)
+        )
 
         allocation = min(
             MAX_TRADE_VALUE,
@@ -1338,7 +1418,9 @@ def open_positions(state, market, current_prices):
         if allocation < MIN_TRADE_VALUE:
             continue
 
-        quantity = allocation / (entry_price * (1 + FEE_RATE))
+        quantity = (
+            allocation / (entry_price * (1 + FEE_RATE))
+        )
 
         gross_cost = quantity * entry_price
         entry_fee = gross_cost * FEE_RATE
@@ -1354,7 +1436,9 @@ def open_positions(state, market, current_prices):
             "quantity": quantity,
             "cost": cost,
             "entry_fee": entry_fee,
-            "entry_slippage": (entry_price - market_price) * quantity,
+            "entry_slippage": (
+                (entry_price - market_price) * quantity
+            ),
             "stop": stop,
             "target": target,
             "peak_price": entry_price,
@@ -1364,7 +1448,8 @@ def open_positions(state, market, current_prices):
             "risk_multiplier": risk_multiplier,
             "volatility_label": item["volatility_label"],
             "risk_budget": risk_budget,
-            "entry_atr_ratio": item["atr_ratio"]
+            "entry_atr_ratio": item["atr_ratio"],
+            "net_reward_risk": net_reward_risk
         }
 
         # Sanal pozisyona donusen aday golge listesinden cikar.
@@ -1378,8 +1463,14 @@ def open_positions(state, market, current_prices):
             )
 
             if shadow_result:
-                state.setdefault("shadow_history", []).append(shadow_result)
-                trim_shadow_history(state["shadow_history"])
+                state.setdefault(
+                    "shadow_history",
+                    []
+                ).append(shadow_result)
+
+                trim_shadow_history(
+                    state["shadow_history"]
+                )
 
         messages.append(
             f"SANAL ALIM: {symbol}\n"
@@ -1396,6 +1487,7 @@ def open_positions(state, market, current_prices):
             f"Oynaklik: {item['volatility_label']}\n"
             f"Risk carpani: {risk_multiplier:.2f}\n"
             f"Risk butcesi: {risk_budget:.2f} TL\n"
+            f"Net odul/risk: {net_reward_risk:.2f}x\n"
             f"Stop: {stop:.8f} TL\n"
             f"Hedef: {target:.8f} TL\n"
             "Komisyon ve kayma dahil.\n"
@@ -1414,12 +1506,22 @@ def scan(existing_symbols=None):
 
     usdt_try = get_usdt_try_rate()
 
-    symbols, raw_prices = get_symbols(usdt_try, existing_symbols)
+    symbols, raw_prices = get_symbols(
+        usdt_try,
+        existing_symbols
+    )
 
-    current_prices = convert_prices_to_try(raw_prices, usdt_try)
+    current_prices = convert_prices_to_try(
+        raw_prices,
+        usdt_try
+    )
+
     market = {}
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+    with concurrent.futures.ThreadPoolExecutor(
+        max_workers=MAX_WORKERS
+    ) as pool:
+
         futures = {
             pool.submit(
                 evaluate_symbol,
@@ -1451,6 +1553,8 @@ def scan(existing_symbols=None):
 # =========================================================
 
 REJECTION_KEYS = [
+    "HAFTALIK_RISK",
+    "FIYAT_ASIRI_UZAK",
     "GUNLUK_PUAN",
     "4_SAATLIK_TREND",
     "4_SAAT_RSI",
@@ -1481,6 +1585,8 @@ def rejection_text(item):
         return "FILTRELER GECTI"
 
     labels = {
+        "HAFTALIK_RISK": "Haftalik risk onayi",
+        "FIYAT_ASIRI_UZAK": "EMA20'den fazla uzak",
         "GUNLUK_PUAN": "Gunluk puan",
         "4_SAATLIK_TREND": "4 saatlik puan",
         "4_SAAT_RSI": "RSI araligi",
@@ -1492,7 +1598,10 @@ def rejection_text(item):
         "BIRLESIK_PUAN": "Birlesik puan"
     }
 
-    return ", ".join(labels.get(reason, reason) for reason in reasons)
+    return ", ".join(
+        labels.get(reason, reason)
+        for reason in reasons
+    )
 
 
 # =========================================================
@@ -1516,14 +1625,29 @@ def performance_stats(trades):
     total_loss = abs(sum(losses))
     count = len(trades)
 
-    win_rate = 100 * len(wins) / count if count else 0.0
-    avg_win = total_profit / len(wins) if wins else 0.0
-    avg_loss = sum(losses) / len(losses) if losses else 0.0
+    win_rate = (
+        100 * len(wins) / count
+        if count else 0.0
+    )
+
+    avg_win = (
+        total_profit / len(wins)
+        if wins else 0.0
+    )
+
+    avg_loss = (
+        sum(losses) / len(losses)
+        if losses else 0.0
+    )
 
     profit_factor = (
         total_profit / total_loss
         if total_loss > 0
-        else (float("inf") if total_profit > 0 else 0.0)
+        else (
+            float("inf")
+            if total_profit > 0
+            else 0.0
+        )
     )
 
     expectancy = (
@@ -1539,7 +1663,10 @@ def performance_stats(trades):
         "avg_loss": avg_loss,
         "profit_factor": profit_factor,
         "expectancy": expectancy,
-        "realized_pnl": sum(float(t.get("pnl", 0)) for t in trades)
+        "realized_pnl": sum(
+            float(t.get("pnl", 0))
+            for t in trades
+        )
     }
 
 
@@ -1611,6 +1738,7 @@ def report(state, symbols, market, current_prices):
 
     for item in market.values():
         label = item.get("volatility_label", "")
+
         if label in volatility_counts:
             volatility_counts[label] += 1
 
@@ -1668,12 +1796,18 @@ def report(state, symbols, market, current_prices):
             pos.get("last_price", pos["entry"])
         )
 
-        liquidation = price * (1 - SLIPPAGE_RATE) * (1 - FEE_RATE)
+        liquidation = (
+            price * (1 - SLIPPAGE_RATE) * (1 - FEE_RATE)
+        )
+
         current_value = pos["quantity"] * liquidation
         pnl = current_value - pos["cost"]
         unrealized += pnl
 
-        percent = 100 * pnl / pos["cost"] if pos["cost"] else 0.0
+        percent = (
+            100 * pnl / pos["cost"]
+            if pos["cost"] else 0.0
+        )
 
         position_lines.append(
             f"{symbol}: {pnl:+.2f} TL "
@@ -1724,6 +1858,7 @@ def report(state, symbols, market, current_prices):
             f"| 4s ATR %{item['atr_ratio'] * 100:.2f}\n"
             f"Risk {item['volatility_label']} "
             f"| Carpan {item['risk_multiplier']:.2f}\n"
+            f"EMA20 uzaklik %{item.get('ema20_extension', 0.0) * 100:.2f}\n"
             f"Engel: {rejection_text(item)}"
         )
 
@@ -1848,7 +1983,7 @@ def report(state, symbols, market, current_prices):
         f"Birlesik AL sinyali: {combined}\n"
         f"Gunluk onayi eksik izleme: {daily_missing_watch}\n"
         "------------------------\n"
-        "6.9 PUANLAMA MODELI:\n"
+        "7.0 KARLILIK ODAKLI PUANLAMA:\n"
         f"Gunluk agirlik: %{DAILY_WEIGHT * 100:.0f}\n"
         f"4 saatlik agirlik: %{FOUR_HOUR_WEIGHT * 100:.0f}\n"
         f"Haftalik agirlik: %{WEEKLY_WEIGHT * 100:.0f}\n"
@@ -1859,6 +1994,8 @@ def report(state, symbols, market, current_prices):
         f"Gunluk ATR ust siniri: %{MAX_ATR_PERCENT * 100:.2f}\n"
         f"4 saatlik ATR ust siniri: %{MAX_4H_ATR_PERCENT * 100:.2f}\n"
         f"Birlesik AL esigi: {COMBINED_BUY_SCORE_MIN}\n"
+        "EMA20 fiyat uzama siniri: %3.50\n"
+        "Minimum net odul/risk: 1.20x\n"
         "Net kar koruma: komisyon ve kayma hesaba katilir\n"
         "SAT sinyali: %1.0 ustu karda tek basina kapatmaz\n"
         "------------------------\n"
@@ -1930,35 +2067,63 @@ def main():
         state = load_state()
 
         existing_symbols = set(state["positions"].keys())
-        existing_symbols.update(state.get("shadow_active", {}).keys())
+        existing_symbols.update(
+            state.get("shadow_active", {}).keys()
+        )
 
         print(f"MASA TARAYICI {VERSION} BASLADI.")
 
         symbols, market, current_prices = scan(existing_symbols)
 
-        state["scan_count"] = int(state.get("scan_count", 0)) + 1
+        state["scan_count"] = int(
+            state.get("scan_count", 0)
+        ) + 1
+
         state["status"] = "running"
 
-        update_shadow_candidates(state, current_prices, market)
+        update_shadow_candidates(
+            state,
+            current_prices,
+            market
+        )
 
-        added_shadows = add_shadow_candidates(state, market)
+        added_shadows = add_shadow_candidates(
+            state,
+            market
+        )
 
         daily_loss_percent(state, current_prices)
 
-        for message in manage_positions(state, current_prices, market):
+        for message in manage_positions(
+            state,
+            current_prices,
+            market
+        ):
             telegram(message)
 
-        for message in open_positions(state, market, current_prices):
+        for message in open_positions(
+            state,
+            market,
+            current_prices
+        ):
             telegram(message)
 
-        text_report = report(state, symbols, market, current_prices)
+        text_report = report(
+            state,
+            symbols,
+            market,
+            current_prices
+        )
 
         print(text_report)
 
         if added_shadows:
             print(
                 "Yeni golge adaylari:",
-                ", ".join(x["symbol"] for x in added_shadows)
+                ", ".join(
+                    x["symbol"]
+                    for x in added_shadows
+                )
             )
 
         if REPORT_EVERY_SCAN:
