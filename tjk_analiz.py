@@ -2,27 +2,60 @@
 import os
 import re
 import json
-import time
 import hashlib
 import requests
+import fitz
 from datetime import datetime
-from bs4 import BeautifulSoup
+from zoneinfo import ZoneInfo
+from urllib.parse import quote
 
-VERSION = "1.0"
-TJK_URL = "https://www.tjk.org/TR/YarisSever/Info/Page/GunlukYarisProgrami"
+VERSION = "2.0"
 STATE_FILE = "tjk_state.json"
+BASE_URL = "https://medya-cdn.tjk.org/resmiprogram"
 
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
 
+TR = ZoneInfo("Europe/Istanbul")
+
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36",
-    "Accept-Language": "tr-TR,tr;q=0.9"
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
 }
+
+TRACKS = [
+    "Adana",
+    "Ankara",
+    "Antalya",
+    "Bursa",
+    "Diyarbakır",
+    "Elazığ",
+    "İstanbul",
+    "İzmir",
+    "Kocaeli",
+    "Şanlıurfa"
+]
+
+POINTS = {
+    "1": 100,
+    "2": 85,
+    "3": 72,
+    "4": 60,
+    "5": 48,
+    "6": 36,
+    "7": 24,
+    "8": 12,
+    "9": 5,
+    "0": 0
+}
+
+
+def now():
+    return datetime.now(TR)
+
 
 def telegram(message):
     if not BOT_TOKEN or not CHAT_ID:
-        print("Telegram bilgileri eksik.")
+        print("Telegram token veya chat ID eksik.")
         return False
 
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
@@ -35,344 +68,564 @@ def telegram(message):
                 "text": message,
                 "disable_web_page_preview": True
             },
-            timeout=20
+            timeout=25
         )
         response.raise_for_status()
         return True
     except Exception as error:
-        print("Telegram hatası:", error)
+        print("Telegram gönderim hatası:", error)
         return False
+
+
+def send_long_message(message):
+    limit = 3800
+    parts = []
+
+    while len(message) > limit:
+        cut = message.rfind("\n", 0, limit)
+        if cut < 100:
+            cut = limit
+        parts.append(message[:cut])
+        message = message[cut:].lstrip()
+
+    if message:
+        parts.append(message)
+
+    success = True
+
+    for part in parts:
+        if not telegram(part):
+            success = False
+            break
+
+    return success
 
 
 def load_state():
     if not os.path.exists(STATE_FILE):
-        return {"sent": [], "predictions": {}}
+        return {
+            "sent": [],
+            "predictions": {}
+        }
 
     try:
         with open(STATE_FILE, "r", encoding="utf-8") as file:
             data = json.load(file)
+
         data.setdefault("sent", [])
         data.setdefault("predictions", {})
         return data
+
     except Exception:
-        return {"sent": [], "predictions": {}}
+        return {
+            "sent": [],
+            "predictions": {}
+        }
 
 
 def save_state(state):
     with open(STATE_FILE, "w", encoding="utf-8") as file:
-        json.dump(state, file, ensure_ascii=False, indent=2)
+        json.dump(
+            state,
+            file,
+            ensure_ascii=False,
+            indent=2
+        )
 
 
 def clean(value):
-    return re.sub(r"\s+", " ", value or "").strip()
+    return re.sub(
+        r"\s+",
+        " ",
+        str(value or "")
+    ).strip()
 
 
-def get_page():
-    response = requests.get(
-        TJK_URL,
-        headers=HEADERS,
-        timeout=40
-    )
-    response.raise_for_status()
-    response.encoding = response.apparent_encoding
-    return response.text
+def normalized(value):
+    value = clean(value).upper()
+
+    replacements = {
+        "İ": "I",
+        "Ş": "S",
+        "Ğ": "G",
+        "Ü": "U",
+        "Ö": "O",
+        "Ç": "C"
+    }
+
+    for old, new in replacements.items():
+        value = value.replace(old, new)
+
+    return value
 
 
-def find_race_tables(html):
-    soup = BeautifulSoup(html, "html.parser")
-    races = []
+def parse_number(value):
+    value = clean(value).replace(",", ".")
 
-    for table in soup.find_all("table"):
-        rows = table.find_all("tr")
-        if len(rows) < 3:
-            continue
+    if not value or value in ["-", "—", "–"]:
+        return None
 
-        table_text = clean(table.get_text(" ", strip=True))
-
-        if not any(word in table_text.upper() for word in [
-            "JOKEY", "JOKEY", "KİLO", "HANDİKAP", "AT"
-        ]):
-            continue
-
-        horses = []
-
-        for row in rows:
-            cells = [
-                clean(cell.get_text(" ", strip=True))
-                for cell in row.find_all(["td", "th"])
-            ]
-
-            if len(cells) < 4:
-                continue
-
-            joined = " ".join(cells).upper()
-
-            if any(x in joined for x in [
-                "JOKEY", "HANDİKAP", "AT İSMİ", "AT ADI",
-                "SIRA", "FORMA", "SAHİP"
-            ]):
-                continue
-
-            if not any(re.search(r"[A-ZÇĞİÖŞÜ]{3,}", x.upper()) for x in cells):
-                continue
-
-            horses.append(cells)
-
-        if horses:
-            races.append(horses)
-
-    return races
-
-
-def find_race_headings(html):
-    soup = BeautifulSoup(html, "html.parser")
-    headings = []
-
-    for element in soup.find_all(["h2", "h3", "h4", "strong"]):
-        text = clean(element.get_text(" ", strip=True))
-        if re.search(r"\d+\s*\.?\s*Koşu", text, re.IGNORECASE):
-            headings.append(text)
-
-    return headings
-
-
-def number(value):
-    value = str(value).replace(",", ".")
     match = re.search(r"\d+(?:\.\d+)?", value)
-    return float(match.group()) if match else None
+
+    if not match:
+        return None
+
+    try:
+        return float(match.group())
+    except ValueError:
+        return None
 
 
-def form_score(text):
-    """
-    Son yarış dizisindeki 1, 2, 3 gibi
-    sıralara göre basit performans puanı.
-    Bilinmeyen karakterler puan kazandırmaz.
-    """
-    text = str(text).replace(" ", "")
-    digits = re.findall(r"\d", text)
+def get_pdf_url(track, race_date):
+    date_folder = race_date.strftime("%Y%m%d")
+    filename = (
+        f"{date_folder}-resmi-program-{track}.pdf"
+    )
+
+    return (
+        f"{BASE_URL}/"
+        f"{race_date.year}/"
+        f"{quote(filename, safe='-_.')}"
+    )
+
+
+def download_pdf(track, race_date):
+    url = get_pdf_url(track, race_date)
+
+    try:
+        response = requests.get(
+            url,
+            headers=HEADERS,
+            timeout=35
+        )
+
+        if response.status_code != 200:
+            print(
+                f"{track}: PDF bulunamadı "
+                f"(HTTP {response.status_code})"
+            )
+            return None
+
+        content = response.content
+
+        if not content.startswith(b"%PDF"):
+            print(f"{track}: Gelen dosya PDF değil.")
+            return None
+
+        print(f"{track}: PDF indirildi.")
+        return content, url
+
+    except Exception as error:
+        print(f"{track}: İndirme hatası: {error}")
+        return None
+
+
+def find_column(headers, words):
+    for index, header in enumerate(headers):
+        h = normalized(header)
+
+        if any(word in h for word in words):
+            return index
+
+    return None
+
+
+def get_cell(row, index):
+    if index is None or index >= len(row):
+        return ""
+
+    return clean(row[index])
+
+
+def get_form_score(form):
+    form = clean(form)
+
+    digits = re.findall(r"\d", form)
 
     if not digits:
         return None
 
-    points = {
-        "1": 10,
-        "2": 7,
-        "3": 5,
-        "4": 3,
-        "5": 2,
-        "6": 1
-    }
+    digits = digits[-6:]
 
-    values = [points.get(x, 0) for x in digits[-6:]]
-    return sum(values) / len(values)
+    scores = [
+        POINTS.get(digit, 0)
+        for digit in digits
+    ]
+
+    return sum(scores) / len(scores)
 
 
-def analyze_horse(cells):
-    """
-    Tablo sütunları TJK sayfasının yapısına göre değişebilir.
-    Bu nedenle sütunların anlamı kesin olarak doğrulanmadan
-    jokey veya antrenör puanı üretilmez.
-    """
-
-    text = " | ".join(cells)
-
-    name = None
-    for cell in cells:
-        candidate = clean(cell)
-        if (
-            len(candidate) >= 3
-            and re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü]", candidate)
-            and not re.fullmatch(r"[\d\s.,()/-]+", candidate)
-        ):
-            name = candidate
-            break
-
-    if not name:
-        return None
-
-    weight = None
-    handicap = None
-    recent_form = None
-
-    for cell in cells:
-        val = number(cell)
-
-        if val is not None and 40 <= val <= 70 and weight is None:
-            weight = val
-
-        if val is not None and 0 <= val <= 150 and handicap is None:
-            if re.fullmatch(r"\d{1,3}", cell.strip()):
-                handicap = val
-
-        score = form_score(cell)
-        if score is not None and len(re.findall(r"\d", cell)) >= 2:
-            recent_form = score
-
-    score = 0
-    evidence = []
-
-    if recent_form is not None:
-        score += recent_form * 5
-        evidence.append("son form")
+def get_horse_score(handicap, form):
+    hp_score = None
+    recent_score = get_form_score(form)
 
     if handicap is not None:
-        score += min(handicap, 100) * 0.25
-        evidence.append("handikap")
+        hp_score = min(max(handicap, 0), 100)
 
-    if weight is not None:
-        # Kilo tek başına başarı göstergesi değildir.
-        # Bu yüzden puana doğrudan eklenmez.
-        evidence.append("kilo bilgisi mevcut")
+    if hp_score is not None and recent_score is not None:
+        score = hp_score * 0.40 + recent_score * 0.60
+        basis = "HP %40 + son yarışlar %60"
 
-    if not evidence:
-        return None
+    elif recent_score is not None:
+        score = recent_score
+        basis = "Yalnızca son yarışlar"
 
-    return {
-        "name": name,
-        "score": round(score, 2),
-        "weight": weight,
-        "handicap": handicap,
-        "evidence": evidence
-    }
+    elif hp_score is not None:
+        score = hp_score
+        basis = "Yalnızca handikap puanı"
+
+    else:
+        return None, "Yeterli veri yok"
+
+    return round(score, 1), basis
 
 
-def analyze_page(html):
-    tables = find_race_tables(html)
-    headings = find_race_headings(html)
+def race_name_from_text(text, fallback):
+    match = re.search(
+        r"(\d+)\s*\.?\s*KOŞU\s*[-—]?\s*([0-9:.]+)?",
+        normalized(text)
+    )
 
-    results = []
+    if match:
+        number = match.group(1)
+        hour = match.group(2) or ""
+        return f"{number}. Koşu {hour}".strip()
 
-    for index, table in enumerate(tables):
-        horses = []
+    return fallback
 
-        for cells in table:
-            horse = analyze_horse(cells)
-            if horse:
-                horses.append(horse)
 
-        # Aynı at ismini tekrar ekleme.
-        unique = {}
-        for horse in horses:
-            unique[horse["name"]] = horse
+def extract_races(pdf_bytes, track):
+    races = []
 
-        horses = list(unique.values())
+    try:
+        document = fitz.open(
+            stream=pdf_bytes,
+            filetype="pdf"
+        )
+    except Exception as error:
+        print(f"{track}: PDF açılamadı: {error}")
+        return races
 
-        if len(horses) < 2:
+    table_counter = 0
+
+    for page_number, page in enumerate(document):
+        page_text = page.get_text("text")
+        current_race = race_name_from_text(
+            page_text,
+            f"{track} - Sayfa {page_number + 1}"
+        )
+
+        try:
+            finder = page.find_tables()
+            tables = finder.tables
+        except Exception as error:
+            print(
+                f"{track}: Tablo okunamadı "
+                f"(sayfa {page_number + 1}): {error}"
+            )
             continue
 
-        horses.sort(
-            key=lambda x: x["score"],
-            reverse=True
-        )
+        for table in tables:
+            try:
+                rows = table.extract()
+            except Exception:
+                continue
 
-        race_name = (
-            headings[index]
-            if index < len(headings)
-            else f"{index + 1}. Koşu"
-        )
+            if not rows or len(rows) < 2:
+                continue
 
-        results.append({
-            "race": race_name,
-            "horses": horses
-        })
+            header_index = None
 
-    return results
+            for i, row in enumerate(rows[:4]):
+                header_text = normalized(" ".join(
+                    clean(cell) for cell in row
+                ))
+
+                if (
+                    "AT" in header_text
+                    and (
+                        "JOKEY" in header_text
+                        or "KILO" in header_text
+                    )
+                ):
+                    header_index = i
+                    break
+
+            if header_index is None:
+                continue
+
+            headers = [
+                normalized(cell)
+                for cell in rows[header_index]
+            ]
+
+            at_col = find_column(
+                headers,
+                ["AT ADI", "AT ISMI", "AT"]
+            )
+            kilo_col = find_column(headers, ["KILO"])
+            jockey_col = find_column(headers, ["JOKEY"])
+            trainer_col = find_column(headers, ["ANTRENOR"])
+            hp_col = find_column(headers, ["H.P.", "H.P", "HP"])
+            form_col = find_column(
+                headers,
+                ["SON 6", "SON6", "SON YARIS"]
+            )
+            number_col = find_column(headers, ["NO"])
+
+            if at_col is None:
+                continue
+
+            horses = []
+
+            for row in rows[header_index + 1:]:
+                if not row or at_col >= len(row):
+                    continue
+
+                name = get_cell(row, at_col)
+
+                if not name:
+                    continue
+
+                name_norm = normalized(name)
+
+                if name_norm in [
+                    "AT",
+                    "AT ADI",
+                    "AT ISMI",
+                    "NO"
+                ]:
+                    continue
+
+                if len(name) < 2:
+                    continue
+
+                hp = parse_number(
+                    get_cell(row, hp_col)
+                )
+
+                form = get_cell(row, form_col)
+
+                score, basis = get_horse_score(
+                    hp,
+                    form
+                )
+
+                if score is None:
+                    continue
+
+                horse = {
+                    "number": get_cell(row, number_col),
+                    "name": name,
+                    "jockey": get_cell(row, jockey_col),
+                    "trainer": get_cell(row, trainer_col),
+                    "weight": parse_number(
+                        get_cell(row, kilo_col)
+                    ),
+                    "handicap": hp,
+                    "form": form,
+                    "score": score,
+                    "basis": basis
+                }
+
+                horses.append(horse)
+
+            unique = {}
+
+            for horse in horses:
+                key = normalized(horse["name"])
+                unique[key] = horse
+
+            horses = list(unique.values())
+
+            if len(horses) < 2:
+                continue
+
+            horses.sort(
+                key=lambda horse: horse["score"],
+                reverse=True
+            )
+
+            table_counter += 1
+
+            races.append({
+                "track": track,
+                "race": current_race,
+                "table": table_counter,
+                "horses": horses
+            })
+
+    document.close()
+    return races
 
 
-def build_report(races):
-    now = datetime.now().strftime("%d.%m.%Y %H:%M")
-
+def build_report(races, race_date):
     lines = [
-        f"TJK YARIŞ ANALİZ MASASI v{VERSION}",
-        f"Tarih: {now}",
-        "Veri kaynağı: TJK resmi yarış programı",
-        "Tahminler istatistiksel ön değerlendirmedir.",
-        "Kesin sonuç veya kazanç garantisi değildir.",
-        "----------------------------"
+        f"TJK YARIS ANALIZ MASASI v{VERSION}",
+        f"Tarih: {race_date.strftime('%d.%m.%Y')}",
+        f"Rapor saati: {now().strftime('%H:%M')}",
+        f"Bulunan koşu tablosu: {len(races)}",
+        "Kaynak: TJK resmi program PDF",
+        "",
+        "Puanlama: HP ve son 6 yarış verisi.",
+        "Bu puanlar kazanma olasılığı değildir.",
+        "Eksik veri için puan uydurulmaz.",
+        "------------------------------"
     ]
 
     for race in races:
         lines.append("")
-        lines.append(f"🏇 {race['race']}")
+        lines.append(
+            f"🏇 {race['track']} - {race['race']}"
+        )
 
-        for rank, horse in enumerate(race["horses"][:3], 1):
+        for rank, horse in enumerate(
+            race["horses"][:3],
+            1
+        ):
+            number = horse["number"] or "?"
             lines.append(
-                f"{rank}. {horse['name']} "
+                f"{rank}. ({number}) {horse['name']} "
                 f"| Puan: {horse['score']:.1f}"
             )
 
-            if horse["handicap"] is not None:
-                lines.append(
-                    f"   Handikap: {horse['handicap']:.0f}"
+            details = []
+
+            if horse["jockey"]:
+                details.append(
+                    f"Jokey: {horse['jockey']}"
                 )
 
             if horse["weight"] is not None:
-                lines.append(
-                    f"   Kilo: {horse['weight']:.1f}"
+                details.append(
+                    f"Kilo: {horse['weight']}"
                 )
+
+            if horse["handicap"] is not None:
+                details.append(
+                    f"HP: {horse['handicap']}"
+                )
+
+            if horse["form"]:
+                details.append(
+                    f"Son yarış: {horse['form']}"
+                )
+
+            if details:
+                lines.append("   " + " | ".join(details))
 
         if len(race["horses"]) >= 4:
             surprise = race["horses"][3]
+
             lines.append(
                 f"Sürpriz izleme: {surprise['name']} "
                 f"({surprise['score']:.1f})"
             )
 
-        lines.append("----------------------------")
+        lines.append("------------------------------")
 
     return "\n".join(lines)
 
 
 def main():
-    print("TJK analiz sistemi başlatıldı.")
+    print(f"TJK Analiz Masası v{VERSION} başladı.")
 
     state = load_state()
+    race_date = now().date()
 
-    try:
-        html = get_page()
-        races = analyze_page(html)
+    all_races = []
+    downloaded = []
+    failed = []
 
-        if not races:
-            message = (
-                "TJK ANALİZ UYARISI\n"
-                "Günlük program sayfasına erişildi ancak "
-                "analiz edilebilir yarış tablosu bulunamadı.\n"
-                "TJK sayfa yapısı değişmiş olabilir. "
-                "Tahmin üretilmedi."
-            )
-            telegram(message)
-            print(message)
-            return
+    for track in TRACKS:
+        result = download_pdf(track, race_date)
 
-        report = build_report(races)
-        fingerprint = hashlib.sha256(
-            report.encode("utf-8")
-        ).hexdigest()
+        if result is None:
+            failed.append(track)
+            continue
 
-        if fingerprint in state["sent"]:
-            print("Bu rapor daha önce gönderilmiş.")
-            return
+        pdf_bytes, pdf_url = result
+        downloaded.append({
+            "track": track,
+            "url": pdf_url
+        })
 
-        if telegram(report):
-            state["sent"].append(fingerprint)
-            state["sent"] = state["sent"][-100:]
-
-            state["predictions"][fingerprint] = {
-                "date": datetime.now().isoformat(),
-                "races": races,
-                "result_checked": False
-            }
-
-            save_state(state)
-            print("Analiz raporu Telegram'a gönderildi.")
-
-    except Exception as error:
-        message = (
-            "TJK ANALİZ SİSTEMİ HATASI\n"
-            f"{type(error).__name__}: {str(error)[:700]}"
+        races = extract_races(
+            pdf_bytes,
+            track
         )
-        print(message)
+
+        all_races.extend(races)
+
+        time.sleep(0.5)
+
+    if not downloaded:
+        message = (
+            "TJK ANALİZ UYARISI\n"
+            "Bugünün resmi program PDF dosyalarına "
+            "ulaşılamadı.\n"
+            "Program henüz yayımlanmamış veya "
+            "dosya adresi değişmiş olabilir.\n"
+            "Tahmin üretilmedi."
+        )
+
         telegram(message)
+        print(message)
+        return
+
+    if not all_races:
+        message = (
+            "TJK PDF OKUMA UYARISI\n"
+            f"İndirilen PDF sayısı: {len(downloaded)}\n"
+            "Ancak PDF içindeki at tabloları "
+            "otomatik okunamadı.\n"
+            "Yanlış tahmin gönderilmedi."
+        )
+
+        telegram(message)
+        print(message)
+        return
+
+    report = build_report(
+        all_races,
+        race_date
+    )
+
+    fingerprint = hashlib.sha256(
+        (
+            race_date.isoformat()
+            + json.dumps(
+                all_races,
+                ensure_ascii=False,
+                sort_keys=True
+            )
+        ).encode("utf-8")
+    ).hexdigest()
+
+    if fingerprint in state["sent"]:
+        print("Aynı tahmin raporu daha önce gönderilmiş.")
+        return
+
+    if send_long_message(report):
+        state["sent"].append(fingerprint)
+        state["sent"] = state["sent"][-200:]
+
+        state["predictions"][fingerprint] = {
+            "date": race_date.isoformat(),
+            "created_at": now().isoformat(),
+            "races": all_races,
+            "pdfs": downloaded,
+            "result_checked": False
+        }
+
+        save_state(state)
+        print("Analiz raporu gönderildi.")
+
+    print(
+        f"İndirilen PDF: {len(downloaded)} | "
+        f"Okunan koşu: {len(all_races)} | "
+        f"Bulunamayan hipodrom: {len(failed)}"
+    )
 
 
 if __name__ == "__main__":
