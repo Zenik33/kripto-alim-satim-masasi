@@ -11,12 +11,12 @@ from html.parser import HTMLParser
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 # =========================================================
-# TJK AT YARISI ANALIZI v3.6
-# Baştan düzenlenmiş HTML veri okuyucu
-# GERCEK BAHIS ISLEMI YAPMAZ
+# TJK AT YARISI ANALIZI v3.7
+# GELISTIRILMIS PUANLAMA VE VERI KONTROLU
+# SADECE ANALIZ - GERCEK BAHIS YOK
 # =========================================================
 
-VERSION = "3.6"
+VERSION = "3.7"
 
 BASE_URL = "https://tjkbulten.com"
 
@@ -30,12 +30,9 @@ TRACKS = {
     "Kocaeli": "kocaeli",
 }
 
-# Kapsam dışı:
-# Diyarbakır, Elazığ, Şanlıurfa
-
 TIMEOUT = 30
 MAX_WORKERS = 7
-TOP_HORSES = 3
+TOP_HORSES = 5
 
 STATE_FILE = "tjk_state.json"
 
@@ -100,8 +97,22 @@ def parse_number(value):
         return None
 
 
+def unique_text(value):
+    value = clean_text(value)
+
+    words = value.split()
+    result = []
+
+    for word in words:
+        if not result or normalize(word) != normalize(result[-1]):
+            result.append(word)
+
+    return " ".join(result)
+
+
 # =========================================================
 # HTML TABLO OKUYUCU
+# v3.6'DA CALISAN YONTEM KORUNDU
 # =========================================================
 
 class TableParser(HTMLParser):
@@ -213,7 +224,6 @@ class TableParser(HTMLParser):
     def close(self):
         super().close()
 
-        # Bazı sayfalarda kapanış etiketleri eksik olabilir.
         if self.current_row and self.table_depth > 0:
             if self.current_table is not None:
                 self.current_table.append(self.current_row)
@@ -236,14 +246,11 @@ def get_race_date():
     if manual_date:
 
         try:
-            dt = datetime.strptime(
-                manual_date,
-                "%Y-%m-%d"
-            )
+            dt = datetime.strptime(manual_date, "%Y-%m-%d")
 
         except ValueError:
             raise ValueError(
-                "TJK_DATE YYYY-MM-DD biçiminde olmalıdır."
+                "TJK_DATE YYYY-MM-DD biciminde olmalidir."
             )
 
     else:
@@ -267,10 +274,7 @@ def get_race_date():
         12: "aralik",
     }
 
-    slug = (
-        f"{dt.day}-{months[dt.month]}-{dt.year}"
-    )
-
+    slug = f"{dt.day}-{months[dt.month]}-{dt.year}"
     label = dt.strftime("%d.%m.%Y")
 
     return slug, label
@@ -294,19 +298,17 @@ def fetch_page(url):
         response.apparent_encoding or "utf-8"
     )
 
-    return response.text, response.status_code
+    return response.text
 
 
 # =========================================================
-# AT ISMI
+# AT ISMI VE JOKEY TEMIZLEME
 # =========================================================
 
 def get_horse_name(cell):
 
     links = cell.get("links", [])
 
-    # İlk bağlantı atın kendi adına aittir.
-    # Sonraki bağlantılar baba/anne/orijin bilgisidir.
     if links:
 
         name = clean_text(links[0])
@@ -314,9 +316,7 @@ def get_horse_name(cell):
         if name and len(name) >= 2:
             return name
 
-    # Bağlantı yoksa metin üzerinden temizleme.
     value = clean_text(cell.get("text", ""))
-
     normalized = normalize(value)
 
     markers = [
@@ -326,7 +326,6 @@ def get_horse_name(cell):
         "kulaklik",
         "burun bandi",
         "onden giris",
-        "son kosusunda",
     ]
 
     positions = []
@@ -350,9 +349,36 @@ def get_horse_name(cell):
     if pedigree:
         value = value[:pedigree.start()]
 
-    value = re.sub(r"\s+", " ", value).strip()
+    return clean_text(value)
 
-    return value
+
+def get_jockey_name(cell):
+
+    links = cell.get("links", [])
+
+    # Kaynakta ilk baglanti genellikle kisaltma
+    # veya jokeyin gorunen adidir.
+    if links:
+
+        candidate = clean_text(links[0])
+
+        if candidate:
+            return candidate
+
+    value = clean_text(cell.get("text", ""))
+
+    # Ornek:
+    # E.AKPINAR EFE AKPINAR
+    # Tekrarli tam isim yerine kisaltma goster.
+    match = re.match(
+        r"^([A-ZÇĞİÖŞÜ]\.[A-ZÇĞİÖŞÜ]+)",
+        value
+    )
+
+    if match:
+        return match.group(1)
+
+    return unique_text(value)
 
 
 # =========================================================
@@ -360,46 +386,17 @@ def get_horse_name(cell):
 # =========================================================
 
 ALIASES = {
-    "number": [
-        "no",
-        "at no",
-        "numara",
-    ],
-    "name": [
-        "at ismi",
-        "at adi",
-    ],
-    "age": [
-        "yas",
-    ],
-    "weight": [
-        "kilo",
-    ],
-    "jockey": [
-        "jokey",
-    ],
-    "form": [
-        "son 6",
-        "son6",
-    ],
-    "hp": [
-        "hnd",
-        "hp",
-        "handikap",
-    ],
-    "agf": [
-        "agf",
-    ],
-    "start": [
-        "st",
-        "start",
-    ],
-    "kgs": [
-        "kgs",
-    ],
-    "points": [
-        "puan",
-    ],
+    "number": ["no", "at no", "numara"],
+    "name": ["at ismi", "at adi"],
+    "age": ["yas"],
+    "weight": ["kilo"],
+    "jockey": ["jokey"],
+    "form": ["son 6", "son6"],
+    "hp": ["hnd", "hp", "handikap"],
+    "agf": ["agf"],
+    "start": ["st", "start"],
+    "kgs": ["kgs"],
+    "points": ["puan"],
 }
 
 
@@ -415,7 +412,6 @@ def find_column(headers, aliases):
         for value in aliases
     ]
 
-    # Önce tam eşleşme.
     for alias in normalized_aliases:
 
         for index, header in enumerate(normalized_headers):
@@ -423,7 +419,6 @@ def find_column(headers, aliases):
             if header == alias:
                 return index
 
-    # Sonra güvenli uzun eşleşme.
     for alias in normalized_aliases:
 
         if len(alias) < 4:
@@ -459,14 +454,11 @@ def get_column_map(header_row):
         "weight",
         "jockey",
         "form",
-        "hp",
     ]
 
     if all(columns.get(key) is not None for key in required):
         return columns
 
-    # Kaynakta başlık satırı değişirse standart 12 sütunlu
-    # program düzeni ikinci seçenek olarak kullanılır.
     if len(headers) >= 12:
 
         return {
@@ -487,18 +479,13 @@ def get_column_map(header_row):
 
 
 # =========================================================
-# SATIR OKUMA
+# HUCRE OKUMA
 # =========================================================
 
 def get_cell(row, index):
 
-    if index is None:
-        return {
-            "text": "",
-            "links": [],
-        }
+    if index is None or index < 0 or index >= len(row):
 
-    if index < 0 or index >= len(row):
         return {
             "text": "",
             "links": [],
@@ -514,24 +501,32 @@ def get_cell_text(row, index):
     )
 
 
+# =========================================================
+# AT SATIRI
+# =========================================================
+
 def parse_horse_row(row, columns):
 
     if not columns:
         return None
 
-    required_indexes = [
-        columns.get("number"),
-        columns.get("name"),
-        columns.get("weight"),
-        columns.get("jockey"),
-        columns.get("form"),
-        columns.get("hp"),
+    required = [
+        "number",
+        "name",
+        "weight",
+        "jockey",
+        "form",
     ]
 
-    if any(index is None for index in required_indexes):
+    if any(columns.get(key) is None for key in required):
         return None
 
-    if len(row) <= max(required_indexes):
+    max_index = max(
+        columns[key]
+        for key in required
+    )
+
+    if len(row) <= max_index:
         return None
 
     number_text = get_cell_text(
@@ -539,7 +534,6 @@ def parse_horse_row(row, columns):
         columns["number"]
     )
 
-    # At numarası tam sayı olmalı.
     if not re.fullmatch(r"\d{1,2}", number_text):
         return None
 
@@ -548,12 +542,9 @@ def parse_horse_row(row, columns):
     if number < 1 or number > 30:
         return None
 
-    name_cell = get_cell(
-        row,
-        columns["name"]
+    name = get_horse_name(
+        get_cell(row, columns["name"])
     )
-
-    name = get_horse_name(name_cell)
 
     if not name or len(name) < 2:
         return None
@@ -562,28 +553,31 @@ def parse_horse_row(row, columns):
         get_cell_text(row, columns["weight"])
     )
 
-    hp = parse_number(
-        get_cell_text(row, columns["hp"])
+    if weight is None or not 35 <= weight <= 90:
+        return None
+
+    jockey = get_jockey_name(
+        get_cell(row, columns["jockey"])
     )
 
-    jockey = get_cell_text(
-        row,
-        columns["jockey"]
-    )
+    if not jockey:
+        return None
+
+    hp = None
+
+    if columns.get("hp") is not None:
+
+        hp = parse_number(
+            get_cell_text(row, columns["hp"])
+        )
+
+        if hp is not None and not 0 <= hp <= 200:
+            hp = None
 
     form = get_cell_text(
         row,
         columns["form"]
     )
-
-    if weight is None:
-        return None
-
-    if weight < 35 or weight > 90:
-        return None
-
-    if not jockey:
-        return None
 
     age = get_cell_text(
         row,
@@ -617,6 +611,8 @@ def parse_horse_row(row, columns):
         "start": start,
         "kgs": kgs,
         "score": 0.0,
+        "confidence": "Normal",
+        "missing": [],
     }
 
 
@@ -632,7 +628,7 @@ def calculate_form_score(form):
     )
 
     if not digits:
-        return 50.0
+        return None
 
     digits = digits[-6:]
 
@@ -662,13 +658,14 @@ def calculate_form_score(form):
         weight_total += weight
 
     if weight_total == 0:
-        return 50.0
+        return None
 
     return total / weight_total
 
 
 # =========================================================
 # KOSU PUANLAMA
+# Eksik veri varsa mevcut agirliklar yeniden dagitilir.
 # =========================================================
 
 def calculate_race_scores(horses):
@@ -685,49 +682,128 @@ def calculate_race_scores(horses):
         if h["weight"] is not None
     ]
 
-    hp_min = min(hp_values) if hp_values else 0
-    hp_max = max(hp_values) if hp_values else 100
+    hp_min = min(hp_values) if hp_values else None
+    hp_max = max(hp_values) if hp_values else None
 
-    weight_min = min(weight_values) if weight_values else 50
-    weight_max = max(weight_values) if weight_values else 65
+    weight_min = min(weight_values) if weight_values else None
+    weight_max = max(weight_values) if weight_values else None
 
     for horse in horses:
 
+        components = []
+        missing = []
+
+        # Form %55
         form_score = calculate_form_score(
             horse["form"]
         )
 
-        if horse["hp"] is None:
-            hp_score = 50.0
+        if form_score is not None:
 
-        elif hp_max == hp_min:
-            hp_score = 50.0
+            components.append(
+                (form_score, 0.55)
+            )
 
         else:
+            missing.append("Form")
+
+        # HP %35
+        hp = horse["hp"]
+
+        if hp is None:
+
+            missing.append("HP")
+            hp_score = None
+
+        elif hp_max == hp_min:
+
+            hp_score = 50.0
+            components.append(
+                (hp_score, 0.35)
+            )
+
+        else:
+
             hp_score = (
-                (horse["hp"] - hp_min) /
+                (hp - hp_min) /
                 (hp_max - hp_min)
             ) * 100
 
-        if weight_max == weight_min:
+            components.append(
+                (hp_score, 0.35)
+            )
+
+        # Kilo %10
+        weight = horse["weight"]
+
+        if weight is None:
+
+            missing.append("Kilo")
+            weight_score = None
+
+        elif weight_max == weight_min:
+
             weight_score = 50.0
+            components.append(
+                (weight_score, 0.10)
+            )
 
         else:
+
             weight_score = (
-                (weight_max - horse["weight"]) /
+                (weight_max - weight) /
                 (weight_max - weight_min)
             ) * 100
 
-        score = (
-            form_score * 0.55
-            + hp_score * 0.35
-            + weight_score * 0.10
+            components.append(
+                (weight_score, 0.10)
+            )
+
+        total_weight = sum(
+            weight
+            for _, weight in components
         )
 
-        horse["form_score"] = round(form_score, 1)
-        horse["hp_score"] = round(hp_score, 1)
-        horse["weight_score"] = round(weight_score, 1)
+        if total_weight > 0:
+
+            score = sum(
+                value * weight
+                for value, weight in components
+            ) / total_weight
+
+        else:
+
+            score = 0.0
+
+        horse["form_score"] = (
+            round(form_score, 1)
+            if form_score is not None
+            else None
+        )
+
+        horse["hp_score"] = (
+            round(hp_score, 1)
+            if hp_score is not None
+            else None
+        )
+
+        horse["weight_score"] = (
+            round(weight_score, 1)
+            if weight_score is not None
+            else None
+        )
+
         horse["score"] = round(score, 1)
+        horse["missing"] = missing
+
+        if len(missing) >= 2:
+            horse["confidence"] = "Dusuk veri"
+
+        elif len(missing) == 1:
+            horse["confidence"] = "Eksik veri"
+
+        else:
+            horse["confidence"] = "Normal"
 
     horses.sort(
         key=lambda horse: horse["score"],
@@ -738,7 +814,7 @@ def calculate_race_scores(horses):
 
 
 # =========================================================
-# TABLO VE KOSU AYRIŞTIRMA
+# TABLO VE KOSU AYRISTIRMA
 # =========================================================
 
 def is_header_row(row):
@@ -750,23 +826,11 @@ def is_header_row(row):
 
     joined = " ".join(texts)
 
-    has_name = (
-        "at ismi" in joined
-        or "at adi" in joined
-    )
-
-    has_weight = "kilo" in joined
-    has_jockey = "jokey" in joined
-    has_form = (
-        "son 6" in joined
-        or "son6" in joined
-    )
-
     return (
-        has_name
-        and has_weight
-        and has_jockey
-        and has_form
+        ("at ismi" in joined or "at adi" in joined)
+        and "kilo" in joined
+        and "jokey" in joined
+        and ("son 6" in joined or "son6" in joined)
     )
 
 
@@ -792,8 +856,6 @@ def parse_one_table(table):
             columns = get_column_map(row)
             continue
 
-        # Başlık yoksa standart 12 sütunlu yapıyı
-        # kontrol ederek veri satırı okumayı dene.
         if columns is None and len(row) >= 12:
 
             columns = {
@@ -829,7 +891,6 @@ def parse_one_table(table):
             )
         )
 
-    # Aynı atların tekrarını kaldır.
     clean_races = []
 
     for race in races:
@@ -926,7 +987,7 @@ def analyze_track(track_name, slug, date_slug):
 
     try:
 
-        page, status_code = fetch_page(url)
+        page = fetch_page(url)
 
         if page_says_no_program(page):
 
@@ -944,12 +1005,12 @@ def analyze_track(track_name, slug, date_slug):
 
             return result
 
-        # Sayfa açılmış ancak tablo ayrıştırılamamış.
+        # Tablo bulunamadi diye program yok denmez.
         result["status"] = "unreadable"
 
         result["error"] = (
             f"Tablo: {diagnostics['table_count']} | "
-            f"Satır: {diagnostics['row_count']}"
+            f"Satir: {diagnostics['row_count']}"
         )
 
         return result
@@ -990,18 +1051,21 @@ def analyze_track(track_name, slug, date_slug):
 
 
 # =========================================================
-# RAPOR
+# RAPOR FORMATLAMA
 # =========================================================
 
 def gap_label(gap):
 
-    if gap >= 8:
+    if gap >= 10:
         return "Belirgin puan farki"
 
-    if gap >= 3:
-        return "Orta duzey puan farki"
+    if gap >= 5:
+        return "Orta puan farki"
 
-    return "Yakin puanlama"
+    if gap >= 2:
+        return "Yakin rakipler var"
+
+    return "Cok yakin puanlama"
 
 
 def format_horse(horse, rank, leader_score):
@@ -1011,28 +1075,37 @@ def format_horse(horse, rank, leader_score):
         1
     )
 
-    number = (
-        str(horse["number"])
-        if horse["number"] is not None
-        else "?"
-    )
-
     hp = (
         str(int(horse["hp"]))
         if horse["hp"] is not None
+        else "Veri yok"
+    )
+
+    weight = (
+        f"{horse['weight']:g}"
+        if horse["weight"] is not None
         else "-"
     )
 
-    weight = f"{horse['weight']:g}"
+    missing = (
+        ", ".join(horse["missing"])
+        if horse["missing"]
+        else "Yok"
+    )
 
     return "\n".join([
-        f"{rank}) No {number} {horse['name']}",
+        f"{rank}) No {horse['number']} {horse['name']}",
         f"Puan: {horse['score']:.1f} | Liderden fark: {gap:.1f}",
         f"Jokey: {horse['jockey']}",
         f"HP: {hp} | Kilo: {weight}",
         f"Son 6: {horse['form'] or '-'}",
+        f"Veri durumu: {horse['confidence']} | Eksik: {missing}",
     ])
 
+
+# =========================================================
+# RAPOR
+# =========================================================
 
 def build_report(results, date_label):
 
@@ -1043,7 +1116,9 @@ def build_report(results, date_label):
         "Puanlar kazanma olasiligi degildir.",
         "Gercek bahis islemi yapilmaz.",
         "Puanlama: Form %55 | HP %35 | Kilo %10",
-        "Jokey bilgisi gosterilir; istatistik puana eklenmez.",
+        "Eksik veriler kalan agirliklara dagitilir.",
+        "Jokey bilgisi gosterilir; performans puana dahil degildir.",
+        "Ilk 5 at listelenir.",
         "--------------------------",
         "",
     ]
@@ -1066,48 +1141,45 @@ def build_report(results, date_label):
 
             no_program_tracks += 1
 
-            lines.append(
-                f"{track}: Bugun program yok."
-            )
+            lines.extend([
+                f"{track}: Program olmadigi sayfada acikca belirtiliyor.",
+                "",
+            ])
 
-            lines.append("")
             continue
 
         if status == "not_found":
 
             missing_tracks += 1
 
-            lines.append(
-                f"{track}: Program sayfasi bulunamadi."
-            )
+            lines.extend([
+                f"{track}: Sayfa bulunamadi (HTTP 404). Program durumu kesin degil.",
+                "",
+            ])
 
-            lines.append("")
             continue
 
         if status == "unreadable":
 
             unreadable_tracks += 1
 
-            detail = result.get("error", "")
+            lines.extend([
+                f"{track}: Sayfa bulundu ancak veri okunamadi.",
+                result.get("error", ""),
+                "",
+            ])
 
-            lines.append(
-                f"{track}: Sayfa bulundu ancak veri okunamadi. "
-                f"{detail}"
-            )
-
-            lines.append("")
             continue
 
         if status == "error":
 
             error_tracks += 1
 
-            lines.append(
-                f"{track}: Erisim hatasi - "
-                f"{result.get('error', 'Bilinmeyen hata')}"
-            )
+            lines.extend([
+                f"{track}: Erisim hatasi - {result.get('error', 'Bilinmeyen hata')}",
+                "",
+            ])
 
-            lines.append("")
             continue
 
         if status != "ok":
@@ -1115,8 +1187,10 @@ def build_report(results, date_label):
 
         program_tracks += 1
 
-        lines.append(track.upper())
-        lines.append("")
+        lines.extend([
+            track.upper(),
+            "",
+        ])
 
         for race_index, horses in enumerate(
             result["races"],
@@ -1139,8 +1213,7 @@ def build_report(results, date_label):
                 )
 
                 lines.append(
-                    f"1.-2. puan farki: {gap:.1f} | "
-                    f"{gap_label(gap)}"
+                    f"1.-2. puan farki: {gap:.1f} | {gap_label(gap)}"
                 )
 
             leader_score = horses[0]["score"]
@@ -1162,28 +1235,30 @@ def build_report(results, date_label):
 
             lines.append("")
 
-        lines.append("--------------------------")
-        lines.append("")
+        lines.extend([
+            "--------------------------",
+            "",
+        ])
 
     lines.extend([
         "OZET",
         f"Program bulunan hipodrom: {program_tracks}",
-        f"Program olmayan hipodrom: {no_program_tracks}",
-        f"Sayfasi bulunamayan hipodrom: {missing_tracks}",
-        f"Verisi okunamayan hipodrom: {unreadable_tracks}",
-        f"Erisim hatasi olan hipodrom: {error_tracks}",
+        f"Program olmadigi acikca belirtilen: {no_program_tracks}",
+        f"Sayfasi bulunamayan: {missing_tracks}",
+        f"Verisi okunamayan: {unreadable_tracks}",
+        f"Erisim hatasi: {error_tracks}",
         f"Analiz edilen kosu: {total_races}",
         f"Analiz edilen at: {total_horses}",
         "",
-        "Not: Bu sistem bahis veya kazanc garantisi vermez.",
-        "Puanlar gecmis form, HP ve kilo verilerinden uretilir.",
+        "Not: Puanlar kazanma olasiligi veya kazanc garantisi degildir.",
+        "Sistem gercek bahis islemi yapmaz.",
     ])
 
     return "\n".join(lines)
 
 
 # =========================================================
-# TELEGRAM
+# TELEGRAM MESAJ BOLME
 # =========================================================
 
 def split_message(message, limit=3800):
@@ -1215,8 +1290,7 @@ def send_telegram(message):
     if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
 
         print(
-            "Telegram bilgileri eksik. "
-            "Rapor konsola yazildi."
+            "Telegram bilgileri eksik. Rapor konsola yazildi."
         )
 
         return False
@@ -1290,6 +1364,7 @@ def save_state(results, date_label):
             "track": result["track"],
             "status": result["status"],
             "races": [],
+            "diagnostics": result.get("diagnostics", {}),
         }
 
         for race_index, horses in enumerate(
@@ -1312,14 +1387,11 @@ def save_state(results, date_label):
                     "hp": horse["hp"],
                     "weight": horse["weight"],
                     "form": horse["form"],
+                    "confidence": horse["confidence"],
+                    "missing": horse["missing"],
                 })
 
             track_data["races"].append(race_data)
-
-        track_data["diagnostics"] = result.get(
-            "diagnostics",
-            {}
-        )
 
         state["tracks"].append(track_data)
 
@@ -1410,7 +1482,6 @@ def main():
                 )
             )
 
-    # Hipodrom sırasını sabitle.
     order = list(TRACKS.keys())
 
     results.sort(
