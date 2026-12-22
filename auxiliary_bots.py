@@ -1,0 +1,212 @@
+# -*- coding: utf-8 -*-
+"""Bes Telegram botu icin ortak kripto tarama verisini raporlar.
+
+Bu modul Binance taramasi yapmaz, sanal portfoyu degistirmez ve emir gondermez.
+Yalnizca scanner.py tarafindan uretilen latest_scan.json dosyasini okur.
+"""
+import json
+import os
+import sys
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+
+DATA_FILE = "reports/crypto/latest_scan.json"
+HEADERS = {"User-Agent": "Masa-Auxiliary-Bots/1.0"}
+
+
+def money(value):
+    try:
+        return f"{float(value):.2f} TL"
+    except (TypeError, ValueError):
+        return "Hesaplanamadi"
+
+
+def number(value, digits=2):
+    try:
+        return f"{float(value):.{digits}f}"
+    except (TypeError, ValueError):
+        return "-"
+
+
+def telegram_send(token, chat_id, message):
+    if not token or not chat_id:
+        raise RuntimeError("Telegram token veya chat ID eksik.")
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    chunks = []
+    while len(message) > 3900:
+        split_at = message.rfind("\n", 0, 3900)
+        if split_at < 1000:
+            split_at = 3900
+        chunks.append(message[:split_at])
+        message = message[split_at:].lstrip()
+    if message:
+        chunks.append(message)
+    for chunk in chunks:
+        payload = urllib.parse.urlencode({
+            "chat_id": chat_id,
+            "text": chunk,
+            "disable_web_page_preview": "true",
+        }).encode("utf-8")
+        request = urllib.request.Request(url, data=payload, headers=HEADERS)
+        with urllib.request.urlopen(request, timeout=25) as response:
+            result = json.loads(response.read().decode("utf-8"))
+        if not result.get("ok"):
+            raise RuntimeError("Telegram API mesaj gonderimini onaylamadi.")
+
+
+def fetch_news():
+    url = "https://www.coindesk.com/arc/outboundfeeds/rss/"
+    request = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(request, timeout=20) as response:
+        raw = response.read()
+    root = ET.fromstring(raw)
+    items = []
+    for item in root.findall(".//item")[:5]:
+        title = (item.findtext("title") or "").strip()
+        link = (item.findtext("link") or "").strip()
+        if title:
+            items.append((title, link))
+    return items
+
+
+def report_haberci(token, chat_id):
+    lines = ["\U0001f4f0 MASA HABERCI | Kripto haberleri"]
+    try:
+        items = fetch_news()
+        if not items:
+            lines.append("RSS kaynaginda su anda okunabilir haber bulunamadi.")
+        else:
+            for i, (title, link) in enumerate(items, 1):
+                lines.append(f"{i}. {title}")
+                if link:
+                    lines.append(link)
+    except Exception as exc:
+        lines.append(f"Haber akisi su anda okunamadi: {type(exc).__name__}.")
+        lines.append("Kaynak: CoinDesk RSS")
+    lines.append("Haberler tek basina al/sat sinyali degildir.")
+    telegram_send(token, chat_id, "\n".join(lines))
+
+
+def report_giris_cikis(token, chat_id, data):
+    candidates = data.get("approved_candidates", [])
+    lines = ["\U0001f4c8 MASA GIRIS-CIKIS | Onay bekleyen sinyaller"]
+    if not candidates:
+        lines.append("Bu taramada birlesik AL adayi cikmadi.")
+    else:
+        for item in candidates[:8]:
+            lines.append(
+                f"{item.get('symbol')}: puan {number(item.get('score'))} | "
+                f"fiyat {number(item.get('price'), 8)} USDT | "
+                f"stop {number(item.get('stop'), 8)} | "
+                f"hedef {number(item.get('target'), 8)} | "
+                f"net R/R {number(item.get('reward_risk'))}"
+            )
+    lines.extend([
+        "Bunlar analiz onerileridir; otomatik gercek emir gonderilmez.",
+        "Islem karari kullanici onayi gerektirir.",
+        "Sinyal puani kazanc olasiligi degildir.",
+    ])
+    telegram_send(token, chat_id, "\n".join(lines))
+
+
+def report_supheci(token, chat_id, data):
+    candidates = data.get("approved_candidates", [])
+    lines = ["\U0001f50e MASA SUPHECI | Sinyal denetimi"]
+    if not candidates:
+        lines.append("Denetlenecek onayli aday yok.")
+    for item in candidates[:10]:
+        flags = []
+        weekly = item.get("weekly_score")
+        if weekly is None:
+            flags.append("haftalik veri yok")
+        daily = item.get("daily_score")
+        four = item.get("four_hour_score")
+        if daily is not None and four is not None and abs(float(daily) - float(four)) >= 20:
+            flags.append("gunluk/4s puan farki yuksek")
+        rr = item.get("reward_risk")
+        if rr is not None and float(rr) < 1.30:
+            flags.append("odul/risk esige yakin")
+        if not flags:
+            flags.append("belirgin ek celiski yok")
+        lines.append(
+            f"{item.get('symbol')} ({number(item.get('score'))}): "
+            + ", ".join(flags)
+        )
+    lines.append("Bu denetim sinyali garanti etmez; son karar kullanicidadir.")
+    telegram_send(token, chat_id, "\n".join(lines))
+
+
+def report_risk(token, chat_id, data):
+    p = data.get("portfolio", {})
+    snap = p.get("snapshot", {})
+    positions = p.get("positions", {})
+    lines = [
+        "\U0001f6e1 MASA RISK | Sanal portfoy kontrolu",
+        f"Toplam deger: {money(snap.get('equity'))}",
+        f"Nakit: {money(p.get('cash'))}",
+        f"Acik pozisyon: {len(positions)}",
+        f"Gunluk degisim: %{number(p.get('daily_change_percent'))}",
+        f"Gunluk zarar kilidi: {'AKTIF' if p.get('daily', {}).get('locked') else 'PASIF'}",
+        f"Muhasebe donduruldu: {'EVET' if p.get('accounting_frozen') else 'HAYIR'}",
+        f"Pozisyon yonetimi: {'ACIK' if p.get('management_allowed') else 'DURDURULDU'}",
+    ]
+    anomalies = snap.get("anomalies", [])
+    if anomalies:
+        lines.append("FIYAT ANOMALISI: " + ", ".join(str(x.get("symbol", "?")) for x in anomalies))
+    if p.get("daily", {}).get("locked") or p.get("accounting_frozen") or anomalies:
+        lines.append("UYARI: Risk/guvenlik kontrolu nedeniyle yeni sanal islem acilmasin.")
+    else:
+        lines.append("Tarama snapshot'inda kritik guvenlik kilidi gorunmuyor.")
+    lines.append("Bu bot gercek emir gondermez.")
+    telegram_send(token, chat_id, "\n".join(lines))
+
+
+def report_gunlukcu(token, chat_id, data):
+    p = data.get("portfolio", {})
+    perf = p.get("performance", {})
+    lines = [
+        "\U0001f4ca MASA GUNLUKCU | Performans ozeti",
+        f"Baslangic sermayesi: {money(p.get('initial_balance'))}",
+        f"Nakit: {money(p.get('cash'))}",
+        f"Gerceklesmis sonuc: {money(p.get('realized_pnl_total'))}",
+        f"Kapanan sanal islem: {perf.get('total', 0)}",
+        f"Kazanan / kaybeden: {perf.get('wins', 0)} / {perf.get('losses', 0)}",
+        f"Basari orani: %{number(perf.get('win_rate'))}",
+        f"Kar faktoru: {number(perf.get('profit_factor'), 3)}",
+        f"Bugunku portfoy degisimi: %{number(p.get('daily_change_percent'))}",
+        "Bu rapor sanal portfoy verisidir; gercek hesap bakiyesi degildir.",
+    ]
+    telegram_send(token, chat_id, "\n".join(lines))
+
+
+def main():
+    if not os.path.exists(DATA_FILE):
+        raise FileNotFoundError(f"{DATA_FILE} bulunamadi; once scanner.py calismali.")
+    with open(DATA_FILE, "r", encoding="utf-8") as file:
+        data = json.load(file)
+    chat_id = os.getenv("TELEGRAM_CHAT_ID")
+    bots = [
+        ("HABERCI_BOT_TOKEN", "Masa Haberci", lambda t: report_haberci(t, chat_id)),
+        ("GIRISCIKIS_BOT_TOKEN", "Masa Giris-Cikis", lambda t: report_giris_cikis(t, chat_id, data)),
+        ("SUPHECI_BOT_TOKEN", "Masa Supheci", lambda t: report_supheci(t, chat_id, data)),
+        ("RISK_BOT_TOKEN", "Masa Risk", lambda t: report_risk(t, chat_id, data)),
+        ("GUNLUKCU_BOT_TOKEN", "Masa Gunlukcu", lambda t: report_gunlukcu(t, chat_id, data)),
+    ]
+    failures = []
+    for env_name, label, action in bots:
+        token = os.getenv(env_name)
+        try:
+            action(token)
+            print(f"{label}: mesaj gonderildi.")
+        except Exception as exc:
+            failures.append(label)
+            print(f"{label}: GONDERIM HATASI ({type(exc).__name__}).")
+    if failures:
+        raise RuntimeError("Mesaj gonderilemeyen botlar: " + ", ".join(failures))
+    print("Bes yardimci bot raporu tamamlandi.")
+
+
+if __name__ == "__main__":
+    main()
