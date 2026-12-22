@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ============================================================
-# TJK ANALIZ BOTU v2.5
+# TJK ANALIZ BOTU v2.6
 # v2.4 VERI CEKME VE TELEGRAM YAPISI KORUNDU
 # DUZELTILENLER:
 # - HP yapay min-max normalizasyonu kaldirildi
@@ -23,7 +23,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
 
-VERSION = "2.5"
+VERSION = "2.6"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
@@ -238,97 +238,72 @@ def form_score(form):
 
 def form_reliability(form):
     """
-    Kisa gecmisli atlarin puanini guven katsayisiyla dusurur.
+    Form gecmisi azsa form bilgisinin puana etkisini azaltir.
     Bu katsayi kazanma olasiligi degildir.
     """
-
     count = len(form)
 
     if count >= 6:
         return 1.00
-
     if count == 5:
-        return 0.97
-
+        return 0.95
     if count == 4:
-        return 0.93
-
-    if count == 3:
         return 0.88
-
+    if count == 3:
+        return 0.78
     if count == 2:
-        return 0.80
-
+        return 0.62
     if count == 1:
-        return 0.68
-
+        return 0.40
     return 0.0
 
 
 def score_race(horses):
     """
-    Form: %65
-    HP:   %35
-
-    Eksik bilesen varsa kalan agirlik yeniden olceklenir.
-    Dogrulanmamis Puan sutunu kullanilmaz.
+    HP mutlak 0-100 olceginde kullanilir; kosudaki en yuksek HP'ye
+    gore yapay 100 puan verilmez.
+    Form, kisa gecmiste 50 puanlik notr merkeze dogru daraltilir.
     """
-
-    hp_values = [
-        horse["hp"]
-        for horse in horses
-        if horse["hp"] is not None and horse["hp"] > 0
-    ]
-
-    max_hp = max(hp_values) if hp_values else None
-
     for horse in horses:
-        components = []
-
-        fs = form_score(horse["form"])
-
-        if fs is not None:
-            components.append((fs, 0.65))
-
+        form = horse["form"]
+        fs = form_score(form)
         hp = horse["hp"]
 
-        if hp is not None and hp > 0 and max_hp:
-            hp_score = min(100.0, (hp / max_hp) * 100.0)
-            components.append((hp_score, 0.35))
+        components = []
+        reliability = form_reliability(form)
+
+        if fs is not None:
+            # Az sayida form sonucu, yuksek/dusuk tek sonuca asiri
+            # anlam yuklenmesini engellemek icin notr merkeze cekilir.
+            adjusted_form = 50.0 + (fs - 50.0) * reliability
+            components.append((adjusted_form, 0.55))
+
+        if hp is not None and hp > 0:
+            # TJK HP 0-100 bandinda mutlak degerdir; yarisa gore
+            # normalize etmek dusuk HP'li ati yapay sekilde one tasir.
+            hp_score = max(0.0, min(100.0, hp))
+            components.append((hp_score, 0.45))
 
         if not components:
             horse["score"] = None
             horse["reliability"] = 0.0
+            horse["data_confidence"] = 0.0
             continue
 
-        total_weight = sum(
-            weight for _, weight in components
-        )
+        total_weight = sum(weight for _, weight in components)
+        raw_score = sum(value * weight for value, weight in components) / total_weight
 
-        if total_weight <= 0:
-            horse["score"] = None
-            horse["reliability"] = 0.0
-            continue
+        # Guven, veri miktarini gosterir; puanin kazanma yuzdesi degildir.
+        if fs is not None and hp is not None and hp > 0:
+            confidence = 45.0 + 55.0 * reliability
+        elif fs is not None:
+            confidence = 30.0 + 50.0 * reliability
+        else:
+            confidence = 30.0
 
-        raw_score = sum(
-            value * weight
-            for value, weight in components
-        ) / total_weight
-
-        reliability = form_reliability(horse["form"])
-
-        # HP tek basina varsa da puan uretilir ancak guven dusuktur.
-        if fs is None and hp is not None:
-            reliability = 0.55
-
-        # Eksik HP verisi varsa ek guven indirimi.
-        if hp is None:
-            reliability *= 0.92
-
-        final_score = raw_score * reliability
-
-        horse["score"] = round(final_score, 2)
-        horse["reliability"] = round(reliability * 100, 1)
+        horse["score"] = round(raw_score, 2)
+        horse["reliability"] = round(confidence, 1)
+        horse["data_confidence"] = round(confidence, 1)
 
     horses.sort(
         key=lambda horse: (
@@ -337,7 +312,6 @@ def score_race(horses):
         ),
         reverse=True
     )
-
     return horses
 
 
@@ -527,6 +501,7 @@ def parse_horse_row(row, headers, surface=""):
         "form": form,
         "score": None,
         "reliability": 0.0,
+        "data_confidence": 0.0,
     }
 
 
@@ -801,15 +776,29 @@ def parse_races(html, track_name, source_url):
         if not horses:
             continue
 
-        unique = {}
-
+        # Tekrarlanan at numaralarini sessizce ezme; kosuyu kuskulu
+        # olarak isaretle ve bu kosudan kupon cikarma.
+        seen_numbers = set()
+        duplicate_numbers = set()
         for horse in horses:
-            unique[horse["number"]] = horse
+            number = horse["number"]
+            if number in seen_numbers:
+                duplicate_numbers.add(number)
+            seen_numbers.add(number)
 
+        unique = {}
+        for horse in horses:
+            unique.setdefault(horse["number"], horse)
         horses = list(unique.values())
 
         if len(horses) < 2:
             continue
+
+        if duplicate_numbers:
+            info["data_warning"] = (
+                "Tekrarlanan at numarasi: "
+                + ", ".join(str(x) for x in sorted(duplicate_numbers))
+            )
 
         info["horses"] = score_race(horses)
         info["source"] = source_url
@@ -877,30 +866,41 @@ def build_coupon(races, start_number):
 
     for race in selected_races:
         valid_horses = [
-            horse
-            for horse in race["horses"]
+            horse for horse in race["horses"]
             if (
                 horse.get("score") is not None
                 and isinstance(horse.get("score"), (int, float))
+                and horse.get("data_confidence", 0) >= 35
             )
         ]
-
-        valid_horses.sort(
-            key=lambda horse: horse["score"],
-            reverse=True
-        )
+        valid_horses.sort(key=lambda horse: horse["score"], reverse=True)
 
         if len(valid_horses) < 2:
             return None
 
-        usable_horses.append(valid_horses)
+        leader_score = valid_horses[0]["score"]
+
+        # Liderden cok gerideki atlari sirf butce dolsun diye ekleme.
+        eligible = [
+            horse for horse in valid_horses
+            if (
+                leader_score - horse["score"] <= 14.0
+                and horse.get("data_confidence", 0) >= 40
+            )
+        ]
+
+        if len(eligible) < 2:
+            return None
+
+        usable_horses.append(eligible)
 
     picks = [
         [horses[0]]
         for horses in usable_horses
     ]
 
-    # Her ek atin getirdigi puan kaybina gore genislet.
+    # Yalnizca liderden en fazla 14 puan gerideki ve veri guveni
+    # yeterli atlar arasinda, en az puan kaybiyla genislet.
     while True:
         combinations = 1
 
@@ -997,9 +997,11 @@ def strongest_ordered_pair(races):
 
     for race in races:
         valid = [
-            horse
-            for horse in race["horses"]
-            if horse["score"] is not None
+            horse for horse in race["horses"]
+            if (
+                horse["score"] is not None
+                and horse.get("data_confidence", 0) >= 45
+            )
         ]
 
         if len(valid) < 3:
@@ -1037,6 +1039,11 @@ def strongest_ordered_pair(races):
             + closeness * 0.20
             + reliability * 0.15
         )
+
+        # Sirali ikili icin cok buyuk lider farkini veya zayif
+        # veri guvenini tasiyan kosulari aday yapma.
+        if gap > 18.0 or reliability < 45.0:
+            continue
 
         candidates.append({
             "race": race,
@@ -1157,7 +1164,7 @@ def format_report(
                 f"| Puan: {horse['score']:.1f} "
                 f"| HP: {hp_text} "
                 f"| Form: {form_text} "
-                f"| Veri güveni: %{horse['reliability']:.0f}"
+                f"| Veri güveni: %{horse['data_confidence']:.0f}"
             )
 
         lines.append("")
