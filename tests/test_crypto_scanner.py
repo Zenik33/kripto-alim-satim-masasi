@@ -8,6 +8,27 @@ class CryptoScannerTests(unittest.TestCase):
     def test_real_orders_remain_disabled(self):
         self.assertFalse(scanner.REAL_ORDERS_ENABLED)
 
+    def test_daily_loss_lock_explains_blocked_new_entries(self):
+        state = {"daily": {"locked": True}, "accounting_frozen": False}
+        reconciliation = {"ok": True}
+        snapshot = {"anomalies": []}
+        self.assertEqual(
+            scanner.new_entry_block_reason(
+                state, reconciliation, snapshot, True
+            ),
+            "Gunluk zarar limiti kilidi aktif",
+        )
+
+    def test_entry_allowed_when_all_safety_checks_pass(self):
+        state = {"daily": {"locked": False}, "accounting_frozen": False}
+        reconciliation = {"ok": True}
+        snapshot = {"anomalies": []}
+        self.assertIsNone(
+            scanner.new_entry_block_reason(
+                state, reconciliation, snapshot, True
+            )
+        )
+
     def test_shadow_signal_deduplicates_symbol_within_four_hours(self):
         state = {"shadow": []}
         signal = {"symbol": "BTCUSDT", "price": 100.0, "score": 75.0}
