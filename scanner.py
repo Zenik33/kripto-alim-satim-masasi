@@ -48,6 +48,7 @@ STATE_FILE = "paper_state.json"
 STARTING_BALANCE = 100.0
 MAX_TRADE_AMOUNT = 20.0
 MAX_OPEN_POSITIONS = 5
+MAX_SYMBOLS_TO_ANALYZE = 150
 
 RISK_PER_TRADE = 0.01
 DAILY_LOSS_LIMIT = 0.03
@@ -199,8 +200,9 @@ def get_usdttry_rate():
 
 
 def get_exchange_symbols():
+    """Spot USDT evrenini 24 saatlik gercek kotasyon hacmine gore siralar."""
     data = api_get("/api/v3/exchangeInfo")
-    symbols = []
+    eligible = set()
 
     for item in data.get("symbols", []):
         if item.get("status") != "TRADING":
@@ -221,11 +223,34 @@ def get_exchange_symbols():
             continue
 
         symbol = item.get("symbol")
-
         if symbol:
-            symbols.append(symbol)
+            eligible.add(symbol)
 
-    return symbols
+    # Dusuk likiditeli ciftler yerine en likit 150 USDT Spot ciftini
+    # analiz ederek tarama suresini ve spread kaynakli riski azalt.
+    tickers = api_get("/api/v3/ticker/24hr")
+    ranked = []
+
+    if not isinstance(tickers, list):
+        raise ValueError("24 saatlik ticker cevabi liste degil.")
+
+    for ticker in tickers:
+        if not isinstance(ticker, dict):
+            continue
+        symbol = ticker.get("symbol")
+        if symbol not in eligible:
+            continue
+        quote_volume = safe_float(ticker.get("quoteVolume"))
+        if quote_volume > 0:
+            ranked.append((quote_volume, symbol))
+
+    ranked.sort(reverse=True)
+    selected = [symbol for _, symbol in ranked[:MAX_SYMBOLS_TO_ANALYZE]]
+    log(
+        f"Likidite filtresi: {len(eligible)} uygun ciftten "
+        f"en likit {len(selected)} tanesi analiz edilecek."
+    )
+    return selected
 
 
 def get_klines(symbol, interval, limit=100):
