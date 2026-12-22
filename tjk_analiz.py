@@ -191,7 +191,7 @@ def parse_form(value):
     # Acik ayiricili "10-1-2" kaydinda 10+ siralar 0 olarak tutulur.
     # TJK'nin yil ayracli "158-477" biciminde ise bloklar rakam
     # rakam acilir: [1, 5, 8, 4, 7, 7].
-    tokens = re.findall(r"\\d+", value)
+    tokens = re.findall(r"\d+", value)
     if len(tokens) > 1 and any(
         len(token) == 2 and int(token) >= 10
         for token in tokens
@@ -201,8 +201,8 @@ def parse_form(value):
             for token in tokens
         ][-6:]
 
-    compact = re.sub(r"[\\s\\-–—/]+", "", value)
-    if re.fullmatch(r"\\d{1,6}", compact):
+    compact = re.sub(r"[\s\-–—/]+", "", value)
+    if re.fullmatch(r"\d{1,6}", compact):
         return [int(char) for char in compact[-6:]]
 
     results = []
