@@ -7,6 +7,7 @@ on:
       - 'tjk_analiz.py'
       - 'tjk_auxiliary_bots.py'
       - 'tests/test_tjk_analysis.py'
+      - 'tests/test_tjk_auxiliary_bots.py'
       - '.github/workflows/tjk-analiz.yml'
   workflow_dispatch:
   schedule:
@@ -43,6 +44,9 @@ jobs:
 
       - name: TJK analiz birim testleri
         run: python -m unittest discover -s tests -p 'test_tjk_analysis.py' -v
+
+      - name: TJK yardimci bot testleri
+        run: python -m unittest discover -s tests -p 'test_tjk_auxiliary_bots.py' -v
 
       - name: TJK analizini calistir
         env:
