@@ -8,6 +8,7 @@ from tjk_analiz import (
     has_complete_data,
     parse_form,
     format_report,
+    strongest_ordered_pair,
 )
 
 
@@ -33,6 +34,50 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertFalse(has_complete_data({"form": [3], "hp": 45}))
         self.assertFalse(has_complete_data({"form": [3, 2], "hp": 0}))
         self.assertFalse(has_complete_data({"form": [3, 2], "hp": None}))
+
+    def test_ordered_pair_preserves_first_and_second_order(self):
+        horses = [
+            {"number": 3, "name": "FIRST", "score": 80.0,
+             "hp": 90, "form": [1, 2, 1], "reliability": 90.0},
+            {"number": 5, "name": "SECOND", "score": 76.0,
+             "hp": 85, "form": [2, 1, 2], "reliability": 90.0},
+            {"number": 7, "name": "ALTERNATIVE", "score": 70.0,
+             "hp": 80, "form": [3, 2, 3], "reliability": 90.0},
+        ]
+        pair = strongest_ordered_pair([{"number": 4, "horses": horses}])
+        self.assertIsNotNone(pair)
+        self.assertEqual(pair["first"]["name"], "FIRST")
+        self.assertEqual(pair["second"]["name"], "SECOND")
+        self.assertEqual(pair["alternative"]["name"], "ALTERNATIVE")
+
+    def test_ordered_pair_rejects_incomplete_data(self):
+        horses = [
+            {"number": 3, "name": "FIRST", "score": 80.0,
+             "hp": 90, "form": [1, 2], "reliability": 90.0},
+            {"number": 5, "name": "SECOND", "score": 76.0,
+             "hp": 85, "form": [2, 1], "reliability": 90.0},
+            {"number": 7, "name": "MISSING HP", "score": 99.0,
+             "hp": None, "form": [1, 1], "reliability": 100.0},
+            {"number": 8, "name": "ALTERNATIVE", "score": 70.0,
+             "hp": 80, "form": [3, 2], "reliability": 90.0},
+        ]
+        pair = strongest_ordered_pair([{"number": 4, "horses": horses}])
+        self.assertIsNotNone(pair)
+        self.assertEqual(pair["alternative"]["name"], "ALTERNATIVE")
+        self.assertNotEqual(pair["alternative"]["name"], "MISSING HP")
+
+    def test_ordered_pair_rejects_large_leader_gap(self):
+        horses = [
+            {"number": 3, "name": "FIRST", "score": 90.0,
+             "hp": 90, "form": [1, 2], "reliability": 90.0},
+            {"number": 5, "name": "SECOND", "score": 60.0,
+             "hp": 85, "form": [2, 1], "reliability": 90.0},
+            {"number": 7, "name": "ALTERNATIVE", "score": 58.0,
+             "hp": 80, "form": [3, 2], "reliability": 90.0},
+        ]
+        self.assertIsNone(
+            strongest_ordered_pair([{"number": 4, "horses": horses}])
+        )
 
     def test_incomplete_horse_is_not_shown_in_main_top_five(self):
         race = {
