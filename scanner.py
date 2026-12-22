@@ -25,6 +25,19 @@ import concurrent.futures
 
 from datetime import datetime, timezone
 
+def save_report_archive(report):
+    """Telegram'a gonderilen raporun aynisini GitHub arsivine kaydeder."""
+    os.makedirs("reports/crypto", exist_ok=True)
+    now = datetime.now(timezone.utc)
+    filename = now.strftime("%Y-%m-%d_%H-%M-%S") + ".txt"
+    path = os.path.join("reports/crypto", filename)
+    with open(path, "w", encoding="utf-8") as file:
+        file.write(report.rstrip() + "\\n")
+    with open("reports/crypto/latest.txt", "w", encoding="utf-8") as file:
+        file.write(report.rstrip() + "\\n")
+    log(f"Kripto raporu arsivlendi: {path}")
+
+
 
 VERSION = "9.5"
 
@@ -1765,6 +1778,7 @@ def run_scan():
 
     print("\n" + report)
 
+    save_report_archive(report)
     telegram_send(report)
 
     save_state(state)
