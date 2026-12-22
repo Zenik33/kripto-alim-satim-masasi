@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-22T22:01:36.718158+00:00",
+  "generated_at": "2026-12-22T22:02:42.114586+00:00",
   "version": "9.5",
   "usdttry": 51.3,
   "approved_candidates": [],
-  "analysis_count": 525,
+  "analysis_count": 150,
   "error_count": 0,
   "portfolio": {
     "initial_balance": 100.0,
@@ -17,14 +17,14 @@
         "cost": 20.02,
         "cost_tl": 20.02,
         "entry_fee": 0.02,
-        "stop": 0.51499,
+        "stop": 0.51646,
         "target": 0.5424971571428571,
         "peak_price": 0.5088543,
         "last_price": 0.4999,
         "opened": "2026-12-22T09:40:13.852883+00:00",
         "entry_score": 92.79,
         "quote_asset": "USDT",
-        "highest_price": 0.5255,
+        "highest_price": 0.527,
         "currency": "TRY",
         "entry_quote": "USDT",
         "quantity_unit": "BASE_ASSET",
@@ -669,10 +669,10 @@
     "accounting_frozen": false,
     "snapshot": {
       "cash": 51.22977045219582,
-      "market_value": 40.7841143971059,
+      "market_value": 40.78204413520518,
       "cost_basis": 40.04,
-      "unrealized": 0.7441143971059034,
-      "equity": 92.01388484930172,
+      "unrealized": 0.7420441352051874,
+      "equity": 92.011814587401,
       "details": [
         {
           "symbol": "币安人生USDT",
@@ -687,11 +687,11 @@
         },
         {
           "symbol": "GOOGLBUSDT",
-          "price": 291.43,
+          "price": 291.4,
           "quantity": 0.0013451994156695607,
           "cost": 20.02,
-          "value": 20.111214190850156,
-          "unrealized": 0.09121419085015603,
+          "value": 20.10914392894944,
+          "unrealized": 0.08914392894944001,
           "entry_price": 289.254555,
           "price_safe": true,
           "price_warning": ""
@@ -699,7 +699,7 @@
       ],
       "anomalies": []
     },
-    "daily_change_percent": 0.8152911894257988,
+    "daily_change_percent": 0.8130229007137144,
     "performance": {
       "total": 29,
       "wins": 11,
@@ -711,8 +711,8 @@
       "average": -0.12793504629439703
     },
     "reconciliation": {
-      "expected": 92.01388484930172,
-      "actual": 92.01388484930172,
+      "expected": 92.011814587401,
+      "actual": 92.011814587401,
       "difference": 0.0,
       "accounting_difference": 0.0,
       "legacy_accounting_adjustment": -5.0201132052666715,

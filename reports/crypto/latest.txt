@@ -1,5 +1,5 @@
 MASA TARAYICI 9.5
-Saat: 2026-12-22 22:01 UTC
+Saat: 2026-12-22 22:02 UTC
 Piyasa: Binance Spot USDT pariteleri
 USDT/TRY kuru: 51.3000
 Portfoy para birimi: TL
@@ -9,8 +9,8 @@ Yalnizca kapanmis mumlar analiz edilir.
 Haftalik veri yetersizse haftalik agirlik cikarilir.
 Gunluk ve 4 saatlik agirliklar yeniden olceklenir.
 ----------------------------------------
-Taranan: 525
-Analiz edilen: 525
+Taranan: 150
+Analiz edilen: 150
 Analiz hatasi: 0
 Birlesik AL adayi: 0
 Bu taramada acilan sanal pozisyon: 0
@@ -23,7 +23,7 @@ Acik pozisyon maliyeti: 40.04 TL
 Acik pozisyon piyasa degeri: 40.78 TL
 Toplam deger: 92.01 TL
 Toplam sonuc: -7.99 TL
-Gunluk degisim: %+0.82
+Gunluk degisim: %+0.81
 Gunluk zarar kilidi: AKTIF
 Pozisyon yonetimi: ACIK
 ----------------------------------------
@@ -51,7 +51,7 @@ Toplam gerceklesmis sonuc: -3.71 TL
 ----------------------------------------
 ACIK POZISYONLAR
 币安人生USDT: giris 0.50885430 USDT | son 0.52700000 USDT | degisim %+3.57 | maliyet 20.02 TL | deger 20.67 TL
-GOOGLBUSDT: giris 289.25455500 USDT | son 291.43000000 USDT | degisim %+0.75 | maliyet 20.02 TL | deger 20.11 TL
+GOOGLBUSDT: giris 289.25455500 USDT | son 291.40000000 USDT | degisim %+0.74 | maliyet 20.02 TL | deger 20.11 TL
 ----------------------------------------
 GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)
 4h: 0 olcum | Bekleyen: 0 | Net basari %0.0 | Net ortalama +0.00%
@@ -59,16 +59,15 @@ GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)
 24h: 0 olcum | Bekleyen: 0 | Net basari %0.0 | Net ortalama +0.00%
 ----------------------------------------
 EN COK RED NEDENLERI
-Gunluk puan yetersiz: 408
-4 saatlik puan yetersiz: 65
-Gunluk hacim filtresi: 11
-4 saatlik hacim filtresi: 11
-Gunluk: Yetersiz kapanmis mum: 34/50: 7
-Gunluk: Yetersiz kapanmis mum: 27/50: 5
-EMA20 uzama siniri: 3
-Gunluk: Yetersiz kapanmis mum: 21/50: 3
-Gunluk: Yetersiz kapanmis mum: 13/50: 3
-Gunluk: Yetersiz kapanmis mum: 6/50: 3
+Gunluk puan yetersiz: 116
+4 saatlik puan yetersiz: 20
+4 saatlik hacim filtresi: 5
+Gunluk hacim filtresi: 4
+Gunluk: Yetersiz kapanmis mum: 33/50: 1
+Gunluk: Yetersiz kapanmis mum: 20/50: 1
+EMA20 uzama siniri: 1
+Gunluk: Yetersiz kapanmis mum: 21/50: 1
+Gunluk: Yetersiz kapanmis mum: 11/50: 1
 ----------------------------------------
 GERCEK EMIR: KAPALI
 Baslangic sanal sermayesi: 100 TL

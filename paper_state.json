@@ -13,14 +13,14 @@
       "cost": 20.02,
       "cost_tl": 20.02,
       "entry_fee": 0.02,
-      "stop": 0.51499,
+      "stop": 0.51646,
       "target": 0.5424971571428571,
       "peak_price": 0.5088543,
       "last_price": 0.4999,
       "opened": "2026-12-22T09:40:13.852883+00:00",
       "entry_score": 92.79,
       "quote_asset": "USDT",
-      "highest_price": 0.5255,
+      "highest_price": 0.527,
       "currency": "TRY",
       "entry_quote": "USDT",
       "quantity_unit": "BASE_ASSET",
@@ -4901,7 +4901,7 @@
       "note": "Eski miktarin kura bolunmus oldugu tespit edildi."
     }
   ],
-  "last_scan": "2026-12-22T22:01:37.287792+00:00",
+  "last_scan": "2026-12-22T22:02:42.755647+00:00",
   "realized_pnl_total": -3.710116342537514,
   "daily": {
     "date": "2026-12-22",
