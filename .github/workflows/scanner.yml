@@ -6,7 +6,7 @@ on:
     paths:
       - 'scanner.py'
       - 'auxiliary_bots.py'
-      - 'tests/**'
+      - 'tests/test_crypto_scanner.py'
       - '.github/workflows/scanner.yml'
   schedule:
     - cron: "*/15 * * * *"
