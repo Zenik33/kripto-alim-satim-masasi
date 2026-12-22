@@ -23,6 +23,19 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
 
+def save_report_archive(report):
+    """Telegram'a gonderilen raporun aynisini GitHub arsivine kaydeder."""
+    os.makedirs("reports/tjk", exist_ok=True)
+    now = datetime.now(ZoneInfo("Europe/Istanbul"))
+    filename = now.strftime("%Y-%m-%d_%H-%M-%S") + ".txt"
+    path = os.path.join("reports/tjk", filename)
+    with open(path, "w", encoding="utf-8") as file:
+        file.write(report.rstrip() + "\\n")
+    with open("reports/tjk/latest.txt", "w", encoding="utf-8") as file:
+        file.write(report.rstrip() + "\\n")
+    print(f"TJK raporu arsivlendi: {path}", flush=True)
+
+
 VERSION = "2.9"
 BASE_URL = "https://tjkbulten.com"
 
@@ -1622,6 +1635,7 @@ def main():
     print("")
     print(final_report)
 
+    save_report_archive(final_report)
     telegram_send(final_report)
 
     state = {
