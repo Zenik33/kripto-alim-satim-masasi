@@ -32,9 +32,9 @@ def save_report_archive(report):
     filename = now.strftime("%Y-%m-%d_%H-%M-%S") + ".txt"
     path = os.path.join("reports/crypto", filename)
     with open(path, "w", encoding="utf-8") as file:
-        file.write(report.rstrip() + "\\n")
+        file.write(report.rstrip() + "\n")
     with open("reports/crypto/latest.txt", "w", encoding="utf-8") as file:
-        file.write(report.rstrip() + "\\n")
+        file.write(report.rstrip() + "\n")
     log(f"Kripto raporu arsivlendi: {path}")
 
 
