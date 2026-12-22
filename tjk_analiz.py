@@ -1,7 +1,6 @@
-
 # -*- coding: utf-8 -*-
 # ============================================================
-# TJK ANALIZ BOTU v2.1
+# TJK ANALIZ BOTU v2.2
 # GUNLUK YARIS PROGRAMI | TABLO TABANLI VERI OKUMA
 # YEREL KOSU BILGISI OKUMA
 # AT ISMI / TAKI / SOY BILGISI AYIRMA
@@ -9,6 +8,7 @@
 # 100 TL ORNEK ALTILI GANYAN
 # TEK EN GUCLU SIRALI IKILI
 # TELEGRAM GONDERIMI VE HATA TOLERANSI
+# KU PONDA PUANI OLMAYAN ATLARI DISARIDA TUTMA
 # GERCEK BAHIS YOKTUR
 # ============================================================
 
@@ -21,7 +21,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
 
-VERSION = "2.1"
+VERSION = "2.2"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
@@ -134,8 +134,10 @@ def parse_form(value):
     if not value:
         return []
 
-    # -9 gibi değerleri de tek sonuç olarak ele al.
-    matches = re.findall(r"(?<!\d)-?\d+(?!\d)", value)
+    matches = re.findall(
+        r"(?<!\d)-?\d+(?!\d)",
+        value
+    )
 
     results = []
 
@@ -281,15 +283,12 @@ def score_race(horses):
 def parse_horse_name(value):
     value = clean_text(value)
 
-    # Hücre içinde at adına ait bağlantı metni varsa
-    # mümkün olduğunca önce onu kullan.
     value = re.sub(
         r"^\s*\d+\s*[.)-]?\s*",
         "",
         value
     )
 
-    # Takı açıklaması başladığında devamını at.
     gear_patterns = [
         r"(?:KG|DB|SKG|SK|GKR)\s*(?="
         r"Kapalı|Dil Bağı|Starta|K Kulaklık|"
@@ -320,7 +319,6 @@ def parse_horse_name(value):
     if cut_positions:
         value = value[:min(cut_positions)]
 
-    # Bazı sayfalarda takı kısaltmaları doğrudan at adına bitişik.
     value = re.sub(
         r"(?:KG|DB|SKG|SK|GKR)$",
         "",
@@ -329,10 +327,8 @@ def parse_horse_name(value):
     )
 
     # Pedigri bilgisi genellikle tire ile ayrılır.
-    # At adında boşluklu isimleri korumak için yalnızca
-    # tireden sonraki soy bilgisini temizle.
-    if "-" in value:
-        value = value.split("-", 1)[0]
+    if " - " in value:
+        value = value.split(" - ", 1)[0]
 
     value = re.sub(r"₺.*$", "", value)
 
@@ -340,8 +336,6 @@ def parse_horse_name(value):
 
 
 def get_horse_name_from_cell(cell):
-    # At adına ait bağlantı varsa bağlantı metnini tercih et.
-    # Böylece takı ve soy bilgisi at adına karışmaz.
     links = cell.find_all("a")
 
     for link in links:
@@ -566,16 +560,9 @@ def get_page(track_slug, date_slug):
 # ============================================================
 
 def get_race_context(table):
-    """
-    Yalnızca mevcut yarış tablosundan önceki metni alır.
-    Önceki yarışın at tablosuna ulaştığında durur.
-    Böylece sayfanın tamamındaki pist bilgileri birbirine karışmaz.
-    """
-
     context_parts = []
 
     for element in table.previous_elements:
-        # Önceki tabloya gelindiğinde dur.
         if getattr(element, "name", None) == "table":
             break
 
@@ -595,7 +582,6 @@ def get_race_context(table):
             if value:
                 context_parts.append(value)
 
-    # En yakın metinlerin sırası korunur.
     context_parts.reverse()
 
     return clean_text(" ".join(context_parts))
@@ -618,7 +604,6 @@ def get_race_info(table, race_number):
     context = get_race_context(table)
     normalized = normalize(context).lower()
 
-    # Saat: mevcut yarışın yerel metnindeki son saat.
     time_matches = re.findall(
         r"\b(\d{1,2}:\d{2})\b",
         context
@@ -627,7 +612,6 @@ def get_race_info(table, race_number):
     if time_matches:
         info["time"] = time_matches[-1]
 
-    # Mesafe: mevcut yarışın yerel metnindeki son mesafe.
     distance_matches = re.findall(
         r"\b(\d{3,4})\s*m\b",
         normalized,
@@ -639,7 +623,6 @@ def get_race_info(table, race_number):
             distance_matches[-1] + " m"
         )
 
-    # Pist bilgisi: metinde en son geçen pist türü.
     surface_matches = list(
         re.finditer(
             r"\b(sentetik|kum|cim)\b",
@@ -658,8 +641,6 @@ def get_race_info(table, race_number):
         elif surface == "sentetik":
             info["surface"] = "Sentetik"
 
-    # Beklenen at sayısı.
-    # Örnek: "15:00 · 545.000 ikramiye · 8 at"
     count_matches = re.findall(
         r"[·|]\s*(\d{1,2})\s*at\b",
         normalized
@@ -670,8 +651,6 @@ def get_race_info(table, race_number):
             count_matches[-1]
         )
 
-    # Altılı başlangıcı yalnızca bu koşunun
-    # kendi bağlamında açıkça bulunuyorsa işaretlenir.
     if re.search(
         r"6\s*['’]?\s*li\s*ganyan\s*bu\s*kosudan\s*baslar",
         normalized
@@ -757,7 +736,6 @@ def parse_races(html, track_name, source_url):
         if not horses:
             continue
 
-        # Aynı at numarası tekrar ederse tek kayıt tut.
         unique = {}
 
         for horse in horses:
@@ -788,7 +766,6 @@ def parse_races(html, track_name, source_url):
 
         races.append(info)
 
-    # Sayfa sırasına göre koşu numarası ver.
     for index, race in enumerate(races, start=1):
         race["number"] = index
 
@@ -801,8 +778,8 @@ def parse_races(html, track_name, source_url):
 
 def find_sixfold_start(html, races):
     """
-    Altılı başlangıcını tüm sayfada kelime sayarak tahmin etmez.
-    Her koşunun kendi yerel metninde açık Altılı işareti arar.
+    Altılı başlangıcı yalnızca koşu bağlamında açık işaret
+    bulunduğunda kabul edilir. İşaret yoksa tahmin yapılmaz.
     """
 
     marked_races = [
@@ -818,10 +795,25 @@ def find_sixfold_start(html, races):
 
 
 # ============================================================
-# ALTILI KUPON HESAPLAMA
+# ALTILI KUPON HESAPLAMA v2.2
 # ============================================================
 
 def build_coupon(races, start_number):
+    """
+    v2.2 değişikliği:
+
+    Önceki sürümde altı koşudaki bütün atların puanlı olması
+    şartı vardı. Tek bir puansız at tüm kuponu iptal ediyordu.
+
+    Yeni sürümde:
+    - Her ayakta puanı hesaplanmış atlar değerlendirilir.
+    - Puanı olmayan atlar kupona alınmaz.
+    - Her ayakta en az iki puanlı at bulunmalıdır.
+    - Altı koşu doğrulanmadan kupon üretilmez.
+    - Veri uyuşmazlığı olan koşularla kupon üretilmez.
+    - Bütçe 100 TL'yi aşamaz.
+    """
+
     if start_number is None:
         return None
 
@@ -841,21 +833,37 @@ def build_coupon(races, start_number):
     ):
         return None
 
-    # Puanı olmayan at varsa kupon üretme.
+    # Her koşudaki puanı hesaplanmış atları ayır.
+    usable_horses = []
+
     for race in selected_races:
-        if not race["horses"]:
-            return None
-
-        if any(
-            horse["score"] is None
+        valid_horses = [
+            horse
             for horse in race["horses"]
-        ):
+            if (
+                horse.get("score") is not None
+                and isinstance(
+                    horse.get("score"),
+                    (int, float)
+                )
+            )
+        ]
+
+        valid_horses.sort(
+            key=lambda horse: horse["score"],
+            reverse=True
+        )
+
+        # Bir ayakta en az iki puanlı at bulunmalı.
+        if len(valid_horses) < 2:
             return None
 
-    # Her ayaktan başlangıçta en güçlü at.
+        usable_horses.append(valid_horses)
+
+    # İlk aşamada her ayaktan en yüksek puanlı at.
     picks = [
-        [race["horses"][0]]
-        for race in selected_races
+        [horses[0]]
+        for horses in usable_horses
     ]
 
     # Bütçe sınırına kadar en yakın puanlı alternatifleri ekle.
@@ -871,19 +879,16 @@ def build_coupon(races, start_number):
         best_choice = None
         best_gap = None
 
-        for index, race in enumerate(selected_races):
+        for index, horses in enumerate(usable_horses):
             if len(picks[index]) >= min(
                 5,
-                len(race["horses"])
+                len(horses)
             ):
                 continue
 
             candidate_index = len(picks[index])
 
-            candidate = race["horses"][
-                candidate_index
-            ]
-
+            candidate = horses[candidate_index]
             previous = picks[index][-1]
 
             gap = (
@@ -1155,9 +1160,16 @@ def format_report(
             "🎟️ ALTILI: Güvenilir veriyle kupon oluşturulamadı."
         )
 
-        lines.append(
-            "Altılı başlangıcı veya altı koşunun verisi doğrulanamadı."
-        )
+        if sixfold_start is None:
+            lines.append(
+                "Altılı başlangıcı doğrulanamadı."
+            )
+        else:
+            lines.append(
+                "Altı koşunun tamamı doğrulanamadı, "
+                "veri uyuşmazlığı olabilir veya "
+                "bazı ayaklarda yeterli puanlı at bulunamadı."
+            )
 
         lines.append("")
 
@@ -1368,7 +1380,6 @@ def main():
                 time.sleep(1)
                 continue
 
-            # Koşu ve at numarası kontrolü.
             valid_races = []
 
             for race in races:
