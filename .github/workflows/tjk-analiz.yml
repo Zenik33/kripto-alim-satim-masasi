@@ -6,7 +6,7 @@ on:
     paths:
       - 'tjk_analiz.py'
       - 'tjk_auxiliary_bots.py'
-      - 'tests/**'
+      - 'tests/test_tjk_analysis.py'
       - '.github/workflows/tjk-analiz.yml'
   workflow_dispatch:
   schedule:
