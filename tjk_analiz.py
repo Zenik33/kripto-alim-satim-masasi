@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 # ============================================================
-# TJK AT YARIŞI ANALİZİ v6.3
-# SON 5 YIL GEÇMİŞ YARIŞ KARŞILAŞTIRMASI
-# CİNSİYET AYRI ANALİZ | TÜM KOŞU ŞARTLARI
-# 100 TL ÖRNEK ALTILI | SIRALI İKİLİ
-# GERÇEK BAHİS OYNANMAZ
+# TJK AT YARISI ANALIZI v6.3
+# HIPODROM BAZLI TARIHLI PROGRAM OKUMA
+# SON 5 YIL GECMIS YARIS KARSILASTIRMASI
+# AYNI KOSU NUMARASI + KOSUL + PIST + MESAFE
+# DISI / ERKEK AYRI ANALIZ
+# 100 TL ORNEK ALTILI | SIRALI IKILI
+# GERCEK BAHIS OYNANMAZ
 # ============================================================
 
 import os
@@ -16,6 +18,7 @@ import urllib.request
 import urllib.parse
 from datetime import date, datetime
 from html.parser import HTMLParser
+from collections import defaultdict
 
 VERSION = "6.3"
 
@@ -23,8 +26,8 @@ BASE_URL = "https://tjkbulten.com"
 STATE_FILE = "tjk_state.json"
 
 HISTORY_YEARS = 5
-HISTORY_REQUEST_DELAY = 0.15
-REQUEST_TIMEOUT = 30
+HISTORY_REQUEST_DELAY = 0.20
+REQUEST_TIMEOUT = 25
 
 BUDGET = 100.0
 MAX_HORSE_COUNT = 5
@@ -41,25 +44,41 @@ TRACKS = {
 }
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36",
-    "Accept": "text/html,application/xhtml+xml,application/json",
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
+    ),
+    "Accept": (
+        "text/html,application/xhtml+xml,"
+        "application/json;q=0.9,*/*;q=0.8"
+    ),
     "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
 }
 
 MONTHS = {
-    1: "ocak", 2: "subat", 3: "mart", 4: "nisan",
-    5: "mayis", 6: "haziran", 7: "temmuz", 8: "agustos",
-    9: "eylul", 10: "ekim", 11: "kasim", 12: "aralik",
+    1: "ocak",
+    2: "subat",
+    3: "mart",
+    4: "nisan",
+    5: "mayis",
+    6: "haziran",
+    7: "temmuz",
+    8: "agustos",
+    9: "eylul",
+    10: "ekim",
+    11: "kasim",
+    12: "aralik",
 }
 
 
-# ------------------------------------------------------------
+# ============================================================
 # GENEL YARDIMCILAR
-# ------------------------------------------------------------
+# ============================================================
 
 def clean_text(value):
     value = html.unescape(str(value or ""))
     value = value.replace("\xa0", " ")
+    value = value.replace("\u200b", "")
     value = re.sub(r"\s+", " ", value)
     return value.strip()
 
@@ -68,9 +87,16 @@ def normalize(value):
     value = clean_text(value).lower()
 
     replacements = {
-        "ı": "i", "İ": "i", "ş": "s", "ğ": "g",
-        "ü": "u", "ö": "o", "ç": "c",
-        "â": "a", "î": "i", "û": "u",
+        "ı": "i",
+        "İ": "i",
+        "ş": "s",
+        "ğ": "g",
+        "ü": "u",
+        "ö": "o",
+        "ç": "c",
+        "â": "a",
+        "î": "i",
+        "û": "u",
     }
 
     for old, new in replacements.items():
@@ -85,10 +111,13 @@ def number(value, default=0.0):
         return default
 
     value = clean_text(value)
-    value = value.replace("%", "").replace("₺", "")
-    value = value.replace("TL", "").replace(" ", "")
+    value = value.replace("%", "")
+    value = value.replace("₺", "")
+    value = value.replace("TL", "")
+    value = value.replace("kg", "")
+    value = value.replace(" ", "")
 
-    if not value:
+    if not value or value in ("-", "--"):
         return default
 
     if "," in value and "." in value:
@@ -121,8 +150,19 @@ def date_slug(day):
     return f"{day.day}-{MONTHS[day.month]}-{day.year}"
 
 
+def log(message):
+    print(message, flush=True)
+
+
+# ============================================================
+# HTTP
+# ============================================================
+
 def fetch_url(url):
-    request = urllib.request.Request(url, headers=HEADERS)
+    request = urllib.request.Request(
+        url,
+        headers=HEADERS
+    )
 
     with urllib.request.urlopen(
         request,
@@ -130,7 +170,11 @@ def fetch_url(url):
     ) as response:
         raw = response.read()
 
-    for encoding in ("utf-8", "windows-1254", "iso-8859-9"):
+    for encoding in (
+        "utf-8",
+        "windows-1254",
+        "iso-8859-9",
+    ):
         try:
             return raw.decode(encoding)
         except UnicodeDecodeError:
@@ -143,119 +187,146 @@ def get_page(url):
     try:
         page = fetch_url(url)
 
-        if not page or len(page) < 300:
-            print(f"Sayfa boş veya eksik: {url}")
+        if not page or len(page) < 500:
+            log(f"Sayfa boş veya çok kısa: {url}")
             return ""
 
         return page
 
     except Exception as error:
-        print(f"Sayfa alınamadı: {url} | {error}")
+        log(f"Sayfa alınamadı: {url} | {error}")
         return ""
 
 
-# ------------------------------------------------------------
+# ============================================================
 # HTML TABLO OKUYUCU
-# ------------------------------------------------------------
+# ============================================================
 
 class TableParser(HTMLParser):
 
     def __init__(self):
         super().__init__()
+
         self.tables = []
         self.current_table = None
         self.current_row = None
         self.current_cell = None
+        self.current_anchors = None
+
+        self.in_anchor = False
+        self.anchor_text = []
+
+        self.text_parts = []
+
+        self.context_before_table = ""
 
     def handle_starttag(self, tag, attrs):
         tag = tag.lower()
 
         if tag == "table":
-            self.current_table = []
+            self.current_table = {
+                "rows": [],
+                "context": " ".join(self.text_parts[-250:]),
+            }
 
         elif tag == "tr" and self.current_table is not None:
             self.current_row = []
 
         elif tag in ("td", "th") and self.current_row is not None:
             self.current_cell = []
+            self.current_anchors = []
+
+        elif tag == "a":
+            self.in_anchor = True
+            self.anchor_text = []
 
         elif tag == "br" and self.current_cell is not None:
             self.current_cell.append(" ")
 
     def handle_data(self, data):
+        value = clean_text(data)
+
+        if not value:
+            return
+
+        self.text_parts.append(value)
+
         if self.current_cell is not None:
-            self.current_cell.append(data)
+            self.current_cell.append(value)
+
+        if self.in_anchor:
+            self.anchor_text.append(value)
 
     def handle_endtag(self, tag):
         tag = tag.lower()
 
-        if tag in ("td", "th") and self.current_cell is not None:
-            self.current_row.append(
-                clean_text(" ".join(self.current_cell))
+        if tag == "a":
+            self.in_anchor = False
+
+            anchor = clean_text(
+                " ".join(self.anchor_text)
             )
+
+            if anchor and self.current_anchors is not None:
+                self.current_anchors.append(anchor)
+
+        elif tag in ("td", "th") and self.current_cell is not None:
+            value = clean_text(
+                " ".join(self.current_cell)
+            )
+
+            self.current_row.append({
+                "text": value,
+                "anchors": list(self.current_anchors or []),
+            })
+
             self.current_cell = None
+            self.current_anchors = None
 
         elif tag == "tr" and self.current_row is not None:
-            if any(self.current_row):
-                self.current_table.append(self.current_row)
+            if self.current_table is not None:
+                if self.current_row:
+                    self.current_table["rows"].append(
+                        self.current_row
+                    )
+
             self.current_row = None
 
         elif tag == "table" and self.current_table is not None:
-            if self.current_table:
+            if self.current_table["rows"]:
                 self.tables.append(self.current_table)
+
             self.current_table = None
 
+    def result(self):
+        return {
+            "tables": self.tables,
+            "text": "\n".join(self.text_parts),
+        }
 
-def parse_tables(page):
+
+def parse_page(page):
     parser = TableParser()
     parser.feed(page)
-    return parser.tables
+    return parser.result()
 
 
-# ------------------------------------------------------------
-# SAYFA METNİ
-# ------------------------------------------------------------
-
-class TextParser(HTMLParser):
-
-    def __init__(self):
-        super().__init__()
-        self.parts = []
-
-    def handle_data(self, data):
-        value = clean_text(data)
-
-        if value:
-            self.parts.append(value)
-
-
-def page_parts(page):
-    parser = TextParser()
-    parser.feed(page)
-    return parser.parts
-
-
-def page_text(page):
-    return "\n".join(page_parts(page))
-
-
-# ------------------------------------------------------------
+# ============================================================
 # KOŞU BİLGİLERİ
-# ------------------------------------------------------------
+# ============================================================
 
 def extract_condition(text):
     text = clean_text(text)
 
     patterns = [
-        r"(Handikap\s*\d+\s*/?[^|.\n]*)",
-        r"(Şartlı\s*\d+\s*/?[^|.\n]*)",
-        r"(Maiden\s*/?[^|.\n]*)",
-        r"(KV[- ]?\d+\s*/?[^|.\n]*)",
-        r"(Satış\s*\d+\s*/?[^|.\n]*)",
-        r"(Açık\s*\d+\s*/?[^|.\n]*)",
-        r"(Grup\s*\d+\s*/?[^|.\n]*)",
-        r"(G\s*\d+\s*/?[^|.\n]*)",
-        r"(Listed\s*/?[^|.\n]*)",
+        r"(Handikap\s*\d+\s*/?\s*H?\d*[^|.\n]*)",
+        r"(Şartlı\s*\d+[^|.\n]*)",
+        r"(Maiden[^|.\n]*)",
+        r"(KV[- ]?\d+[^|.\n]*)",
+        r"(Satış\s*\d+[^|.\n]*)",
+        r"(Açık\s*\d+[^|.\n]*)",
+        r"(Grup\s*\d+[^|.\n]*)",
+        r"(ANAVARZA[^|.\n]*)",
     ]
 
     for pattern in patterns:
@@ -263,6 +334,32 @@ def extract_condition(text):
 
         if match:
             return clean_text(match.group(1))
+
+    # Genel koşul metni
+    for line in text.splitlines():
+        line = clean_text(line)
+
+        if not line:
+            continue
+
+        normalized = normalize(line)
+
+        if any(
+            word in normalized
+            for word in (
+                "maiden",
+                "handikap",
+                "sartli",
+                "kv ",
+                "dhöw",
+                "dhw",
+                "satis",
+                "grup",
+                "acik",
+            )
+        ):
+            if len(line) < 180:
+                return line
 
     return ""
 
@@ -273,60 +370,72 @@ def classify_race_condition(condition):
     if not value:
         return "bilinmiyor"
 
-    found = []
+    categories = []
 
-    # Koşu sınıfı
     if "maiden" in value:
-        found.append("maiden")
+        categories.append("maiden")
 
     if "handikap" in value:
-        found.append("handikap")
+        categories.append("handikap")
 
     if "sartli" in value:
-        found.append("sartli")
+        categories.append("sartli")
 
     if re.search(r"\bkv\b", value):
-        found.append("kv")
+        categories.append("kv")
 
-    if re.search(r"\bg\s*\d+\b", value) or "grup" in value:
-        found.append("grup")
+    if "grup" in value:
+        categories.append("grup")
 
     if "acik" in value:
-        found.append("acik")
+        categories.append("acik")
 
     if "satis" in value:
-        found.append("satis")
+        categories.append("satis")
 
-    if "listed" in value:
-        found.append("listed")
-
-    # Ek koşu şartları
-    if "dhow" in value or "dhow" in value:
-        found.append("dhow")
+    if "dhw" in value or "dhow" in value:
+        categories.append("dhow")
 
     if "disi" in value:
-        found.append("disi")
-
-    if "ingiliz" in value:
-        found.append("ingiliz")
+        categories.append("disi")
 
     if "arap" in value:
-        found.append("arap")
+        categories.append("arap")
 
-    if not found:
+    if "ingiliz" in value:
+        categories.append("ingiliz")
+
+    # Handikap numarası ve şart numarası korunur.
+    number_match = re.search(
+        r"(handikap|sartli|kv|grup|satis)\s*(\d+)",
+        value
+    )
+
+    if number_match:
+        categories.append(
+            number_match.group(1)
+            + str(number_match.group(2))
+        )
+
+    if not categories:
         return value
 
-    return " ".join(sorted(set(found)))
+    return "|".join(sorted(set(categories)))
 
 
 def extract_distance(text):
-    match = re.search(
-        r"(\d{3,4})\s*m(?:etre)?\b",
-        clean_text(text),
-        re.I
-    )
+    patterns = [
+        r"(\d{3,4})\s*m\b",
+        r"(\d{3,4})\s*metre",
+    ]
 
-    return safe_int(match.group(1)) if match else 0
+    for pattern in patterns:
+        match = re.search(pattern, text, re.I)
+
+        if match:
+            return safe_int(match.group(1))
+
+    return 0
 
 
 def extract_surface(text):
@@ -335,75 +444,65 @@ def extract_surface(text):
     if "sentetik" in value:
         return "sentetik"
 
-    if "cim" in value:
-        return "cim"
-
     if "kum" in value:
         return "kum"
+
+    if "cim" in value:
+        return "cim"
 
     return "bilinmiyor"
 
 
-def extract_race_metadata(parts, race_number):
-    """
-    TJKBülten sayfasındaki koşu başlığı, şart, saat,
-    mesafe ve pist metinlerini bulur.
-    """
+def extract_race_number(text, fallback=0):
+    matches = re.findall(
+        r"(\d+)\s*\.?\s*kosu",
+        normalize(text),
+        re.I
+    )
 
-    condition = ""
-    distance = 0
-    surface = "bilinmiyor"
+    if matches:
+        return safe_int(matches[-1], fallback)
 
-    race_index = -1
-
-    for index, part in enumerate(parts):
-        value = normalize(part)
-
-        if value == str(race_number):
-            race_index = index
-            break
-
-        if value.startswith(f"{race_number} kosu"):
-            race_index = index
-            break
-
-    if race_index < 0:
-        return condition, distance, surface
-
-    end_index = min(len(parts), race_index + 18)
-    section = " ".join(parts[race_index:end_index])
-
-    condition = extract_condition(section)
-    distance = extract_distance(section)
-    surface = extract_surface(section)
-
-    return condition, distance, surface
+    return fallback
 
 
-# ------------------------------------------------------------
-# SÜTUN BULMA
-# ------------------------------------------------------------
+def extract_race_context(page_text, table_context, fallback_number):
+    context = clean_text(
+        table_context + " " + page_text
+    )
 
-def find_column(header, words):
-    normalized_header = [normalize(x) for x in header]
+    race_number = extract_race_number(
+        table_context,
+        fallback_number
+    )
 
-    for index, value in enumerate(normalized_header):
-        if any(word in value for word in words):
-            return index
+    condition = extract_condition(table_context)
 
-    return -1
+    if not condition:
+        condition = extract_condition(page_text)
+
+    distance = extract_distance(table_context)
+
+    if not distance:
+        distance = extract_distance(page_text)
+
+    surface = extract_surface(table_context)
+
+    if surface == "bilinmiyor":
+        surface = extract_surface(page_text)
+
+    return {
+        "race_number": race_number,
+        "condition": condition,
+        "condition_key": classify_race_condition(condition),
+        "distance": distance,
+        "surface": surface,
+    }
 
 
-def cell_value(row, index, default=""):
-    if 0 <= index < len(row):
-        return clean_text(row[index])
-
-    return default
-
-
-# ------------------------------------------------------------
+# ============================================================
 # CİNSİYET TESPİTİ
-# ------------------------------------------------------------
+# ============================================================
 
 def determine_gender(row, condition="", horse_name=""):
     text = normalize(
@@ -414,105 +513,156 @@ def determine_gender(row, condition="", horse_name=""):
         + horse_name
     )
 
-    # TJK yaş kodları:
-    # y k d = yaşlı kısrak/dişi
-    # y k a = yaşlı erkek
+    if re.search(
+        r"\bdisi\b|\bkisrak\b|\b\d+y[a-z]*d\b",
+        text
+    ):
+        return "Dişi"
+
+    if re.search(
+        r"\berkek\b|\baygir\b|\b\d+y[a-z]*e\b",
+        text
+    ):
+        return "Erkek"
+
+    # TJK yaş/cinsiyet kodları:
+    # 3yad, 3ykd, 4ykk gibi kodlarda son harf cinsiyet değildir.
+    # Arap/İngiliz ayrımı ve yaş kodu tek başına cinsiyet sayılmaz.
     if re.search(r"\b\d+y[a-z]*d\b", text):
         return "Dişi"
 
-    if re.search(r"\b\d+y[a-z]*k\b", text):
-        return "Dişi"
-
-    if re.search(r"\b\d+y[a-z]*a\b", text):
-        return "Erkek"
-
-    if re.search(r"\bdisi\b|\bkisrak\b", text):
-        return "Dişi"
-
-    if re.search(r"\berkek\b|\baygir\b", text):
+    if re.search(r"\b\d+y[a-z]*e\b", text):
         return "Erkek"
 
     return "Belirsiz"
 
 
-# ------------------------------------------------------------
-# AT SATIRI OKUMA
-# ------------------------------------------------------------
+# ============================================================
+# TABLO SÜTUNLARI
+# ============================================================
+
+def header_index(header, keywords):
+    normalized_header = [
+        normalize(cell.get("text", ""))
+        for cell in header
+    ]
+
+    for index, value in enumerate(normalized_header):
+        for keyword in keywords:
+            if keyword in value:
+                return index
+
+    return -1
+
+
+def get_cell(row, index):
+    if 0 <= index < len(row):
+        return clean_text(row[index].get("text", ""))
+
+    return ""
+
+
+def get_anchor(row, index):
+    if 0 <= index < len(row):
+        anchors = row[index].get("anchors", [])
+
+        if anchors:
+            return clean_text(anchors[0])
+
+    return ""
+
 
 def parse_horse_row(row, header, condition):
-    if not row:
+    if not row or not header:
         return None
 
-    name_index = find_column(
+    name_index = header_index(
         header,
-        ["at ismi", "at adi", "isim"]
+        ["at ismi", "at adi", "at"]
     )
 
-    number_index = find_column(
+    number_index = header_index(
         header,
-        ["at no", "no", "numara"]
+        ["no"]
     )
 
-    weight_index = find_column(
+    weight_index = header_index(
         header,
         ["kilo", "siklet"]
     )
 
-    hp_index = find_column(
+    hp_index = header_index(
         header,
         ["hnd", "handikap"]
     )
 
-    jockey_index = find_column(
+    jockey_index = header_index(
         header,
         ["jokey"]
     )
 
-    age_index = find_column(
+    age_index = header_index(
         header,
-        ["yas", "yaş"]
+        ["yas"]
     )
 
-    # Yeni TJKBülten tablosunda numara genellikle 3. sütundur.
-    # Başlık eşleşmezse sabit sütun tahmini yapılmaz.
-    name = cell_value(row, name_index)
+    form_index = header_index(
+        header,
+        ["son 6", "son6", "form"]
+    )
 
-    if not name:
+    if name_index < 0:
         return None
 
-    # At adı hücresindeki satış bedeli/orijin metinlerini temizle.
-    name = re.split(
-        r"₺|Satış bedeli:|KG Kapalı|DB Dil|SK Starta",
-        name,
-        flags=re.I
-    )[0]
+    # At ismi hücresindeki ilk bağlantı atın kendisidir.
+    # Pedigri bağlantıları at adı olarak kullanılmaz.
+    name = get_anchor(row, name_index)
+
+    if not name:
+        name = get_cell(row, name_index)
 
     name = clean_text(name)
 
-    # İsim hücresinin içinde yalnızca at adı kalmalı.
-    if not name or len(name) > 70:
+    # Bazı tablolarda at numarası ayrı sütundadır.
+    horse_number = safe_int(
+        get_cell(row, number_index),
+        0
+    )
+
+    if not name or len(name) < 2:
         return None
 
-    horse_number_text = cell_value(row, number_index)
-    horse_number_match = re.search(
-        r"\d+",
-        horse_number_text
+    # Başlık satırlarını ve açıklama satırlarını atla.
+    normalized_name = normalize(name)
+
+    if normalized_name in (
+        "at ismi",
+        "at adi",
+        "isim",
+        "no",
+    ):
+        return None
+
+    weight = number(
+        get_cell(row, weight_index),
+        0
     )
 
-    horse_number = (
-        safe_int(horse_number_match.group(0))
-        if horse_number_match
-        else 0
+    hp = number(
+        get_cell(row, hp_index),
+        0
     )
 
-    weight = number(cell_value(row, weight_index), 0)
-    hp = number(cell_value(row, hp_index), 0)
+    jockey = get_anchor(row, jockey_index)
 
-    jockey = cell_value(row, jockey_index)
-    age = cell_value(row, age_index)
+    if not jockey:
+        jockey = get_cell(row, jockey_index)
+
+    age = get_cell(row, age_index)
+    form = get_cell(row, form_index)
 
     gender = determine_gender(
-        row,
+        [cell.get("text", "") for cell in row],
         condition,
         name
     )
@@ -524,69 +674,101 @@ def parse_horse_row(row, header, condition):
         "hp": hp,
         "jockey": jockey,
         "age": age,
+        "form": form,
         "gender": gender,
-        "raw": row,
+        "raw": [
+            cell.get("text", "")
+            for cell in row
+        ],
     }
 
 
-# ------------------------------------------------------------
+# ============================================================
 # PROGRAM TABLOLARINI BULMA
-# ------------------------------------------------------------
+# ============================================================
 
-def is_horse_table(table):
-    if not table or len(table) < 2:
+def is_program_table(table):
+    rows = table.get("rows", [])
+
+    if not rows:
         return False
 
-    header = normalize(" ".join(table[0]))
+    for row in rows[:3]:
+        text = normalize(
+            " ".join(
+                cell.get("text", "")
+                for cell in row
+            )
+        )
 
-    has_name = (
-        "at ismi" in header
-        or "at adi" in header
-    )
+        if (
+            "at ismi" in text
+            and (
+                "jokey" in text
+                or "kilo" in text
+                or "hnd" in text
+            )
+        ):
+            return True
 
-    has_number = (
-        "at no" in header
-        or re.search(r"\bno\b", header) is not None
-    )
-
-    has_weight = (
-        "kilo" in header
-        or "siklet" in header
-    )
-
-    return has_name and has_number and has_weight
+    return False
 
 
-def extract_track_races(page, track_name, track_slug, day):
-    tables = parse_tables(page)
-    parts = page_parts(page)
+def parse_program_page(page, track_name, track_slug):
+    parsed = parse_page(page)
 
-    horse_tables = [
-        table for table in tables
-        if is_horse_table(table)
+    tables = parsed["tables"]
+    full_text = parsed["text"]
+
+    program_tables = [
+        table
+        for table in tables
+        if is_program_table(table)
     ]
 
     races = []
 
-    if not horse_tables:
-        print(
-            f"{track_name}: At tabloları bulunamadı. "
-            "Sayfa yapısı değişmiş olabilir."
-        )
-        return races
+    for index, table in enumerate(program_tables, start=1):
+        rows = table["rows"]
 
-    for race_number, table in enumerate(horse_tables, start=1):
-        header = table[0]
-        rows = table[1:]
+        if len(rows) < 2:
+            continue
 
-        condition, distance, surface = extract_race_metadata(
-            parts,
-            race_number
+        header = rows[0]
+
+        context = table.get("context", "")
+
+        race_info = extract_race_context(
+            full_text,
+            context,
+            index
         )
+
+        # Başlık bilgileri bulunamazsa bütün sayfadan
+        # rastgele koşu şartı veya mesafe alınmaz.
+        condition = race_info["condition"]
+        distance = race_info["distance"]
+        surface = race_info["surface"]
+
+        if not condition or not distance or surface == "bilinmiyor":
+            # Sayfa metninde koşu başlığı varsa son bir
+            # sınırlı kontrol yapılır.
+            context_lines = context.split()
+
+            if not condition:
+                condition = extract_condition(
+                    " ".join(context_lines[-100:])
+                )
+
+            if not distance:
+                distance = extract_distance(context)
+
+            if surface == "bilinmiyor":
+                surface = extract_surface(context)
 
         horses = []
 
-        for row in rows:
+        for row in rows[1:]:
             horse = parse_horse_row(
                 row,
                 header,
@@ -599,122 +781,104 @@ def extract_track_races(page, track_name, track_slug, day):
         if not horses:
             continue
 
+        # Gerçek koşu numarası bulunamazsa tablo sırası kullanılır.
+        # At bilgisi bulunan tablo sırası, kaynak sırasıdır.
+        race_number = race_info["race_number"]
+
+        if race_number <= 0:
+            race_number = index
+
         races.append({
             "track": track_name,
             "track_slug": track_slug,
             "race_number": race_number,
-            "condition": condition or "Koşu şartı okunamadı",
+            "condition": condition or "Okunamadı",
             "condition_key": classify_race_condition(condition),
             "distance": distance,
             "surface": surface,
             "horses": horses,
+            "data_valid": bool(
+                condition
+                and distance > 0
+                and surface != "bilinmiyor"
+            ),
         })
 
     return races
 
 
-# ------------------------------------------------------------
-# GÜNLÜK PROGRAMI OKUMA
-# ------------------------------------------------------------
+# ============================================================
+# GÜNLÜK PROGRAM
+# ============================================================
 
 def get_today_program(day):
-    all_races = []
+    races = []
+    successful_pages = 0
 
-    slug_date = date_slug(day)
+    slug = date_slug(day)
 
     for track_name, track_slug in TRACKS.items():
-        url = f"{BASE_URL}/{track_slug}/{slug_date}"
+        url = (
+            f"{BASE_URL}/"
+            f"{track_slug}/"
+            f"{slug}"
+        )
 
-        print(f"{track_name} programı kontrol ediliyor: {url}")
+        log(f"Program kontrol ediliyor: {track_name}")
 
         page = get_page(url)
 
         if not page:
             continue
 
-        # Sayfa gerçekten istenen hipodroma ait mi?
-        normalized_page = normalize(page)
-        normalized_track = normalize(track_name)
+        successful_pages += 1
 
-        if normalized_track not in normalized_page:
-            print(f"{track_name}: Sayfada hipodrom doğrulanamadı.")
-            continue
-
-        races = extract_track_races(
+        track_races = parse_program_page(
             page,
             track_name,
-            track_slug,
-            day
+            track_slug
         )
 
-        if races:
-            print(
-                f"{track_name}: {len(races)} koşu, "
-                f"{sum(len(r['horses']) for r in races)} at okundu."
+        if track_races:
+            log(
+                f"{track_name}: "
+                f"{len(track_races)} koşu, "
+                f"{sum(len(r['horses']) for r in track_races)} at"
             )
 
-            all_races.extend(races)
-        else:
-            print(f"{track_name}: Yarış verisi bulunamadı.")
+        races.extend(track_races)
 
-        time.sleep(0.2)
+    # Aynı hipodrom ve koşu numarası tekrarını engelle.
+    unique = {}
 
-    return all_races
+    for race in races:
+        key = (
+            race["track_slug"],
+            race["race_number"]
+        )
+
+        if key not in unique:
+            unique[key] = race
+
+    result = list(unique.values())
+
+    result.sort(
+        key=lambda item: (
+            item["track"],
+            item["race_number"]
+        )
+    )
+
+    log(
+        f"Program sayfası alınan hipodrom: {successful_pages}"
+    )
+
+    return result
 
 
-# ------------------------------------------------------------
-# GEÇMİŞ SONUÇLARI OKUMA
-# ------------------------------------------------------------
-
-def parse_result_rows(page):
-    tables = parse_tables(page)
-    results = []
-
-    for table in tables:
-        if len(table) < 2:
-            continue
-
-        header = table[0]
-        header_text = normalize(" ".join(header))
-
-        if not any(
-            item in header_text
-            for item in (
-                "at ismi",
-                "at adi",
-                "jokey",
-                "derece",
-                "sonuc",
-            )
-        ):
-            continue
-
-        for row in table[1:]:
-            joined = " ".join(row)
-
-            if not joined:
-                continue
-
-            position = 0
-
-            for cell in row:
-                match = re.match(r"^\s*(\d+)", clean_text(cell))
-
-                if match:
-                    position = safe_int(match.group(1))
-                    break
-
-            if position <= 0:
-                continue
-
-            results.append({
-                "position": position,
-                "row": row,
-                "text": joined,
-            })
-
-    return results
-
+# ============================================================
+# GEÇMİŞ SONUÇ SAYFASI
+# ============================================================
 
 def historical_result_url(day, track_slug, race_number):
     return (
@@ -726,8 +890,97 @@ def historical_result_url(day, track_slug, race_number):
 
 
 def extract_historical_condition(page):
-    return extract_condition(page_text(page))
+    parsed = parse_page(page)
 
+    return extract_condition(
+        parsed["text"]
+    )
+
+
+def parse_result_rows(page):
+    parsed = parse_page(page)
+
+    results = []
+
+    for table in parsed["tables"]:
+        rows = table.get("rows", [])
+
+        if len(rows) < 2:
+            continue
+
+        header = rows[0]
+
+        header_text = normalize(
+            " ".join(
+                cell.get("text", "")
+                for cell in header
+            )
+        )
+
+        if not any(
+            item in header_text
+            for item in (
+                "at ismi",
+                "at adi",
+                "jokey",
+                "derece",
+                "sonuc",
+                "sira",
+            )
+        ):
+            continue
+
+        position_index = header_index(
+            header,
+            ["sira", "sonuc", "derece", "no"]
+        )
+
+        name_index = header_index(
+            header,
+            ["at ismi", "at adi", "at"]
+        )
+
+        if name_index < 0:
+            continue
+
+        for row in rows[1:]:
+            name = get_anchor(row, name_index)
+
+            if not name:
+                name = get_cell(row, name_index)
+
+            if not name:
+                continue
+
+            position = safe_int(
+                get_cell(row, position_index),
+                0
+            )
+
+            if position <= 0:
+                # Sonuç tablolarında sıralama sütunu yoksa
+                # bu satırdan derece tahmin edilmez.
+                continue
+
+            results.append({
+                "position": position,
+                "name": name,
+                "row": [
+                    cell.get("text", "")
+                    for cell in row
+                ],
+                "text": " ".join(
+                    cell.get("text", "")
+                    for cell in row
+                ),
+            })
+
+    return results
+
+
+# ============================================================
+# KOŞU EŞLEŞTİRMESİ
+# ============================================================
 
 def historical_race_matches(
     current_race,
@@ -750,16 +1003,10 @@ def historical_race_matches(
     if current_condition != old_condition:
         return False
 
-    if current_race["surface"] == "bilinmiyor":
+    if current_race["surface"] != historical_surface:
         return False
 
-    if historical_surface != current_race["surface"]:
-        return False
-
-    if current_race["distance"] <= 0:
-        return False
-
-    if historical_distance != current_race["distance"]:
+    if current_race["distance"] != historical_distance:
         return False
 
     return True
@@ -767,14 +1014,17 @@ def historical_race_matches(
 
 def collect_history(current_race, race_day):
     history = []
+
     matched_races = 0
     result_rows = 0
+    checked_years = 0
 
     for year_offset in range(1, HISTORY_YEARS + 1):
         try:
             old_day = race_day.replace(
                 year=race_day.year - year_offset
             )
+
         except ValueError:
             old_day = race_day.replace(
                 year=race_day.year - year_offset,
@@ -792,7 +1042,10 @@ def collect_history(current_race, race_day):
         if not page:
             continue
 
-        old_text = page_text(page)
+        checked_years += 1
+
+        parsed = parse_page(page)
+        old_text = parsed["text"]
 
         condition = extract_historical_condition(page)
         distance = extract_distance(old_text)
@@ -817,13 +1070,15 @@ def collect_history(current_race, race_day):
         for result in rows:
             gender = determine_gender(
                 result["row"],
-                condition
+                condition,
+                result["name"]
             )
 
             history.append({
                 "year": old_day.year,
                 "position": result["position"],
                 "gender": gender,
+                "name": result["name"],
                 "text": normalize(result["text"]),
                 "condition": condition,
                 "distance": distance,
@@ -836,12 +1091,13 @@ def collect_history(current_race, race_day):
         "rows": history,
         "matched_races": matched_races,
         "result_rows": result_rows,
+        "checked_years": checked_years,
     }
 
 
-# ------------------------------------------------------------
+# ============================================================
 # PUANLAMA
-# ------------------------------------------------------------
+# ============================================================
 
 def form_score(horse):
     hp = horse["hp"]
@@ -855,7 +1111,32 @@ def form_score(horse):
     if weight > 0:
         score += max(0, 62 - weight) * 0.45
 
-    return min(85, max(20, score))
+    # Son yarış formu mevcutsa ek bilgi olarak kullan.
+    form = normalize(horse.get("form", ""))
+
+    digits = [
+        int(x)
+        for x in re.findall(r"\d", form)
+        if x.isdigit()
+    ]
+
+    if digits:
+        valid_positions = [
+            x for x in digits
+            if 1 <= x <= 9
+        ]
+
+        if valid_positions:
+            average = sum(valid_positions) / len(valid_positions)
+
+            if average <= 3:
+                score += 8
+            elif average <= 5:
+                score += 4
+            elif average >= 8:
+                score -= 4
+
+    return min(90, max(20, score))
 
 
 def history_score(horse, history):
@@ -918,6 +1199,7 @@ def analyze_horse(horse, history):
     if past_score is None:
         final_score = base
         history_count = 0
+
     else:
         final_score = (
             base * 0.60
@@ -925,7 +1207,8 @@ def analyze_horse(horse, history):
         )
 
         history_count = sum(
-            1 for item in history
+            1
+            for item in history
             if item["gender"] == horse["gender"]
         )
 
@@ -947,9 +1230,9 @@ def analyze_horse(horse, history):
     }
 
 
-# ------------------------------------------------------------
+# ============================================================
 # SIRALI İKİLİ
-# ------------------------------------------------------------
+# ============================================================
 
 def ordered_pair(horses):
     ranked = sorted(
@@ -964,80 +1247,89 @@ def ordered_pair(horses):
     return {
         "first": ranked[0],
         "second": ranked[1],
-        "alternative": ranked[2] if len(ranked) > 2 else None,
+        "alternative": (
+            ranked[2]
+            if len(ranked) > 2
+            else None
+        ),
     }
 
 
-# ------------------------------------------------------------
-# ALTILI GANYAN
-# ------------------------------------------------------------
+# ============================================================
+# ALTILI
+# ============================================================
 
 def choose_six_horses(races):
-    ticket = []
+    if len(races) < 6:
+        return None
 
-    # Her hipodromun ilk koşusundan başlayan ayrı altılı
-    tracks = {}
+    # Her hipodrom için ayrı altılı oluştur.
+    tracks = defaultdict(list)
 
     for race in races:
-        tracks.setdefault(race["track"], []).append(race)
+        tracks[race["track"]].append(race)
+
+    selected_track = None
 
     for track_name, track_races in tracks.items():
-        track_races.sort(
-            key=lambda item: item["race_number"]
+        valid_races = [
+            race for race in track_races
+            if race["data_valid"]
+        ]
+
+        if len(valid_races) >= 6:
+            selected_track = (
+                track_name,
+                sorted(
+                    valid_races,
+                    key=lambda item: item["race_number"]
+                )
+            )
+            break
+
+    if not selected_track:
+        return None
+
+    track_name, track_races = selected_track
+
+    # Altılı başlangıcı:
+    # İlk altı koşu. Koşu numaraları 1-6 değilse
+    # yine program sırasına göre ilk altı koşu seçilir.
+    selected = track_races[:6]
+
+    ticket = []
+
+    for race in selected:
+        ranked = sorted(
+            race["horses"],
+            key=lambda item: item["score"],
+            reverse=True
         )
 
-        if len(track_races) < 6:
-            continue
+        if not ranked:
+            return None
 
-        # 1. altılı: 1-6, 2. altılı: 3-8
-        starts = [0]
+        picks = ranked[:2]
 
-        if len(track_races) >= 8:
-            starts.append(2)
+        if len(ranked) >= 3:
+            if ranked[0]["score"] - ranked[2]["score"] <= 12:
+                picks.append(ranked[2])
 
-        for start in starts:
-            selected = track_races[start:start + 6]
+        ticket.append({
+            "race": race,
+            "horses": picks,
+        })
 
-            if len(selected) != 6:
-                continue
-
-            legs = []
-
-            for race in selected:
-                ranked = sorted(
-                    race["horses"],
-                    key=lambda item: item["score"],
-                    reverse=True
-                )
-
-                if not ranked:
-                    continue
-
-                picks = ranked[:2]
-
-                if len(ranked) >= 3:
-                    if ranked[0]["score"] - ranked[2]["score"] <= 12:
-                        picks.append(ranked[2])
-
-                legs.append({
-                    "race": race,
-                    "horses": picks,
-                })
-
-            if len(legs) == 6:
-                ticket.append({
-                    "track": track_name,
-                    "start_race": selected[0]["race_number"],
-                    "legs": legs,
-                })
-
-    return ticket
+    return {
+        "track": track_name,
+        "legs": ticket,
+    }
 
 
 def ticket_combinations(ticket):
     combinations = 1
 
-    for leg in ticket:
+    for leg in ticket["legs"]:
         combinations *= len(leg["horses"])
 
     return combinations
@@ -1049,16 +1341,18 @@ def ticket_budget(ticket):
     if combinations <= 0:
         return None
 
+    unit = BUDGET / combinations
+
     return {
         "combinations": combinations,
-        "unit": BUDGET / combinations,
+        "unit": unit,
         "budget": BUDGET,
     }
 
 
-# ------------------------------------------------------------
-# RAPOR
-# ------------------------------------------------------------
+# ============================================================
+# RAPOR SATIRLARI
+# ============================================================
 
 def horse_line(index, horse):
     if horse["history_score"] is not None:
@@ -1081,6 +1375,10 @@ def horse_line(index, horse):
     )
 
 
+# ============================================================
+# RAPOR
+# ============================================================
+
 def build_report(races, history_stats, race_day):
     lines = [
         f"TJK AT YARIŞI ANALİZİ v{VERSION}",
@@ -1095,41 +1393,49 @@ def build_report(races, history_stats, race_day):
         "Geçmiş performans gelecek sonucu garanti etmez.",
         "Gerçek bahis işlemi yapılmaz.",
         "Dişi ve erkek at istatistikleri ayrı değerlendirilir.",
-        "Geçmiş yarış verisi yalnızca koşul eşleştiğinde kullanılır.",
+        "Geçmiş veri yalnızca aynı koşul eşleştiğinde kullanılır.",
+        "Koşu numarası, hipodrom, pist ve mesafe eşleşmesi aranır.",
         "Geçmiş veri bulunamazsa geçmiş puanı hesaplanmaz.",
         "-" * 40,
     ]
 
-    tracks = {}
+    grouped = defaultdict(list)
 
     for race in races:
-        tracks.setdefault(race["track"], []).append(race)
+        grouped[race["track"]].append(race)
 
-    for track_name, track_races in tracks.items():
-        track_races.sort(
-            key=lambda item: item["race_number"]
-        )
-
+    for track_name, track_races in grouped.items():
         lines.extend([
             "",
-            f"🏇 {track_name.upper()} HİPODROMU",
-            "=" * 35,
+            "=" * 40,
+            f"HİPODROM: {track_name.upper()}",
+            "=" * 40,
         ])
 
-        for race in track_races:
+        for race in sorted(
+            track_races,
+            key=lambda item: item["race_number"]
+        ):
             lines.extend([
                 "",
-                f"{race['race_number']}. KOŞU",
+                f"🏇 {race['track']} - {race['race_number']}. KOŞU",
                 f"Şart: {race['condition']}",
                 f"Pist: {race['surface']} | Mesafe: {race['distance']} m",
-                "",
             ])
+
+            if not race["data_valid"]:
+                lines.append(
+                    "UYARI: Koşu şartı, pist veya mesafe eksik. "
+                    "Bu koşuda tahmin güvenilir kabul edilmez."
+                )
 
             ranked = sorted(
                 race["horses"],
                 key=lambda item: item["score"],
                 reverse=True
             )
+
+            lines.append("")
 
             for index, horse in enumerate(
                 ranked[:MAX_HORSE_COUNT],
@@ -1156,22 +1462,22 @@ def build_report(races, history_stats, race_day):
                         f"{pair['alternative']['name']}"
                     )
 
-    tickets = choose_six_horses(races)
+    ticket = choose_six_horses(races)
 
-    for ticket in tickets:
-        budget = ticket_budget(ticket["legs"])
-
-        if not budget:
-            continue
+    if ticket:
+        budget = ticket_budget(ticket)
 
         lines.extend([
             "",
-            f"🎟️ {ticket['track'].upper()} "
-            f"100 TL ÖRNEK ALTILI GANYAN",
+            "=" * 40,
+            f"🎟️ 100 TL ÖRNEK ALTILI GANYAN - {ticket['track']}",
             "",
         ])
 
-        for index, leg in enumerate(ticket["legs"], start=1):
+        for index, leg in enumerate(
+            ticket["legs"],
+            start=1
+        ):
             names = [
                 f"{horse['number']} {horse['name']}"
                 for horse in leg["horses"]
@@ -1188,6 +1494,13 @@ def build_report(races, history_stats, race_day):
             f"Toplam bütçe: {budget['budget']:.2f} TL",
         ])
 
+    else:
+        lines.extend([
+            "",
+            "100 TL örnek altılı oluşturulamadı.",
+            "Aynı hipodromda en az 6 geçerli koşu bulunamadı.",
+        ])
+
     lines.extend([
         "",
         "NOT: Bu kupon örnek analizdir; gerçek bahis oynanmaz.",
@@ -1196,9 +1509,9 @@ def build_report(races, history_stats, race_day):
     return "\n".join(lines)
 
 
-# ------------------------------------------------------------
+# ============================================================
 # TELEGRAM
-# ------------------------------------------------------------
+# ============================================================
 
 def telegram_send(message):
     token = os.getenv("TELEGRAM_BOT_TOKEN")
@@ -1208,7 +1521,10 @@ def telegram_send(message):
         print("Telegram ayarları bulunamadı.")
         return
 
-    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    url = (
+        f"https://api.telegram.org/"
+        f"bot{token}/sendMessage"
+    )
 
     chunks = []
 
@@ -1248,16 +1564,37 @@ def telegram_send(message):
             print("Telegram gönderim hatası:", error)
 
 
-# ------------------------------------------------------------
+# ============================================================
+# DURUM KAYDI
+# ============================================================
+
+def save_state(state):
+    temporary = STATE_FILE + ".tmp"
+
+    with open(
+        temporary,
+        "w",
+        encoding="utf-8"
+    ) as file:
+        json.dump(
+            state,
+            file,
+            ensure_ascii=False,
+            indent=2
+        )
+
+    os.replace(temporary, STATE_FILE)
+
+
+# ============================================================
 # ANA İŞLEM
-# ------------------------------------------------------------
+# ============================================================
 
 def run():
     race_day = date.today()
 
     print(f"TJK v{VERSION} başlatıldı.")
-    print(f"Tarih: {race_day.strftime('%d.%m.%Y')}")
-    print("Hipodrom programları ayrı ayrı okunuyor...")
+    print("Hipodrom bazlı program sayfaları kontrol ediliyor...")
 
     races = get_today_program(race_day)
 
@@ -1267,7 +1604,37 @@ def run():
             f"Tarih: {race_day.strftime('%d.%m.%Y')}\n\n"
             "Program verisi okunamadı.\n"
             "At veya koşu bilgisi uydurulmadı.\n"
-            "Hipodrom sayfaları ve HTML tabloları kontrol edilmeli."
+            "Hipodrom tarihli sayfaları kontrol edilmeli.\n"
+            "Adres biçimi: /hipodrom/gun-ay-yil"
+        )
+
+        print(message)
+        telegram_send(message)
+
+        save_state({
+            "version": VERSION,
+            "date": race_day.isoformat(),
+            "status": "program_not_found",
+            "race_count": 0,
+            "horse_count": 0,
+        })
+
+        return
+
+    # Eksik koşu bilgilerini raporda göster,
+    # fakat geçmiş eşleşme hesabına sokma.
+    valid_races = [
+        race for race in races
+        if race["data_valid"]
+    ]
+
+    if not valid_races:
+        message = (
+            f"TJK AT YARIŞI ANALİZİ v{VERSION}\n"
+            f"Tarih: {race_day.strftime('%d.%m.%Y')}\n\n"
+            "Hipodrom sayfaları bulundu ancak "
+            "koşu şartı/pist/mesafe bilgileri doğrulanamadı.\n"
+            "Tahmin üretilmedi."
         )
 
         print(message)
@@ -1277,15 +1644,23 @@ def run():
     history_stats = {
         "matched_races": 0,
         "result_rows": 0,
+        "checked_years": 0,
     }
 
-    print("Geçmiş yarışlar kontrol ediliyor...")
+    print("Son 5 yılın geçmiş yarışları kontrol ediliyor...")
 
     for race in races:
-        print(
-            f"{race['track']} {race['race_number']}. koşu "
-            "geçmiş verisi aranıyor..."
-        )
+        if not race["data_valid"]:
+            for horse in race["horses"]:
+                horse.update({
+                    "base_score": round(form_score(horse), 1),
+                    "history_score": None,
+                    "score": round(form_score(horse), 1),
+                    "history_count": 0,
+                    "confidence": "Düşük",
+                })
+
+            continue
 
         history_result = collect_history(
             race,
@@ -1298,6 +1673,10 @@ def run():
 
         history_stats["result_rows"] += (
             history_result["result_rows"]
+        )
+
+        history_stats["checked_years"] += (
+            history_result["checked_years"]
         )
 
         analyzed = []
@@ -1318,7 +1697,8 @@ def run():
         race_day
     )
 
-    print(report)
+    print("\n" + report)
+
     telegram_send(report)
 
     state = {
@@ -1326,28 +1706,23 @@ def run():
         "date": race_day.isoformat(),
         "generated": datetime.now().isoformat(),
         "race_count": len(races),
+        "valid_race_count": len(valid_races),
         "horse_count": sum(
             len(race["horses"])
             for race in races
         ),
         "history_matched_races": history_stats["matched_races"],
         "history_result_rows": history_stats["result_rows"],
+        "history_checked_years": history_stats["checked_years"],
+        "status": "success",
     }
 
-    with open(
-        STATE_FILE,
-        "w",
-        encoding="utf-8"
-    ) as file:
-        json.dump(
-            state,
-            file,
-            ensure_ascii=False,
-            indent=2
-        )
+    save_state(state)
 
-    print("TJK analizi tamamlandı.")
 
+# ============================================================
+# BAŞLANGIÇ
+# ============================================================
 
 if __name__ == "__main__":
     try:
@@ -1356,7 +1731,8 @@ if __name__ == "__main__":
     except Exception as error:
         message = (
             f"TJK AT YARIŞI ANALİZİ v{VERSION}\n"
-            f"KRİTİK HATA: {type(error).__name__}: {error}"
+            f"KRİTİK HATA: {type(error).__name__}: {error}\n"
+            "Gerçek bahis oynanmaz."
         )
 
         print(message)
