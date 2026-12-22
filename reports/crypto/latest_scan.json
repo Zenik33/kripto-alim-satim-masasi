@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T22:04:19.091204+00:00",
+  "generated_at": "2026-12-22T22:05:45.232808+00:00",
   "version": "9.5",
   "usdttry": 51.3,
   "approved_candidates": [],
@@ -669,10 +669,10 @@
     "accounting_frozen": false,
     "snapshot": {
       "cash": 51.22977045219582,
-      "market_value": 40.77005810847918,
+      "market_value": 40.774198632280616,
       "cost_basis": 40.04,
-      "unrealized": 0.7300581084791844,
-      "equity": 91.99982856067501,
+      "unrealized": 0.7341986322806164,
+      "equity": 92.00396908447644,
       "details": [
         {
           "symbol": "币安人生USDT",
@@ -687,11 +687,11 @@
         },
         {
           "symbol": "GOOGLBUSDT",
-          "price": 291.34,
+          "price": 291.4,
           "quantity": 0.0013451994156695607,
           "cost": 20.02,
-          "value": 20.105003405148008,
-          "unrealized": 0.08500340514800797,
+          "value": 20.10914392894944,
+          "unrealized": 0.08914392894944001,
           "entry_price": 289.254555,
           "price_safe": true,
           "price_warning": ""
@@ -699,7 +699,7 @@
       ],
       "anomalies": []
     },
-    "daily_change_percent": 0.7998903742850758,
+    "daily_change_percent": 0.8044269517092445,
     "performance": {
       "total": 29,
       "wins": 11,
@@ -711,9 +711,9 @@
       "average": -0.12793504629439703
     },
     "reconciliation": {
-      "expected": 91.999828560675,
-      "actual": 91.99982856067501,
-      "difference": 1.4210854715202004e-14,
+      "expected": 92.00396908447644,
+      "actual": 92.00396908447644,
+      "difference": 0.0,
       "accounting_difference": 0.0,
       "legacy_accounting_adjustment": -5.0201132052666715,
       "ok": true
