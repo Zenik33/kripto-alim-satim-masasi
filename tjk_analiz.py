@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ============================================================
-# TJK ANALIZ BOTU v2.9
+# TJK ANALIZ BOTU v3.3
 # v2.4 VERI CEKME VE TELEGRAM YAPISI KORUNDU
 # DUZELTILENLER:
 # - HP yapay min-max normalizasyonu kaldirildi
@@ -36,7 +36,7 @@ def save_report_archive(report):
     print(f"TJK raporu arsivlendi: {path}", flush=True)
 
 
-VERSION = "3.2"
+VERSION = "3.3"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
@@ -554,28 +554,39 @@ def get_page(track_slug, date_slug):
     last_error = "Sayfa bulunamadı"
 
     for url in urls:
-        try:
-            response = session.get(
-                url,
-                timeout=25
-            )
-
-            if response.status_code == 404:
-                last_error = (
-                    "Bu tarihte program sayfası bulunamadı"
+        for attempt in range(3):
+            try:
+                response = session.get(
+                    url,
+                    timeout=25
                 )
-                continue
 
-            response.raise_for_status()
+                if response.status_code == 404:
+                    last_error = (
+                        "Bu tarihte program sayfası bulunamadı"
+                    )
+                    break
 
-            if len(response.text) < 1000:
-                last_error = "Sayfa içeriği yetersiz"
-                continue
+                response.raise_for_status()
 
-            return response.text, url
+                if len(response.text) < 1000:
+                    last_error = "Sayfa içeriği yetersiz"
+                    break
 
-        except requests.RequestException as exc:
-            last_error = str(exc)
+                return response.text, url
+
+            except requests.RequestException as exc:
+                last_error = str(exc)
+
+                if attempt < 2:
+                    wait_seconds = 1 + attempt * 2
+                    print(
+                        f"Sayfa gecici erisim hatasi; "
+                        f"{wait_seconds} sn sonra tekrar denenecek: "
+                        f"{url} | {exc}",
+                        flush=True
+                    )
+                    time.sleep(wait_seconds)
 
     raise RuntimeError(last_error)
 
