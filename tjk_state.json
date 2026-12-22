@@ -1,21 +1,21 @@
 {
   "version": "3.3",
-  "date": "2026-12-22T23:01:33.514475+03:00",
+  "date": "2026-12-23T00:44:03.410903+03:00",
   "status": {
-    "ADANA": "8 koşu, 96 at okundu. 2 Altılı başlangıcı, 2 kupon oluşturuldu.",
+    "ADANA": "Bugün yarış yok.",
     "ANKARA": "Bugün yarış yok.",
-    "ANTALYA": "8 koşu, 96 at okundu. 2 Altılı başlangıcı, 2 kupon oluşturuldu.",
+    "ANTALYA": "Bugün yarış yok.",
     "BURSA": "Bugün yarış yok.",
-    "ISTANBUL": "Bugün yarış yok.",
+    "ISTANBUL": "8 koşu, 70 at okundu. 2 Altılı başlangıcı, 2 kupon oluşturuldu.",
     "IZMIR": "Bugün yarış yok.",
     "KOCAELI": "Bugün yarış yok."
   },
-  "race_count": 16,
-  "horse_count": 192,
+  "race_count": 8,
+  "horse_count": 70,
   "track_details": {
-    "ADANA": {
+    "ISTANBUL": {
       "race_count": 8,
-      "horse_count": 96,
+      "horse_count": 70,
       "sixfold_starts": [
         1,
         3
@@ -23,45 +23,256 @@
       "coupon_count": 2,
       "coupons": [
         {
+          "coupon_number": 1,
           "start_number": 1,
           "combinations": 80,
           "cost": 100.0,
           "remaining": 0.0,
-          "budget": 100.0
+          "budget": 100.0,
+          "legs": [
+            {
+              "race_number": 1,
+              "horses": [
+                {
+                  "number": 6,
+                  "name": "KOÇAKTAY",
+                  "score": 58.89
+                },
+                {
+                  "number": 1,
+                  "name": "AL SAROUT",
+                  "score": 58.51
+                },
+                {
+                  "number": 3,
+                  "name": "THIS CHARMING MAN",
+                  "score": 57.1
+                },
+                {
+                  "number": 2,
+                  "name": "MISS CALIFORNIA",
+                  "score": 53.72
+                }
+              ]
+            },
+            {
+              "race_number": 2,
+              "horses": [
+                {
+                  "number": 2,
+                  "name": "KOCA SEYİD",
+                  "score": 76.88
+                }
+              ]
+            },
+            {
+              "race_number": 3,
+              "horses": [
+                {
+                  "number": 2,
+                  "name": "AÇAKIZ",
+                  "score": 53.9
+                },
+                {
+                  "number": 4,
+                  "name": "ZİNAMIN",
+                  "score": 52.48
+                }
+              ]
+            },
+            {
+              "race_number": 4,
+              "horses": [
+                {
+                  "number": 2,
+                  "name": "AKREP YÜREK",
+                  "score": 33.34
+                },
+                {
+                  "number": 10,
+                  "name": "GÜNEŞÇEKER",
+                  "score": 32.78
+                },
+                {
+                  "number": 11,
+                  "name": "MEBRURE",
+                  "score": 30.71
+                },
+                {
+                  "number": 8,
+                  "name": "SERT KOŞU",
+                  "score": 26.51
+                },
+                {
+                  "number": 5,
+                  "name": "MAVİ KENT",
+                  "score": 22.98
+                }
+              ]
+            },
+            {
+              "race_number": 5,
+              "horses": [
+                {
+                  "number": 3,
+                  "name": "AMMAYAMAN",
+                  "score": 78.63
+                },
+                {
+                  "number": 9,
+                  "name": "DIVINE SON",
+                  "score": 77.43
+                }
+              ]
+            },
+            {
+              "race_number": 6,
+              "horses": [
+                {
+                  "number": 1,
+                  "name": "MAKİNİST",
+                  "score": 66.3
+                }
+              ]
+            }
+          ]
         },
         {
+          "coupon_number": 2,
           "start_number": 3,
           "combinations": 80,
           "cost": 100.0,
           "remaining": 0.0,
-          "budget": 100.0
+          "budget": 100.0,
+          "legs": [
+            {
+              "race_number": 3,
+              "horses": [
+                {
+                  "number": 2,
+                  "name": "AÇAKIZ",
+                  "score": 53.9
+                },
+                {
+                  "number": 4,
+                  "name": "ZİNAMIN",
+                  "score": 52.48
+                }
+              ]
+            },
+            {
+              "race_number": 4,
+              "horses": [
+                {
+                  "number": 2,
+                  "name": "AKREP YÜREK",
+                  "score": 33.34
+                },
+                {
+                  "number": 10,
+                  "name": "GÜNEŞÇEKER",
+                  "score": 32.78
+                },
+                {
+                  "number": 11,
+                  "name": "MEBRURE",
+                  "score": 30.71
+                },
+                {
+                  "number": 8,
+                  "name": "SERT KOŞU",
+                  "score": 26.51
+                },
+                {
+                  "number": 5,
+                  "name": "MAVİ KENT",
+                  "score": 22.98
+                }
+              ]
+            },
+            {
+              "race_number": 5,
+              "horses": [
+                {
+                  "number": 3,
+                  "name": "AMMAYAMAN",
+                  "score": 78.63
+                },
+                {
+                  "number": 9,
+                  "name": "DIVINE SON",
+                  "score": 77.43
+                }
+              ]
+            },
+            {
+              "race_number": 6,
+              "horses": [
+                {
+                  "number": 1,
+                  "name": "MAKİNİST",
+                  "score": 66.3
+                }
+              ]
+            },
+            {
+              "race_number": 7,
+              "horses": [
+                {
+                  "number": 1,
+                  "name": "RISING WARRIOR",
+                  "score": 56.23
+                },
+                {
+                  "number": 4,
+                  "name": "SEVDE RAIDERS",
+                  "score": 54.41
+                },
+                {
+                  "number": 3,
+                  "name": "DOUBLE RUNNER",
+                  "score": 50.07
+                },
+                {
+                  "number": 2,
+                  "name": "ANGEL FASTWING",
+                  "score": 47.71
+                }
+              ]
+            },
+            {
+              "race_number": 8,
+              "horses": [
+                {
+                  "number": 3,
+                  "name": "BİGASİ",
+                  "score": 47.49
+                }
+              ]
+            }
+          ]
         }
-      ]
-    },
-    "ANTALYA": {
-      "race_count": 8,
-      "horse_count": 96,
-      "sixfold_starts": [
-        1,
-        3
       ],
-      "coupon_count": 2,
-      "coupons": [
-        {
-          "start_number": 1,
-          "combinations": 80,
-          "cost": 100.0,
-          "remaining": 0.0,
-          "budget": 100.0
+      "strongest_ordered_pair": {
+        "race_number": 5,
+        "time": "16:30",
+        "first": {
+          "number": 3,
+          "name": "AMMAYAMAN",
+          "score": 78.63
         },
-        {
-          "start_number": 3,
-          "combinations": 75,
-          "cost": 93.75,
-          "remaining": 6.25,
-          "budget": 100.0
-        }
-      ]
+        "second": {
+          "number": 9,
+          "name": "DIVINE SON",
+          "score": 77.43
+        },
+        "alternative": {
+          "number": 6,
+          "name": "GIRALAMO",
+          "score": 70.37
+        },
+        "gap": 1.2
+      }
     }
   }
 }
