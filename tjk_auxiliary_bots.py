@@ -2,6 +2,7 @@
 """TJK analizinin ortak sonucunu bes Telegram botuna dagitir.
 Bu dosya yeni tahmin uretmez, bahis yapmaz ve tjk_state.json dosyasini degistirmez.
 """
+import hashlib
 import json
 import os
 from datetime import datetime, timezone
@@ -37,6 +38,14 @@ def telegram_send(token, chat_id, message):
             result = json.loads(response.read().decode("utf-8"))
         if not result.get("ok"):
             raise RuntimeError("Telegram API mesaj gonderimini onaylamadi.")
+
+
+def message_fingerprint(message):
+    return hashlib.sha256(message.encode('utf-8')).hexdigest()
+
+
+def should_send_message(schedule, bot_key, message):
+    return schedule.get('message_hash_' + bot_key) != message_fingerprint(message)
 
 
 def load_schedule():
@@ -219,11 +228,16 @@ def main():
             print(f"{label}: bu zaman diliminde zaten gonderildi; atlandi.")
             continue
         try:
-            telegram_send(os.getenv(env_name, "").strip(), chat_id, build_message())
+            message = build_message()
+            if not should_send_message(schedule, env_name, message):
+                print(f"{label}: ayni icerik daha once gonderilmis; tekrar atlandi.")
+                continue
+            telegram_send(os.getenv(env_name, "").strip(), chat_id, message)
             print(f"{label}: TJK mesaji gonderildi.")
+            schedule["message_hash_" + env_name] = message_fingerprint(message)
             if state_key:
                 schedule[state_key] = due_value
-                save_schedule(schedule)
+            save_schedule(schedule)
         except Exception as exc:
             failures.append(label)
             print(f"{label}: GONDERIM HATASI ({type(exc).__name__}: {exc})")
