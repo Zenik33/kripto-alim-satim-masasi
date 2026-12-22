@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - 'scanner.py'
+      - 'auxiliary_bots.py'
       - '.github/workflows/scanner.yml'
   schedule:
     - cron: "*/15 * * * *"
@@ -45,8 +46,14 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          HABERCI_BOT_TOKEN: ${{ secrets.HABERCI_BOT_TOKEN }}
+          GIRISCIKIS_BOT_TOKEN: ${{ secrets.GIRISCIKIS_BOT_TOKEN }}
+          SUPHECI_BOT_TOKEN: ${{ secrets.SUPHECI_BOT_TOKEN }}
+          RISK_BOT_TOKEN: ${{ secrets.RISK_BOT_TOKEN }}
+          GUNLUKCU_BOT_TOKEN: ${{ secrets.GUNLUKCU_BOT_TOKEN }}
         run: |
           python scanner.py
+          python auxiliary_bots.py
 
       - name: Git kimliğini ayarla
         run: |
