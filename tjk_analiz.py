@@ -36,7 +36,7 @@ def save_report_archive(report):
     print(f"TJK raporu arsivlendi: {path}", flush=True)
 
 
-VERSION = "2.9"
+VERSION = "3.0"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
@@ -271,6 +271,18 @@ def form_reliability(form):
     return 0.0
 
 
+def has_complete_data(horse):
+    """Ana siralama ve kupon icin en az iki form sonucu ve gecerli HP gerekir."""
+    form = horse.get("form") or []
+    hp = horse.get("hp")
+    return (
+        isinstance(form, (list, tuple))
+        and len(form) >= 2
+        and isinstance(hp, (int, float))
+        and hp > 0
+    )
+
+
 def score_race(horses):
     """
     HP mutlak 0-100 olceginde kullanilir; kosudaki en yuksek HP'ye
@@ -331,8 +343,7 @@ def score_race(horses):
     # sahip atlar, yeterli verili atlarin ustunde gorunmesin.
     horses.sort(
         key=lambda horse: (
-            horse.get("score") is not None
-            and horse.get("data_confidence", 0) >= 60,
+            has_complete_data(horse) and horse.get("score") is not None,
             horse["score"] if horse["score"] is not None else -1
         ),
         reverse=True
@@ -895,7 +906,7 @@ def build_coupon(races, start_number):
             if (
                 horse.get("score") is not None
                 and isinstance(horse.get("score"), (int, float))
-                and horse.get("data_confidence", 0) >= 60
+                and has_complete_data(horse)
             )
         ]
         valid_horses.sort(key=lambda horse: horse["score"], reverse=True)
@@ -910,7 +921,7 @@ def build_coupon(races, start_number):
             horse for horse in valid_horses
             if (
                 leader_score - horse["score"] <= 14.0
-                and horse.get("data_confidence", 0) >= 60
+                and has_complete_data(horse)
             )
         ]
 
@@ -1025,7 +1036,7 @@ def strongest_ordered_pair(races):
             horse for horse in race["horses"]
             if (
                 horse["score"] is not None
-                and horse.get("data_confidence", 0) >= 65
+                and has_complete_data(horse)
             )
         ]
 
@@ -1183,13 +1194,20 @@ def format_report(
                 else "Veri yok"
             )
 
+            eligibility_text = (
+                "TAM VERİ"
+                if has_complete_data(horse)
+                else "EKSİK VERİ - ANA SEÇİM DIŞI"
+            )
+
             lines.append(
                 f"{index}) {horse['number']} - "
                 f"{horse['name']} "
                 f"| Puan: {horse['score']:.1f} "
                 f"| HP: {hp_text} "
                 f"| Form: {form_text} "
-                f"| Veri yeterliliği: %{horse['data_confidence']:.0f}"
+                f"| Veri yeterliliği: %{horse['data_confidence']:.0f} "
+                f"| {eligibility_text}"
             )
 
         lines.append("")
@@ -1225,7 +1243,7 @@ def format_report(
                         for horse in race["horses"]
                         if (
                             horse.get("score") is not None
-                            and horse.get("data_confidence", 0) >= 60
+                            and has_complete_data(horse)
                         )
                     ),
                     default=None
@@ -1325,7 +1343,10 @@ def format_report(
         "📌 Veri yeterliliği puanı, form geçmişi ve HP verisinin kullanılabilirliğini gösterir; kazanma olasılığı değildir."
     )
     lines.append(
-        "📌 Sıralamada önce kupon için yeterli veri taşıyan atlar, sonra puanlarına göre gösterilir."
+        "📌 Ana sıralama, Altılı ve Sıralı İkili için en az 2 form sonucu ve geçerli HP verisi zorunludur."
+    )
+    lines.append(
+        "📌 Bu şartı karşılamayan atlar eksik veri nedeniyle ana kupon seçimlerine alınmaz."
     )
 
     lines.append(
