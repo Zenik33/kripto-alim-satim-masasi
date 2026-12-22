@@ -51,7 +51,7 @@ jobs:
 
       - name: Sanal işlem kayıtlarını kaydet
         run: |
-          git add paper_state.json
+          git add paper_state.json reports/crypto
           if ! git diff --cached --quiet; then
             git commit -m "Sanal işlem kayıtlarını güncelle"
           else
