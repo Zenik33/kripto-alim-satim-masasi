@@ -17,6 +17,7 @@ import os
 import re
 import json
 import time
+import hashlib
 import requests
 
 from datetime import datetime
@@ -1723,7 +1724,49 @@ def main():
     print(final_report)
 
     save_report_archive(final_report)
-    telegram_send(final_report)
+
+    # Ayni icerigin kisa sure icinde iki kez Telegram'a gitmesini engelle.
+    # Rapor basligindaki saat degisken oldugu icin parmak izinden cikarilir.
+    fingerprint_source = re.sub(
+        r"(?m)^Tarih:.*$",
+        "Tarih: [normalize]",
+        final_report
+    )
+    report_fingerprint = hashlib.sha256(
+        fingerprint_source.encode("utf-8")
+    ).hexdigest()
+
+    previous_state = {}
+    try:
+        with open("tjk_state.json", "r", encoding="utf-8") as previous_file:
+            previous_state = json.load(previous_file)
+    except (OSError, json.JSONDecodeError):
+        previous_state = {}
+
+    previous_fingerprint = previous_state.get("last_report_fingerprint")
+    previous_sent_at = previous_state.get("last_report_sent_at", 0)
+    try:
+        previous_sent_at = float(previous_sent_at or 0)
+    except (TypeError, ValueError):
+        previous_sent_at = 0
+
+    current_timestamp = time.time()
+    duplicate_window_seconds = 10 * 60
+    duplicate_report = (
+        previous_fingerprint == report_fingerprint
+        and current_timestamp - previous_sent_at < duplicate_window_seconds
+    )
+
+    if duplicate_report:
+        print(
+            "Ayni TJK raporu son 10 dakika icinde gonderilmis; "
+            "tekrar Telegram'a gonderilmedi.",
+            flush=True
+        )
+    else:
+        telegram_send(final_report)
+        previous_sent_at = current_timestamp
+        print("TJK ana raporu Telegram'a gonderildi.", flush=True)
 
     state = {
         "version": VERSION,
@@ -1735,6 +1778,8 @@ def main():
             for race in all_races
         ),
         "track_details": state_details,
+        "last_report_fingerprint": report_fingerprint,
+        "last_report_sent_at": previous_sent_at,
     }
 
     with open(
