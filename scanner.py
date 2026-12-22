@@ -1776,6 +1776,41 @@ def run_scan():
         opened,
     )
 
+    # Diger Telegram botlari icin ayni taramanin yapisal cikti dosyasi.
+    os.makedirs("reports/crypto", exist_ok=True)
+    approved_candidates = sorted(
+        [x for x in results if x.get("approved")],
+        key=lambda x: safe_float(x.get("score")),
+        reverse=True
+    )
+    machine_snapshot = {
+        "generated_at": timestamp(),
+        "version": VERSION,
+        "usdttry": usdttry,
+        "approved_candidates": approved_candidates,
+        "analysis_count": len(results),
+        "error_count": len(errors),
+        "portfolio": {
+            "initial_balance": state.get("initial_balance"),
+            "cash": state.get("cash"),
+            "positions": state.get("positions", {}),
+            "closed_trades": state.get("closed_trades", [])[-30:],
+            "realized_pnl_total": state.get("realized_pnl_total", 0),
+            "daily": state.get("daily", {}),
+            "accounting_frozen": state.get("accounting_frozen", False),
+            "snapshot": snapshot,
+            "daily_change_percent": daily_change,
+            "performance": performance_statistics(state),
+            "reconciliation": reconciliation,
+            "management_allowed": final_management_allowed,
+        },
+    }
+    temp_path = "reports/crypto/latest_scan.json.tmp"
+    with open(temp_path, "w", encoding="utf-8") as file:
+        json.dump(machine_snapshot, file, ensure_ascii=False, indent=2)
+    os.replace(temp_path, "reports/crypto/latest_scan.json")
+    log("Diger botlar icin ortak tarama verisi kaydedildi.")
+
     print("\n" + report)
 
     save_report_archive(report)
