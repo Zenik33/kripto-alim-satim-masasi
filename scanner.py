@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 # ============================================================
-# MASA TARAYICI 9.1
+# MASA TARAYICI 9.2
 # BINANCE SPOT | TL BAZLI SANAL ISLEM
-# DUZELTILMIS PORTFOY MUTABAKATI
-# GUVENLI STATE YEDEKLEME
+# DUZELTILMIS MIKTAR VE MUHASEBE HESABI
+# STATE YEDEKLEME
 # KAPANMIS MUM ANALIZI
 # RISK BAZLI POZISYON BOYUTLANDIRMA
 # GOLGE SINYAL TAKIBI
@@ -24,11 +24,10 @@ import concurrent.futures
 from datetime import datetime, timezone
 
 
-VERSION = "9.1"
+VERSION = "9.2"
 
 BASE_URL = "https://data-api.binance.vision"
 BACKUP_URL = "https://api.binance.com"
-
 STATE_FILE = "paper_state.json"
 
 STARTING_BALANCE = 100.0
@@ -54,11 +53,9 @@ RSI_MIN = 44
 RSI_MAX = 68
 
 MIN_VOLUME_RATIO = 0.90
-
 MAX_DAILY_ATR = 7.5
 MAX_4H_ATR = 4.5
 MAX_EMA_EXTENSION = 3.5
-
 MIN_NET_REWARD_RISK = 1.20
 
 SHADOW_HORIZONS = {
@@ -88,14 +85,14 @@ EXCLUDED_BASES = {
 EXCLUDED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR")
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 MASA-Scanner/9.1",
+    "User-Agent": "Mozilla/5.0 MASA-Scanner/9.2",
     "Accept": "application/json",
 }
 
 
-# ------------------------------------------------------------
+# ============================================================
 # GENEL YARDIMCILAR
-# ------------------------------------------------------------
+# ============================================================
 
 def now_utc():
     return datetime.now(timezone.utc)
@@ -135,9 +132,9 @@ def log(message):
     print(message, flush=True)
 
 
-# ------------------------------------------------------------
+# ============================================================
 # HTTP / BINANCE API
-# ------------------------------------------------------------
+# ============================================================
 
 def request_url(url, timeout=20):
     request = urllib.request.Request(url, headers=HEADERS)
@@ -163,6 +160,7 @@ def api_get(path, params=None):
 
             except Exception as error:
                 last_error = error
+
                 if attempt < 2:
                     time.sleep(1.5 * (attempt + 1))
 
@@ -237,7 +235,6 @@ def get_klines(symbol, interval, limit=100):
 
         close_time = int(row[6])
 
-        # Yalnizca kapanmis mumlar.
         if close_time >= current_time_ms:
             continue
 
@@ -277,9 +274,9 @@ def get_current_price(symbol):
     return price
 
 
-# ------------------------------------------------------------
+# ============================================================
 # TEKNIK HESAPLAMALAR
-# ------------------------------------------------------------
+# ============================================================
 
 def ema(values, period):
     if len(values) < period:
@@ -354,9 +351,9 @@ def volume_ratio(candles, period=20):
     return candles[-1]["volume"] / average
 
 
-# ------------------------------------------------------------
+# ============================================================
 # ZAMAN DILIMI ANALIZI
-# ------------------------------------------------------------
+# ============================================================
 
 def analyze_timeframe(candles):
     if len(candles) < 50:
@@ -432,9 +429,9 @@ def analyze_timeframe(candles):
     }
 
 
-# ------------------------------------------------------------
+# ============================================================
 # SEMBOL ANALIZI
-# ------------------------------------------------------------
+# ============================================================
 
 def analyze_symbol(symbol):
     result = {
@@ -565,9 +562,9 @@ def analyze_symbol(symbol):
         return result
 
 
-# ------------------------------------------------------------
+# ============================================================
 # STATE
-# ------------------------------------------------------------
+# ============================================================
 
 def default_state():
     return {
@@ -591,42 +588,36 @@ def default_state():
 
 
 def migrate_legacy_state(state, usdttry):
+    """
+    9.2 DUZELTMESI:
+
+    Pozisyon quantity alis yapilan kripto varligin miktaridir.
+    Bu miktar USDT/TRY kuruna bolunmez veya carpilarak
+    degistirilmez.
+
+    Ornek:
+    10 adet coin, USDT/TRY kurundan bagimsiz olarak
+    10 adet kalir.
+
+    Eski surumlerde quantity alaninin kura bolunmesi
+    pozisyon piyasa degerini hatali kucultebilirdi.
+    """
+
     if state.get("currency") == "TRY":
         return state
 
     if usdttry <= 0:
         raise ValueError("Eski portfoy donusumu icin USDT/TRY kuru yok.")
 
-    if state.get("legacy_migrated"):
-        state["currency"] = "TRY"
-        return state
-
-    for symbol, position in state.get("positions", {}).items():
-        if not isinstance(position, dict):
-            raise ValueError(f"{symbol} eski pozisyon kaydi bozuk.")
-
-        quantity = strict_float(
-            position.get("quantity"),
-            f"{symbol}.quantity"
-        )
-
-        if quantity <= 0:
-            raise ValueError(f"{symbol} eski miktari gecersiz.")
-
-        position["quantity"] = quantity / usdttry
-
-    for trade in state.get("closed_trades", []):
-        if isinstance(trade, dict):
-            quantity = safe_float(trade.get("quantity"))
-            if quantity > 0:
-                trade["quantity"] = quantity / usdttry
-
+    # Quantity kripto varlik miktaridir; donusturulmez.
+    # Nakit ve maliyet alanlari da otomatik degistirilmez.
+    # Eski kaydin muhasebesi ayrica mutabakat kontrolune girer.
     state["currency"] = "TRY"
     state["legacy_migrated"] = True
 
     log(
-        "Eski portfoy TL muhasebesine uyarlandi. "
-        "Eski nakit ve maliyet kayitlari korundu."
+        "Eski state TRY olarak isaretlendi. "
+        "Kripto miktarlari degistirilmedi."
     )
 
     return state
@@ -789,24 +780,28 @@ def normalize_state(state):
     return state
 
 
-# ------------------------------------------------------------
-# BOZUK STATE YEDEKLEME
-# ------------------------------------------------------------
+# ============================================================
+# STATE YEDEKLEME
+# ============================================================
 
-def backup_broken_state():
+def backup_state_file(suffix="backup"):
     if not os.path.exists(STATE_FILE):
         return None
 
     stamp = now_utc().strftime("%Y%m%dT%H%M%SZ")
-    backup_file = f"{STATE_FILE}.corrupt.{stamp}"
+    backup_file = f"{STATE_FILE}.{suffix}.{stamp}"
     counter = 1
 
     while os.path.exists(backup_file):
-        backup_file = f"{STATE_FILE}.corrupt.{stamp}.{counter}"
+        backup_file = f"{STATE_FILE}.{suffix}.{stamp}.{counter}"
         counter += 1
 
     shutil.copy2(STATE_FILE, backup_file)
     return backup_file
+
+
+def backup_broken_state():
+    return backup_state_file("corrupt")
 
 
 def load_state(usdttry):
@@ -892,9 +887,9 @@ def save_state(state):
         raise
 
 
-# ------------------------------------------------------------
+# ============================================================
 # FIYAT ANOMALISI
-# ------------------------------------------------------------
+# ============================================================
 
 def check_position_price(position, current_price):
     entry = safe_float(position.get("entry_price"))
@@ -929,16 +924,17 @@ def check_position_price(position, current_price):
     }
 
 
-# ------------------------------------------------------------
+# ============================================================
 # PORTFOY HESABI - TL
-# ------------------------------------------------------------
+# ============================================================
 
 def position_market_value(position, current_price, usdttry):
-    return (
-        safe_float(position.get("quantity"))
-        * current_price
-        * usdttry
-    )
+    quantity = safe_float(position.get("quantity"))
+
+    # quantity = coin miktari
+    # current_price = USDT cinsinden coin fiyati
+    # usdttry = TL karsiligi
+    return quantity * current_price * usdttry
 
 
 def position_cost(position):
@@ -1020,25 +1016,10 @@ def expected_equity(state, snapshot):
 
 
 def reconcile_portfolio(state, snapshot):
-    """
-    9.1 MUTABAKAT KONTROLU
-
-    Beklenen portfoy:
-    Baslangic sermayesi + gerceklesmis kar/zarar
-    + acik pozisyonlarin gerceklesmemis kar/zarari.
-
-    Gercek portfoy:
-    Nakit + acik pozisyonlarin guncel piyasa degeri.
-
-    Iki deger arasindaki fark aciklanamiyorsa
-    bot pozisyon yonetimini ve yeni islemleri durdurur.
-    """
-
     expected = expected_equity(state, snapshot)
     actual = snapshot["equity"]
     difference = actual - expected
 
-    # Ek sermaye-maliyet kontrolu.
     accounting_balance = (
         snapshot["cash"]
         + snapshot["cost_basis"]
@@ -1058,9 +1039,9 @@ def reconcile_portfolio(state, snapshot):
     }
 
 
-# ------------------------------------------------------------
+# ============================================================
 # GUNLUK ZARAR KILIDI
-# ------------------------------------------------------------
+# ============================================================
 
 def update_daily_state(state, current_equity):
     state = normalize_state(state)
@@ -1097,9 +1078,9 @@ def update_daily_state(state, current_equity):
     return daily_change
 
 
-# ------------------------------------------------------------
+# ============================================================
 # SANAL ISLEM - TL
-# ------------------------------------------------------------
+# ============================================================
 
 def open_position(state, signal, usdttry, equity):
     if REAL_ORDERS_ENABLED:
@@ -1119,8 +1100,9 @@ def open_position(state, signal, usdttry, equity):
 
     price = safe_float(signal.get("price"))
     stop = safe_float(signal.get("stop"))
+    target = safe_float(signal.get("target"))
 
-    if price <= 0 or stop <= 0 or stop >= price:
+    if price <= 0 or stop <= 0 or stop >= price or target <= price:
         return False
 
     cash = safe_float(state["cash"])
@@ -1148,12 +1130,18 @@ def open_position(state, signal, usdttry, equity):
     if amount_tl <= 0:
         return False
 
+    # TL tutarini USDT'ye cevir.
     amount_usdt = amount_tl / usdttry
+
+    # Kayma dahil gerceklesmis sanal alis fiyati.
     execution_price = price * (1 + SLIPPAGE_RATE)
 
-    quantity = (
-        amount_usdt / execution_price
-    ) * (1 - FEE_RATE)
+    # quantity coin miktaridir.
+    # USDT/TRY kuru burada yalnizca TL -> USDT donusumunde kullanilir.
+    quantity_before_fee = amount_usdt / execution_price
+
+    # Alis komisyonu coin miktarindan dusulur.
+    quantity = quantity_before_fee * (1 - FEE_RATE)
 
     if quantity <= 0:
         return False
@@ -1166,17 +1154,21 @@ def open_position(state, signal, usdttry, equity):
         "quantity": quantity,
         "cost": amount_tl,
         "stop": stop,
-        "target": signal["target"],
+        "target": target,
         "opened": timestamp(),
         "entry_score": signal["score"],
         "highest_price": execution_price,
         "currency": "TRY",
+        "quantity_unit": "BASE_ASSET",
+        "entry_quote": "USDT",
     }
 
     state["ledger"].append({
         "type": "OPEN",
         "symbol": symbol,
         "amount": amount_tl,
+        "quantity": quantity,
+        "execution_price": execution_price,
         "currency": "TRY",
         "time": timestamp(),
     })
@@ -1239,6 +1231,7 @@ def close_position(state, symbol, price, reason, usdttry):
         "symbol": symbol,
         "amount": proceeds_tl,
         "pnl": net_pnl_tl,
+        "quantity": quantity,
         "currency": "TRY",
         "time": timestamp(),
     })
@@ -1302,9 +1295,9 @@ def manage_positions(state, usdttry):
             log(f"Pozisyon kontrol hatasi {symbol}: {error}")
 
 
-# ------------------------------------------------------------
+# ============================================================
 # GOLGE SINYAL TAKIBI
-# ------------------------------------------------------------
+# ============================================================
 
 def add_shadow_signal(state, signal):
     state = normalize_state(state)
@@ -1404,9 +1397,9 @@ def shadow_statistics(state):
     return result
 
 
-# ------------------------------------------------------------
+# ============================================================
 # PERFORMANS
-# ------------------------------------------------------------
+# ============================================================
 
 def performance_statistics(state):
     state = normalize_state(state)
@@ -1453,9 +1446,9 @@ def performance_statistics(state):
     }
 
 
-# ------------------------------------------------------------
+# ============================================================
 # RED NEDENLERI
-# ------------------------------------------------------------
+# ============================================================
 
 def count_rejections(results):
     counts = {}
@@ -1474,9 +1467,9 @@ def count_rejections(results):
     )
 
 
-# ------------------------------------------------------------
+# ============================================================
 # RAPOR
-# ------------------------------------------------------------
+# ============================================================
 
 def build_report(
     state,
@@ -1647,9 +1640,9 @@ def build_report(
     return "\n".join(lines)
 
 
-# ------------------------------------------------------------
+# ============================================================
 # TELEGRAM
-# ------------------------------------------------------------
+# ============================================================
 
 def telegram_send(message):
     token = os.getenv("TELEGRAM_BOT_TOKEN")
@@ -1701,9 +1694,9 @@ def telegram_send(message):
     return success
 
 
-# ------------------------------------------------------------
+# ============================================================
 # ANA TARAMA
-# ------------------------------------------------------------
+# ============================================================
 
 def run_scan():
     if REAL_ORDERS_ENABLED:
@@ -1718,7 +1711,6 @@ def run_scan():
 
     state = load_state(usdttry)
 
-    # Ilk portfoy degerlemesi.
     initial_snapshot = portfolio_snapshot(state, usdttry)
 
     initial_reconciliation = reconcile_portfolio(
@@ -1747,7 +1739,6 @@ def run_scan():
         log("Ilk portfoy mutabakati basarili.")
         manage_positions(state, usdttry)
 
-    # Pozisyon yonetiminden sonra yeniden hesapla.
     snapshot = portfolio_snapshot(state, usdttry)
     reconciliation = reconcile_portfolio(state, snapshot)
 
@@ -1813,7 +1804,6 @@ def run_scan():
         reverse=True
     )
 
-    # Yeni pozisyon icin mutabakat tekrar kontrol edilir.
     can_open = (
         reconciliation["ok"]
         and trade_management_allowed
@@ -1883,7 +1873,6 @@ def run_scan():
 
     log(f"Yeni acilan sanal pozisyon: {opened}")
 
-    # Son portfoy hesaplamasi.
     snapshot = portfolio_snapshot(state, usdttry)
     reconciliation = reconcile_portfolio(state, snapshot)
 
@@ -1894,7 +1883,6 @@ def run_scan():
 
     shadow_stats = shadow_statistics(state)
 
-    # Son raporda yonetim izni, son mutabakatla belirlenir.
     final_management_allowed = (
         trade_management_allowed
         and reconciliation["ok"]
@@ -1920,9 +1908,9 @@ def run_scan():
     save_state(state)
 
 
-# ------------------------------------------------------------
+# ============================================================
 # BASLANGIC
-# ------------------------------------------------------------
+# ============================================================
 
 if __name__ == "__main__":
     try:
