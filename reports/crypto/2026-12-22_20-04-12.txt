@@ -1,0 +1,78 @@
+MASA TARAYICI 9.5
+Saat: 2026-12-22 20:04 UTC
+Piyasa: Binance Spot USDT pariteleri
+USDT/TRY kuru: 51.4000
+Portfoy para birimi: TL
+Puanlar kazanma olasiligi degildir.
+Gercek emir gonderimi kapali.
+Yalnizca kapanmis mumlar analiz edilir.
+Haftalik veri yetersizse haftalik agirlik cikarilir.
+Gunluk ve 4 saatlik agirliklar yeniden olceklenir.
+----------------------------------------
+Taranan: 525
+Analiz edilen: 525
+Analiz hatasi: 0
+Birlesik AL adayi: 0
+Bu taramada acilan sanal pozisyon: 0
+Acik sanal pozisyon: 2
+----------------------------------------
+SANAL PORTFOY - TL
+Baslangic: 100.00 TL
+Nakit: 51.23 TL
+Acik pozisyon maliyeti: 40.04 TL
+Acik pozisyon piyasa degeri: 40.39 TL
+Toplam deger: 91.62 TL
+Toplam sonuc: -8.38 TL
+Gunluk degisim: %+0.38
+Gunluk zarar kilidi: AKTIF
+Pozisyon yonetimi: ACIK
+----------------------------------------
+PORTFOY MUTABAKATI
+Kapanan islemler net sonucu: -3.71 TL
+Eski donem aciklanamayan fark: -5.0201 TL
+Acik pozisyon gerceklesmemis sonucu: +0.35 TL
+Beklenen portfoy degeri: 91.62 TL
+Gercek portfoy degeri: 91.62 TL
+Aciklanamayan fark: +0.0000 TL
+Nakit + maliyet mutabakat farki: +0.0000 TL
+Mutabakat: BASARILI
+----------------------------------------
+MIKTAR KONTROLU
+Otomatik coin miktari duzeltmesi kapali.
+Mevcut pozisyon miktarlari korunuyor.
+----------------------------------------
+ISLEM PERFORMANSI
+Kapanan kayit: 29
+Kar / Zarar / Basabasa: 11 / 18 / 0
+Basari orani: %37.9
+Kar faktoru: 0.509
+Islem basina sonuc: -0.1279 TL
+Toplam gerceklesmis sonuc: -3.71 TL
+----------------------------------------
+ACIK POZISYONLAR
+币安人生USDT: giris 0.50885430 USDT | son 0.51820000 USDT | degisim %+1.84 | maliyet 20.02 TL | deger 20.37 TL
+GOOGLBUSDT: giris 289.25455500 USDT | son 289.56000000 USDT | degisim %+0.11 | maliyet 20.02 TL | deger 20.02 TL
+----------------------------------------
+GOLGE SINYAL TAKIBI
+4h: 0 olcum | Bekleyen: 0 | Basari %0.0 | Ortalama +0.00%
+12h: 0 olcum | Bekleyen: 0 | Basari %0.0 | Ortalama +0.00%
+24h: 0 olcum | Bekleyen: 0 | Basari %0.0 | Ortalama +0.00%
+----------------------------------------
+EN COK RED NEDENLERI
+Gunluk puan yetersiz: 408
+4 saatlik puan yetersiz: 65
+Gunluk hacim filtresi: 11
+4 saatlik hacim filtresi: 11
+Gunluk: Yetersiz kapanmis mum: 34/50: 7
+Gunluk: Yetersiz kapanmis mum: 27/50: 5
+EMA20 uzama siniri: 3
+Gunluk: Yetersiz kapanmis mum: 21/50: 3
+Gunluk: Yetersiz kapanmis mum: 13/50: 3
+Gunluk: Yetersiz kapanmis mum: 6/50: 3
+----------------------------------------
+GERCEK EMIR: KAPALI
+Baslangic sanal sermayesi: 100 TL
+Islem limiti: 20 TL
+Risk bazli pozisyon boyutlandirma aktif.
+Komisyon ve kayma TL hesabina dahildir.
+Sinyal puani kazanc olasiligi degildir.
