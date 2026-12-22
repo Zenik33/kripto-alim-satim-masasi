@@ -1,7 +1,7 @@
 MASA TARAYICI 9.5
-Saat: 2026-12-22 21:35 UTC
+Saat: 2026-12-22 21:39 UTC
 Piyasa: Binance Spot USDT pariteleri
-USDT/TRY kuru: 51.3200
+USDT/TRY kuru: 51.2800
 Portfoy para birimi: TL
 Puanlar kazanma olasiligi degildir.
 Gercek emir gonderimi kapali.
@@ -20,19 +20,19 @@ SANAL PORTFOY - TL
 Baslangic: 100.00 TL
 Nakit: 51.23 TL
 Acik pozisyon maliyeti: 40.04 TL
-Acik pozisyon piyasa degeri: 40.55 TL
-Toplam deger: 91.78 TL
-Toplam sonuc: -8.22 TL
-Gunluk degisim: %+0.55
+Acik pozisyon piyasa degeri: 40.52 TL
+Toplam deger: 91.75 TL
+Toplam sonuc: -8.25 TL
+Gunluk degisim: %+0.52
 Gunluk zarar kilidi: AKTIF
 Pozisyon yonetimi: ACIK
 ----------------------------------------
 PORTFOY MUTABAKATI
 Kapanan islemler net sonucu: -3.71 TL
 Eski donem aciklanamayan fark: -5.0201 TL
-Acik pozisyon gerceklesmemis sonucu: +0.51 TL
-Beklenen portfoy degeri: 91.78 TL
-Gercek portfoy degeri: 91.78 TL
+Acik pozisyon gerceklesmemis sonucu: +0.48 TL
+Beklenen portfoy degeri: 91.75 TL
+Gercek portfoy degeri: 91.75 TL
 Aciklanamayan fark: +0.0000 TL
 Nakit + maliyet mutabakat farki: +0.0000 TL
 Mutabakat: BASARILI
@@ -50,8 +50,8 @@ Islem basina sonuc: -0.1279 TL
 Toplam gerceklesmis sonuc: -3.71 TL
 ----------------------------------------
 ACIK POZISYONLAR
-币安人生USDT: giris 0.50885430 USDT | son 0.52210000 USDT | degisim %+2.60 | maliyet 20.02 TL | deger 20.49 TL
-GOOGLBUSDT: giris 289.25455500 USDT | son 290.53000000 USDT | degisim %+0.44 | maliyet 20.02 TL | deger 20.06 TL
+币安人生USDT: giris 0.50885430 USDT | son 0.52190000 USDT | degisim %+2.56 | maliyet 20.02 TL | deger 20.46 TL
+GOOGLBUSDT: giris 289.25455500 USDT | son 290.67000000 USDT | degisim %+0.49 | maliyet 20.02 TL | deger 20.05 TL
 ----------------------------------------
 GOLGE SINYAL TAKIBI
 4h: 0 olcum | Bekleyen: 0 | Basari %0.0 | Ortalama +0.00%
