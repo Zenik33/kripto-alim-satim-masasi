@@ -875,7 +875,7 @@ def build_coupon(races, start_number):
         ]
         valid_horses.sort(key=lambda horse: horse["score"], reverse=True)
 
-        if len(valid_horses) < 2:
+        if len(valid_horses) < 1:
             return None
 
         leader_score = valid_horses[0]["score"]
