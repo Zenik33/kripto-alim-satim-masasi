@@ -1,7 +1,6 @@
-
 # -*- coding: utf-8 -*-
 # ============================================================
-# TJK AT YARISI ANALIZI v7.1
+# TJK AT YARISI ANALIZI v7.2
 # SON 5 YIL GECMIS YARIS KARSILASTIRMASI
 # GALOP: SON 30 GUN / 400-600-800-1000 METRE
 # AYNI HIPODROM + KOSU NO + SART + MESAFE + PIST + YAS
@@ -9,6 +8,7 @@
 # DISI / ERKEK AYRI DEGERLENDIRME
 # AT KIMLIGI GUVENLIGI
 # 100 TL ORNEK ALTILI + SIRALI IKILI
+# ALTILI KOLONLARI BUTCEYE GORE KADEMELI GENISLETILIR
 # STANDART PYTHON - EK PAKET GEREKTIRMEZ
 # GERCEK BAHIS OYNANMAZ
 # ============================================================
@@ -23,7 +23,7 @@ import urllib.parse
 from html.parser import HTMLParser
 from datetime import datetime, timedelta, timezone
 
-VERSION = "7.1"
+VERSION = "7.2"
 BASE_URL = "https://tjkbulten.com"
 STATE_FILE = "tjk_state.json"
 
@@ -52,10 +52,13 @@ TELEGRAM_LIMIT = 3900
 
 ALTILI_BUDGET = 100.0
 ALTILI_UNIT_PRICE = 1.0
+ALTILI_MAX_HORSES_PER_LEG = 5
+ALTILI_MAX_SCORE_GAP = 12.0
 
 GALOP_DAYS = 30
 GALOP_WEIGHT = 0.20
 BASE_WEIGHT = 0.80
+
 
 # ============================================================
 # GENEL YARDIMCILAR
@@ -449,7 +452,6 @@ def detect_horse_gender(age_text):
     value = normalize_key(age_text)
     compact = re.sub(r"[\s./_-]+", "", value)
 
-    # TJK yas/cinsiyet kodlari: 3y d, 4y a, 5yasli d vb.
     match = re.search(r"\d+y(?:asli)?([da])$", compact)
 
     if match:
@@ -771,11 +773,6 @@ def galop_surface(value):
 
 
 def parse_galop_time(value):
-    """
-    0.27.20, 27.20 veya 1.02.80 gibi sureleri
-    saniyeye cevirir.
-    """
-
     value = normalize_text(value)
 
     if not value or value in ("-", "—", "–"):
@@ -806,7 +803,7 @@ def parse_galop_time(value):
 
 def find_galop_header(rows):
     aliases = {
-        "race_no": ["kosu no", "kosu", "koşu"],
+        "race_no": ["kosu no", "kosu"],
         "horse": ["at adi", "at ismi", "at", "horse"],
         "date": ["galop tarihi", "tarih"],
         "jockey": ["galop jokeyi", "jokey"],
@@ -823,7 +820,7 @@ def find_galop_header(rows):
 
         for field, names in aliases.items():
             for index, cell in enumerate(cells):
-                if any(cell == name or name in cell for name in names):
+                if any(cell == name for name in names):
                     mapping[field] = index
                     break
 
@@ -951,14 +948,8 @@ def fetch_all_galops(today):
 
 
 def attach_galops_to_races(races, galop_records):
-    """
-    Eslesme: hipodrom + at adi.
-    Kosu numarasi mevcutsa once kosu numarasi eslesmesi kullanilir.
-    Kosu numarasi galop tablosunda yoksa ayni hipodromdaki at adi
-    eslesmesi denenir.
-    """
-
     index = {}
+    track_name_index = {}
 
     for record in galop_records:
         key = (
@@ -968,14 +959,11 @@ def attach_galops_to_races(races, galop_records):
         )
         index.setdefault(key, []).append(record)
 
-    track_name_index = {}
-
-    for record in galop_records:
-        key = (
+        name_key = (
             record["track"],
             normalize_key(record["name"]),
         )
-        track_name_index.setdefault(key, []).append(record)
+        track_name_index.setdefault(name_key, []).append(record)
 
     for race in races:
         for horse in race["horses"]:
@@ -987,6 +975,8 @@ def attach_galops_to_races(races, galop_records):
 
             candidates = index.get(exact_key, [])
 
+            # Kosu numarasi galop tablosunda bulunmuyorsa
+            # ayni hipodrom + at adi eslesmesi kullanilir.
             if not candidates:
                 fallback_key = (
                     race["track"],
@@ -999,7 +989,7 @@ def attach_galops_to_races(races, galop_records):
                     candidates,
                     key=lambda item: (
                         item["date"],
-                        item.get("days_old", 999),
+                        -item.get("days_old", 999),
                     ),
                     reverse=True,
                 )
@@ -1007,14 +997,6 @@ def attach_galops_to_races(races, galop_records):
 
 
 def galop_distance_comparison(races):
-    """
-    Her mesafe yalnizca ayni kosudaki atlar arasinda,
-    ayni pist turu ve ayni metre derecesiyle karsilastirilir.
-
-    Iki veya daha fazla karsilastirilabilir at yoksa puan
-    uydurulmaz ve galop_score None kalir.
-    """
-
     for race in races:
         horses = race["horses"]
 
@@ -1037,7 +1019,6 @@ def galop_distance_comparison(races):
                     "bilinmiyor",
                 )
 
-                # Kosunun pisti bilinmiyorsa pistler karistirilmaz.
                 if race_surface == "bilinmiyor":
                     continue
 
@@ -1080,7 +1061,6 @@ def combine_base_and_galop_scores(races):
             galop = horse.get("galop_score")
 
             if galop is None:
-                # Karsilastirilabilir galop puani yoksa temel puan korunur.
                 final_score = base
             else:
                 final_score = (
@@ -1363,12 +1343,6 @@ def history_race_matches(race, html):
 
 
 def get_historical_dates(today):
-    """
-    Her yil icin ayni tarihin 3 gun oncesi ve 3 gun sonrasini
-    da kontrol eder. Boylece haftanin gunu farkindan kaynaklanan
-    sifir eslesme ihtimali azalir.
-    """
-
     dates = []
     seen = set()
 
@@ -1458,9 +1432,6 @@ def collect_historical_results(races, today):
             history[key]["attempted"] += 1
 
             html = request_url(url)
-
-            # Kontrol edilen sayfa sayisi, basarili indirilen
-            # sayfa degil gercek istek denemesi sayisidir.
             history[key]["checked"] += 1
 
             if not html:
@@ -1521,11 +1492,6 @@ def collect_historical_results(races, today):
 # ============================================================
 
 def apply_historical_score(race, history_data):
-    """
-    At kimlik numarasi dogrulanmadigi icin yalnizca isim
-    ayniligina dayanarak gecmis kazanan bonusu verilmez.
-    """
-
     for horse in race["horses"]:
         horse["historical_match"] = False
 
@@ -1581,6 +1547,32 @@ def make_ordered_double(race):
 # ============================================================
 
 def build_alt_sin(races):
+    """
+    Ayni hipodromdaki alti ardışık analiz edilmiş kosuyu bulur.
+
+    Her ayakta once en yuksek puanli at secilir.
+    Liderin en fazla ALTILI_MAX_SCORE_GAP puan gerisindeki
+    atlar aday havuzuna eklenir.
+
+    Daha sonra kolon sayisi 100 TL butcesini asmadan,
+    puan farki en az olan atlar oncelikli eklenerek artirilir.
+
+    Bu kupon, resmi Altılı ayak eslesmesi verisi bulunmadigi
+    icin alti ardışık kosudan olusturulan ORNEK kupondur.
+    """
+
+    if ALTILI_UNIT_PRICE <= 0:
+        return {
+            "available": False,
+            "reason": "Kolon birim fiyati sifirdan buyuk olmali.",
+        }
+
+    if ALTILI_BUDGET < ALTILI_UNIT_PRICE:
+        return {
+            "available": False,
+            "reason": "Butce bir kolon fiyatindan dusuk.",
+        }
+
     by_track = {}
 
     for race in races:
@@ -1589,8 +1581,20 @@ def build_alt_sin(races):
     candidate = None
 
     for track, track_races in by_track.items():
-        track_races.sort(
-            key=lambda item: item["race_no"]
+        track_races = sorted(
+            track_races,
+            key=lambda item: item["race_no"],
+        )
+
+        # Ayni kosu numarasinin tekrar etmesini engelle.
+        unique_races = {}
+
+        for race in track_races:
+            unique_races[race["race_no"]] = race
+
+        track_races = sorted(
+            unique_races.values(),
+            key=lambda item: item["race_no"],
         )
 
         for start in range(max(0, len(track_races) - 5)):
@@ -1600,13 +1604,15 @@ def build_alt_sin(races):
                 continue
 
             numbers = [
-                item["race_no"]
+                int(item["race_no"])
                 for item in block
             ]
 
-            if numbers == list(
+            expected = list(
                 range(numbers[0], numbers[0] + 6)
-            ):
+            )
+
+            if numbers == expected:
                 candidate = block
                 break
 
@@ -1618,75 +1624,182 @@ def build_alt_sin(races):
             "available": False,
             "reason": (
                 "Ayni hipodromda ardisik 6 analiz edilmis "
-                "kosu bulunamadi."
+                "kosu bulunamadi. Eksik kosular icin at veya "
+                "tahmin uydurulmadi."
             ),
         }
 
-    selections = []
+    # Her ayak icin puan farkina gore adaylari olustur.
+    candidate_lists = []
 
     for race in candidate:
-        horses = race_top_horses(race, 5)
+        horses = race_top_horses(
+            race,
+            ALTILI_MAX_HORSES_PER_LEG,
+        )
 
         if not horses:
             return {
                 "available": False,
-                "reason": "Altılı icin yeterli at verisi bulunamadi.",
+                "reason": (
+                    f"{race['race_no']}. kosuda yeterli at "
+                    "verisi bulunamadi."
+                ),
             }
 
-        leader = horses[0]["score"]
-        picks = [horses[0]["name"]]
+        leader_score = float(horses[0].get("score", 0))
+        eligible = []
 
-        for horse in horses[1:]:
-            if leader - horse["score"] <= 8:
-                picks.append(horse["name"])
+        for horse in horses:
+            score = float(horse.get("score", 0))
+            gap = max(0.0, leader_score - score)
 
-            if len(picks) >= 3:
-                break
+            if not eligible or gap <= ALTILI_MAX_SCORE_GAP:
+                eligible.append({
+                    "name": horse["name"],
+                    "score": score,
+                    "gap": round(gap, 2),
+                })
 
-        selections.append(picks)
+        if not eligible:
+            eligible = [{
+                "name": horses[0]["name"],
+                "score": leader_score,
+                "gap": 0.0,
+            }]
 
-    def column_count():
+        candidate_lists.append(eligible)
+
+    # Her ayakta baslangicta sadece lider at bulunur.
+    selected_counts = [1, 1, 1, 1, 1, 1]
+
+    def calculate_combinations(counts):
         total = 1
 
-        for selection in selections:
-            total *= len(selection)
+        for count in counts:
+            total *= count
 
         return total
 
-    while column_count() * ALTILI_UNIT_PRICE > ALTILI_BUDGET:
-        largest = max(
-            range(6),
-            key=lambda index: len(selections[index]),
+    def calculate_cost(counts):
+        return (
+            calculate_combinations(counts)
+            * ALTILI_UNIT_PRICE
         )
 
-        if len(selections[largest]) <= 1:
+    # Butce icinde kalirken en yakin puanli atlari ekle.
+    # Her adimda eklenmesi en az puan farki gerektiren
+    # ve butceye sigan at tercih edilir.
+    additions = []
+
+    while True:
+        current_combinations = calculate_combinations(
+            selected_counts
+        )
+
+        best_choice = None
+
+        for leg_index in range(6):
+            available = candidate_lists[leg_index]
+
+            if selected_counts[leg_index] >= len(available):
+                continue
+
+            next_horse = available[selected_counts[leg_index]]
+
+            proposed_counts = selected_counts.copy()
+            proposed_counts[leg_index] += 1
+
+            proposed_combinations = calculate_combinations(
+                proposed_counts
+            )
+
+            proposed_cost = (
+                proposed_combinations * ALTILI_UNIT_PRICE
+            )
+
+            if proposed_cost > ALTILI_BUDGET + 0.000001:
+                continue
+
+            choice = {
+                "leg_index": leg_index,
+                "horse": next_horse,
+                "counts": proposed_counts,
+                "combinations": proposed_combinations,
+                "cost": proposed_cost,
+            }
+
+            if best_choice is None:
+                best_choice = choice
+            else:
+                # Once en dusuk puan farki; esitlikte
+                # daha dusuk kolon artisi tercih edilir.
+                current_gap = next_horse["gap"]
+                best_gap = best_choice["horse"]["gap"]
+
+                if current_gap < best_gap:
+                    best_choice = choice
+
+                elif (
+                    current_gap == best_gap
+                    and proposed_combinations
+                    < best_choice["combinations"]
+                ):
+                    best_choice = choice
+
+        if best_choice is None:
             break
 
-        selections[largest].pop()
+        selected_counts = best_choice["counts"]
+        additions.append({
+            "leg": best_choice["leg_index"] + 1,
+            "horse": best_choice["horse"]["name"],
+            "score_gap": best_choice["horse"]["gap"],
+        })
 
-    combinations = column_count()
-    estimated_cost = combinations * ALTILI_UNIT_PRICE
+    combinations = calculate_combinations(selected_counts)
+    estimated_cost = calculate_cost(selected_counts)
 
-    if estimated_cost > ALTILI_BUDGET:
+    if estimated_cost > ALTILI_BUDGET + 0.000001:
         return {
             "available": False,
-            "reason": "100 TL butcesine uygun kolon olusturulamadi.",
+            "reason": "Butce siniri asildigi icin kupon olusturulamadi.",
         }
+
+    selections = []
+
+    for index, race in enumerate(candidate):
+        selected_horses = candidate_lists[index][
+            :selected_counts[index]
+        ]
+
+        selections.append({
+            "race_no": race["race_no"],
+            "horses": [
+                item["name"]
+                for item in selected_horses
+            ],
+            "scores": [
+                item["score"]
+                for item in selected_horses
+            ],
+        })
 
     return {
         "available": True,
         "track": candidate[0]["track"],
-        "races": [
-            {
-                "race_no": candidate[index]["race_no"],
-                "horses": selections[index],
-            }
-            for index in range(6)
-        ],
+        "races": selections,
         "combinations": combinations,
-        "estimated_cost": estimated_cost,
+        "estimated_cost": round(estimated_cost, 2),
         "budget": ALTILI_BUDGET,
-        "remaining": ALTILI_BUDGET - estimated_cost,
+        "remaining": round(
+            max(0.0, ALTILI_BUDGET - estimated_cost),
+            2,
+        ),
+        "unit_price": ALTILI_UNIT_PRICE,
+        "additions": additions,
+        "is_official_leg_mapping": False,
+        "max_score_gap": ALTILI_MAX_SCORE_GAP,
     }
 
 
@@ -1906,11 +2019,17 @@ def build_report(races, history, galop_count=0):
 
     if coupon["available"]:
         lines.append(f"Hipodrom: {coupon['track']}")
+        lines.append(
+            "Not: Resmi Altılı ayak bilgisi degil; "
+            "ayni hipodromdaki 6 ardışık analiz kosusundan "
+            "olusturulmus ornek kupondur."
+        )
 
         for item in coupon["races"]:
+            horse_text = " - ".join(item["horses"])
+
             lines.append(
-                f"{item['race_no']}. kosu: "
-                + " - ".join(item["horses"])
+                f"{item['race_no']}. kosu: {horse_text}"
             )
 
         lines.append(
@@ -1918,11 +2037,11 @@ def build_report(races, history, galop_count=0):
         )
 
         lines.append(
-            f"Ornek butce: {coupon['budget']:.2f} TL"
+            f"Ornek butce ust siniri: {coupon['budget']:.2f} TL"
         )
 
         lines.append(
-            f"Hesap varsayimi: {ALTILI_UNIT_PRICE:.2f} TL / kolon"
+            f"Hesap varsayimi: {coupon['unit_price']:.2f} TL / kolon"
         )
 
         lines.append(
@@ -1931,6 +2050,16 @@ def build_report(races, history, galop_count=0):
 
         lines.append(
             f"Kullanilmayan butce: {coupon['remaining']:.2f} TL"
+        )
+
+        lines.append(
+            "Kolonlar, puan farki en dusuk adaylardan baslayarak "
+            "butceyi asmadan genisletildi."
+        )
+
+        lines.append(
+            f"Aday at puan farki siniri: "
+            f"{coupon['max_score_gap']:.1f}"
         )
 
     else:
@@ -1969,6 +2098,14 @@ def build_report(races, history, galop_count=0):
     )
     lines.append(
         "Sirali ikili tahmini yalnizca analiz sonucudur."
+    )
+    lines.append(
+        "Altılı kuponu ornek hesaplamadir; resmi ayak "
+        "eslesmesi olarak kabul edilmemelidir."
+    )
+    lines.append(
+        "Kolon fiyati 1 TL varsayilmistir; gercek tutar "
+        "guncel resmi birim fiyata gore degisebilir."
     )
     lines.append("Gercek bahis oynanmaz.")
 
@@ -2176,6 +2313,9 @@ def main():
     state["galop_days"] = GALOP_DAYS
     state["galop_weight"] = GALOP_WEIGHT
     state["last_galop_record_count"] = len(galop_records)
+    state["altılı_budget"] = ALTILI_BUDGET
+    state["altılı_unit_price"] = ALTILI_UNIT_PRICE
+    state["altılı_max_score_gap"] = ALTILI_MAX_SCORE_GAP
 
     save_state(state)
 
