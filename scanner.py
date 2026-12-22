@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 # ============================================================
-# MASA TARAYICI 9.2
+# MASA TARAYICI 9.3
 # BINANCE SPOT | TL BAZLI SANAL ISLEM
-# DUZELTILMIS MIKTAR VE MUHASEBE HESABI
+# USDT/TRY MIKTAR HATASI DUZELTMESI
+# PORTFOY MUTABAKATI VE GUVENLI STATE MIGRASYONU
 # STATE YEDEKLEME
 # KAPANMIS MUM ANALIZI
 # RISK BAZLI POZISYON BOYUTLANDIRMA
@@ -24,7 +25,7 @@ import concurrent.futures
 from datetime import datetime, timezone
 
 
-VERSION = "9.2"
+VERSION = "9.3"
 
 BASE_URL = "https://data-api.binance.vision"
 BACKUP_URL = "https://api.binance.com"
@@ -73,7 +74,13 @@ MAX_SAFE_PRICE_RATIO = 20.0
 
 RECONCILIATION_TOLERANCE = 0.05
 
+# Gercek emir kesinlikle kapali.
 REAL_ORDERS_ENABLED = False
+
+# Eski miktarin kura bolunmus oldugunu belirlemek icin
+# kullanilan tolerans.
+QUANTITY_REPAIR_MIN_RATIO = 0.75
+QUANTITY_REPAIR_MAX_RATIO = 1.25
 
 EXCLUDED_BASES = {
     "USDC", "USDT", "BUSD", "TUSD", "FDUSD",
@@ -85,7 +92,7 @@ EXCLUDED_BASES = {
 EXCLUDED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR")
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 MASA-Scanner/9.2",
+    "User-Agent": "Mozilla/5.0 MASA-Scanner/9.3",
     "Accept": "application/json",
 }
 
@@ -235,6 +242,7 @@ def get_klines(symbol, interval, limit=100):
 
         close_time = int(row[6])
 
+        # Acik mum kesinlikle analize alinmaz.
         if close_time >= current_time_ms:
             continue
 
@@ -584,43 +592,8 @@ def default_state():
         "ledger": [],
         "last_scan": None,
         "legacy_migrated": False,
+        "quantity_repair_completed": False,
     }
-
-
-def migrate_legacy_state(state, usdttry):
-    """
-    9.2 DUZELTMESI:
-
-    Pozisyon quantity alis yapilan kripto varligin miktaridir.
-    Bu miktar USDT/TRY kuruna bolunmez veya carpilarak
-    degistirilmez.
-
-    Ornek:
-    10 adet coin, USDT/TRY kurundan bagimsiz olarak
-    10 adet kalir.
-
-    Eski surumlerde quantity alaninin kura bolunmesi
-    pozisyon piyasa degerini hatali kucultebilirdi.
-    """
-
-    if state.get("currency") == "TRY":
-        return state
-
-    if usdttry <= 0:
-        raise ValueError("Eski portfoy donusumu icin USDT/TRY kuru yok.")
-
-    # Quantity kripto varlik miktaridir; donusturulmez.
-    # Nakit ve maliyet alanlari da otomatik degistirilmez.
-    # Eski kaydin muhasebesi ayrica mutabakat kontrolune girer.
-    state["currency"] = "TRY"
-    state["legacy_migrated"] = True
-
-    log(
-        "Eski state TRY olarak isaretlendi. "
-        "Kripto miktarlari degistirilmedi."
-    )
-
-    return state
 
 
 def normalize_state(state):
@@ -651,6 +624,7 @@ def normalize_state(state):
     state.setdefault("last_scan", None)
     state.setdefault("realized_pnl_total", None)
     state.setdefault("currency", "TRY")
+    state.setdefault("quantity_repair_completed", False)
 
     if not isinstance(state["positions"], dict):
         raise ValueError("Pozisyon kayitlari bozuk.")
@@ -724,7 +698,14 @@ def normalize_state(state):
 
         position.setdefault("opened", None)
         position.setdefault("entry_score", 0)
-        position.setdefault("highest_price", position["entry_price"])
+        position.setdefault(
+            "highest_price",
+            position["entry_price"]
+        )
+
+        position.setdefault("currency", "TRY")
+        position.setdefault("entry_quote", "USDT")
+        position.setdefault("quantity_unit", "BASE_ASSET")
 
         for field in ("stop", "target", "highest_price"):
             position[field] = strict_float(
@@ -793,7 +774,9 @@ def backup_state_file(suffix="backup"):
     counter = 1
 
     while os.path.exists(backup_file):
-        backup_file = f"{STATE_FILE}.{suffix}.{stamp}.{counter}"
+        backup_file = (
+            f"{STATE_FILE}.{suffix}.{stamp}.{counter}"
+        )
         counter += 1
 
     shutil.copy2(STATE_FILE, backup_file)
@@ -804,9 +787,191 @@ def backup_broken_state():
     return backup_state_file("corrupt")
 
 
+def migrate_legacy_state(state, usdttry):
+    """
+    Eski state'in para birimini TRY olarak tanimlar.
+
+    Coin miktari otomatik olarak kura bolunmez veya
+    kurla carpilarak degistirilmez.
+
+    Miktar hatasi ayri ve kontrollu bir kontrolde incelenir.
+    """
+
+    if state.get("currency") == "TRY":
+        return state
+
+    if usdttry <= 0:
+        raise ValueError("Eski portfoy donusumu icin USDT/TRY kuru yok.")
+
+    state["currency"] = "TRY"
+    state["legacy_migrated"] = True
+
+    log(
+        "Eski state TRY olarak isaretlendi. "
+        "Coin miktarlari bu asamada degistirilmedi."
+    )
+
+    return state
+
+
+# ============================================================
+# 9.3 MIKTAR HATASI KONTROLU
+# ============================================================
+
+def repair_legacy_quantities(state, usdttry):
+    """
+    Yalnizca miktarin USDT/TRY kuruna bolunmus oldugunu
+    guclu matematiksel izlerle gosteren pozisyonu duzeltir.
+
+    Kontrol:
+      1. Giris fiyatina gore mevcut miktarin TL degeri,
+         pozisyon maliyetinin yaklasik 1/USDTTRY'si olmali.
+      2. Guncel fiyat / giris fiyati normal aralikta olmali.
+      3. Kurla carpilmis deger / maliyet 0.75-1.25 araliginda olmali.
+
+    Duzeltme:
+      quantity = quantity * USDTTRY
+
+    Once state yedeklenir.
+    Diger pozisyonlara dokunulmaz.
+    """
+
+    if usdttry <= 0:
+        raise ValueError("Miktar kontrolu icin USDT/TRY gecersiz.")
+
+    if state.get("quantity_repair_completed"):
+        log("Miktar migrasyonu daha once tamamlanmis.")
+        return state, []
+
+    repairs = []
+
+    for symbol, position in state["positions"].items():
+        if position.get("quantity_unit") == "BASE_ASSET":
+            # BASE_ASSET etiketi tek basina yeterli degildir.
+            # Matematiksel kontrol yine yapilir.
+            pass
+
+        quantity = safe_float(position.get("quantity"))
+        cost = safe_float(position.get("cost"))
+        entry = safe_float(position.get("entry_price"))
+
+        if quantity <= 0 or cost <= 0 or entry <= 0:
+            continue
+
+        try:
+            current_price = get_current_price(symbol)
+        except Exception as error:
+            log(
+                f"{symbol}: Miktar migrasyonu icin fiyat alinamadi: "
+                f"{error}"
+            )
+            continue
+
+        price_ratio = current_price / entry
+
+        if not (
+            MIN_SAFE_PRICE_RATIO
+            <= price_ratio
+            <= MAX_SAFE_PRICE_RATIO
+        ):
+            continue
+
+        current_value = quantity * current_price * usdttry
+        value_cost_ratio = current_value / cost
+
+        # Mevcut miktarin degeri maliyetin yaklasik 1/kur'uysa
+        # miktar eski surumde kura bolunmus olabilir.
+        corrected_ratio = value_cost_ratio * usdttry
+
+        if not (
+            QUANTITY_REPAIR_MIN_RATIO
+            <= corrected_ratio
+            <= QUANTITY_REPAIR_MAX_RATIO
+        ):
+            continue
+
+        # Mevcut miktar zaten maliyetle uyumluysa dokunma.
+        if (
+            abs(value_cost_ratio - 1.0)
+            <= RECONCILIATION_TOLERANCE
+        ):
+            continue
+
+        old_quantity = quantity
+        new_quantity = old_quantity * usdttry
+
+        if new_quantity <= old_quantity:
+            continue
+
+        repairs.append({
+            "symbol": symbol,
+            "old_quantity": old_quantity,
+            "new_quantity": new_quantity,
+            "old_value": current_value,
+            "expected_value": new_quantity * current_price,
+            "cost": cost,
+            "price": current_price,
+            "price_ratio": price_ratio,
+            "value_cost_ratio": value_cost_ratio,
+        })
+
+    if not repairs:
+        state["quantity_repair_completed"] = True
+        log("Kura bolunmus miktar tespit edilmedi.")
+        return state, []
+
+    backup_path = backup_state_file("before_quantity_repair")
+
+    if not backup_path:
+        raise RuntimeError(
+            "Miktar duzeltmesi icin state yedegi olusturulamadi."
+        )
+
+    log(f"Miktar duzeltme oncesi yedek: {backup_path}")
+
+    for repair in repairs:
+        symbol = repair["symbol"]
+        position = state["positions"][symbol]
+
+        position["quantity"] = repair["new_quantity"]
+        position["quantity_unit"] = "BASE_ASSET"
+        position["quantity_repaired_9_3"] = True
+        position["quantity_repair_time"] = timestamp()
+        position["quantity_repair_rate"] = usdttry
+
+        state["ledger"].append({
+            "type": "QUANTITY_REPAIR",
+            "symbol": symbol,
+            "old_quantity": repair["old_quantity"],
+            "new_quantity": repair["new_quantity"],
+            "rate": usdttry,
+            "currency": "BASE_ASSET",
+            "time": timestamp(),
+            "note": "Eski miktarin kura bolunmus oldugu tespit edildi.",
+        })
+
+        log(
+            f"MIKTAR DUZELTILDI: {symbol} | "
+            f"{repair['old_quantity']:.12f} -> "
+            f"{repair['new_quantity']:.12f}"
+        )
+
+    state["quantity_repair_completed"] = True
+    state["ledger"] = state["ledger"][-MAX_LEDGER_RECORDS:]
+
+    return state, repairs
+
+
+# ============================================================
+# STATE YUKLEME / KAYDETME
+# ============================================================
+
 def load_state(usdttry):
     if not os.path.exists(STATE_FILE):
-        log("State dosyasi bulunamadi. 100 TL ilk bakiye olusturuluyor.")
+        log(
+            "State dosyasi bulunamadi. "
+            "100 TL ilk bakiye olusturuluyor."
+        )
         return default_state()
 
     try:
@@ -819,7 +984,22 @@ def load_state(usdttry):
         state = migrate_legacy_state(state, usdttry)
         state = normalize_state(state)
 
-        log(f"State yuklendi. Surum: {state.get('version', 'bilinmiyor')}")
+        log(
+            f"State yuklendi. "
+            f"Surum: {state.get('version', 'bilinmiyor')}"
+        )
+
+        state, repairs = repair_legacy_quantities(
+            state,
+            usdttry
+        )
+
+        if repairs:
+            log(
+                f"Toplam {len(repairs)} pozisyonun miktari "
+                "yedek alinarak duzeltildi."
+            )
+
         return state
 
     except Exception as error:
@@ -929,11 +1109,21 @@ def check_position_price(position, current_price):
 # ============================================================
 
 def position_market_value(position, current_price, usdttry):
+    """
+    quantity: coin miktari
+    current_price: USDT / coin
+    usdttry: TL / USDT
+
+    TL degeri = coin miktari * USDT fiyati * TL kuru
+
+    Miktar bu fonksiyonda kesinlikle degistirilmez.
+    """
+
     quantity = safe_float(position.get("quantity"))
 
-    # quantity = coin miktari
-    # current_price = USDT cinsinden coin fiyati
-    # usdttry = TL karsiligi
+    if quantity < 0 or current_price <= 0 or usdttry <= 0:
+        raise ValueError("Pozisyon degerleme girdileri gecersiz.")
+
     return quantity * current_price * usdttry
 
 
@@ -1133,11 +1323,10 @@ def open_position(state, signal, usdttry, equity):
     # TL tutarini USDT'ye cevir.
     amount_usdt = amount_tl / usdttry
 
-    # Kayma dahil gerceklesmis sanal alis fiyati.
+    # Kayma dahil sanal alis fiyati.
     execution_price = price * (1 + SLIPPAGE_RATE)
 
-    # quantity coin miktaridir.
-    # USDT/TRY kuru burada yalnizca TL -> USDT donusumunde kullanilir.
+    # Coin miktari = USDT tutari / USDT cinsinden coin fiyati.
     quantity_before_fee = amount_usdt / execution_price
 
     # Alis komisyonu coin miktarindan dusulur.
@@ -1440,7 +1629,10 @@ def performance_statistics(state):
         "profit_factor": profit_factor,
         "net": net,
         "average": (
-            sum(safe_float(item.get("net_pnl")) for item in trades) / total
+            sum(
+                safe_float(item.get("net_pnl"))
+                for item in trades
+            ) / total
             if total else 0
         ),
     }
@@ -1481,6 +1673,7 @@ def build_report(
     shadow_stats,
     trade_management_allowed,
     usdttry,
+    quantity_repairs=None,
 ):
     state = normalize_state(state)
     performance = performance_statistics(state)
@@ -1489,6 +1682,8 @@ def build_report(
         item for item in results
         if item["approved"]
     ]
+
+    quantity_repairs = quantity_repairs or []
 
     lines = [
         f"MASA TARAYICI {VERSION}",
@@ -1514,23 +1709,46 @@ def build_report(
         f"Acik pozisyon maliyeti: {snapshot['cost_basis']:.2f} TL",
         f"Acik pozisyon piyasa degeri: {snapshot['market_value']:.2f} TL",
         f"Toplam deger: {snapshot['equity']:.2f} TL",
-        f"Toplam sonuc: {snapshot['equity'] - state['initial_balance']:+.2f} TL",
+        (
+            "Toplam sonuc: "
+            f"{snapshot['equity'] - state['initial_balance']:+.2f} TL"
+        ),
         f"Gunluk degisim: %{daily_change:+.2f}",
         (
             "Gunluk zarar kilidi: "
-            + ("AKTIF" if state["daily"].get("locked", False) else "PASIF")
+            + (
+                "AKTIF"
+                if state["daily"].get("locked", False)
+                else "PASIF"
+            )
         ),
         (
             "Pozisyon yonetimi: "
-            + ("ACIK" if trade_management_allowed else "DURDURULDU")
+            + (
+                "ACIK"
+                if trade_management_allowed
+                else "DURDURULDU"
+            )
         ),
         "-" * 40,
         "PORTFOY MUTABAKATI",
         f"Kapanan islemler net sonucu: {closed_net_result(state):+.2f} TL",
-        f"Acik pozisyon gerceklesmemis sonucu: {snapshot['unrealized']:+.2f} TL",
-        f"Beklenen portfoy degeri: {reconciliation['expected']:.2f} TL",
-        f"Gercek portfoy degeri: {reconciliation['actual']:.2f} TL",
-        f"Aciklanamayan fark: {reconciliation['difference']:+.4f} TL",
+        (
+            "Acik pozisyon gerceklesmemis sonucu: "
+            f"{snapshot['unrealized']:+.2f} TL"
+        ),
+        (
+            "Beklenen portfoy degeri: "
+            f"{reconciliation['expected']:.2f} TL"
+        ),
+        (
+            "Gercek portfoy degeri: "
+            f"{reconciliation['actual']:.2f} TL"
+        ),
+        (
+            "Aciklanamayan fark: "
+            f"{reconciliation['difference']:+.4f} TL"
+        ),
         (
             "Nakit + maliyet mutabakat farki: "
             f"{reconciliation['accounting_balance']:+.4f} TL"
@@ -1543,6 +1761,22 @@ def build_report(
                 else "HATALI - YENI ISLEM VE POZISYON YONETIMI YASAK"
             )
         ),
+        "-" * 40,
+        "MIKTAR KONTROLU",
+        f"Bu taramada duzeltilen pozisyon: {len(quantity_repairs)}",
+    ]
+
+    if quantity_repairs:
+        for item in quantity_repairs:
+            lines.append(
+                f"{item['symbol']}: miktar "
+                f"{item['old_quantity']:.10f} -> "
+                f"{item['new_quantity']:.10f}"
+            )
+    else:
+        lines.append("Yeni miktar duzeltmesi yapilmadi.")
+
+    lines.extend([
         "-" * 40,
         "ISLEM PERFORMANSI",
         f"Kapanan kayit: {performance['total']}",
@@ -1558,7 +1792,7 @@ def build_report(
         f"Toplam gerceklesmis sonuc: {performance['net']:+.2f} TL",
         "-" * 40,
         "ACIK POZISYONLAR",
-    ]
+    ])
 
     if not snapshot["details"]:
         lines.append("Acik pozisyon yok.")
@@ -1710,6 +1944,10 @@ def run_scan():
     log(f"Guncel USDT/TRY: {usdttry:.4f}")
 
     state = load_state(usdttry)
+
+    # Miktar duzeltmesi yapildiysa hemen kalici kaydet.
+    # Boylece sonraki calismada ayni pozisyon tekrar duzeltilmez.
+    save_state(state)
 
     initial_snapshot = portfolio_snapshot(state, usdttry)
 
@@ -1864,6 +2102,9 @@ def run_scan():
                     opened += 1
                     add_shadow_signal(state, signal)
 
+                    # Her yeni pozisyonun ardindan state kaydi.
+                    save_state(state)
+
             except Exception as error:
                 log(
                     f"Yeni pozisyon kontrol hatasi "
@@ -1899,6 +2140,11 @@ def run_scan():
         shadow_stats,
         final_management_allowed,
         usdttry,
+        quantity_repairs=getattr(
+            state,
+            "_quantity_repairs",
+            []
+        ),
     )
 
     print("\n" + report)
