@@ -1184,16 +1184,28 @@ def manage_positions(state, usdttry):
 # ============================================================
 
 def add_shadow_signal(state, signal):
+    now_epoch = time.time()
+
+    # Ayni 4 saatlik mum doneminde ayni sembol icin tekrarlanan
+    # taramalar tek bir gozlem sayilir; istatistik sisirilmez.
+    for existing in reversed(state["shadow"]):
+        if existing.get("symbol") != signal["symbol"]:
+            continue
+        created = safe_float(existing.get("created_epoch"))
+        if created > 0 and now_epoch - created < 4 * 3600:
+            return False
+
     state["shadow"].append({
         "symbol": signal["symbol"],
         "entry_price": signal["price"],
         "score": signal["score"],
         "created": timestamp(),
-        "created_epoch": time.time(),
+        "created_epoch": now_epoch,
         "measurements": {},
     })
 
     state["shadow"] = state["shadow"][-MAX_SHADOW_RECORDS:]
+    return True
 
 
 def update_shadow(state):
@@ -1217,9 +1229,16 @@ def update_shadow(state):
                 price = get_current_price(item["symbol"])
                 change = (price - entry) / entry * 100
 
+                round_trip_cost = (
+                    ((1 + FEE_RATE + SLIPPAGE_RATE) ** 2 - 1) * 100
+                )
+                net_change = change - round_trip_cost
+
                 measurements[horizon] = {
                     "price": price,
                     "change_percent": change,
+                    "net_change_percent": net_change,
+                    "estimated_round_trip_cost_percent": round_trip_cost,
                     "measured": timestamp(),
                 }
 
@@ -1241,7 +1260,12 @@ def shadow_statistics(state):
 
             if measurement:
                 values.append(
-                    safe_float(measurement.get("change_percent"))
+                    safe_float(
+                        measurement.get(
+                            "net_change_percent",
+                            measurement.get("change_percent")
+                        )
+                    )
                 )
 
         pending = sum(
@@ -1450,15 +1474,15 @@ def build_report(
 
     lines.extend([
         "-" * 40,
-        "GOLGE SINYAL TAKIBI",
+        "GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)",
     ])
 
     for horizon, stats in shadow_stats.items():
         lines.append(
             f"{horizon}: {stats['count']} olcum | "
             f"Bekleyen: {stats['pending']} | "
-            f"Basari %{stats['win_rate']:.1f} | "
-            f"Ortalama {stats['average']:+.2f}%"
+            f"Net basari %{stats['win_rate']:.1f} | "
+            f"Net ortalama {stats['average']:+.2f}%"
         )
 
     lines.extend([
@@ -1683,6 +1707,11 @@ def run_scan():
 
     opened = 0
 
+    # Tum onayli adaylar, sanal pozisyon acilamasa bile bagimsiz
+    # golge takibine girer. Bu kayit portfoy bakiyesini etkilemez.
+    for signal in approved:
+        add_shadow_signal(state, signal)
+
     # Yeni islem icin mutabakat ve fiyat kontrolu zorunlu.
     can_open = (
         reconciliation["ok"]
@@ -1716,7 +1745,6 @@ def run_scan():
                     current["equity"]
                 ):
                     opened += 1
-                    add_shadow_signal(state, signal)
 
                     # Her islemden sonra kalici kayit.
                     save_state(state)
