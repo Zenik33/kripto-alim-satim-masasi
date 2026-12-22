@@ -1,0 +1,85 @@
+name: Bes Bot Baglanti Testi
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-bots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Bes Telegram botunu guvenli sekilde test et
+        env:
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          HABERCI_BOT_TOKEN: ${{ secrets.HABERCI_BOT_TOKEN }}
+          GIRISCIKIS_BOT_TOKEN: ${{ secrets.GIRISCIKIS_BOT_TOKEN }}
+          SUPHECI_BOT_TOKEN: ${{ secrets.SUPHECI_BOT_TOKEN }}
+          RISK_BOT_TOKEN: ${{ secrets.RISK_BOT_TOKEN }}
+          GUNLUKCU_BOT_TOKEN: ${{ secrets.GUNLUKCU_BOT_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.parse
+          import urllib.request
+
+          chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+          if not chat_id:
+              raise SystemExit("HATA: TELEGRAM_CHAT_ID secret bulunamadi.")
+
+          bots = [
+              ("Haberci", "HABERCI_BOT_TOKEN"),
+              ("Giris-Cikis", "GIRISCIKIS_BOT_TOKEN"),
+              ("Supheci", "SUPHECI_BOT_TOKEN"),
+              ("Risk", "RISK_BOT_TOKEN"),
+              ("Gunlukcu", "GUNLUKCU_BOT_TOKEN"),
+          ]
+
+          failures = []
+          for label, env_name in bots:
+              token = os.getenv(env_name, "").strip()
+              if not token:
+                  failures.append(f"{label}: token secret eksik")
+                  print(f"FAIL {label}: token secret eksik")
+                  continue
+
+              message = (
+                  f"Baglanti testi basarili: {label} botu GitHub Actions "
+                  "ile Telegram'a mesaj gonderebiliyor. Bu yalnizca testtir; "
+                  "gercek emir veya bahis islemi yapilmaz."
+              )
+              payload = urllib.parse.urlencode({
+                  "chat_id": chat_id,
+                  "text": message,
+                  "disable_web_page_preview": "true",
+              }).encode("utf-8")
+              request = urllib.request.Request(
+                  f"https://api.telegram.org/bot{token}/sendMessage",
+                  data=payload,
+                  headers={"User-Agent": "MasaBot-Connection-Test/1.0"},
+                  method="POST",
+              )
+              try:
+                  with urllib.request.urlopen(request, timeout=20) as response:
+                      result = json.loads(response.read().decode("utf-8"))
+                  if result.get("ok"):
+                      print(f"OK {label}: Telegram mesaji kabul etti")
+                  else:
+                      description = result.get("description", "bilinmeyen Telegram hatasi")
+                      failures.append(f"{label}: {description}")
+                      print(f"FAIL {label}: {description}")
+              except Exception as exc:
+                  failures.append(f"{label}: {type(exc).__name__}")
+                  print(f"FAIL {label}: {type(exc).__name__}")
+
+          if failures:
+              print("\nBasarisiz botlar:")
+              for item in failures:
+                  print(f"- {item}")
+              raise SystemExit(1)
+
+          print("\nBES BOTUN TAMAMI BASARIYLA TEST EDILDI.")
+          PY
