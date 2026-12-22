@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ============================================================
-# TJK ANALIZ BOTU v2.7
+# TJK ANALIZ BOTU v2.8
 # v2.4 VERI CEKME VE TELEGRAM YAPISI KORUNDU
 # DUZELTILENLER:
 # - HP yapay min-max normalizasyonu kaldirildi
@@ -23,7 +23,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
 
-VERSION = "2.7"
+VERSION = "2.8"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
@@ -293,15 +293,24 @@ def score_race(horses):
         total_weight = sum(weight for _, weight in components)
         raw_score = sum(value * weight for value, weight in components) / total_weight
 
-        # Guven, veri miktarini gosterir; puanin kazanma yuzdesi degildir.
+        # Tek veri kaynagi varsa puani notr 50'ye yaklastir.
+        # Boylece yalnizca tek form sonucu veya yalnizca HP,
+        # tam verili atlarla ayni kesinlikte siralanmaz.
         if fs is not None and hp is not None and hp > 0:
+            coverage_factor = 1.0
             confidence = 45.0 + 55.0 * reliability
         elif fs is not None:
+            coverage_factor = 0.65
             confidence = 30.0 + 50.0 * reliability
         else:
+            coverage_factor = 0.70
             confidence = 30.0
 
-        horse["score"] = round(raw_score, 2)
+        adjusted_score = 50.0 + (raw_score - 50.0) * coverage_factor
+
+        horse["raw_score"] = round(raw_score, 2)
+        horse["coverage_factor"] = coverage_factor
+        horse["score"] = round(adjusted_score, 2)
         horse["reliability"] = round(confidence, 1)
         horse["data_confidence"] = round(confidence, 1)
 
@@ -1164,7 +1173,7 @@ def format_report(
                 f"| Puan: {horse['score']:.1f} "
                 f"| HP: {hp_text} "
                 f"| Form: {form_text} "
-                f"| Veri güveni: %{horse['data_confidence']:.0f}"
+                f"| Veri kapsamı: %{horse['data_confidence']:.0f}"
             )
 
         lines.append("")
@@ -1193,8 +1202,23 @@ def format_report(
                 ),
                 start=1
             ):
+                race_leader = max(
+                    (
+                        horse["score"]
+                        for horse in race["horses"]
+                        if horse.get("score") is not None
+                    ),
+                    default=None
+                )
                 names = ", ".join(
-                    f"{horse['number']}-{horse['name']}"
+                    (
+                        f"{horse['number']}-{horse['name']} "
+                        f"(puan {horse['score']:.1f}, "
+                        f"liderden "
+                        f"{max(0.0, race_leader - horse['score']):.1f} geride)"
+                    )
+                    if race_leader is not None and horse.get("score") is not None
+                    else f"{horse['number']}-{horse['name']} (puan yok)"
                     for horse in picks
                 )
 
@@ -1253,18 +1277,22 @@ def format_report(
 
         lines.append(
             f"1. At: {pair['first']['number']} "
-            f"{pair['first']['name']}"
+            f"{pair['first']['name']} "
+            f"(puan {pair['first']['score']:.1f})"
         )
 
         lines.append(
             f"2. At: {pair['second']['number']} "
-            f"{pair['second']['name']}"
+            f"{pair['second']['name']} "
+            f"(puan {pair['second']['score']:.1f}; "
+            f"ilk atla fark {pair['gap']:.1f})"
         )
 
         lines.append(
             f"Alternatif: "
             f"{pair['alternative']['number']} "
-            f"{pair['alternative']['name']}"
+            f"{pair['alternative']['name']} "
+            f"(puan {pair['alternative']['score']:.1f})"
         )
 
         lines.append("")
@@ -1274,7 +1302,7 @@ def format_report(
     )
 
     lines.append(
-        "📌 Veri güveni, geçmiş veri miktarını ifade eder."
+        "📌 Veri kapsamı, form/HP bilgilerinin doluluk düzeyidir; tahmin güveni değildir."
     )
 
     lines.append(
@@ -1282,7 +1310,7 @@ def format_report(
     )
 
     lines.append(
-        "📌 Eksik veriler için puan uydurulmamıştır."
+        "📌 Tek veri kaynağı bulunan atların puanı, tam verili atlarla karşılaştırmada notr 50’ye yaklaştırılır."
     )
 
     lines.append(
