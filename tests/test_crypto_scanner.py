@@ -45,6 +45,48 @@ class CryptoScannerTests(unittest.TestCase):
         self.assertLess(measurement["net_change_percent"], 2.0)
         self.assertGreater(measurement["net_change_percent"], 1.0)
 
+    def test_symbol_universe_prioritizes_liquid_spot_pairs(self):
+        exchange = {
+            "symbols": [
+                {"symbol": "BTCUSDT", "baseAsset": "BTC", "quoteAsset": "USDT",
+                 "status": "TRADING", "isSpotTradingAllowed": True},
+                {"symbol": "LOWUSDT", "baseAsset": "LOW", "quoteAsset": "USDT",
+                 "status": "TRADING", "isSpotTradingAllowed": True},
+                {"symbol": "USDCUSDT", "baseAsset": "USDC", "quoteAsset": "USDT",
+                 "status": "TRADING", "isSpotTradingAllowed": True},
+                {"symbol": "ETHBTC", "baseAsset": "ETH", "quoteAsset": "BTC",
+                 "status": "TRADING", "isSpotTradingAllowed": True},
+            ]
+        }
+        tickers = [
+            {"symbol": "BTCUSDT", "quoteVolume": "100000000"},
+            {"symbol": "LOWUSDT", "quoteVolume": "1000"},
+            {"symbol": "USDCUSDT", "quoteVolume": "500000000"},
+        ]
+        with patch("scanner.api_get", side_effect=[exchange, tickers]):
+            self.assertEqual(scanner.get_exchange_symbols(), ["BTCUSDT", "LOWUSDT"])
+
+    def test_symbol_universe_respects_maximum_size(self):
+        old_limit = scanner.MAX_SYMBOLS_TO_ANALYZE
+        scanner.MAX_SYMBOLS_TO_ANALYZE = 1
+        exchange = {
+            "symbols": [
+                {"symbol": "AAAUSDT", "baseAsset": "AAA", "quoteAsset": "USDT",
+                 "status": "TRADING", "isSpotTradingAllowed": True},
+                {"symbol": "BBBUSDT", "baseAsset": "BBB", "quoteAsset": "USDT",
+                 "status": "TRADING", "isSpotTradingAllowed": True},
+            ]
+        }
+        tickers = [
+            {"symbol": "AAAUSDT", "quoteVolume": "10"},
+            {"symbol": "BBBUSDT", "quoteVolume": "20"},
+        ]
+        try:
+            with patch("scanner.api_get", side_effect=[exchange, tickers]):
+                self.assertEqual(scanner.get_exchange_symbols(), ["BBBUSDT"])
+        finally:
+            scanner.MAX_SYMBOLS_TO_ANALYZE = old_limit
+
     def test_shadow_statistics_prefers_net_return(self):
         state = {
             "shadow": [{
