@@ -1,10 +1,43 @@
 {
-  "version": "8.2",
+  "version": "8.3",
   "status": "running",
   "started": "2026-11-19T09:57:17.108801+00:00",
   "deadline": null,
-  "cash": 91.26977045219581,
-  "positions": [],
+  "cash": 51.22977045219582,
+  "positions": [
+    {
+      "symbol": "币安人生USDT",
+      "entry": 0.5088543,
+      "entry_price": 0.5088543,
+      "quantity": 0.7648176982482828,
+      "cost": 20.02,
+      "cost_tl": 20.02,
+      "entry_fee": 0.02,
+      "stop": 0.48866858571428573,
+      "target": 0.5424971571428571,
+      "peak_price": 0.5088543,
+      "last_price": 0.4935,
+      "opened": "2026-12-22T09:40:13.852883+00:00",
+      "entry_score": 92.79,
+      "quote_asset": "USDT"
+    },
+    {
+      "symbol": "GOOGLBUSDT",
+      "entry": 289.254555,
+      "entry_price": 289.254555,
+      "quantity": 0.0013454611785447639,
+      "cost": 20.02,
+      "cost_tl": 20.02,
+      "entry_fee": 0.02,
+      "stop": 284.7438407142857,
+      "target": 296.77241214285715,
+      "peak_price": 289.254555,
+      "last_price": 288.6,
+      "opened": "2026-12-22T09:40:14.801538+00:00",
+      "entry_score": 76.92,
+      "quote_asset": "USDT"
+    }
+  ],
   "trades": [
     {
       "symbol": "SHELLTRY",
@@ -491,8 +524,43 @@
   "daily_date": "2026-12-22",
   "daily_start_equity": 96.11843727484644,
   "last_report": "2026-12-22T03:47:37.893917+00:00",
-  "scan_count": 220,
-  "shadow_active": [],
+  "scan_count": 221,
+  "shadow_active": [
+    {
+      "symbol": "GOOGLBUSDT",
+      "created": "2026-12-22T09:40:13.201154+00:00",
+      "entry_price": 289.11,
+      "score": 76.92,
+      "daily_score": 82.0,
+      "four_hour_score": 92.64,
+      "weekly_score": 30.0,
+      "weekly_ok": true,
+      "daily_atr_percent": 2.74,
+      "four_hour_atr_percent": 1.04,
+      "volume_ratio": 1.453,
+      "snapshots": {},
+      "completed": null,
+      "schema_version": 3,
+      "cohort_version": "8.3"
+    },
+    {
+      "symbol": "币安人生USDT",
+      "created": "2026-12-22T09:40:13.201179+00:00",
+      "entry_price": 0.5086,
+      "score": 92.79,
+      "daily_score": 94.0,
+      "four_hour_score": 97.97,
+      "weekly_score": 78.0,
+      "weekly_ok": true,
+      "daily_atr_percent": 5.404,
+      "four_hour_atr_percent": 2.646,
+      "volume_ratio": 2.855,
+      "snapshots": {},
+      "completed": null,
+      "schema_version": 3,
+      "cohort_version": "8.3"
+    }
+  ],
   "shadow_history": [
     {
       "symbol": "INITUSDT",
@@ -4143,10 +4211,13 @@
   ],
   "initial_balance": 100.0,
   "created_at": "2026-12-22T08:07:46.870612+00:00",
-  "updated_at": "2026-12-22T09:34:11.944416+00:00",
+  "updated_at": "2026-12-22T09:40:18.162935+00:00",
   "initial_cash": 100.0,
   "history": [],
-  "last_alerts": {},
+  "last_alerts": {
+    "币安人生USDT": "2026-12-22T09:40:13.852888+00:00",
+    "GOOGLBUSDT": "2026-12-22T09:40:14.801542+00:00"
+  },
   "shadow_snapshots": [],
   "performance": {
     "closed": 29,
@@ -4162,12 +4233,26 @@
     "total_loss": 7.563635908735937,
     "total_result": -3.7101163425375145
   },
-  "accounting_ledger": [],
+  "accounting_ledger": [
+    {
+      "time": "2026-12-22T09:40:13.852864+00:00",
+      "event": "OPEN",
+      "symbol": "币安人生USDT",
+      "cash_change": -20.02
+    },
+    {
+      "time": "2026-12-22T09:40:14.801520+00:00",
+      "event": "OPEN",
+      "symbol": "GOOGLBUSDT",
+      "cash_change": -20.02
+    }
+  ],
   "accounting_baseline": {
     "created": "2026-12-22T08:56:08.350236+00:00",
     "cash": 91.26977045219581,
     "closed_trade_count": 29,
-    "closed_trade_result": -3.7101163425375145
+    "closed_trade_result": -3.7101163425375145,
+    "ledger_start_index": 0
   },
   "legacy_accounting_difference": -5.02011321
 }
