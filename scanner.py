@@ -5,105 +5,126 @@ import os
 import time
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from collections import Counter
+from datetime import datetime, timedelta, timezone
 
-# =========================================================
+# ============================================================
 # MASA TARAYICI 8.4
 # BINANCE SPOT | SANAL ISLEM | GOLGE ANALIZ
-# GERCEK EMIRLER KAPALI
-# =========================================================
+# DAYANIKLI PORTFOY VERISI | ADAPTIF HAFTALIK ANALIZ
+# GERCEK EMIR GONDERIMI KAPALI
+# ============================================================
 
 VERSION = "8.4"
-
-BASE_URLS = [
-    "https://data-api.binance.vision",
-    "https://api.binance.com",
-]
-
-STATE_FILE = "paper_state.json"
-
 REAL_ORDERS_ENABLED = False
 
-STARTING_BALANCE = 100.0
+API_BASES = [
+    "https://data-api.binance.vision",
+    "https://api.binance.com",
+    "https://api1.binance.com",
+    "https://api2.binance.com",
+    "https://api3.binance.com",
+    "https://api4.binance.com",
+]
+
+ACTIVE_API_BASE = None
+STATE_FILE = "paper_state.json"
+
+STARTING_CASH = 100.0
+MAX_SYMBOLS = 120
 MAX_POSITIONS = 5
-MAX_TRADE_AMOUNT = 20.0
-RISK_PER_TRADE = 0.01
-DAILY_LOSS_LIMIT = 3.0
+MAX_POSITION_CASH_PERCENT = 0.20
 
 FEE_RATE = 0.001
-SLIPPAGE_RATE = 0.0005
-
-SCAN_LIMIT = 120
-THREADS = 8
+SLIPPAGE = 0.0005
 
 DAILY_WEIGHT = 0.30
 FOUR_HOUR_WEIGHT = 0.50
 WEEKLY_WEIGHT = 0.20
 
-DAILY_MIN_SCORE = 50
-FOUR_HOUR_MIN_SCORE = 58
-WEEKLY_MIN_SCORE = 25
-COMBINED_MIN_SCORE = 72
+MIN_DAILY_SCORE = 50
+MIN_4H_SCORE = 58
+MIN_WEEKLY_SCORE = 25
+MIN_COMBINED_SCORE = 72
 
 MIN_VOLUME_RATIO = 0.90
 RSI_MIN = 44
 RSI_MAX = 68
 
-MAX_DAILY_ATR = 7.5
-MAX_4H_ATR = 4.5
-MAX_EMA_EXTENSION = 3.5
-MIN_NET_RR = 1.20
+MAX_DAILY_ATR_PERCENT = 7.5
+MAX_4H_ATR_PERCENT = 4.5
 
 STOP_ATR_MULTIPLIER = 1.5
-TARGET_ATR_MULTIPLIER = 2.2
+TARGET_ATR_MULTIPLIER = 2.5
+MIN_NET_REWARD_RISK = 1.20
 
-PROFIT_LOCK_1 = 1.2
-PROFIT_LOCK_2 = 2.0
-TRAILING_START = 3.0
+TRAILING_ACTIVATION_PERCENT = 3.0
+TRAILING_DISTANCE_PERCENT = 2.0
+BREAK_EVEN_ACTIVATION_PERCENT = 1.2
 
-REENTRY_HOURS = 12
+MAX_DAILY_LOSS_PERCENT = 3.0
+ALERT_COOLDOWN_HOURS = 6
 
-SHADOW_HORIZONS = {
-    "4h": 4,
-    "12h": 12,
-    "24h": 24,
-}
+SHADOW_HORIZONS = (4, 12, 24)
+SHADOW_MAX_RECORDS = 1500
+SHADOW_COOLDOWN_HOURS = 4
 
-SHADOW_MAX_RECORDS = 3000
+MAX_WORKERS = 6
+API_TIMEOUT = 18
+API_RETRIES = 3
 
 EXCLUDED_BASES = {
     "USDC", "USDT", "BUSD", "TUSD", "FDUSD", "USDP",
     "DAI", "USDE", "USDS", "PYUSD", "EURC", "USTC",
     "BFUSD", "USDD", "FRAX", "LUSD", "GUSD", "RLUSD",
-    "USD1", "XUSD",
+    "USD1", "XUSD"
 }
 
 LEVERAGED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR")
 
+TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
 
-# =========================================================
-# GENEL YARDIMCILAR
-# =========================================================
 
-def now_utc():
+# ============================================================
+# ZAMAN VE SAYI YARDIMCILARI
+# ============================================================
+
+def utc_now():
     return datetime.now(timezone.utc)
 
 
-def now_iso():
-    return now_utc().isoformat()
+def iso_now():
+    return utc_now().isoformat()
 
 
 def parse_time(value):
+    if not value:
+        return None
+
     try:
-        return datetime.fromisoformat(value)
+        result = datetime.fromisoformat(
+            str(value).replace("Z", "+00:00")
+        )
+
+        if result.tzinfo is None:
+            result = result.replace(tzinfo=timezone.utc)
+
+        return result
+
     except Exception:
         return None
 
 
-def safe_float(value, default=0.0):
+def number(value, default=0.0):
     try:
         result = float(value)
-        return result if math.isfinite(result) else default
+
+        if not math.isfinite(result):
+            return default
+
+        return result
+
     except Exception:
         return default
 
@@ -112,1136 +133,1717 @@ def clamp(value, low, high):
     return max(low, min(high, value))
 
 
-def request_json(path, params=None, timeout=15):
-    query = urllib.parse.urlencode(params or {})
-    last_error = None
+def symbol_quote(symbol):
+    if symbol.endswith("USDT"):
+        return "USDT"
 
-    for base in BASE_URLS:
-        url = base + path
-        if query:
-            url += "?" + query
+    if symbol.endswith("TRY"):
+        return "TRY"
 
-        for attempt in range(3):
-            try:
-                req = urllib.request.Request(
-                    url,
-                    headers={"User-Agent": "MasaTarayici/8.4"}
-                )
-
-                with urllib.request.urlopen(req, timeout=timeout) as response:
-                    return json.loads(response.read().decode("utf-8"))
-
-            except Exception as exc:
-                last_error = exc
-                time.sleep(0.5 * (attempt + 1))
-
-    raise RuntimeError(str(last_error))
+    return ""
 
 
-def send_telegram(message):
-    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
-    chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+# ============================================================
+# TELEGRAM
+# ============================================================
 
-    if not token or not chat_id:
+def telegram_send(message):
+    if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
         print(message)
-        return
+        return False
 
-    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    url = (
+        f"https://api.telegram.org/"
+        f"bot{TELEGRAM_TOKEN}/sendMessage"
+    )
 
-    payload = urllib.parse.urlencode({
-        "chat_id": chat_id,
-        "text": message,
-        "disable_web_page_preview": "true",
-    }).encode()
+    chunks = []
 
-    try:
-        req = urllib.request.Request(url, data=payload)
-        urllib.request.urlopen(req, timeout=15).read()
-    except Exception as exc:
-        print("Telegram gönderim hatası:", exc)
-        print(message)
+    while message:
+        chunks.append(message[:3900])
+        message = message[3900:]
 
+    success = True
 
-def load_state():
-    if not os.path.exists(STATE_FILE):
-        return {
-            "version": VERSION,
-            "starting_balance": STARTING_BALANCE,
-            "cash": STARTING_BALANCE,
-            "positions": {},
-            "closed_trades": [],
-            "shadow": [],
-            "ledger": [],
-            "last_entries": {},
-            "daily": {
-                "date": now_utc().date().isoformat(),
-                "start_equity": STARTING_BALANCE,
-                "realized_loss": 0.0,
-            },
-            "accounting_baseline": None,
-        }
+    for chunk in chunks:
+        payload = urllib.parse.urlencode({
+            "chat_id": TELEGRAM_CHAT_ID,
+            "text": chunk,
+            "disable_web_page_preview": "true"
+        }).encode()
 
-    try:
-        with open(STATE_FILE, "r", encoding="utf-8") as file:
-            state = json.load(file)
-
-        state.setdefault("starting_balance", STARTING_BALANCE)
-        state.setdefault("cash", STARTING_BALANCE)
-        state.setdefault("positions", {})
-        state.setdefault("closed_trades", [])
-        state.setdefault("shadow", [])
-        state.setdefault("ledger", [])
-        state.setdefault("last_entries", {})
-        state.setdefault("daily", {})
-        state.setdefault("accounting_baseline", None)
-
-        return state
-
-    except Exception as exc:
-        raise RuntimeError(
-            "paper_state.json okunamadı. Dosya bozulmuş olabilir: " + str(exc)
+        request = urllib.request.Request(
+            url,
+            data=payload,
+            headers={
+                "Content-Type": "application/x-www-form-urlencoded"
+            }
         )
 
+        try:
+            with urllib.request.urlopen(
+                request,
+                timeout=20
+            ) as response:
+                data = json.loads(
+                    response.read().decode("utf-8")
+                )
 
-def save_state(state):
-    state["version"] = VERSION
-    temp_file = STATE_FILE + ".tmp"
+                if not data.get("ok"):
+                    success = False
 
-    with open(temp_file, "w", encoding="utf-8") as file:
-        json.dump(state, file, ensure_ascii=False, indent=2)
+        except Exception as error:
+            print("Telegram gönderim hatası:", error)
+            success = False
 
-    os.replace(temp_file, STATE_FILE)
-
-
-def ledger_add(state, event, amount, symbol=""):
-    state["ledger"].append({
-        "time": now_iso(),
-        "event": event,
-        "amount": round(amount, 8),
-        "symbol": symbol,
-    })
-
-    state["ledger"] = state["ledger"][-5000:]
+    return success
 
 
-# =========================================================
-# BINANCE VERİLERİ
-# =========================================================
+# ============================================================
+# BINANCE API
+# ============================================================
 
-def get_symbols():
-    data = request_json("/api/v3/ticker/24hr")
+def api_get(path, params=None):
+    global ACTIVE_API_BASE
 
-    exchange_info = request_json("/api/v3/exchangeInfo")
+    query = urllib.parse.urlencode(params or {})
+    suffix = "?" + query if query else ""
 
-    allowed = set()
+    bases = []
 
-    for item in exchange_info.get("symbols", []):
+    if ACTIVE_API_BASE:
+        bases.append(ACTIVE_API_BASE)
+
+    bases.extend(
+        base for base in API_BASES
+        if base not in bases
+    )
+
+    errors = []
+
+    for attempt in range(API_RETRIES):
+        for base in bases:
+            url = base + path + suffix
+
+            request = urllib.request.Request(
+                url,
+                headers={
+                    "User-Agent": f"MasaTarayici/{VERSION}",
+                    "Accept": "application/json"
+                }
+            )
+
+            try:
+                with urllib.request.urlopen(
+                    request,
+                    timeout=API_TIMEOUT
+                ) as response:
+                    data = json.loads(
+                        response.read().decode("utf-8")
+                    )
+
+                    ACTIVE_API_BASE = base
+                    return data
+
+            except Exception as error:
+                errors.append(
+                    f"{base}: {type(error).__name__}"
+                )
+
+        time.sleep(1.0 + attempt)
+
+    raise RuntimeError(
+        "Binance API bağlantısı kurulamadı: "
+        + " | ".join(errors[-8:])
+    )
+
+
+def get_ticker_price(symbol):
+    result = api_get(
+        "/api/v3/ticker/price",
+        {"symbol": symbol}
+    )
+
+    return number(result.get("price"))
+
+
+def get_quote_to_tl_rate(quote):
+    if quote == "TRY":
+        return 1.0
+
+    if quote == "USDT":
+        return get_ticker_price("USDTTRY")
+
+    return 0.0
+
+
+def get_exchange_symbols():
+    info = api_get("/api/v3/exchangeInfo")
+    tickers = api_get("/api/v3/ticker/24hr")
+
+    eligible = {}
+
+    for item in info.get("symbols", []):
         if item.get("status") != "TRADING":
-            continue
-
-        if item.get("quoteAsset") != "USDT":
             continue
 
         if item.get("isSpotTradingAllowed") is False:
             continue
 
-        base = item.get("baseAsset", "")
         symbol = item.get("symbol", "")
+        base = item.get("baseAsset", "")
+        quote = item.get("quoteAsset", "")
+
+        if quote not in ("USDT", "TRY"):
+            continue
 
         if base in EXCLUDED_BASES:
             continue
 
-        if base.endswith(LEVERAGED_SUFFIXES):
+        if any(symbol.endswith(x) for x in LEVERAGED_SUFFIXES):
             continue
 
-        if not symbol.endswith("USDT"):
+        eligible[symbol] = quote
+
+    try:
+        usdt_try = get_ticker_price("USDTTRY")
+    except Exception:
+        usdt_try = 0.0
+
+    ranked = []
+
+    for ticker in tickers:
+        symbol = ticker.get("symbol", "")
+        quote = eligible.get(symbol)
+
+        if not quote:
             continue
 
-        allowed.add(symbol)
+        quote_volume = number(ticker.get("quoteVolume"))
 
-    candidates = []
+        if quote == "USDT":
+            volume_tl = quote_volume * usdt_try
+        else:
+            volume_tl = quote_volume
 
-    for item in data:
-        symbol = item.get("symbol", "")
+        if volume_tl > 0:
+            ranked.append((volume_tl, symbol))
 
-        if symbol not in allowed:
-            continue
+    ranked.sort(reverse=True)
 
-        quote_volume = safe_float(item.get("quoteVolume"))
-
-        if quote_volume <= 0:
-            continue
-
-        candidates.append((symbol, quote_volume))
-
-    candidates.sort(key=lambda x: x[1], reverse=True)
-
-    return [item[0] for item in candidates[:SCAN_LIMIT]]
+    return [
+        symbol for _, symbol in ranked[:MAX_SYMBOLS]
+    ]
 
 
-def get_klines(symbol, interval, limit):
-    data = request_json(
+def get_klines(symbol, interval, limit=100):
+    return api_get(
         "/api/v3/klines",
         {
             "symbol": symbol,
             "interval": interval,
-            "limit": limit,
-        },
+            "limit": limit
+        }
     )
 
-    if not isinstance(data, list):
-        raise RuntimeError("Kline verisi liste değil")
 
-    if len(data) < min(30, limit // 2):
-        raise RuntimeError(
-            f"{interval} yetersiz mum: {len(data)}/{limit}"
-        )
+# ============================================================
+# TEKNIK GOSTERGELER
+# ============================================================
 
-    candles = []
+def calculate_rsi(closes, period=14):
+    if len(closes) <= period:
+        raise ValueError("RSI için mum verisi yetersiz")
 
-    for item in data:
-        candles.append({
-            "time": int(item[0]),
-            "open": safe_float(item[1]),
-            "high": safe_float(item[2]),
-            "low": safe_float(item[3]),
-            "close": safe_float(item[4]),
-            "volume": safe_float(item[5]),
-        })
+    changes = [
+        closes[i] - closes[i - 1]
+        for i in range(1, len(closes))
+    ]
 
-    return candles
+    gains = [max(x, 0) for x in changes]
+    losses = [max(-x, 0) for x in changes]
 
+    avg_gain = sum(gains[:period]) / period
+    avg_loss = sum(losses[:period]) / period
 
-def fetch_market_data(symbol):
-    result = {
-        "symbol": symbol,
-        "daily": None,
-        "four_hour": None,
-        "weekly": None,
-        "price": 0.0,
-        "error": None,
-    }
-
-    try:
-        result["daily"] = get_klines(symbol, "1d", 60)
-        result["price"] = result["daily"][-1]["close"]
-    except Exception as exc:
-        result["error"] = "1d: " + str(exc)
-        return result
-
-    try:
-        result["four_hour"] = get_klines(symbol, "4h", 60)
-    except Exception as exc:
-        result["error"] = "4h: " + str(exc)
-        return result
-
-    try:
-        result["weekly"] = get_klines(symbol, "1w", 30)
-    except Exception:
-        result["weekly"] = None
-
-    return result
-
-
-# =========================================================
-# TEKNİK HESAPLAMALAR
-# =========================================================
-
-def ema(values, period):
-    if len(values) < period:
-        return None
-
-    multiplier = 2 / (period + 1)
-    result = sum(values[:period]) / period
-
-    for value in values[period:]:
-        result = value * multiplier + result * (1 - multiplier)
-
-    return result
-
-
-def calculate_rsi(values, period=14):
-    if len(values) <= period:
-        return 50.0
-
-    gains = []
-    losses = []
-
-    for i in range(1, len(values)):
-        change = values[i] - values[i - 1]
-        gains.append(max(change, 0))
-        losses.append(max(-change, 0))
-
-    average_gain = sum(gains[:period]) / period
-    average_loss = sum(losses[:period]) / period
-
-    for i in range(period, len(gains)):
-        average_gain = (
-            average_gain * (period - 1) + gains[i]
+    for i in range(period, len(changes)):
+        avg_gain = (
+            avg_gain * (period - 1) + gains[i]
         ) / period
 
-        average_loss = (
-            average_loss * (period - 1) + losses[i]
+        avg_loss = (
+            avg_loss * (period - 1) + losses[i]
         ) / period
 
-    if average_loss == 0:
+    if avg_loss == 0:
         return 100.0
 
-    rs = average_gain / average_loss
+    rs = avg_gain / avg_loss
+
     return 100 - (100 / (1 + rs))
 
 
-def calculate_atr(candles, period=14):
-    if len(candles) < period + 1:
-        return None
+def calculate_atr(klines, period=14):
+    if len(klines) < period + 1:
+        raise ValueError("ATR için mum verisi yetersiz")
 
     ranges = []
 
-    for i in range(1, len(candles)):
-        current = candles[i]
-        previous = candles[i - 1]
+    for i in range(1, len(klines)):
+        high = number(klines[i][2])
+        low = number(klines[i][3])
+        previous = number(klines[i - 1][4])
 
-        tr = max(
-            current["high"] - current["low"],
-            abs(current["high"] - previous["close"]),
-            abs(current["low"] - previous["close"]),
+        ranges.append(max(
+            high - low,
+            abs(high - previous),
+            abs(low - previous)
+        ))
+
+    selected = ranges[-period:]
+
+    return sum(selected) / len(selected)
+
+
+def calculate_timeframe_score(klines, timeframe):
+    minimum = 20 if timeframe == "1w" else 60
+
+    if len(klines) < minimum:
+        raise ValueError(
+            f"{timeframe} yetersiz mum: "
+            f"{len(klines)}/{minimum}"
         )
 
-        ranges.append(tr)
+    # Henüz kapanmamış son mum analiz dışı bırakılır.
+    closed = klines[:-1]
 
-    return sum(ranges[-period:]) / period
+    if len(closed) < minimum - 1:
+        raise ValueError(
+            f"{timeframe} kapanmış mum sayısı yetersiz"
+        )
 
+    closes = [number(row[4]) for row in closed]
+    volumes = [number(row[5]) for row in closed]
 
-def volume_ratio(candles):
-    if len(candles) < 21:
-        return 0.0
-
-    previous = candles[-21:-1]
-    average = sum(x["volume"] for x in previous) / len(previous)
-
-    if average <= 0:
-        return 0.0
-
-    return candles[-1]["volume"] / average
-
-
-def calculate_score(candles):
-    if not candles or len(candles) < 30:
-        raise ValueError("Puanlama için yeterli mum yok")
-
-    closes = [x["close"] for x in candles]
     current = closes[-1]
 
-    ema20 = ema(closes, 20)
-    ema50 = ema(closes, 50)
+    short_period = min(20, len(closes))
+    long_period = min(50, len(closes))
+
+    ema20 = sum(closes[-short_period:]) / short_period
+    ema50 = sum(closes[-long_period:]) / long_period
+
+    momentum_period = min(10, len(closes) - 1)
+
+    if momentum_period < 2:
+        raise ValueError("Momentum verisi yetersiz")
+
+    base_price = closes[-momentum_period - 1]
+
+    momentum = (
+        (current / base_price - 1) * 100
+        if base_price > 0 else 0
+    )
+
     rsi = calculate_rsi(closes)
-    atr = calculate_atr(candles)
-    vol_ratio = volume_ratio(candles)
 
-    if not ema20 or not ema50 or not atr or current <= 0:
-        raise ValueError("Teknik veri hesaplanamadı")
+    volume_period = min(20, len(volumes) - 1)
 
-    atr_percent = atr / current * 100
-    extension = (current / ema20 - 1) * 100
+    average_volume = (
+        sum(volumes[-volume_period - 1:-1]) / volume_period
+        if volume_period > 0 else 0
+    )
 
-    score = 0
+    volume_ratio = (
+        volumes[-1] / average_volume
+        if average_volume > 0 else 0
+    )
 
-    if current > ema20:
-        score += 20
+    atr = calculate_atr(closed)
 
-    if ema20 > ema50:
-        score += 20
+    score = 50.0
 
-    if closes[-1] > closes[-2]:
+    score += 10 if current > ema20 else -8
+    score += 12 if ema20 > ema50 else -8
+    score += clamp(momentum * 2, -12, 12)
+
+    if 48 <= rsi <= 65:
         score += 10
+    elif rsi > 72 or rsi < 35:
+        score -= 10
 
-    if closes[-1] > closes[-4]:
-        score += 10
-
-    if 45 <= rsi <= 65:
-        score += 15
-    elif 40 <= rsi <= 70:
+    if volume_ratio >= 1.2:
         score += 8
-
-    if vol_ratio >= 1.5:
-        score += 15
-    elif vol_ratio >= 1.0:
-        score += 10
-    elif vol_ratio >= 0.9:
-        score += 5
-
-    if atr_percent <= 3:
-        score += 10
-    elif atr_percent <= 5:
-        score += 5
+    elif volume_ratio < 0.7:
+        score -= 8
 
     return {
-        "score": int(clamp(score, 0, 100)),
-        "rsi": round(rsi, 2),
+        "score": clamp(score, 0, 100),
+        "rsi": rsi,
+        "volume_ratio": volume_ratio,
         "atr": atr,
-        "atr_percent": round(atr_percent, 2),
-        "volume_ratio": round(vol_ratio, 2),
-        "ema20": ema20,
-        "ema50": ema50,
-        "extension": round(extension, 2),
         "price": current,
+        "candles": len(closed)
     }
 
 
-# =========================================================
-# GÖLGE ANALİZ
-# =========================================================
+# ============================================================
+# SEMBOL ANALIZI
+# ============================================================
 
-def update_shadow(state, market_cache):
-    now = now_utc()
-    records = state["shadow"]
+def analyze_symbol(symbol):
+    daily = get_klines(symbol, "1d", 100)
+    four_hour = get_klines(symbol, "4h", 100)
 
-    for record in records:
-        if record.get("completed"):
-            continue
+    d = calculate_timeframe_score(daily, "1d")
+    h = calculate_timeframe_score(four_hour, "4h")
 
-        symbol = record["symbol"]
-        market = market_cache.get(symbol)
+    weekly = None
+    weekly_error = None
 
-        if not market or not market.get("daily"):
-            continue
+    try:
+        weekly_data = get_klines(symbol, "1w", 40)
+        weekly = calculate_timeframe_score(
+            weekly_data,
+            "1w"
+        )
 
-        price = market["price"]
+    except Exception as error:
+        weekly_error = str(error)[:120]
 
-        if price <= 0:
-            continue
+    price = h["price"]
 
-        created = parse_time(record["created"])
-
-        if not created:
-            continue
-
-        elapsed_hours = (now - created).total_seconds() / 3600
-
-        for horizon, hours in SHADOW_HORIZONS.items():
-            if horizon in record["results"]:
-                continue
-
-            if elapsed_hours < hours:
-                continue
-
-            change = (price / record["entry_price"] - 1) * 100
-
-            record["results"][horizon] = {
-                "completed": now_iso(),
-                "price": price,
-                "change_percent": round(change, 4),
-                "win": change > 0,
-            }
-
-    records[:] = records[-SHADOW_MAX_RECORDS:]
-
-
-def add_shadow_record(state, symbol, price, score):
     if price <= 0:
-        return
+        raise ValueError("Geçersiz fiyat")
 
-    records = state["shadow"]
+    daily_atr_percent = d["atr"] / price * 100
+    four_hour_atr_percent = h["atr"] / price * 100
 
-    if any(
-        x["symbol"] == symbol
-        and not x.get("completed")
-        and x.get("score", 0) == score
-        for x in records[-100:]
-    ):
-        return
+    # Haftalık veri yoksa haftalık ağırlık kaldırılır.
+    # Günlük ve 4 saatlik ağırlıklar yeniden ölçeklenir.
+    if weekly is not None:
+        combined = (
+            d["score"] * DAILY_WEIGHT
+            + h["score"] * FOUR_HOUR_WEIGHT
+            + weekly["score"] * WEEKLY_WEIGHT
+        )
 
-    records.append({
-        "symbol": symbol,
-        "created": now_iso(),
-        "entry_price": price,
-        "score": score,
-        "results": {},
-    })
-
-    records[:] = records[-SHADOW_MAX_RECORDS:]
-
-
-def shadow_statistics(state):
-    output = {}
-
-    for horizon in SHADOW_HORIZONS:
-        completed = [
-            x["results"][horizon]
-            for x in state["shadow"]
-            if horizon in x.get("results", {})
-        ]
-
-        count = len(completed)
-
-        if count == 0:
-            output[horizon] = {
-                "count": 0,
-                "win_rate": 0,
-                "average": 0,
-            }
-            continue
-
-        wins = sum(1 for x in completed if x["win"])
-        average = sum(
-            x["change_percent"] for x in completed
-        ) / count
-
-        output[horizon] = {
-            "count": count,
-            "win_rate": wins / count * 100,
-            "average": average,
+        effective_weights = {
+            "daily": DAILY_WEIGHT,
+            "four_hour": FOUR_HOUR_WEIGHT,
+            "weekly": WEEKLY_WEIGHT
         }
 
-    return output
+    else:
+        remaining_weight = DAILY_WEIGHT + FOUR_HOUR_WEIGHT
+
+        combined = (
+            d["score"] * (DAILY_WEIGHT / remaining_weight)
+            + h["score"] * (FOUR_HOUR_WEIGHT / remaining_weight)
+        )
+
+        effective_weights = {
+            "daily": DAILY_WEIGHT / remaining_weight,
+            "four_hour": FOUR_HOUR_WEIGHT / remaining_weight,
+            "weekly": 0.0
+        }
+
+    reasons = []
+
+    if d["score"] < MIN_DAILY_SCORE:
+        reasons.append("Günlük puan yetersiz")
+
+    if h["score"] < MIN_4H_SCORE:
+        reasons.append("4 saatlik puan yetersiz")
+
+    if weekly is not None:
+        if weekly["score"] < MIN_WEEKLY_SCORE:
+            reasons.append("Haftalık puan yetersiz")
+
+    if combined < MIN_COMBINED_SCORE:
+        reasons.append("Birleşik puan yetersiz")
+
+    if h["volume_ratio"] < MIN_VOLUME_RATIO:
+        reasons.append("Hacim filtresi")
+
+    if not RSI_MIN <= h["rsi"] <= RSI_MAX:
+        reasons.append("RSI filtresi")
+
+    if daily_atr_percent > MAX_DAILY_ATR_PERCENT:
+        reasons.append("Günlük oynaklık sınırı")
+
+    if four_hour_atr_percent > MAX_4H_ATR_PERCENT:
+        reasons.append("4 saatlik oynaklık sınırı")
+
+    stop_distance = h["atr"] * STOP_ATR_MULTIPLIER
+    target_distance = h["atr"] * TARGET_ATR_MULTIPLIER
+
+    costs = price * (FEE_RATE * 2 + SLIPPAGE * 2)
+
+    net_reward = target_distance - costs
+    net_risk = stop_distance + costs
+
+    reward_risk = (
+        net_reward / net_risk
+        if net_risk > 0 else 0
+    )
+
+    if reward_risk < MIN_NET_REWARD_RISK:
+        reasons.append("Net ödül/risk yetersiz")
+
+    return {
+        "symbol": symbol,
+        "price": price,
+        "score": round(combined, 2),
+        "daily_score": round(d["score"], 2),
+        "four_hour_score": round(h["score"], 2),
+        "weekly_score": (
+            round(weekly["score"], 2)
+            if weekly else None
+        ),
+        "weekly_available": weekly is not None,
+        "weekly_error": weekly_error,
+        "daily_weight_used": effective_weights["daily"],
+        "four_hour_weight_used": effective_weights["four_hour"],
+        "weekly_weight_used": effective_weights["weekly"],
+        "rsi": round(h["rsi"], 2),
+        "volume_ratio": round(h["volume_ratio"], 3),
+        "daily_atr_percent": round(daily_atr_percent, 3),
+        "four_hour_atr_percent": round(four_hour_atr_percent, 3),
+        "atr": h["atr"],
+        "reward_risk": round(reward_risk, 3),
+        "approved": not reasons,
+        "reasons": reasons
+    }
 
 
-# =========================================================
-# SANAL PORTFÖY VE MUHASEBE
-# =========================================================
+def analyze_symbol_safe(symbol):
+    try:
+        return {
+            "ok": True,
+            "symbol": symbol,
+            "result": analyze_symbol(symbol)
+        }
 
-def position_value(position, price):
-    quantity = safe_float(position.get("quantity"))
-    return quantity * price
+    except Exception as error:
+        return {
+            "ok": False,
+            "symbol": symbol,
+            "error": (
+                f"{type(error).__name__}: {error}"
+            )[:180]
+        }
 
 
-def calculate_equity(state, prices):
-    total = safe_float(state["cash"])
+# ============================================================
+# PORTFOY DURUMU VE ESKI VERI DONUSUMU
+# ============================================================
+
+def default_state():
+    return {
+        "version": VERSION,
+        "initial_cash": STARTING_CASH,
+        "initial_balance": STARTING_CASH,
+        "cash": STARTING_CASH,
+        "positions": {},
+        "trades": [],
+        "history": [],
+        "cooldowns": {},
+        "last_alerts": {},
+        "shadow_active": [],
+        "shadow_history": [],
+        "daily_date": "",
+        "daily_start_equity": STARTING_CASH,
+        "daily_loss_locked": False,
+        "scan_count": 0,
+        "performance": {},
+        "accounting_ledger": [],
+        "accounting_baseline": None,
+        "migration_notes": []
+    }
+
+
+def normalize_positions(raw_positions):
+    """
+    Eski sürümlerde positions listeydi.
+    Yeni sürümde positions sözlük olarak tutulur.
+
+    Liste biçimindeki kayıtlar sembol anahtarıyla sözlüğe çevrilir.
+    Kayıtlar silinmez.
+    """
+
+    converted = {}
+
+    if isinstance(raw_positions, dict):
+        source = raw_positions.items()
+
+    elif isinstance(raw_positions, list):
+        source = []
+
+        for position in raw_positions:
+            if not isinstance(position, dict):
+                continue
+
+            symbol = position.get("symbol")
+
+            if symbol:
+                source.append((symbol, position))
+
+    else:
+        source = []
+
+    for key, value in source:
+        if not isinstance(value, dict):
+            continue
+
+        position = dict(value)
+
+        symbol = (
+            position.get("symbol")
+            or str(key)
+        )
+
+        if not symbol:
+            continue
+
+        position["symbol"] = symbol
+
+        if "entry_price" not in position:
+            position["entry_price"] = number(
+                position.get("entry")
+            )
+
+        if "entry" not in position:
+            position["entry"] = number(
+                position.get("entry_price")
+            )
+
+        if "cost_tl" not in position:
+            position["cost_tl"] = number(
+                position.get("cost")
+            )
+
+        if "cost" not in position:
+            position["cost"] = number(
+                position.get("cost_tl")
+            )
+
+        if "last_price" not in position:
+            position["last_price"] = number(
+                position.get("entry_price")
+            )
+
+        if "quote_asset" not in position:
+            position["quote_asset"] = symbol_quote(symbol)
+
+        converted[symbol] = position
+
+    return converted
+
+
+def load_state():
+    if not os.path.exists(STATE_FILE):
+        return default_state()
+
+    with open(STATE_FILE, "r", encoding="utf-8") as file:
+        state = json.load(file)
+
+    if not isinstance(state, dict):
+        raise RuntimeError(
+            "paper_state.json geçerli bir JSON sözlüğü değil."
+        )
+
+    defaults = default_state()
+
+    for key, value in defaults.items():
+        if key not in state or state[key] is None:
+            state[key] = value
+
+    # KRITIK DUZELTME:
+    # positions ister liste ister sözlük olsun normalize edilir.
+    old_positions = state.get("positions")
+    state["positions"] = normalize_positions(old_positions)
+
+    if isinstance(old_positions, list):
+        state.setdefault("migration_notes", []).append(
+            f"{len(state['positions'])} eski pozisyon liste biçiminden sözlüğe dönüştürüldü."
+        )
+
+    for key in (
+        "trades",
+        "history",
+        "shadow_active",
+        "shadow_history",
+        "accounting_ledger",
+        "migration_notes"
+    ):
+        if not isinstance(state.get(key), list):
+            state[key] = []
+
+    for key in (
+        "cooldowns",
+        "last_alerts",
+        "performance"
+    ):
+        if not isinstance(state.get(key), dict):
+            state[key] = {}
+
+    state["initial_cash"] = number(
+        state.get("initial_cash"),
+        number(state.get("initial_balance"), STARTING_CASH)
+    )
+
+    state["initial_balance"] = number(
+        state.get("initial_balance"),
+        state["initial_cash"]
+    )
+
+    state["cash"] = number(
+        state.get("cash"),
+        state["initial_cash"]
+    )
+
+    state["scan_count"] = int(
+        number(state.get("scan_count"))
+    )
+
+    state["daily_loss_locked"] = bool(
+        state.get("daily_loss_locked", False)
+    )
+
+    return state
+
+
+def save_state(state):
+    state["version"] = VERSION
+    state["updated_at"] = iso_now()
+
+    # Kaydetmeden önce de veri tipini doğrula.
+    state["positions"] = normalize_positions(
+        state.get("positions")
+    )
+
+    temporary = STATE_FILE + ".tmp"
+
+    with open(temporary, "w", encoding="utf-8") as file:
+        json.dump(
+            state,
+            file,
+            ensure_ascii=False,
+            indent=2,
+            allow_nan=False
+        )
+
+    os.replace(temporary, STATE_FILE)
+
+
+# ============================================================
+# MUHASEBE
+# ============================================================
+
+def add_ledger_entry(state, event, amount, symbol=""):
+    state.setdefault("accounting_ledger", []).append({
+        "time": iso_now(),
+        "event": event,
+        "symbol": symbol,
+        "cash_change": number(amount)
+    })
+
+
+def calculate_performance(state):
+    trades = state.get("trades", [])
+
+    wins = []
+    losses = []
+    breakeven = 0
+    unclassified = 0
+
+    for trade in trades:
+        if not isinstance(trade, dict):
+            unclassified += 1
+            continue
+
+        pnl = trade.get("pnl_tl")
+
+        if pnl is None:
+            pnl = trade.get("pnl")
+
+        if pnl is None:
+            unclassified += 1
+            continue
+
+        pnl = number(pnl)
+
+        if pnl > 0.000001:
+            wins.append(pnl)
+
+        elif pnl < -0.000001:
+            losses.append(abs(pnl))
+
+        else:
+            breakeven += 1
+
+    total_profit = sum(wins)
+    total_loss = sum(losses)
+    total_result = total_profit - total_loss
+
+    classified = (
+        len(wins) + len(losses) + breakeven
+    )
+
+    profit_factor = (
+        total_profit / total_loss
+        if total_loss > 0
+        else (999.0 if total_profit > 0 else 0.0)
+    )
+
+    result = {
+        "closed": len(trades),
+        "classified": classified,
+        "unclassified": unclassified,
+        "wins": len(wins),
+        "losses": len(losses),
+        "breakeven": breakeven,
+        "win_rate": (
+            len(wins) / classified * 100
+            if classified else 0
+        ),
+        "profit_factor": profit_factor,
+        "expectancy": (
+            total_result / classified
+            if classified else 0
+        ),
+        "total_profit": total_profit,
+        "total_loss": total_loss,
+        "total_result": total_result
+    }
+
+    state["performance"] = result
+
+    return result
+
+
+def calculate_equity(state, price_cache=None):
+    """
+    positions artık sözlük biçiminde tutulur.
+    Eski liste verisi de her çağrıda güvenli biçimde dönüştürülür.
+    """
+
+    state["positions"] = normalize_positions(
+        state.get("positions")
+    )
+
+    total = number(state.get("cash"))
+    price_cache = price_cache or {}
 
     for symbol, position in state["positions"].items():
-        price = prices.get(symbol, position["entry_price"])
-        total += position_value(position, price)
+        quantity = number(position.get("quantity"))
+        quote = (
+            position.get("quote_asset")
+            or symbol_quote(symbol)
+        )
+
+        price = number(price_cache.get(symbol))
+
+        if price <= 0:
+            try:
+                price = get_ticker_price(symbol)
+            except Exception:
+                price = number(position.get("last_price"))
+
+        try:
+            rate = get_quote_to_tl_rate(quote)
+        except Exception:
+            rate = 0.0
+
+        if price > 0:
+            position["last_price"] = price
+
+        if rate > 0:
+            total += quantity * price * rate
 
     return total
 
 
-def initialize_daily(state, prices):
-    today = now_utc().date().isoformat()
-    daily = state["daily"]
+def initialize_daily(state, prices=None):
+    today = utc_now().date().isoformat()
 
-    if daily.get("date") != today:
-        equity = calculate_equity(state, prices)
+    equity = calculate_equity(state, prices)
 
-        state["daily"] = {
-            "date": today,
-            "start_equity": equity,
-            "realized_loss": 0.0,
-        }
+    if state.get("daily_date") != today:
+        state["daily_date"] = today
+        state["daily_start_equity"] = equity
+        state["daily_loss_locked"] = False
+
+    start_equity = number(
+        state.get("daily_start_equity"),
+        equity
+    )
+
+    if start_equity <= 0:
+        start_equity = equity
+        state["daily_start_equity"] = equity
+
+    daily_change = (
+        (equity / start_equity - 1) * 100
+        if start_equity > 0 else 0
+    )
+
+    if daily_change <= -MAX_DAILY_LOSS_PERCENT:
+        state["daily_loss_locked"] = True
+
+    return {
+        "equity": equity,
+        "start_equity": start_equity,
+        "change_percent": daily_change,
+        "locked": state["daily_loss_locked"]
+    }
 
 
-def can_open_position(state, symbol):
+def calculate_ledger_check(state):
+    baseline = state.get("accounting_baseline")
+
+    if not isinstance(baseline, dict):
+        return None
+
+    expected_cash = number(baseline.get("cash"))
+
+    for entry in state.get("accounting_ledger", []):
+        expected_cash += number(
+            entry.get("cash_change")
+        )
+
+    return number(state.get("cash")) - expected_cash
+
+
+def initialize_accounting_audit(state):
+    if state.get("accounting_baseline") is not None:
+        return
+
+    performance = calculate_performance(state)
+
+    initial = number(state.get("initial_cash"))
+    cash = number(state.get("cash"))
+
+    state["accounting_baseline"] = {
+        "created": iso_now(),
+        "cash": cash,
+        "closed_trade_count": len(
+            state.get("trades", [])
+        ),
+        "closed_trade_result": performance["total_result"],
+        "initial_cash": initial
+    }
+
+
+# ============================================================
+# SANAL POZISYON ACMA VE KAPATMA
+# ============================================================
+
+def open_paper_position(state, analysis):
     if REAL_ORDERS_ENABLED:
-        return False
+        raise RuntimeError(
+            "Güvenlik: Gerçek emir gönderimi kapalı."
+        )
 
-    if symbol in state["positions"]:
-        return False
+    state["positions"] = normalize_positions(
+        state.get("positions")
+    )
 
     if len(state["positions"]) >= MAX_POSITIONS:
         return False
 
-    last_entry = parse_time(
-        state["last_entries"].get(symbol, "")
+    symbol = analysis["symbol"]
+
+    if symbol in state["positions"]:
+        return False
+
+    quote = symbol_quote(symbol)
+
+    try:
+        rate = get_quote_to_tl_rate(quote)
+    except Exception:
+        return False
+
+    if rate <= 0:
+        return False
+
+    cash = number(state.get("cash"))
+
+    allocation = min(
+        cash,
+        number(state.get("initial_cash"))
+        * MAX_POSITION_CASH_PERCENT
     )
 
-    if last_entry:
-        elapsed = (
-            now_utc() - last_entry
-        ).total_seconds() / 3600
-
-        if elapsed < REENTRY_HOURS:
-            return False
-
-    daily = state["daily"]
-
-    if safe_float(daily.get("realized_loss")) >= DAILY_LOSS_LIMIT:
+    if allocation <= 1:
         return False
 
-    return True
-
-
-def open_position(state, signal):
-    symbol = signal["symbol"]
-    price = signal["price"]
-    atr = signal["atr"]
-
-    if not can_open_position(state, symbol):
-        return False
-
-    equity = safe_float(state["cash"])
-
-    if equity <= 0:
-        return False
-
-    amount = min(
-        MAX_TRADE_AMOUNT,
-        equity * RISK_PER_TRADE * 10,
-        safe_float(state["cash"]),
+    entry_price = (
+        number(analysis["price"]) * (1 + SLIPPAGE)
     )
 
-    if amount < 1:
+    if entry_price <= 0:
         return False
 
-    execution_price = price * (1 + SLIPPAGE_RATE)
-    quantity = amount / execution_price
+    quantity_quote = allocation / rate
+    quantity = quantity_quote / entry_price
 
-    fee = amount * FEE_RATE
-    total_cost = amount + fee
+    entry_fee_quote = quantity_quote * FEE_RATE
 
-    if total_cost > state["cash"]:
-        amount = state["cash"] / (1 + FEE_RATE)
-        quantity = amount / execution_price
-        fee = amount * FEE_RATE
-        total_cost = amount + fee
+    total_cost_tl = (
+        quantity_quote + entry_fee_quote
+    ) * rate
 
-    if amount <= 0:
+    if total_cost_tl > cash:
         return False
 
-    state["cash"] -= total_cost
+    atr = number(analysis["atr"])
 
-    stop_price = execution_price - atr * STOP_ATR_MULTIPLIER
-    target_price = execution_price + atr * TARGET_ATR_MULTIPLIER
+    if atr <= 0:
+        return False
 
-    state["positions"][symbol] = {
+    state["cash"] = cash - total_cost_tl
+
+    add_ledger_entry(
+        state,
+        "OPEN",
+        -total_cost_tl,
+        symbol
+    )
+
+    position = {
         "symbol": symbol,
-        "created": now_iso(),
-        "entry_price": execution_price,
+        "entry": entry_price,
+        "entry_price": entry_price,
         "quantity": quantity,
-        "cost": total_cost,
-        "entry_fee": fee,
-        "stop_price": stop_price,
-        "target_price": target_price,
-        "highest_price": execution_price,
-        "score": signal["score"],
-        "trailing": False,
+        "cost": total_cost_tl,
+        "cost_tl": total_cost_tl,
+        "entry_fee": entry_fee_quote * rate,
+        "stop": entry_price - atr * STOP_ATR_MULTIPLIER,
+        "initial_stop": entry_price - atr * STOP_ATR_MULTIPLIER,
+        "target": entry_price + atr * TARGET_ATR_MULTIPLIER,
+        "peak_price": entry_price,
+        "last_price": entry_price,
+        "opened": iso_now(),
+        "entry_score": analysis["score"],
+        "quote_asset": quote,
+        "trailing_active": False
     }
 
-    state["last_entries"][symbol] = now_iso()
-
-    ledger_add(state, "BUY", -total_cost, symbol)
+    state["positions"][symbol] = position
 
     return True
 
 
-def close_position(state, symbol, price, reason):
+def close_paper_position(state, symbol, exit_price, reason):
+    if REAL_ORDERS_ENABLED:
+        raise RuntimeError(
+            "Güvenlik: Gerçek emir gönderimi kapalı."
+        )
+
+    state["positions"] = normalize_positions(
+        state.get("positions")
+    )
+
     position = state["positions"].get(symbol)
 
-    if not position or price <= 0:
+    if not position:
         return False
 
-    execution_price = price * (1 - SLIPPAGE_RATE)
-    quantity = safe_float(position["quantity"])
+    quote = (
+        position.get("quote_asset")
+        or symbol_quote(symbol)
+    )
 
-    gross_value = quantity * execution_price
-    exit_fee = gross_value * FEE_RATE
-    net_value = gross_value - exit_fee
+    try:
+        rate = get_quote_to_tl_rate(quote)
+    except Exception:
+        return False
 
-    total_cost = safe_float(position["cost"])
-    pnl = net_value - total_cost
+    if rate <= 0:
+        return False
 
-    state["cash"] += net_value
+    quantity = number(position.get("quantity"))
+
+    entry_price = number(
+        position.get("entry_price", position.get("entry"))
+    )
+
+    executed_exit = exit_price * (1 - SLIPPAGE)
+
+    gross_proceeds = quantity * executed_exit
+    exit_fee = gross_proceeds * FEE_RATE
+
+    net_proceeds_tl = (
+        gross_proceeds - exit_fee
+    ) * rate
+
+    entry_cost_tl = number(
+        position.get("cost_tl", position.get("cost"))
+    )
+
+    pnl_tl = net_proceeds_tl - entry_cost_tl
+
+    state["cash"] = (
+        number(state.get("cash"))
+        + net_proceeds_tl
+    )
+
+    add_ledger_entry(
+        state,
+        "CLOSE",
+        net_proceeds_tl,
+        symbol
+    )
 
     trade = {
         "symbol": symbol,
-        "opened": position["created"],
-        "closed": now_iso(),
-        "entry_price": position["entry_price"],
-        "exit_price": execution_price,
+        "entry_price": entry_price,
+        "exit_price": executed_exit,
         "quantity": quantity,
-        "cost": total_cost,
-        "net_value": net_value,
-        "pnl": pnl,
-        "pnl_percent": (
-            pnl / total_cost * 100 if total_cost else 0
-        ),
+        "entry_cost_tl": entry_cost_tl,
+        "exit_value_tl": net_proceeds_tl,
+        "entry_fee_tl": number(position.get("entry_fee")),
+        "exit_fee_tl": exit_fee * rate,
+        "pnl_tl": pnl_tl,
+        "pnl": pnl_tl,
         "reason": reason,
+        "opened": position.get("opened"),
+        "closed": iso_now()
     }
 
-    state["closed_trades"].append(trade)
-    state["closed_trades"] = state["closed_trades"][-1000:]
-
-    if pnl < 0:
-        state["daily"]["realized_loss"] = (
-            safe_float(state["daily"].get("realized_loss"))
-            + abs(pnl)
-        )
-
-    ledger_add(state, "SELL", net_value, symbol)
-    ledger_add(state, "REALIZED_PNL", pnl, symbol)
+    state.setdefault("trades", []).append(trade)
+    state.setdefault("history", []).append(trade.copy())
 
     del state["positions"][symbol]
 
-    return True
+    state.setdefault("cooldowns", {})[symbol] = iso_now()
+
+    return trade
 
 
-def manage_positions(state, prices):
-    closed = []
+def manage_positions(state, prices=None):
+    messages = []
+    prices = prices or {}
 
-    for symbol, position in list(state["positions"].items()):
-        price = prices.get(symbol)
+    state["positions"] = normalize_positions(
+        state.get("positions")
+    )
 
-        if not price or price <= 0:
+    for symbol in list(state["positions"].keys()):
+        position = state["positions"].get(symbol)
+
+        if not position:
             continue
 
-        entry = position["entry_price"]
+        price = number(prices.get(symbol))
 
-        change = (price / entry - 1) * 100
+        if price <= 0:
+            try:
+                price = get_ticker_price(symbol)
+            except Exception:
+                continue
 
-        position["highest_price"] = max(
-            position.get("highest_price", entry),
-            price,
+        if price <= 0:
+            continue
+
+        position["last_price"] = price
+
+        entry = number(
+            position.get("entry_price", position.get("entry"))
         )
 
-        if change >= TRAILING_START:
-            position["trailing"] = True
+        if entry <= 0:
+            continue
 
-        stop = position["stop_price"]
-        target = position["target_price"]
+        peak = max(
+            number(position.get("peak_price"), entry),
+            price
+        )
 
-        if change >= PROFIT_LOCK_2:
-            stop = max(stop, entry * 1.01)
+        position["peak_price"] = peak
 
-        elif change >= PROFIT_LOCK_1:
-            stop = max(stop, entry * 1.002)
+        change_percent = (price / entry - 1) * 100
 
-        if position.get("trailing"):
-            trailing_stop = position["highest_price"] * 0.975
-            stop = max(stop, trailing_stop)
+        stop = number(position.get("stop"))
+        target = number(position.get("target"))
 
-        position["stop_price"] = stop
+        if change_percent >= BREAK_EVEN_ACTIVATION_PERCENT:
+            break_even_stop = entry * (1 + FEE_RATE * 2)
+
+            if break_even_stop > stop:
+                position["stop"] = break_even_stop
+                stop = break_even_stop
+
+        if change_percent >= TRAILING_ACTIVATION_PERCENT:
+            trailing_stop = (
+                peak * (1 - TRAILING_DISTANCE_PERCENT / 100)
+            )
+
+            if trailing_stop > stop:
+                position["stop"] = trailing_stop
+                position["trailing_active"] = True
+                stop = trailing_stop
 
         if price <= stop:
-            reason = "ZARAR KES / KÂR KORUMA"
+            trade = close_paper_position(
+                state,
+                symbol,
+                price,
+                "STOP / TRAILING"
+            )
 
-        elif price >= target:
-            reason = "HEDEF"
+            if trade:
+                messages.append(
+                    f"🔴 SANAL SATIŞ: {symbol}\n"
+                    f"Çıkış: {price:.8f}\n"
+                    f"Net sonuç: {trade['pnl_tl']:+.2f} TL\n"
+                    f"Neden: {trade['reason']}"
+                )
 
-        else:
+        elif target > 0 and price >= target:
+            trade = close_paper_position(
+                state,
+                symbol,
+                price,
+                "HEDEF"
+            )
+
+            if trade:
+                messages.append(
+                    f"🟢 SANAL SATIŞ: {symbol}\n"
+                    f"Çıkış: {price:.8f}\n"
+                    f"Net sonuç: {trade['pnl_tl']:+.2f} TL\n"
+                    "Neden: Hedef fiyat"
+                )
+
+    return messages
+
+
+# ============================================================
+# GOLGE SINYAL TAKIBI
+# ============================================================
+
+def create_shadow_record(state, analysis):
+    now = utc_now()
+    symbol = analysis["symbol"]
+
+    for record in state["shadow_active"]:
+        if record.get("symbol") != symbol:
             continue
 
-        if close_position(state, symbol, price, reason):
-            closed.append((symbol, reason, change))
+        created = parse_time(record.get("created"))
 
-    return closed
+        if created and now - created < timedelta(
+            hours=SHADOW_COOLDOWN_HOURS
+        ):
+            return
 
-
-# =========================================================
-# SİNYAL ANALİZİ
-# =========================================================
-
-def analyze_market(market):
-    symbol = market["symbol"]
-
-    daily = calculate_score(market["daily"])
-    four_hour = calculate_score(market["four_hour"])
-
-    weekly = None
-
-    if market.get("weekly") and len(market["weekly"]) >= 20:
-        weekly = calculate_score(market["weekly"])
-
-    weights = {
-        "daily": DAILY_WEIGHT,
-        "four_hour": FOUR_HOUR_WEIGHT,
-        "weekly": WEEKLY_WEIGHT,
-    }
-
-    if weekly is None:
-        weights["weekly"] = 0
-
-        total = weights["daily"] + weights["four_hour"]
-
-        weights["daily"] /= total
-        weights["four_hour"] /= total
-
-    combined = (
-        daily["score"] * weights["daily"]
-        + four_hour["score"] * weights["four_hour"]
-    )
-
-    if weekly:
-        combined += weekly["score"] * weights["weekly"]
-
-    combined = round(combined, 2)
-
-    signal = {
+    state["shadow_active"].append({
         "symbol": symbol,
-        "price": market["price"],
-        "daily": daily,
-        "four_hour": four_hour,
-        "weekly": weekly,
-        "score": combined,
-        "atr": four_hour["atr"],
-        "reasons": [],
-    }
-
-    if daily["score"] < DAILY_MIN_SCORE:
-        signal["reasons"].append("Günlük puan düşük")
-
-    if four_hour["score"] < FOUR_HOUR_MIN_SCORE:
-        signal["reasons"].append("4 saatlik puan düşük")
-
-    if weekly and weekly["score"] < WEEKLY_MIN_SCORE:
-        signal["reasons"].append("Haftalık puan düşük")
-
-    if combined < COMBINED_MIN_SCORE:
-        signal["reasons"].append("Birleşik puan düşük")
-
-    if not RSI_MIN <= four_hour["rsi"] <= RSI_MAX:
-        signal["reasons"].append("RSI filtresi")
-
-    if four_hour["volume_ratio"] < MIN_VOLUME_RATIO:
-        signal["reasons"].append("Hacim yetersiz")
-
-    if daily["atr_percent"] > MAX_DAILY_ATR:
-        signal["reasons"].append("Günlük volatilite yüksek")
-
-    if four_hour["atr_percent"] > MAX_4H_ATR:
-        signal["reasons"].append("4 saatlik volatilite yüksek")
-
-    if four_hour["extension"] > MAX_EMA_EXTENSION:
-        signal["reasons"].append("EMA uzaklığı yüksek")
-
-    stop_distance = four_hour["atr"] * STOP_ATR_MULTIPLIER
-    target_distance = four_hour["atr"] * TARGET_ATR_MULTIPLIER
-
-    if stop_distance <= 0:
-        signal["reasons"].append("Risk hesabı yapılamadı")
-    else:
-        reward = target_distance - market["price"] * (
-            FEE_RATE * 2 + SLIPPAGE_RATE * 2
-        )
-
-        risk = stop_distance + market["price"] * (
-            FEE_RATE * 2 + SLIPPAGE_RATE * 2
-        )
-
-        net_rr = reward / risk if risk > 0 else 0
-
-        signal["net_rr"] = round(net_rr, 2)
-
-        if net_rr < MIN_NET_RR:
-            signal["reasons"].append("Net ödül/risk yetersiz")
-
-    signal["approved"] = len(signal["reasons"]) == 0
-
-    return signal
+        "created": now.isoformat(),
+        "entry_price": analysis["price"],
+        "score": analysis["score"],
+        "daily_score": analysis["daily_score"],
+        "four_hour_score": analysis["four_hour_score"],
+        "weekly_score": analysis["weekly_score"],
+        "weekly_available": analysis["weekly_available"],
+        "daily_atr_percent": analysis["daily_atr_percent"],
+        "four_hour_atr_percent": analysis["four_hour_atr_percent"],
+        "volume_ratio": analysis["volume_ratio"],
+        "snapshots": {},
+        "completed": None,
+        "cohort_version": VERSION
+    })
 
 
-# =========================================================
-# RAPORLAMA
-# =========================================================
+def update_shadow_history(state, prices=None):
+    now = utc_now()
+    prices = prices or {}
 
-def portfolio_statistics(state, prices):
-    equity = calculate_equity(state, prices)
-    starting = safe_float(state["starting_balance"])
+    remaining = []
 
-    closed = state["closed_trades"]
+    for record in state["shadow_active"]:
+        created = parse_time(record.get("created"))
+        entry = number(record.get("entry_price"))
+        symbol = record.get("symbol")
 
-    wins = [x for x in closed if x["pnl"] > 0]
-    losses = [x for x in closed if x["pnl"] < 0]
+        if not created or entry <= 0 or not symbol:
+            continue
 
-    gross_profit = sum(x["pnl"] for x in wins)
-    gross_loss = abs(sum(x["pnl"] for x in losses))
+        price = number(prices.get(symbol))
 
-    profit_factor = (
-        gross_profit / gross_loss if gross_loss > 0 else 0
+        if price <= 0:
+            try:
+                price = get_ticker_price(symbol)
+            except Exception:
+                remaining.append(record)
+                continue
+
+        elapsed = (
+            now - created
+        ).total_seconds() / 3600
+
+        snapshots = record.setdefault("snapshots", {})
+
+        for horizon in SHADOW_HORIZONS:
+            key = str(horizon)
+
+            if key in snapshots:
+                continue
+
+            if elapsed < horizon:
+                continue
+
+            snapshots[key] = {
+                "price": price,
+                "change_percent": (price / entry - 1) * 100,
+                "recorded": now.isoformat(),
+                "actual_elapsed_hours": elapsed,
+                "delay_minutes": max(
+                    0,
+                    (elapsed - horizon) * 60
+                )
+            }
+
+        if all(
+            str(horizon) in snapshots
+            for horizon in SHADOW_HORIZONS
+        ):
+            record["completed"] = now.isoformat()
+            state["shadow_history"].append(record)
+
+        else:
+            remaining.append(record)
+
+    state["shadow_active"] = remaining
+
+    state["shadow_history"] = (
+        state["shadow_history"][-SHADOW_MAX_RECORDS:]
     )
 
+
+def get_shadow_statistics(records, horizon):
+    key = str(horizon)
+
+    measured = []
+    pending = []
+    elapsed_values = []
+    delay_values = []
+
+    for record in records:
+        snapshots = record.get("snapshots", {})
+
+        snapshot = (
+            snapshots.get(key)
+            if isinstance(snapshots, dict)
+            else None
+        )
+
+        if isinstance(snapshot, dict):
+            value = snapshot.get("change_percent")
+
+            if value is None:
+                continue
+
+            measured.append(number(value))
+
+            elapsed = number(
+                snapshot.get("actual_elapsed_hours")
+            )
+
+            delay = number(
+                snapshot.get("delay_minutes")
+            )
+
+            if elapsed > 0:
+                elapsed_values.append(elapsed)
+
+            delay_values.append(delay)
+
+        else:
+            created = parse_time(record.get("created"))
+
+            if created:
+                age = (
+                    utc_now() - created
+                ).total_seconds() / 3600
+
+                if age < horizon:
+                    pending.append(record)
+
+    wins = sum(1 for value in measured if value > 0)
+    losses = sum(1 for value in measured if value < 0)
+
     return {
-        "equity": equity,
-        "cash": state["cash"],
-        "total_pnl": equity - starting,
-        "closed_count": len(closed),
-        "wins": len(wins),
-        "losses": len(losses),
+        "measured": len(measured),
+        "pending": len(pending),
+        "wins": wins,
+        "losses": losses,
         "win_rate": (
-            len(wins) / len(closed) * 100 if closed else 0
+            wins / len(measured) * 100
+            if measured else 0
         ),
-        "profit_factor": profit_factor,
-        "gross_profit": gross_profit,
-        "gross_loss": gross_loss,
+        "average": (
+            sum(measured) / len(measured)
+            if measured else 0
+        ),
+        "average_elapsed": (
+            sum(elapsed_values) / len(elapsed_values)
+            if elapsed_values else 0
+        ),
+        "average_delay": (
+            sum(delay_values) / len(delay_values)
+            if delay_values else 0
+        )
     }
 
 
-def accounting_report(state, stats):
-    baseline = state.get("accounting_baseline")
-
-    if baseline is None:
-        baseline = {
-            "equity": stats["equity"],
-            "time": now_iso(),
-        }
-
-        state["accounting_baseline"] = baseline
-
-    ledger_net = sum(
-        safe_float(x.get("amount"))
-        for x in state["ledger"]
-    )
-
-    initial = safe_float(state["starting_balance"])
-    ledger_equity = initial + ledger_net
-
-    discrepancy = stats["equity"] - ledger_equity
-
-    return {
-        "ledger_net": ledger_net,
-        "ledger_equity": ledger_equity,
-        "discrepancy": discrepancy,
-        "baseline": baseline,
-    }
-
+# ============================================================
+# RAPOR
+# ============================================================
 
 def build_report(
     state,
-    symbols,
+    scanned,
     analyzed,
-    errors,
-    signals,
-    prices,
-    closed,
+    approved,
+    rejection_counts,
+    analysis_errors,
+    daily_status
 ):
-    stats = portfolio_statistics(state, prices)
-    accounting = accounting_report(state, stats)
-    shadow = shadow_statistics(state)
+    performance = calculate_performance(state)
 
-    approved = [x for x in signals if x["approved"]]
+    initial = number(state.get("initial_cash"))
+    cash = number(state.get("cash"))
+
+    equity = calculate_equity(state)
+    portfolio_result = equity - initial
+
+    ledger_difference = calculate_ledger_check(state)
+
+    positions_text = []
+
+    for symbol, position in state["positions"].items():
+        entry = number(
+            position.get("entry_price", position.get("entry"))
+        )
+
+        last = number(position.get("last_price"))
+
+        change = (
+            (last / entry - 1) * 100
+            if entry > 0 else 0
+        )
+
+        positions_text.append(
+            f"{symbol}: giriş {entry:.8f} | "
+            f"son {last:.8f} | "
+            f"değişim %{change:+.2f}"
+        )
+
+    if not positions_text:
+        positions_text = ["Açık pozisyon yok"]
 
     lines = [
         f"MASA TARAYICI {VERSION}",
-        f"Saat: {now_utc().strftime('%Y-%m-%d %H:%M UTC')}",
-        "API: Binance Spot",
+        f"Saat: {utc_now().strftime('%Y-%m-%d %H:%M UTC')}",
+        f"API: {ACTIVE_API_BASE or 'Bilinmiyor'}",
         "Puanlar kazanma olasılığı değildir.",
         "Gerçek emir gönderimi kapalıdır.",
-        "Sanal portföy ve gölge analiz kullanılır.",
+        "Haftalık veri yetersizse haftalık ağırlık çıkarılır.",
+        "Günlük ve 4 saatlik ağırlıklar yeniden ölçeklenir.",
         "--------------------------------",
-        f"Taranan: {len(symbols)}",
+        f"Taranan: {scanned}",
         f"Analiz edilen: {analyzed}",
-        f"Veri hatası: {errors}",
-        f"Birleşik AL adayı: {len(approved)}",
+        f"Analiz hatası: {sum(analysis_errors.values())}",
+        f"Birleşik AL adayı: {approved}",
         f"Açık sanal pozisyon: {len(state['positions'])}",
         "--------------------------------",
         "SANAL PORTFÖY",
-        f"Başlangıç: {stats['equity'] - stats['total_pnl']:.2f} TL",
-        f"Nakit: {stats['cash']:.2f} TL",
-        f"Toplam değer: {stats['equity']:.2f} TL",
-        f"Toplam sonuç: {stats['total_pnl']:+.2f} TL",
-        f"Kapanan işlem: {stats['closed_count']}",
-        f"Kazanan: {stats['wins']} | Kaybeden: {stats['losses']}",
-        f"Başarı oranı: %{stats['win_rate']:.1f}",
-        f"Profit Factor: {stats['profit_factor']:.3f}",
+        f"Başlangıç: {initial:.2f} TL",
+        f"Nakit: {cash:.2f} TL",
+        f"Toplam değer: {equity:.2f} TL",
+        f"Toplam sonuç: {portfolio_result:+.2f} TL",
+        f"Günlük değişim: %{daily_status['change_percent']:+.2f}",
+        (
+            "Günlük zarar kilidi: AKTİF"
+            if daily_status["locked"]
+            else "Günlük zarar kilidi: Kapalı"
+        ),
         "--------------------------------",
-        "MUHASEBE KONTROLÜ",
-        f"Kasa hareketleri neti: {accounting['ledger_net']:+.2f} TL",
-        f"Kasa defteri değeri: {accounting['ledger_equity']:.2f} TL",
-        f"Portföy-defter farkı: {accounting['discrepancy']:+.4f} TL",
-        "--------------------------------",
-        "GÖLGE ANALİZ",
-    ]
-
-    for horizon in ("4h", "12h", "24h"):
-        item = shadow[horizon]
-
-        lines.append(
-            f"{horizon}: {item['count']} ölçüm | "
-            f"%{item['win_rate']:.1f} başarı | "
-            f"Ortalama {item['average']:+.2f}%"
-        )
-
-    lines.extend([
+        "İŞLEM PERFORMANSI",
+        f"Kapanan kayıt: {performance['closed']}",
+        f"Sonucu okunabilen: {performance['classified']}",
+        f"Sonucu okunamayan: {performance['unclassified']}",
+        (
+            f"Kâr / Zarar / Başabaş: "
+            f"{performance['wins']} / "
+            f"{performance['losses']} / "
+            f"{performance['breakeven']}"
+        ),
+        f"Başarı oranı: %{performance['win_rate']:.1f}",
+        f"Kâr faktörü: {performance['profit_factor']:.3f}",
+        f"İşlem başına sonuç: {performance['expectancy']:+.4f} TL",
+        f"İşlem kayıtlarının net toplamı: {performance['total_result']:+.2f} TL",
+        f"Portföy - işlem farkı: {portfolio_result - performance['total_result']:+.2f} TL",
+        (
+            f"Nakit kayıt kontrolü: {ledger_difference:+.4f} TL"
+            if ledger_difference is not None
+            else "Nakit kayıt kontrolü: Başlatılmadı"
+        ),
         "--------------------------------",
         "AÇIK POZİSYONLAR",
+    ]
+
+    lines.extend(positions_text)
+
+    lines.extend([
+        "--------------------------------",
+        "GÖLGE SİNYAL TAKİBİ"
     ])
 
-    if not state["positions"]:
-        lines.append("Açık pozisyon yok.")
+    records = (
+        state.get("shadow_history", [])
+        + state.get("shadow_active", [])
+    )
 
-    for symbol, position in state["positions"].items():
-        price = prices.get(symbol, position["entry_price"])
-        change = (price / position["entry_price"] - 1) * 100
+    for horizon in SHADOW_HORIZONS:
+        stats = get_shadow_statistics(records, horizon)
 
         lines.append(
-            f"{symbol}: {change:+.2f}% | "
-            f"Giriş {position['entry_price']:.8g} | "
-            f"Anlık {price:.8g}"
+            f"{horizon} saat: {stats['measured']} ölçüm | "
+            f"Bekleyen: {stats['pending']} | "
+            f"Başarı %{stats['win_rate']:.1f} | "
+            f"Ortalama {stats['average']:+.2f}% | "
+            f"Ort. süre {stats['average_elapsed']:.2f} saat | "
+            f"Ort. gecikme {stats['average_delay']:.1f} dk"
         )
 
     lines.extend([
         "--------------------------------",
-        "YENİ AL ADAYLARI",
+        "EN ÇOK RED NEDENLERİ"
     ])
 
-    if not approved:
-        lines.append("Onaylanan yeni AL adayı yok.")
+    for reason, count in rejection_counts.most_common(8):
+        lines.append(f"{reason}: {count}")
 
-    for signal in sorted(
-        approved,
-        key=lambda x: x["score"],
-        reverse=True
-    )[:10]:
-        lines.append(
-            f"{signal['symbol']} | Puan {signal['score']:.1f} | "
-            f"Fiyat {signal['price']:.8g} | "
-            f"Net R/R {signal.get('net_rr', 0):.2f}"
-        )
+    if analysis_errors:
+        lines.extend([
+            "--------------------------------",
+            "ANALİZ EDİLEMEYENLERİN HATA NEDENLERİ"
+        ])
+
+        for error, count in analysis_errors.most_common(8):
+            lines.append(
+                f"{count} sembol: {error[:130]}"
+            )
+
+    if approved == 0:
+        lines.extend([
+            "--------------------------------",
+            "Bu taramada birleşik AL sinyali yok."
+        ])
+
+    if state.get("migration_notes"):
+        lines.extend([
+            "--------------------------------",
+            "VERİ DÖNÜŞÜM NOTU"
+        ])
+
+        for note in state["migration_notes"][-3:]:
+            lines.append(note)
 
     lines.extend([
         "--------------------------------",
-        "KAPANAN İŞLEMLER",
-    ])
-
-    if not closed:
-        lines.append("Bu taramada kapanan pozisyon yok.")
-
-    for symbol, reason, change in closed:
-        lines.append(
-            f"{symbol}: {reason} | Fiyat değişimi {change:+.2f}%"
-        )
-
-    lines.extend([
-        "--------------------------------",
-        "ÖNEMLİ",
-        "Sinyal puanı kazanç olasılığı değildir.",
-        "Sanal işlemler gerçek piyasa getirisi garantilemez.",
-        "Gerçek emir gönderimi kapalıdır.",
+        "GERÇEK EMİR: KAPALI",
+        "Komisyon ve kayma sanal hesaplamaya dahildir."
     ])
 
     return "\n".join(lines)
 
 
-# =========================================================
+# ============================================================
 # ANA TARAMA
-# =========================================================
+# ============================================================
+
+def run_scan():
+    state = load_state()
+
+    # Durum verisi taramanın başında kaydedilir.
+    # Böylece sonraki aşamada hata olsa bile eski pozisyonlar korunur.
+    save_state(state)
+
+    initialize_accounting_audit(state)
+
+    print(f"MASA TARAYICI {VERSION} BAŞLADI.")
+    print("Sembol listesi alınıyor...")
+
+    try:
+        symbols = get_exchange_symbols()
+
+    except Exception as error:
+        message = (
+            f"MASA TARAYICI {VERSION}\n"
+            f"Binance bağlantı hatası:\n"
+            f"{type(error).__name__}: {error}"
+        )
+
+        telegram_send(message)
+        save_state(state)
+        return
+
+    print(f"{len(symbols)} sembol taranacak.")
+
+    analyzed = 0
+    approved = []
+    rejection_counts = Counter()
+    analysis_errors = Counter()
+
+    with concurrent.futures.ThreadPoolExecutor(
+        max_workers=MAX_WORKERS
+    ) as executor:
+
+        results = list(
+            executor.map(
+                analyze_symbol_safe,
+                symbols
+            )
+        )
+
+    for item in results:
+        if not item["ok"]:
+            analysis_errors[item["error"]] += 1
+
+            print(
+                f"{item['symbol']}: {item['error']}"
+            )
+
+            continue
+
+        result = item["result"]
+        analyzed += 1
+
+        if result["approved"]:
+            approved.append(result)
+            create_shadow_record(state, result)
+
+        else:
+            for reason in result["reasons"]:
+                rejection_counts[reason] += 1
+
+    approved.sort(
+        key=lambda item: item["score"],
+        reverse=True
+    )
+
+    # Güncel fiyatları toplu olarak al.
+    prices = {}
+
+    for symbol in state["positions"].keys():
+        try:
+            prices[symbol] = get_ticker_price(symbol)
+        except Exception:
+            pass
+
+    # Açık pozisyon yönetimi.
+    for message in manage_positions(state, prices):
+        telegram_send(message)
+
+    # Günlük zarar kontrolü.
+    daily_status = initialize_daily(state, prices)
+
+    # Gölge sinyallerini güncelle.
+    update_shadow_history(state, prices)
+
+    # Günlük zarar kilidi varsa yeni pozisyon açılmaz.
+    if not daily_status["locked"]:
+        for analysis in approved:
+            if len(state["positions"]) >= MAX_POSITIONS:
+                break
+
+            symbol = analysis["symbol"]
+
+            if symbol in state["positions"]:
+                continue
+
+            last_alert = parse_time(
+                state["last_alerts"].get(symbol)
+            )
+
+            if last_alert and utc_now() - last_alert < timedelta(
+                hours=ALERT_COOLDOWN_HOURS
+            ):
+                continue
+
+            cooldown = parse_time(
+                state["cooldowns"].get(symbol)
+            )
+
+            if cooldown and utc_now() - cooldown < timedelta(
+                hours=ALERT_COOLDOWN_HOURS
+            ):
+                continue
+
+            if open_paper_position(state, analysis):
+                state["last_alerts"][symbol] = iso_now()
+
+                telegram_send(
+                    f"🟢 SANAL AL SİNYALİ\n"
+                    f"Sembol: {symbol}\n"
+                    f"Fiyat: {analysis['price']:.8f}\n"
+                    f"Birleşik puan: {analysis['score']:.1f}\n"
+                    f"Günlük: {analysis['daily_score']:.1f}\n"
+                    f"4 saatlik: {analysis['four_hour_score']:.1f}\n"
+                    f"Haftalık: "
+                    f"{analysis['weekly_score'] if analysis['weekly_available'] else 'Veri yok'}\n"
+                    f"RSI: {analysis['rsi']:.1f}\n"
+                    f"Net ödül/risk: {analysis['reward_risk']:.2f}\n"
+                    f"Gerçek emir: KAPALI"
+                )
+
+    state["scan_count"] = int(
+        state.get("scan_count", 0)
+    ) + 1
+
+    report = build_report(
+        state,
+        len(symbols),
+        analyzed,
+        len(approved),
+        rejection_counts,
+        analysis_errors,
+        daily_status
+    )
+
+    print(report)
+    telegram_send(report)
+
+    save_state(state)
+
+    print("TARAMA TAMAMLANDI.")
+
 
 def main():
     if REAL_ORDERS_ENABLED:
         raise RuntimeError(
-            "Güvenlik kilidi: Bu sürüm gerçek emir gönderemez."
+            "Güvenlik: Gerçek emir gönderimi bu sürümde kapalı tutulmalıdır."
         )
 
-    state = load_state()
+    try:
+        run_scan()
 
-    print("Sembol listesi alınıyor...")
+    except Exception as error:
+        message = (
+            f"MASA TARAYICI {VERSION} HATASI\n"
+            f"{type(error).__name__}: {error}"
+        )
 
-    symbols = get_symbols()
+        print(message)
+        telegram_send(message)
 
-    print(f"{len(symbols)} sembol taranacak.")
-
-    market_cache = {}
-    errors = 0
-
-    with concurrent.futures.ThreadPoolExecutor(
-        max_workers=THREADS
-    ) as executor:
-
-        futures = {
-            executor.submit(fetch_market_data, symbol): symbol
-            for symbol in symbols
-        }
-
-        for future in concurrent.futures.as_completed(futures):
-            symbol = futures[future]
-
-            try:
-                result = future.result()
-
-                if result.get("error"):
-                    errors += 1
-                    print(symbol, result["error"])
-                    continue
-
-                market_cache[symbol] = result
-
-            except Exception as exc:
-                errors += 1
-                print(symbol, str(exc))
-
-    prices = {
-        symbol: market["price"]
-        for symbol, market in market_cache.items()
-    }
-
-    initialize_daily(state, prices)
-
-    closed = manage_positions(state, prices)
-
-    update_shadow(state, market_cache)
-
-    signals = []
-    analyzed = 0
-
-    rejection_counts = {}
-
-    for symbol, market in market_cache.items():
-        try:
-            signal = analyze_market(market)
-            analyzed += 1
-            signals.append(signal)
-
-            add_shadow_record(
-                state,
-                symbol,
-                market["price"],
-                signal["score"],
-            )
-
-            if not signal["approved"]:
-                for reason in signal["reasons"]:
-                    rejection_counts[reason] = (
-                        rejection_counts.get(reason, 0) + 1
-                    )
-
-        except Exception as exc:
-            errors += 1
-            print(symbol, "Analiz hatası:", str(exc))
-
-    approved = sorted(
-        [x for x in signals if x["approved"]],
-        key=lambda x: x["score"],
-        reverse=True,
-    )
-
-    new_positions = []
-
-    for signal in approved:
-        if len(state["positions"]) >= MAX_POSITIONS:
-            break
-
-        if open_position(state, signal):
-            new_positions.append(signal["symbol"])
-
-    save_state(state)
-
-    report = build_report(
-        state=state,
-        symbols=symbols,
-        analyzed=analyzed,
-        errors=errors,
-        signals=signals,
-        prices=prices,
-        closed=closed,
-    )
-
-    if rejection_counts:
-        report += "\n--------------------------------\n"
-        report += "EN ÇOK RET NEDENLERİ\n"
-
-        for reason, count in sorted(
-            rejection_counts.items(),
-            key=lambda x: x[1],
-            reverse=True,
-        )[:10]:
-            report += f"{reason}: {count}\n"
-
-    if new_positions:
-        report += "\n--------------------------------\n"
-        report += "YENİ SANAL İŞLEMLER\n"
-
-        for symbol in new_positions:
-            report += f"{symbol}\n"
-
-    print(report)
-    send_telegram(report)
+        raise
 
 
 if __name__ == "__main__":
