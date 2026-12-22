@@ -1,17 +1,10 @@
 ```yaml
 name: TJK Analiz Bot
 
-'on':
-  workflow_dispatch:
-  schedule:
-    - cron: '*/15 * * * *'
+on: [workflow_dispatch, push]
 
 permissions:
   contents: write
-
-concurrency:
-  group: tjk-analiz
-  cancel-in-progress: false
 
 jobs:
   analiz:
@@ -21,19 +14,11 @@ jobs:
     steps:
       - name: Depoyu indir
         uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
 
       - name: Python kur
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - name: Git ayarlari
-        run: |
-          git config user.name "TJK Analiz Bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Gereksinimleri kur
         run: |
@@ -45,16 +30,15 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           PYTHONUNBUFFERED: '1'
-        run: |
-          python tjk_analiz.py
+        run: python tjk_analiz.py
 
       - name: Durum dosyasini kaydet
         run: |
+          git config user.name "TJK Analiz Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f tjk_state.json
           if ! git diff --cached --quiet; then
             git commit -m "TJK analiz kaydi"
-            git push origin HEAD:main
-          else
-            echo "Kaydedilecek degisiklik yok."
+            git push
           fi
 ```
