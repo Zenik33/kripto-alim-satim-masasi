@@ -1,5 +1,5 @@
 {
-  "version": "8.9",
+  "version": "9.0",
   "status": "running",
   "started": "2026-11-19T09:57:17.108801+00:00",
   "deadline": null,
@@ -9,7 +9,7 @@
       "symbol": "币安人生USDT",
       "entry": 0.5088543,
       "entry_price": 0.5088543,
-      "quantity": 0.7648176982482828,
+      "quantity": 0.014879721755803169,
       "cost": 20.02,
       "cost_tl": 20.02,
       "entry_fee": 0.02,
@@ -26,7 +26,7 @@
       "symbol": "GOOGLBUSDT",
       "entry": 289.254555,
       "entry_price": 289.254555,
-      "quantity": 0.0013454611785447639,
+      "quantity": 2.6176287520326146e-05,
       "cost": 20.02,
       "cost_tl": 20.02,
       "entry_fee": 0.02,
@@ -4264,11 +4264,13 @@
   "closed_trades": [],
   "shadow": [],
   "ledger": [],
-  "last_scan": "2026-12-22T10:26:24.916105+00:00",
+  "last_scan": "2026-12-22T10:38:05.648228+00:00",
   "realized_pnl_total": 0.0,
   "daily": {
     "date": "2026-12-22",
     "start_equity": 91.26977045219581,
     "locked": true
-  }
+  },
+  "currency": "TRY",
+  "legacy_migrated": true
 }
