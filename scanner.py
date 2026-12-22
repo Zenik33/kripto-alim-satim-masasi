@@ -1,7 +1,7 @@
 
 # -*- coding: utf-8 -*-
 # ============================================================
-# MASA TARAYICI 9.4
+# MASA TARAYICI 9.5
 # BINANCE SPOT | TL BAZLI SANAL ISLEM
 # GUVENLI PORTFOY MUHASEBESI
 # STATE YEDEKLEME VE ATOMIK KAYIT
@@ -1210,7 +1210,10 @@ def add_shadow_signal(state, signal):
 
 def update_shadow(state):
     current = time.time()
+    due_items = []
 
+    # Yalnizca olcum zamani gelen ve ilgili ufukta kaydi olmayan
+    # semboller fiyat sorgusuna dahil edilir.
     for item in state["shadow"]:
         entry = safe_float(item.get("entry_price"))
         created = safe_float(item.get("created_epoch"))
@@ -1220,33 +1223,58 @@ def update_shadow(state):
 
         measurements = item.setdefault("measurements", {})
         elapsed = current - created
+        due_horizons = [
+            horizon for horizon, hours in SHADOW_HORIZONS.items()
+            if horizon not in measurements and elapsed >= hours * 3600
+        ]
 
-        for horizon, hours in SHADOW_HORIZONS.items():
-            if horizon in measurements or elapsed < hours * 3600:
-                continue
+        if due_horizons:
+            due_items.append((item, due_horizons))
 
-            try:
-                price = get_current_price(item["symbol"])
-                change = (price - entry) / entry * 100
+    if not due_items:
+        return
 
-                round_trip_cost = (
-                    ((1 + FEE_RATE + SLIPPAGE_RATE) ** 2 - 1) * 100
-                )
-                net_change = change - round_trip_cost
+    # Her sembol icin ayri HTTP istegi yerine Binance'in toplu fiyat
+    # ucundan tek sorgu yapilir. 15 dakikalik taramada API yukunu azaltir.
+    try:
+        ticker_data = api_get("/api/v3/ticker/price")
+        if not isinstance(ticker_data, list):
+            raise ValueError("Toplu fiyat cevabi liste degil.")
 
-                measurements[horizon] = {
-                    "price": price,
-                    "change_percent": change,
-                    "net_change_percent": net_change,
-                    "estimated_round_trip_cost_percent": round_trip_cost,
-                    "measured": timestamp(),
-                }
+        prices = {
+            row.get("symbol"): safe_float(row.get("price"))
+            for row in ticker_data
+            if isinstance(row, dict) and row.get("symbol")
+        }
+    except Exception as error:
+        log(f"Golge toplu fiyat sorgusu basarisiz: {error}")
+        return
 
-            except Exception as error:
-                log(
-                    f"Golge olcum hatasi "
-                    f"{item.get('symbol')} {horizon}: {error}"
-                )
+    round_trip_cost = (
+        ((1 + FEE_RATE + SLIPPAGE_RATE) ** 2 - 1) * 100
+    )
+
+    for item, due_horizons in due_items:
+        symbol = item.get("symbol")
+        price = prices.get(symbol, 0.0)
+        entry = safe_float(item.get("entry_price"))
+
+        if price <= 0 or entry <= 0:
+            log(f"Golge olcum icin fiyat bulunamadi: {symbol}")
+            continue
+
+        gross_change = (price - entry) / entry * 100
+        net_change = gross_change - round_trip_cost
+        measurements = item.setdefault("measurements", {})
+
+        for horizon in due_horizons:
+            measurements[horizon] = {
+                "price": price,
+                "change_percent": gross_change,
+                "net_change_percent": net_change,
+                "estimated_round_trip_cost_percent": round_trip_cost,
+                "measured": timestamp(),
+            }
 
 
 def shadow_statistics(state):
