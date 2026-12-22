@@ -1014,6 +1014,25 @@ def update_daily_state(state, equity):
 
 
 # ============================================================
+# YENI POZISYON ACMA GUVENLIK NEDENI
+# ============================================================
+
+def new_entry_block_reason(state, reconciliation, snapshot, management_allowed):
+    """Yeni pozisyonun neden engellendigini acik ve test edilebilir dondurur."""
+    if not reconciliation.get("ok", False):
+        return "Portfoy mutabakati basarisiz"
+    if snapshot.get("anomalies"):
+        return "Fiyat anomalisi guvenlik kilidi aktif"
+    if not management_allowed:
+        return "Muhasebe/pozisyon yonetimi guvenlik kilidi aktif"
+    if state.get("accounting_frozen", False):
+        return "Muhasebe guvenlik kilidi aktif"
+    if state.get("daily", {}).get("locked", False):
+        return "Gunluk zarar limiti kilidi aktif"
+    return None
+
+
+# ============================================================
 # SANAL ISLEMLER
 # ============================================================
 
@@ -1766,13 +1785,13 @@ def run_scan():
         add_shadow_signal(state, signal)
 
     # Yeni islem icin mutabakat ve fiyat kontrolu zorunlu.
-    can_open = (
-        reconciliation["ok"]
-        and management_allowed
-        and not snapshot["anomalies"]
-        and not state["daily"]["locked"]
-        and not state.get("accounting_frozen", False)
+    entry_block_reason = new_entry_block_reason(
+        state,
+        reconciliation,
+        snapshot,
+        management_allowed,
     )
+    can_open = entry_block_reason is None
 
     if can_open:
         for signal in approved:
@@ -1820,9 +1839,7 @@ def run_scan():
                 break
 
     else:
-        log(
-            "Guvenlik kontrolu nedeniyle yeni sanal islem acilmadi."
-        )
+        log(f"Yeni sanal pozisyon acilmadi: {entry_block_reason}.")
 
     # Son rapor oncesi hesap.
     snapshot = portfolio_snapshot(state, usdttry)
