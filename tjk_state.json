@@ -1,14 +1,14 @@
 {
-  "version": "3.1",
-  "date": "2026-12-22T22:59:37.452993+03:00",
+  "version": "3.2",
+  "date": "2026-12-22T23:00:09.601055+03:00",
   "status": {
     "ADANA": "8 koşu, 96 at okundu. 2 Altılı başlangıcı, 2 kupon oluşturuldu.",
-    "ANKARA": "Bugün okunabilir yarış tablosu yok.",
+    "ANKARA": "Bugün yarış yok.",
     "ANTALYA": "8 koşu, 96 at okundu. 2 Altılı başlangıcı, 2 kupon oluşturuldu.",
-    "BURSA": "Bugün okunabilir yarış tablosu yok.",
-    "ISTANBUL": "Bugün okunabilir yarış tablosu yok.",
-    "IZMIR": "Bugün okunabilir yarış tablosu yok.",
-    "KOCAELI": "Bugün okunabilir yarış tablosu yok."
+    "BURSA": "Bugün yarış yok.",
+    "ISTANBUL": "Bugün yarış yok.",
+    "IZMIR": "Bugün yarış yok.",
+    "KOCAELI": "Bugün yarış yok."
   },
   "race_count": 16,
   "horse_count": 192,

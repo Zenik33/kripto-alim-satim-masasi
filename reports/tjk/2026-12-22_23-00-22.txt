@@ -1,0 +1,246 @@
+🏇 TJK ANALİZ BOTU v3.2
+Tarih: 22.12.2026 23:00
+
+🏇 TJK AT YARIŞI ANALİZİ v3.2
+Hipodrom: ADANA
+Okunan koşu: 8
+Altılı başlangıçları: 1. koşu, 3. koşu
+
+🏁 1. KOŞU | 14:30
+1800 m | Kum
+1) 3 - ROCKSTAR | Puan: 61.7 | HP: 85 | Form: 974414 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 8 - MEGA STAR | Puan: 50.8 | HP: 90 | Form: 568926 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 12 - ODABAŞI | Puan: 44.0 | HP: 61 | Form: 673169 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 7 - FISILTIKAYA | Puan: 41.1 | HP: 52 | Form: 903844 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 4 - KAŞEMUM KARA | Puan: 41.0 | HP: 94 | Form: 850400 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 2. KOŞU | 15:00
+1300 m | Kum
+1) 1 - ARDANUÇDAN | Puan: 49.2 | HP: 34 | Form: 883322 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 3 - REYNA KIZI | Puan: 43.8 | HP: 33 | Form: 286324 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 6 - MAHPAREM | Puan: 34.7 | HP: 24 | Form: 546554 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 2 - BAŞKUT ANA | Puan: 27.2 | HP: 32 | Form: 032879 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 5 - İMPO | Puan: 24.7 | HP: 18 | Form: 848 | Veri yeterliliği: %88 | FORM+HP UYGUN
+
+🏁 3. KOŞU | 15:30
+2000 m | Sentetik
+1) 1 - BERMEDEE | Puan: 58.4 | HP: 58 | Form: 744322 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 4 - EİKO | Puan: 51.5 | HP: 50 | Form: 126334 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 8 - KARAMAÇABEY | Puan: 50.1 | HP: 46 | Form: 247342 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 6 - MY SON BERA | Puan: 49.0 | HP: 47 | Form: 653362 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 2 - SOUTHERN SECRET | Puan: 47.4 | HP: 54 | Form: 165156 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 4. KOŞU | 16:00
+1300 m | Kum
+1) 3 - RUNNER ON RIVER | Puan: 55.0 | HP: 52 | Form: 322031 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 14 - LORD SEYFO | Puan: 51.1 | HP: 41 | Form: 234153 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 8 - MANY MORE | Puan: 43.5 | HP: 46 | Form: 135140 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 12 - FRÜHLİNG | Puan: 40.9 | HP: 43 | Form: 645071 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 4 - MY BOY GÖKSU | Puan: 34.9 | HP: 51 | Form: 623887 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 5. KOŞU | 16:30
+1300 m | Sentetik
+1) 1 - CESUR ALİ | Puan: 69.3 | HP: 89 | Form: 606112 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 6 - KING DAVUT | Puan: 58.8 | HP: 92 | Form: 005235 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 4 - OĞLUM GALİBEY | Puan: 58.1 | HP: 76 | Form: 451553 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 2 - HEARTED | Puan: 57.7 | HP: 88 | Form: 400021 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 9 - MARCO KING | Puan: 54.2 | HP: 77 | Form: 143081 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 6. KOŞU | 17:00
+1300 m | Kum
+1) 13 - KESKİN KUŞ | Puan: 71.9 | HP: 98 | Form: 271522 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 7 - KOCAEFE | Puan: 69.9 | HP: 97 | Form: 971721 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 4 - HEDBE | Puan: 63.9 | HP: 100 | Form: 472228 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 10 - ATAMANBEY | Puan: 63.1 | HP: 99 | Form: 433024 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 8 - ORÇUNTAY | Puan: 61.5 | HP: 89 | Form: 666216 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 7. KOŞU | 17:30
+1300 m | Kum
+1) 3 - GÜLBEGÜM | Puan: 32.3 | HP: 32 | Form: 090427 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 1 - YILKAR | Puan: 32.3 | HP: 29 | Form: 753002 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 2 - AKÇALIKIZ | Puan: 25.9 | HP: 31 | Form: 706020 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 5 - MAVİ YAR | Puan: 25.7 | HP: 21 | Form: 36469 | Veri yeterliliği: %97 | FORM+HP UYGUN
+5) 7 - SONASİYE | Puan: 21.1 | HP: 20 | Form: 954779 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 8. KOŞU | 18:00
+1500 m | Sentetik
+1) 2 - KRAKEN | Puan: 54.0 | HP: 60 | Form: 732633 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 11 - UMUTSER | Puan: 52.2 | HP: 48 | Form: 439223 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 13 - ÇELİK PARÇASI | Puan: 51.3 | HP: 48 | Form: 459232 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 1 - YETİM AMCA | Puan: 48.9 | HP: 63 | Form: 477462 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 12 - YAKUP ABİ | Puan: 48.7 | HP: 46 | Form: 392524 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🎟️ 1. ALTILI GANYAN
+Başlangıç: 1. koşu
+Gerçek bahis değildir. Bu kuponun bağımsız bütçesi 100 TL'dir.
+1. Ayak (1. koşu): 3-ROCKSTAR (puan 61.7, liderden 0.0 geride)
+2. Ayak (2. koşu): 1-ARDANUÇDAN (puan 49.2, liderden 0.0 geride), 3-REYNA KIZI (puan 43.8, liderden 5.4 geride)
+3. Ayak (3. koşu): 1-BERMEDEE (puan 58.4, liderden 0.0 geride), 4-EİKO (puan 51.5, liderden 7.0 geride), 8-KARAMAÇABEY (puan 50.1, liderden 8.3 geride), 6-MY SON BERA (puan 49.0, liderden 9.4 geride)
+4. Ayak (4. koşu): 3-RUNNER ON RIVER (puan 55.0, liderden 0.0 geride), 14-LORD SEYFO (puan 51.1, liderden 3.9 geride)
+5. Ayak (5. koşu): 1-CESUR ALİ (puan 69.3, liderden 0.0 geride)
+6. Ayak (6. koşu): 13-KESKİN KUŞ (puan 71.9, liderden 0.0 geride), 7-KOCAEFE (puan 69.9, liderden 2.0 geride), 4-HEDBE (puan 63.9, liderden 8.0 geride), 10-ATAMANBEY (puan 63.1, liderden 8.7 geride), 8-ORÇUNTAY (puan 61.5, liderden 10.4 geride)
+Kombinasyon: 80
+Birim fiyat: 1.25 TL
+Bu Altılının bütçesi: 100.00 TL
+Örnek tutar: 100.00 TL
+Kullanılmayan bütçe: 0.00 TL
+
+🎟️ 2. ALTILI GANYAN
+Başlangıç: 3. koşu
+Gerçek bahis değildir. Bu kuponun bağımsız bütçesi 100 TL'dir.
+1. Ayak (3. koşu): 1-BERMEDEE (puan 58.4, liderden 0.0 geride)
+2. Ayak (4. koşu): 3-RUNNER ON RIVER (puan 55.0, liderden 0.0 geride), 14-LORD SEYFO (puan 51.1, liderden 3.9 geride)
+3. Ayak (5. koşu): 1-CESUR ALİ (puan 69.3, liderden 0.0 geride)
+4. Ayak (6. koşu): 13-KESKİN KUŞ (puan 71.9, liderden 0.0 geride), 7-KOCAEFE (puan 69.9, liderden 2.0 geride), 4-HEDBE (puan 63.9, liderden 8.0 geride), 10-ATAMANBEY (puan 63.1, liderden 8.7 geride)
+5. Ayak (7. koşu): 3-GÜLBEGÜM (puan 32.3, liderden 0.0 geride), 1-YILKAR (puan 32.3, liderden 0.1 geride)
+6. Ayak (8. koşu): 2-KRAKEN (puan 54.0, liderden 0.0 geride), 11-UMUTSER (puan 52.2, liderden 1.8 geride), 13-ÇELİK PARÇASI (puan 51.3, liderden 2.7 geride), 1-YETİM AMCA (puan 48.9, liderden 5.1 geride), 12-YAKUP ABİ (puan 48.7, liderden 5.4 geride)
+Kombinasyon: 80
+Birim fiyat: 1.25 TL
+Bu Altılının bütçesi: 100.00 TL
+Örnek tutar: 100.00 TL
+Kullanılmayan bütçe: 0.00 TL
+
+🥇 EN GÜÇLÜ SIRALI İKİLİ
+Koşu: 6. koşu
+1. At: 13 KESKİN KUŞ (puan 71.9)
+2. At: 7 KOCAEFE (puan 69.9; ilk atla fark 2.0)
+Alternatif: 4 HEDBE (puan 63.9)
+
+📌 Puanlar kazanma olasılığı değildir.
+📌 Veri yeterliliği puanı, form geçmişi ve HP verisinin kullanılabilirliğini gösterir; kazanma olasılığı değildir.
+📌 Ana sıralama, Altılı ve Sıralı İkili için en az 2 form sonucu ve geçerli HP verisi zorunludur.
+📌 Bu şartı karşılamayan atlar eksik veri nedeniyle ana kupon seçimlerine alınmaz.
+📌 Puanlama şu an yalnızca form ve HP kullanır; jokey, kilo, mesafe ve pist uyumu puana dahil değildir.
+📌 Gerçek bahis oynanmaz; sonuç garantisi yoktur.
+📌 Tek veri kaynağı bulunan atların puanı, tam verili atlarla karşılaştırmada notr 50’ye yaklaştırılır.
+📌 Her Altılı için ayrı 100 TL örnek bütçe uygulanır.
+📌 Kaynak: tjkbulten.com; TJK ile resmi bağlantısı olmayan bağımsız bir bülten sitesidir.
+
+🏇 TJK AT YARIŞI ANALİZİ v3.2
+Hipodrom: ANTALYA
+Okunan koşu: 8
+Altılı başlangıçları: 1. koşu, 3. koşu
+
+🏁 1. KOŞU | 17:45
+1400 m | Sentetik
+1) 1 - ÇİLDUTAY | Puan: 31.5 | HP: 33 | Form: 489754 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 8 - KADİFE KIZ | Puan: 29.2 | HP: 16 | Form: 864574 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 14 - FERATUN | Puan: 28.9 | HP: 22 | Form: 648565 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 6 - EDEPLİ | Puan: 28.7 | HP: 24 | Form: 095205 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 12 - VENÜS YILDIZI | Puan: 19.4 | HP: 17 | Form: 00094 | Veri yeterliliği: %97 | FORM+HP UYGUN
+
+🏁 2. KOŞU | 18:30
+2000 m | Kum
+1) 3 - SHINING FORCE | Puan: 53.0 | HP: 71 | Form: 351555 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 2 - ŞEN AKYÜZ | Puan: 49.1 | HP: 78 | Form: 666645 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 5 - OĞLUM SALİH | Puan: 45.7 | HP: 77 | Form: 198475 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 6 - AĞA HALİL | Puan: 43.2 | HP: 47 | Form: 546293 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 8 - I RO | Puan: 33.8 | HP: 70 | Form: 266880 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 3. KOŞU | 19:00
+1600 m | Sentetik
+1) 1 - STEEL ROCK | Puan: 66.5 | HP: 73 | Form: 212233 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 4 - LEADER TULIP | Puan: 58.3 | HP: 64 | Form: 202125 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 8 - MAEGELLE | Puan: 55.4 | HP: 56 | Form: 230512 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 6 - LİSENDORA | Puan: 54.7 | HP: 61 | Form: 249116 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 2 - PRENSES YAZ | Puan: 48.8 | HP: 71 | Form: 723864 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 4. KOŞU | 19:30
+1400 m | Sentetik
+1) 1 - ATAKÖY GÜZELİ | Puan: 33.9 | HP: 23 | Form: 477463 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 10 - MISRADA | Puan: 30.2 | HP: 19 | Form: 098345 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 2 - BUZLUBADEM | Puan: 28.9 | HP: 24 | Form: 034093 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 6 - HATUNUM SULTAN | Puan: 28.7 | HP: 27 | Form: 8937 | Veri yeterliliği: %93 | FORM+HP UYGUN
+5) 7 - HÜNERİM | Puan: 28.5 | HP: 22 | Form: 065404 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 5. KOŞU | 20:00
+1300 m | Kum
+1) 1 - BRAVO ÇEVİK | Puan: 61.5 | HP: 57 | Form: 441115 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 6 - YAĞIZ EFENDİ | Puan: 56.9 | HP: 44 | Form: 21 | Veri yeterliliği: %79 | FORM+HP UYGUN
+3) 7 - İLARMALI | Puan: 50.6 | HP: 38 | Form: 4541 | Veri yeterliliği: %93 | FORM+HP UYGUN
+4) 2 - ÇELÇIRN FIRTINASI | Puan: 50.3 | HP: 52 | Form: 232293 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 9 - LEYDİ TOPÇU | Puan: 48.8 | HP: 34 | Form: 031 | Veri yeterliliği: %88 | FORM+HP UYGUN
+
+🏁 6. KOŞU | 20:30
+1400 m | Kum
+1) 4 - ERKŞAN | Puan: 71.4 | HP: 99 | Form: 821442 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 5 - KAYALARIN ŞAHI | Puan: 70.6 | HP: 98 | Form: 231651 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 6 - BİNBİR FATİH | Puan: 57.9 | HP: 89 | Form: 528354 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 2 - SERT KALELİ | Puan: 55.3 | HP: 95 | Form: 367772 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 7 - LOSTRA | Puan: 49.0 | HP: 84 | Form: 716180 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 7. KOŞU | 21:00
+1400 m | Sentetik
+1) 5 - ÇİĞDEMGELİN | Puan: 68.6 | HP: 65 | Form: 212231 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 4 - KARAKÖPRÜ ATEŞİ | Puan: 66.6 | HP: 58 | Form: 302111 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 8 - ÇAĞIM | Puan: 62.6 | HP: 51 | Form: 264211 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 1 - ÇERKES ENVER | Puan: 59.9 | HP: 61 | Form: 792123 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 11 - BALKIZIM | Puan: 59.7 | HP: 51 | Form: 261313 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 8. KOŞU | 21:30
+1400 m | Sentetik
+1) 2 - DAĞARDI | Puan: 41.8 | HP: 30 | Form: 742942 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 11 - MRS MALİBU | Puan: 28.4 | HP: 25 | Form: 975647 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 12 - NİLPERİ | Puan: 27.6 | HP: 27 | Form: 49396 | Veri yeterliliği: %97 | FORM+HP UYGUN
+4) 1 - BANGU | Puan: 24.8 | HP: 27 | Form: 033608 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 4 - DERİN DERYA | Puan: 20.0 | HP: 22 | Form: 305707 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🎟️ 1. ALTILI GANYAN
+Başlangıç: 1. koşu
+Gerçek bahis değildir. Bu kuponun bağımsız bütçesi 100 TL'dir.
+1. Ayak (1. koşu): 1-ÇİLDUTAY (puan 31.5, liderden 0.0 geride), 8-KADİFE KIZ (puan 29.2, liderden 2.4 geride), 14-FERATUN (puan 28.9, liderden 2.6 geride), 6-EDEPLİ (puan 28.7, liderden 2.8 geride)
+2. Ayak (2. koşu): 3-SHINING FORCE (puan 53.0, liderden 0.0 geride), 2-ŞEN AKYÜZ (puan 49.1, liderden 3.9 geride)
+3. Ayak (3. koşu): 1-STEEL ROCK (puan 66.5, liderden 0.0 geride)
+4. Ayak (4. koşu): 1-ATAKÖY GÜZELİ (puan 33.9, liderden 0.0 geride), 10-MISRADA (puan 30.2, liderden 3.7 geride), 2-BUZLUBADEM (puan 28.9, liderden 5.0 geride), 6-HATUNUM SULTAN (puan 28.7, liderden 5.1 geride), 7-HÜNERİM (puan 28.5, liderden 5.4 geride)
+5. Ayak (5. koşu): 1-BRAVO ÇEVİK (puan 61.5, liderden 0.0 geride)
+6. Ayak (6. koşu): 4-ERKŞAN (puan 71.4, liderden 0.0 geride), 5-KAYALARIN ŞAHI (puan 70.6, liderden 0.7 geride)
+Kombinasyon: 80
+Birim fiyat: 1.25 TL
+Bu Altılının bütçesi: 100.00 TL
+Örnek tutar: 100.00 TL
+Kullanılmayan bütçe: 0.00 TL
+
+🎟️ 2. ALTILI GANYAN
+Başlangıç: 3. koşu
+Gerçek bahis değildir. Bu kuponun bağımsız bütçesi 100 TL'dir.
+1. Ayak (3. koşu): 1-STEEL ROCK (puan 66.5, liderden 0.0 geride)
+2. Ayak (4. koşu): 1-ATAKÖY GÜZELİ (puan 33.9, liderden 0.0 geride), 10-MISRADA (puan 30.2, liderden 3.7 geride), 2-BUZLUBADEM (puan 28.9, liderden 5.0 geride), 6-HATUNUM SULTAN (puan 28.7, liderden 5.1 geride), 7-HÜNERİM (puan 28.5, liderden 5.4 geride)
+3. Ayak (5. koşu): 1-BRAVO ÇEVİK (puan 61.5, liderden 0.0 geride)
+4. Ayak (6. koşu): 4-ERKŞAN (puan 71.4, liderden 0.0 geride), 5-KAYALARIN ŞAHI (puan 70.6, liderden 0.7 geride), 6-BİNBİR FATİH (puan 57.9, liderden 13.4 geride)
+5. Ayak (7. koşu): 5-ÇİĞDEMGELİN (puan 68.6, liderden 0.0 geride), 4-KARAKÖPRÜ ATEŞİ (puan 66.6, liderden 2.0 geride), 8-ÇAĞIM (puan 62.6, liderden 6.0 geride), 1-ÇERKES ENVER (puan 59.9, liderden 8.8 geride), 11-BALKIZIM (puan 59.7, liderden 8.9 geride)
+6. Ayak (8. koşu): 2-DAĞARDI (puan 41.8, liderden 0.0 geride)
+Kombinasyon: 75
+Birim fiyat: 1.25 TL
+Bu Altılının bütçesi: 100.00 TL
+Örnek tutar: 93.75 TL
+Kullanılmayan bütçe: 6.25 TL
+
+🥇 EN GÜÇLÜ SIRALI İKİLİ
+Koşu: 6. koşu
+1. At: 4 ERKŞAN (puan 71.4)
+2. At: 5 KAYALARIN ŞAHI (puan 70.6; ilk atla fark 0.7)
+Alternatif: 6 BİNBİR FATİH (puan 57.9)
+
+📌 Puanlar kazanma olasılığı değildir.
+📌 Veri yeterliliği puanı, form geçmişi ve HP verisinin kullanılabilirliğini gösterir; kazanma olasılığı değildir.
+📌 Ana sıralama, Altılı ve Sıralı İkili için en az 2 form sonucu ve geçerli HP verisi zorunludur.
+📌 Bu şartı karşılamayan atlar eksik veri nedeniyle ana kupon seçimlerine alınmaz.
+📌 Puanlama şu an yalnızca form ve HP kullanır; jokey, kilo, mesafe ve pist uyumu puana dahil değildir.
+📌 Gerçek bahis oynanmaz; sonuç garantisi yoktur.
+📌 Tek veri kaynağı bulunan atların puanı, tam verili atlarla karşılaştırmada notr 50’ye yaklaştırılır.
+📌 Her Altılı için ayrı 100 TL örnek bütçe uygulanır.
+📌 Kaynak: tjkbulten.com; TJK ile resmi bağlantısı olmayan bağımsız bir bülten sitesidir.
+
+📋 HİPODROM DURUMU
+ADANA: 8 koşu, 96 at okundu. 2 Altılı başlangıcı, 2 kupon oluşturuldu.
+ANKARA: Bugün yarış yok.
+ANTALYA: 8 koşu, 96 at okundu. 2 Altılı başlangıcı, 2 kupon oluşturuldu.
+BURSA: Bugün yarış yok.
+ISTANBUL: Bugün yarış yok.
+IZMIR: Bugün yarış yok.
+KOCAELI: Bugün yarış yok.
+
+Toplam doğrulanan koşu: 16
+Toplam okunan at: 192
+
+Bu rapor otomatik veri okumasına dayanır. Programda değişiklik veya koşmaz at bilgisi olabilir.

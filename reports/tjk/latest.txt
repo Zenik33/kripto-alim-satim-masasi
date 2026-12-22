@@ -1,7 +1,7 @@
-🏇 TJK ANALİZ BOTU v3.1
-Tarih: 22.12.2026 22:59
+🏇 TJK ANALİZ BOTU v3.2
+Tarih: 22.12.2026 23:00
 
-🏇 TJK AT YARIŞI ANALİZİ v3.1
+🏇 TJK AT YARIŞI ANALİZİ v3.2
 Hipodrom: ADANA
 Okunan koşu: 8
 Altılı başlangıçları: 1. koşu, 3. koşu
@@ -114,9 +114,9 @@ Alternatif: 4 HEDBE (puan 63.9)
 📌 Gerçek bahis oynanmaz; sonuç garantisi yoktur.
 📌 Tek veri kaynağı bulunan atların puanı, tam verili atlarla karşılaştırmada notr 50’ye yaklaştırılır.
 📌 Her Altılı için ayrı 100 TL örnek bütçe uygulanır.
-📌 Kaynak: tjkbulten.com yarış programı tabloları.
+📌 Kaynak: tjkbulten.com; TJK ile resmi bağlantısı olmayan bağımsız bir bülten sitesidir.
 
-🏇 TJK AT YARIŞI ANALİZİ v3.1
+🏇 TJK AT YARIŞI ANALİZİ v3.2
 Hipodrom: ANTALYA
 Okunan koşu: 8
 Altılı başlangıçları: 1. koşu, 3. koşu
@@ -229,16 +229,16 @@ Alternatif: 6 BİNBİR FATİH (puan 57.9)
 📌 Gerçek bahis oynanmaz; sonuç garantisi yoktur.
 📌 Tek veri kaynağı bulunan atların puanı, tam verili atlarla karşılaştırmada notr 50’ye yaklaştırılır.
 📌 Her Altılı için ayrı 100 TL örnek bütçe uygulanır.
-📌 Kaynak: tjkbulten.com yarış programı tabloları.
+📌 Kaynak: tjkbulten.com; TJK ile resmi bağlantısı olmayan bağımsız bir bülten sitesidir.
 
 📋 HİPODROM DURUMU
 ADANA: 8 koşu, 96 at okundu. 2 Altılı başlangıcı, 2 kupon oluşturuldu.
-ANKARA: Bugün okunabilir yarış tablosu yok.
+ANKARA: Bugün yarış yok.
 ANTALYA: 8 koşu, 96 at okundu. 2 Altılı başlangıcı, 2 kupon oluşturuldu.
-BURSA: Bugün okunabilir yarış tablosu yok.
-ISTANBUL: Bugün okunabilir yarış tablosu yok.
-IZMIR: Bugün okunabilir yarış tablosu yok.
-KOCAELI: Bugün okunabilir yarış tablosu yok.
+BURSA: Bugün yarış yok.
+ISTANBUL: Bugün yarış yok.
+IZMIR: Bugün yarış yok.
+KOCAELI: Bugün yarış yok.
 
 Toplam doğrulanan koşu: 16
 Toplam okunan at: 192
