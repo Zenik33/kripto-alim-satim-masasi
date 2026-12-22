@@ -4,17 +4,17 @@ name: TJK Analiz Bot
 on:
   workflow_dispatch:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: '*/15 * * * *'
 
 permissions:
   contents: write
 
 concurrency:
-  group: tjk-analiz-bot
+  group: tjk-analiz
   cancel-in-progress: false
 
 jobs:
-  tjk-analiz:
+  analiz:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -22,60 +22,53 @@ jobs:
       - name: Depoyu indir
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
           ref: main
-          persist-credentials: true
+          fetch-depth: 0
 
-      - name: Python 3.11 kur
+      - name: Python kur
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: '3.11'
 
-      - name: Git kullanici ayarlari
+      - name: Git ayarlari
         run: |
           git config user.name "TJK Analiz Bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git config pull.rebase true
 
-      - name: Uzak GitHub degisikliklerini al
+      - name: Gereksinimleri kur
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          else
+            pip install requests beautifulsoup4
+          fi
+
+      - name: Uzak degisiklikleri al
         run: |
           git fetch origin main
           git pull --rebase origin main
-
-      - name: Python dosyasini kontrol et
-        run: |
-          if [ ! -f tjk_analiz.py ]; then
-            echo "HATA: tjk_analiz.py bulunamadi."
-            exit 1
-          fi
 
       - name: TJK analizini calistir
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          PYTHONUNBUFFERED: "1"
+          PYTHONUNBUFFERED: '1'
         run: |
           python tjk_analiz.py
 
-      - name: TJK durum dosyasini kaydet
+      - name: Durum dosyasini kaydet
         run: |
-          git add tjk_state.json
-
-          if git diff --cached --quiet; then
-            echo "Kaydedilecek yeni TJK durum degisikligi yok."
-          else
+          git add -f tjk_state.json
+          if ! git diff --cached --quiet; then
             git commit -m "TJK analiz kaydi"
-          fi
-
-      - name: GitHub degisikliklerini tekrar kontrol et
-        run: |
-          git fetch origin main
-
-          if ! git merge-base --is-ancestor origin/main HEAD; then
-            git pull --rebase origin main
+          else
+            echo "Kaydedilecek degisiklik yok."
           fi
 
       - name: GitHub'a gonder
         run: |
+          git fetch origin main
+          git pull --rebase origin main
           git push origin HEAD:main
 ```
