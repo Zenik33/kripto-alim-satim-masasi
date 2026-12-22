@@ -1,13 +1,16 @@
-
 # -*- coding: utf-8 -*-
 # ============================================================
-# TJK ANALIZ BOTU v2.4
-# v2.3 TEMELI KORUNMUSTUR
-# BIRDEN FAZLA ALTILI BASLANGICINI AYRI AYRI OKUR
-# HER ALTILI ICIN BAGIMSIZ 100 TL BUTCE
-# HP + SON 6 FORM PUANLAMASI
-# HER HIPODROM ICIN TEK EN GUCLU SIRALI IKILI
-# GERCEK BAHIS YOKTUR
+# TJK ANALIZ BOTU v2.5
+# v2.4 VERI CEKME VE TELEGRAM YAPISI KORUNDU
+# DUZELTILENLER:
+# - HP yapay min-max normalizasyonu kaldirildi
+# - Son formda en yeni yaris en yuksek agirlikta
+# - Az form verisine guven cezasi
+# - Dogrulanmamis Puan sutunu skorlamadan cikarildi
+# - Gecerli olmayan Altılı baslangiclari elendi
+# - Sirali ikili seciminde ilk iki at araligi dikkate alindi
+# - Her Altılı icin bagimsiz 100 TL butce
+# - Gercek bahis yoktur
 # ============================================================
 
 import os
@@ -15,11 +18,12 @@ import re
 import json
 import time
 import requests
+
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
 
-VERSION = "2.4"
+VERSION = "2.5"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
@@ -32,7 +36,6 @@ TRACKS = {
     "KOCAELI": "kocaeli",
 }
 
-# HER ALTILI ICIN AYRI AYRI 100 TL
 BUDGET_PER_COUPON = 100.0
 UNIT_PRICE = 1.25
 MAX_COMBINATIONS = int(BUDGET_PER_COUPON / UNIT_PRICE)
@@ -121,17 +124,51 @@ def find_column(headers, alternatives):
     return None
 
 
+def find_hp_column(headers, surface):
+    """
+    Pist bilgisine uygun HP sütununu tercih eder.
+    Ayrı pist HP sütunları yoksa genel HP/Hnd sütununa döner.
+    """
+
+    normalized_headers = [
+        normalize_header(value)
+        for value in headers
+    ]
+
+    preferred = []
+
+    if surface == "Çim":
+        preferred = [
+            "Hnd Çim",
+            "Handikap Çim",
+            "HP Çim",
+        ]
+
+    elif surface == "Kum":
+        preferred = [
+            "Hnd Kum",
+            "Handikap Kum",
+            "HP Kum",
+        ]
+
+    for name in preferred:
+        target = normalize_header(name)
+
+        for index, header in enumerate(normalized_headers):
+            if header == target:
+                return index
+
+    return find_column(
+        headers,
+        ["Hnd", "HP", "Handikap"]
+    )
+
+
 # ============================================================
-# FORM VE PUANLAMA
+# FORM OKUMA VE PUANLAMA
 # ============================================================
 
 def parse_form(value):
-    """
-    Form verisi bazen 9 7 4 4 1 4,
-    bazen de 974414 biçiminde gelebilir.
-    Bitişik altı rakamı ayrı sonuçlar olarak okur.
-    """
-
     value = clean_text(value)
 
     if not value:
@@ -139,18 +176,12 @@ def parse_form(value):
 
     compact = re.sub(r"\s+", "", value)
 
-    # Bitişik 3-6 rakamlı form dizisi
+    # Bitişik form dizisi.
     if re.fullmatch(r"\d{3,6}", compact):
-        return [
-            int(char)
-            for char in compact[-6:]
-        ]
+        return [int(char) for char in compact[-6:]]
 
-    # Ayrılmış veya sembollü form verisi
-    matches = re.findall(
-        r"(?<!\d)\d+(?!\d)",
-        value
-    )
+    # Ayrılmış form dizisi.
+    matches = re.findall(r"(?<!\d)\d+(?!\d)", value)
 
     results = []
 
@@ -158,7 +189,7 @@ def parse_form(value):
         try:
             number = int(item)
 
-            if 0 <= number <= 99:
+            if 0 <= number <= 9:
                 results.append(number)
 
         except ValueError:
@@ -168,54 +199,88 @@ def parse_form(value):
 
 
 def form_score(form):
+    """
+    Form soldan saga eskiden yeniye okunur.
+    En sagdaki son yaris en yuksek agirligi alir.
+    """
+
     if not form:
         return None
 
-    weights = list(range(1, len(form) + 1))
-
     points_map = {
         1: 100,
-        2: 82,
-        3: 68,
-        4: 55,
-        5: 43,
-        6: 32,
-        7: 22,
-        8: 12,
+        2: 84,
+        3: 70,
+        4: 58,
+        5: 46,
+        6: 35,
+        7: 25,
+        8: 16,
+        9: 10,
+        0: 5,
     }
 
-    total = 0
-    weight_total = 0
+    total = 0.0
+    total_weight = 0.0
 
-    for result, weight in zip(form, weights):
+    for index, result in enumerate(form):
+        weight = index + 1
         points = points_map.get(result, 5)
-        total += points * weight
-        weight_total += weight
 
-    if weight_total == 0:
+        total += points * weight
+        total_weight += weight
+
+    if total_weight <= 0:
         return None
 
-    return total / weight_total
+    return total / total_weight
+
+
+def form_reliability(form):
+    """
+    Kisa gecmisli atlarin puanini guven katsayisiyla dusurur.
+    Bu katsayi kazanma olasiligi degildir.
+    """
+
+    count = len(form)
+
+    if count >= 6:
+        return 1.00
+
+    if count == 5:
+        return 0.97
+
+    if count == 4:
+        return 0.93
+
+    if count == 3:
+        return 0.88
+
+    if count == 2:
+        return 0.80
+
+    if count == 1:
+        return 0.68
+
+    return 0.0
 
 
 def score_race(horses):
+    """
+    Form: %65
+    HP:   %35
+
+    Eksik bilesen varsa kalan agirlik yeniden olceklenir.
+    Dogrulanmamis Puan sutunu kullanilmaz.
+    """
+
     hp_values = [
         horse["hp"]
         for horse in horses
-        if horse["hp"] is not None
-    ]
-
-    point_values = [
-        horse["point"]
-        for horse in horses
-        if horse["point"] is not None
+        if horse["hp"] is not None and horse["hp"] > 0
     ]
 
     max_hp = max(hp_values) if hp_values else None
-    min_hp = min(hp_values) if hp_values else None
-
-    max_point = max(point_values) if point_values else None
-    min_point = min(point_values) if point_values else None
 
     for horse in horses:
         components = []
@@ -223,40 +288,17 @@ def score_race(horses):
         fs = form_score(horse["form"])
 
         if fs is not None:
-            components.append((fs, 0.60))
+            components.append((fs, 0.65))
 
         hp = horse["hp"]
 
-        if hp is not None and max_hp is not None:
-            if max_hp == min_hp:
-                hp_normalized = 70.0
-            else:
-                hp_normalized = (
-                    50.0
-                    + 50.0 * (hp - min_hp) / (max_hp - min_hp)
-                )
-
-            components.append((hp_normalized, 0.40))
-
-        if (
-            horse["point"] is not None
-            and max_point is not None
-            and components
-        ):
-            if max_point == min_point:
-                point_normalized = 70.0
-            else:
-                point_normalized = (
-                    50.0
-                    + 50.0
-                    * (horse["point"] - min_point)
-                    / (max_point - min_point)
-                )
-
-            components.append((point_normalized, 0.10))
+        if hp is not None and hp > 0 and max_hp:
+            hp_score = min(100.0, (hp / max_hp) * 100.0)
+            components.append((hp_score, 0.35))
 
         if not components:
             horse["score"] = None
+            horse["reliability"] = 0.0
             continue
 
         total_weight = sum(
@@ -265,22 +307,33 @@ def score_race(horses):
 
         if total_weight <= 0:
             horse["score"] = None
+            horse["reliability"] = 0.0
             continue
 
-        horse["score"] = round(
-            sum(
-                value * weight
-                for value, weight in components
-            ) / total_weight,
-            2
-        )
+        raw_score = sum(
+            value * weight
+            for value, weight in components
+        ) / total_weight
+
+        reliability = form_reliability(horse["form"])
+
+        # HP tek basina varsa da puan uretilir ancak guven dusuktur.
+        if fs is None and hp is not None:
+            reliability = 0.55
+
+        # Eksik HP verisi varsa ek guven indirimi.
+        if hp is None:
+            reliability *= 0.92
+
+        final_score = raw_score * reliability
+
+        horse["score"] = round(final_score, 2)
+        horse["reliability"] = round(reliability * 100, 1)
 
     horses.sort(
         key=lambda horse: (
             horse["score"] is not None,
-            horse["score"]
-            if horse["score"] is not None
-            else -1
+            horse["score"] if horse["score"] is not None else -1
         ),
         reverse=True
     )
@@ -371,7 +424,7 @@ def get_horse_name_from_cell(cell):
 # AT SATIRI OKUMA
 # ============================================================
 
-def parse_horse_row(row, headers):
+def parse_horse_row(row, headers, surface=""):
     cells = row.find_all(
         ["td", "th"],
         recursive=False
@@ -400,8 +453,7 @@ def parse_horse_row(row, headers):
     jockey_col = find_column(headers, ["Jokey"])
     start_col = find_column(headers, ["St", "Start"])
     form_col = find_column(headers, ["Son 6", "Son 6 Y.", "Form"])
-    hp_col = find_column(headers, ["Hnd", "HP", "Handikap"])
-    point_col = find_column(headers, ["Puan"])
+    hp_col = find_hp_column(headers, surface)
 
     if name_col is None or name_col >= len(cells):
         return None
@@ -440,12 +492,6 @@ def parse_horse_row(row, headers):
         else None
     )
 
-    point = (
-        parse_number(values[point_col])
-        if point_col is not None and point_col < len(values)
-        else None
-    )
-
     start = (
         clean_text(values[start_col])
         if start_col is not None and start_col < len(values)
@@ -479,8 +525,8 @@ def parse_horse_row(row, headers):
         "start": start,
         "hp": hp,
         "form": form,
-        "point": point,
         "score": None,
+        "reliability": 0.0,
     }
 
 
@@ -579,11 +625,6 @@ def get_race_following_context(table):
 # ============================================================
 
 def has_sixfold_marker(text):
-    """
-    Yalnızca ilgili at tablosundan sonraki bölümde
-    açık Altılı başlangıç ibaresi aranır.
-    """
-
     normalized = normalize(text).lower()
 
     patterns = [
@@ -598,7 +639,6 @@ def has_sixfold_marker(text):
         if re.search(pattern, normalized):
             return True
 
-    # Bazı sayfalarda ifade ile koşu numarası ayrı yazılabilir.
     if (
         re.search(r"6\s*['’]?\s*li\s*ganyan", normalized)
         and re.search(r"bu\s*kosudan\s*baslar", normalized)
@@ -642,9 +682,7 @@ def get_race_info(table, race_number):
     )
 
     if distance_matches:
-        info["distance"] = (
-            distance_matches[-1] + " m"
-        )
+        info["distance"] = distance_matches[-1] + " m"
 
     surface_matches = list(
         re.finditer(
@@ -670,9 +708,7 @@ def get_race_info(table, race_number):
     )
 
     if count_matches:
-        info["expected_horses"] = int(
-            count_matches[-1]
-        )
+        info["expected_horses"] = int(count_matches[-1])
 
     info["sixfold_start"] = has_sixfold_marker(
         following_context
@@ -743,12 +779,20 @@ def parse_races(html, track_name, source_url):
             )
         ]
 
+        race_number = len(races) + 1
+
+        info = get_race_info(
+            table,
+            race_number
+        )
+
         horses = []
 
         for row in table.find_all("tr")[1:]:
             horse = parse_horse_row(
                 row,
-                headers
+                headers,
+                info["surface"]
             )
 
             if horse:
@@ -766,13 +810,6 @@ def parse_races(html, track_name, source_url):
 
         if len(horses) < 2:
             continue
-
-        race_number = len(races) + 1
-
-        info = get_race_info(
-            table,
-            race_number
-        )
 
         info["horses"] = score_race(horses)
         info["source"] = source_url
@@ -794,31 +831,23 @@ def parse_races(html, track_name, source_url):
 
 
 # ============================================================
-# BIRDEN FAZLA ALTILI BASLANGICINI BULMA
+# ALTILI BASLANGICLARINI BUL
 # ============================================================
 
 def find_sixfold_starts(html, races):
-    """
-    Her koşunun kendi tablosundan sonraki açık işareti
-    ayrı ayrı değerlendirir.
-
-    Örnek:
-    Adana: [1]
-    Antalya: [1, 3]
-
-    Bulunan her başlangıç için ayrı kupon oluşturulur.
-    """
-
     marked_races = []
 
     for race in races:
+        start = race["number"]
+
+        # Altılı icin baslangictan itibaren en az 6 kosu gerekir.
+        if start + 5 > len(races):
+            continue
+
         if race.get("sixfold_start"):
-            marked_races.append(race["number"])
+            marked_races.append(start)
 
-    # Tekrarlanan başlangıçları temizle.
-    marked_races = sorted(set(marked_races))
-
-    return marked_races
+    return sorted(set(marked_races))
 
 
 # ============================================================
@@ -852,10 +881,7 @@ def build_coupon(races, start_number):
             for horse in race["horses"]
             if (
                 horse.get("score") is not None
-                and isinstance(
-                    horse.get("score"),
-                    (int, float)
-                )
+                and isinstance(horse.get("score"), (int, float))
             )
         ]
 
@@ -869,13 +895,12 @@ def build_coupon(races, start_number):
 
         usable_horses.append(valid_horses)
 
-    # Her ayakta önce en yüksek puanlı at.
     picks = [
         [horses[0]]
         for horses in usable_horses
     ]
 
-    # Her kupon için ayrı 100 TL sınırı.
+    # Her ek atin getirdigi puan kaybina gore genislet.
     while True:
         combinations = 1
 
@@ -939,17 +964,10 @@ def build_coupon(races, start_number):
         "picks": picks,
         "combinations": combinations,
         "cost": round(cost, 2),
-        "remaining": round(
-            BUDGET_PER_COUPON - cost,
-            2
-        ),
+        "remaining": round(BUDGET_PER_COUPON - cost, 2),
         "budget": BUDGET_PER_COUPON,
     }
 
-
-# ============================================================
-# TUM ALTILILARI AYRI AYRI OLUSTUR
-# ============================================================
 
 def build_all_coupons(races, sixfold_starts):
     coupons = []
@@ -987,14 +1005,37 @@ def strongest_ordered_pair(races):
         if len(valid) < 3:
             continue
 
+        valid.sort(
+            key=lambda horse: horse["score"],
+            reverse=True
+        )
+
         first = valid[0]
         second = valid[1]
         alternative = valid[2]
 
-        confidence = (
+        gap = first["score"] - second["score"]
+
+        # Ilk iki at arasindaki fark buyudukce sirali ikili
+        # tahmininin guveni azalir.
+        closeness = max(0.0, 100.0 - gap * 2.0)
+
+        average_score = (
             first["score"] * 0.45
             + second["score"] * 0.35
             + alternative["score"] * 0.20
+        )
+
+        reliability = (
+            first["reliability"] * 0.45
+            + second["reliability"] * 0.35
+            + alternative["reliability"] * 0.20
+        )
+
+        confidence = (
+            average_score * 0.65
+            + closeness * 0.20
+            + reliability * 0.15
         )
 
         candidates.append({
@@ -1003,6 +1044,7 @@ def strongest_ordered_pair(races):
             "second": second,
             "alternative": alternative,
             "confidence": confidence,
+            "gap": gap,
         })
 
     if not candidates:
@@ -1057,7 +1099,6 @@ def format_report(
 
     lines.append("")
 
-    # Koşu analizleri
     for race in races:
         heading = f"🏁 {race['number']}. KOŞU"
 
@@ -1115,12 +1156,12 @@ def format_report(
                 f"{horse['name']} "
                 f"| Puan: {horse['score']:.1f} "
                 f"| HP: {hp_text} "
-                f"| Form: {form_text}"
+                f"| Form: {form_text} "
+                f"| Veri güveni: %{horse['reliability']:.0f}"
             )
 
         lines.append("")
 
-    # Her Altılı için ayrı 100 TL kupon
     if coupons:
         for coupon in coupons:
             coupon_number = coupon["coupon_number"]
@@ -1130,8 +1171,7 @@ def format_report(
             )
 
             lines.append(
-                f"Başlangıç: "
-                f"{coupon['start_number']}. koşu"
+                f"Başlangıç: {coupon['start_number']}. koşu"
             )
 
             lines.append(
@@ -1191,14 +1231,12 @@ def format_report(
             )
         else:
             lines.append(
-                "Altı koşunun tamamı doğrulanamadı, "
-                "veri uyuşmazlığı olabilir veya "
-                "bazı ayaklarda yeterli puanlı at bulunamadı."
+                "Altı koşunun tamamı doğrulanamadı veya "
+                "veri uyuşmazlığı bulundu."
             )
 
         lines.append("")
 
-    # Tek en güçlü sıralı ikili
     if pair:
         lines.append("🥇 EN GÜÇLÜ SIRALI İKİLİ")
 
@@ -1226,6 +1264,10 @@ def format_report(
 
     lines.append(
         "📌 Puanlar kazanma olasılığı değildir."
+    )
+
+    lines.append(
+        "📌 Veri güveni, geçmiş veri miktarını ifade eder."
     )
 
     lines.append(
@@ -1372,7 +1414,6 @@ def main():
 
     all_races = []
     status = {}
-
     state_details = {}
 
     for track_name, track_slug in TRACKS.items():
@@ -1426,13 +1467,11 @@ def main():
                 time.sleep(1)
                 continue
 
-            # BIRDEN FAZLA ALTILI BASLANGICI
             sixfold_starts = find_sixfold_starts(
                 html,
                 valid_races
             )
 
-            # HER BASLANGIC ICIN AYRI 100 TL KUPON
             coupons = build_all_coupons(
                 valid_races,
                 sixfold_starts
