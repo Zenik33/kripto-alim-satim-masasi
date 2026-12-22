@@ -2,6 +2,10 @@
 name: Kripto Tarayıcı
 
 on:
+  push:
+    paths:
+      - 'scanner.py'
+      - '.github/workflows/scanner.yml'
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
