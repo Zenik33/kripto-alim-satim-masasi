@@ -1,6 +1,6 @@
 {
-  "version": "2.5",
-  "date": "2026-12-22T22:34:20.182803+03:00",
+  "version": "2.7",
+  "date": "2026-12-22T22:45:22.614532+03:00",
   "status": {
     "ADANA": "8 koşu, 96 at okundu. 2 Altılı başlangıcı, 2 kupon oluşturuldu.",
     "ANKARA": "Bugün okunabilir yarış tablosu yok.",
@@ -24,16 +24,16 @@
       "coupons": [
         {
           "start_number": 1,
-          "combinations": 75,
-          "cost": 93.75,
-          "remaining": 6.25,
+          "combinations": 80,
+          "cost": 100.0,
+          "remaining": 0.0,
           "budget": 100.0
         },
         {
           "start_number": 3,
-          "combinations": 75,
-          "cost": 93.75,
-          "remaining": 6.25,
+          "combinations": 80,
+          "cost": 100.0,
+          "remaining": 0.0,
           "budget": 100.0
         }
       ]
@@ -49,16 +49,16 @@
       "coupons": [
         {
           "start_number": 1,
-          "combinations": 80,
-          "cost": 100.0,
-          "remaining": 0.0,
+          "combinations": 75,
+          "cost": 93.75,
+          "remaining": 6.25,
           "budget": 100.0
         },
         {
           "start_number": 3,
-          "combinations": 75,
-          "cost": 93.75,
-          "remaining": 6.25,
+          "combinations": 80,
+          "cost": 100.0,
+          "remaining": 0.0,
           "budget": 100.0
         }
       ]
