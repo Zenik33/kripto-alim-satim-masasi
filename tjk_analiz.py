@@ -1,10 +1,11 @@
 
 # -*- coding: utf-8 -*-
 # ============================================================
-# TJK AT YARISI ANALIZI v7.0
+# TJK AT YARISI ANALIZI v7.1
 # SON 5 YIL GECMIS YARIS KARSILASTIRMASI
-# GALOP ANALIZI: SON 30 GUN / 400-600-800-1000 METRE
-# AYNI HIPODROM + KOSU NO + YARIS SARTI + MESAFE + PIST
+# GALOP: SON 30 GUN / 400-600-800-1000 METRE
+# AYNI HIPODROM + KOSU NO + SART + MESAFE + PIST + YAS
+# GECMIS TARIH ARALIGI: YIL DONUMU +/- 3 GUN
 # DISI / ERKEK AYRI DEGERLENDIRME
 # AT KIMLIGI GUVENLIGI
 # 100 TL ORNEK ALTILI + SIRALI IKILI
@@ -22,7 +23,7 @@ import urllib.parse
 from html.parser import HTMLParser
 from datetime import datetime, timedelta, timezone
 
-VERSION = "7.0"
+VERSION = "7.1"
 BASE_URL = "https://tjkbulten.com"
 STATE_FILE = "tjk_state.json"
 
@@ -42,6 +43,7 @@ TRACKS = {
 }
 
 YEARS_BACK = 5
+HISTORY_DATE_WINDOW = 3
 MAX_HISTORY_REQUESTS = 350
 REQUEST_TIMEOUT = 25
 REQUEST_DELAY = 0.35
@@ -54,7 +56,6 @@ ALTILI_UNIT_PRICE = 1.0
 GALOP_DAYS = 30
 GALOP_WEIGHT = 0.20
 BASE_WEIGHT = 0.80
-
 
 # ============================================================
 # GENEL YARDIMCILAR
@@ -110,7 +111,12 @@ def clean_number(value):
 def parse_date(value):
     value = normalize_text(value)
 
-    for fmt in ("%d.%m.%Y", "%d/%m/%Y", "%Y-%m-%d"):
+    for fmt in (
+        "%d.%m.%Y",
+        "%d/%m/%Y",
+        "%Y-%m-%d",
+        "%d-%m-%Y",
+    ):
         try:
             return datetime.strptime(value, fmt).date()
         except ValueError:
@@ -155,7 +161,6 @@ def request_url(url):
             request,
             timeout=REQUEST_TIMEOUT,
         ) as response:
-
             raw = response.read()
             charset = response.headers.get_content_charset() or "utf-8"
 
@@ -199,7 +204,6 @@ class TableParser(HTMLParser):
         self.current_row = None
         self.current_cell = None
         self.current_link = None
-
         self.outside_text = []
         self.page_text = []
         self.headings = []
@@ -212,7 +216,6 @@ class TableParser(HTMLParser):
             self.current_heading = ""
 
         if tag == "table":
-
             if self.current_table is None:
                 self.current_table = {
                     "rows": [],
@@ -271,30 +274,25 @@ class TableParser(HTMLParser):
             self.current_cell["text"] = normalize_text(
                 self.current_cell["text"]
             )
-
             self.current_row.append(self.current_cell)
             self.current_cell = None
 
         elif tag == "tr" and self.current_row is not None:
-
             if self.current_table is not None and self.current_row:
                 self.current_table["rows"].append(self.current_row)
 
             self.current_row = None
 
         elif tag == "table" and self.current_table is not None:
-
             self.table_depth = max(0, self.table_depth - 1)
 
             if self.table_depth == 0:
-
                 if self.current_table["rows"]:
                     self.tables.append(self.current_table)
 
                 self.current_table = None
 
         elif tag in ("h1", "h2", "h3", "h4"):
-
             if self.current_heading:
                 self.headings.append(
                     normalize_text(self.current_heading)
@@ -423,7 +421,10 @@ def detect_age_category(text):
     if re.search(r"\b3\s*ve\s*yukari\b|\b3\+\s*yasli\b", text):
         return "3+ yas"
 
-    for pattern in (r"\b([2-9])\s*yasli\b", r"\b([2-9])\s*yas\b"):
+    for pattern in (
+        r"\b([2-9])\s*yasli\b",
+        r"\b([2-9])\s*yas\b",
+    ):
         match = re.search(pattern, text)
 
         if match:
@@ -446,17 +447,29 @@ def detect_race_gender(text):
 
 def detect_horse_gender(age_text):
     value = normalize_key(age_text)
-    compact = re.sub(r"\s+", "", value)
+    compact = re.sub(r"[\s./_-]+", "", value)
 
-    match = re.search(r"\d+y[a-z]*([de])$", compact)
+    # TJK yas/cinsiyet kodlari: 3y d, 4y a, 5yasli d vb.
+    match = re.search(r"\d+y(?:asli)?([da])$", compact)
+
+    if match:
+        return "disi" if match.group(1) == "d" else "erkek"
+
+    match = re.search(r"\d+yasli([da])$", compact)
 
     if match:
         return "disi" if match.group(1) == "d" else "erkek"
 
-    match = re.search(r"\b[2-9]y[a-z]*\s+([de])\b", value)
+    words = value.split()
 
-    if match:
-        return "disi" if match.group(1) == "d" else "erkek"
+    if words:
+        last = words[-1]
+
+        if last in ("disi", "female"):
+            return "disi"
+
+        if last in ("erkek", "male"):
+            return "erkek"
 
     return "belirtilmedi"
 
@@ -739,7 +752,7 @@ def fetch_today_program(date_value):
 
 
 # ============================================================
-# GALOP ANALIZI v7.0
+# GALOP ANALIZI
 # ============================================================
 
 def galop_surface(value):
@@ -760,7 +773,7 @@ def galop_surface(value):
 def parse_galop_time(value):
     """
     0.27.20, 27.20 veya 1.02.80 gibi sureleri
-    saniye cinsine cevirir.
+    saniyeye cevirir.
     """
 
     value = normalize_text(value)
@@ -793,10 +806,10 @@ def parse_galop_time(value):
 
 def find_galop_header(rows):
     aliases = {
-        "race_no": ["kosu", "koşu"],
-        "horse": ["at", "at adi", "at ismi"],
+        "race_no": ["kosu no", "kosu", "koşu"],
+        "horse": ["at adi", "at ismi", "at", "horse"],
         "date": ["galop tarihi", "tarih"],
-        "jockey": ["jokey", "galop jokeyi"],
+        "jockey": ["galop jokeyi", "jokey"],
         "surface": ["pist", "zemin"],
         "400": ["400 m", "400m", "400"],
         "600": ["600 m", "600m", "600"],
@@ -847,7 +860,6 @@ def parse_galop_row(row, mapping, track, today):
         return None
 
     surface = galop_surface(get("surface"))
-
     distances = {}
 
     for distance in (400, 600, 800, 1000):
@@ -872,12 +884,6 @@ def parse_galop_row(row, mapping, track, today):
 
 
 def fetch_track_galops(track, slug, today):
-    """
-    Her hipodromun galop tablosu tek istekle okunur.
-    Sayfada o hipodromda kosacak atlarin son 30 gunluk
-    galop bilgileri bulunur.
-    """
-
     url = f"{BASE_URL}/galoplar/{slug}"
     print(f"Galop taraniyor: {track} | {url}")
 
@@ -912,7 +918,6 @@ def fetch_track_galops(track, slug, today):
             if item:
                 records.append(item)
 
-    # Ayni at icin ayni tarihli tekrar kayitlari temizle.
     unique = {}
 
     for item in records:
@@ -920,16 +925,14 @@ def fetch_track_galops(track, slug, today):
             normalize_key(item["name"]),
             item["date"],
             item["surface"],
+            tuple(sorted(item["distances"].items())),
         )
 
         unique[key] = item
 
     result = list(unique.values())
 
-    print(
-        f"{track}: {len(result)} galop kaydi okundu."
-    )
-
+    print(f"{track}: {len(result)} galop kaydi okundu.")
     time.sleep(REQUEST_DELAY)
     return result
 
@@ -939,11 +942,7 @@ def fetch_all_galops(today):
 
     for track, slug in TRACKS.items():
         try:
-            records = fetch_track_galops(
-                track,
-                slug,
-                today,
-            )
+            records = fetch_track_galops(track, slug, today)
             all_records.extend(records)
         except Exception as exc:
             print(f"{track} galop hatasi: {exc}")
@@ -953,55 +952,67 @@ def fetch_all_galops(today):
 
 def attach_galops_to_races(races, galop_records):
     """
-    Galop kaydi at adi + kosu numarasi ile eslestirilir.
-    Eslestirme yalnizca ayni hipodromun galop tablosunda yapilir.
+    Eslesme: hipodrom + at adi.
+    Kosu numarasi mevcutsa once kosu numarasi eslesmesi kullanilir.
+    Kosu numarasi galop tablosunda yoksa ayni hipodromdaki at adi
+    eslesmesi denenir.
     """
 
     index = {}
 
     for record in galop_records:
         key = (
+            record["track"],
             normalize_key(record["name"]),
             record.get("race_no"),
         )
-
         index.setdefault(key, []).append(record)
+
+    track_name_index = {}
+
+    for record in galop_records:
+        key = (
+            record["track"],
+            normalize_key(record["name"]),
+        )
+        track_name_index.setdefault(key, []).append(record)
 
     for race in races:
         for horse in race["horses"]:
-            key = (
+            exact_key = (
+                race["track"],
                 normalize_key(horse["name"]),
                 race["race_no"],
             )
 
-            candidates = index.get(key, [])
+            candidates = index.get(exact_key, [])
 
-            # Kosu numarasi galop tablosunda okunamadiysa,
-            # ayni hipodromda at adi eslesmesi denenir.
             if not candidates:
-                candidates = [
-                    record
-                    for record in galop_records
-                    if normalize_key(record["name"])
-                    == normalize_key(horse["name"])
-                    and record["track"] == race["track"]
-                ]
+                fallback_key = (
+                    race["track"],
+                    normalize_key(horse["name"]),
+                )
+                candidates = track_name_index.get(fallback_key, [])
 
-            # Atin galop kaydi bulunursa en yeni tarihli kayit secilir.
             if candidates:
-                candidates.sort(
-                    key=lambda item: item["date"],
+                candidates = sorted(
+                    candidates,
+                    key=lambda item: (
+                        item["date"],
+                        item.get("days_old", 999),
+                    ),
                     reverse=True,
                 )
-
                 horse["galop"] = candidates[0]
 
 
 def galop_distance_comparison(races):
     """
-    Ayni kosudaki atlarin galoplari karsilastirilir.
-    Yalnizca ayni pist turu ve ayni metre dereceleri
-    karsilastirmaya dahil edilir.
+    Her mesafe yalnizca ayni kosudaki atlar arasinda,
+    ayni pist turu ve ayni metre derecesiyle karsilastirilir.
+
+    Iki veya daha fazla karsilastirilabilir at yoksa puan
+    uydurulmaz ve galop_score None kalir.
     """
 
     for race in races:
@@ -1009,6 +1020,7 @@ def galop_distance_comparison(races):
 
         for horse in horses:
             horse["galop_score"] = None
+            horse["_galop_scores"] = []
 
         for distance in (400, 600, 800, 1000):
             eligible = []
@@ -1020,16 +1032,17 @@ def galop_distance_comparison(races):
                     continue
 
                 race_surface = race.get("surface", "bilinmiyor")
-                galop_surface_value = galop.get(
+                workout_surface = galop.get(
                     "surface",
                     "bilinmiyor",
                 )
 
-                # Pist bilgisi bilinmiyorsa farkli pistleri
-                # birbirine esit kabul etmiyoruz.
-                if race_surface != "bilinmiyor":
-                    if galop_surface_value != race_surface:
-                        continue
+                # Kosunun pisti bilinmiyorsa pistler karistirilmaz.
+                if race_surface == "bilinmiyor":
+                    continue
+
+                if workout_surface != race_surface:
+                    continue
 
                 seconds = galop.get("distances", {}).get(distance)
 
@@ -1040,16 +1053,13 @@ def galop_distance_comparison(races):
                 continue
 
             eligible.sort(key=lambda item: item[1])
-
             total = len(eligible)
 
             for rank, (horse, seconds) in enumerate(eligible):
-                if total == 1:
-                    score = 50.0
-                else:
-                    score = 100.0 * (total - rank - 1) / (total - 1)
-
-                horse.setdefault("_galop_scores", []).append(score)
+                score = (
+                    100.0 * (total - rank - 1) / (total - 1)
+                )
+                horse["_galop_scores"].append(score)
 
         for horse in horses:
             values = horse.get("_galop_scores", [])
@@ -1070,7 +1080,7 @@ def combine_base_and_galop_scores(races):
             galop = horse.get("galop_score")
 
             if galop is None:
-                # Galop verisi yoksa puan dusurulmez.
+                # Karsilastirilabilir galop puani yoksa temel puan korunur.
                 final_score = base
             else:
                 final_score = (
@@ -1093,9 +1103,7 @@ def apply_galop_analysis(races, today):
     print("\nGalop verileri indiriliyor...")
     galop_records = fetch_all_galops(today)
 
-    print(
-        f"Toplam galop kaydi: {len(galop_records)}"
-    )
+    print(f"Toplam galop kaydi: {len(galop_records)}")
 
     attach_galops_to_races(races, galop_records)
     galop_distance_comparison(races)
@@ -1110,9 +1118,17 @@ def apply_galop_analysis(races, today):
 
     total = sum(len(race["horses"]) for race in races)
 
-    print(
-        f"Galop verisi bulunan at: {available}/{total}"
+    scored = sum(
+        1
+        for race in races
+        for horse in race["horses"]
+        if horse.get("galop_score") is not None
     )
+
+    print(f"Galop verisi bulunan at: {available}/{total}")
+    print(f"Galop puani hesaplanan at: {scored}/{total}")
+
+    return galop_records
 
 
 # ============================================================
@@ -1180,6 +1196,7 @@ def initialize_base_scores(races):
                 min(max(calculate_base_score(horse), 0), 100),
                 1,
             )
+            horse["score"] = horse["base_score"]
 
 
 # ============================================================
@@ -1346,18 +1363,45 @@ def history_race_matches(race, html):
 
 
 def get_historical_dates(today):
+    """
+    Her yil icin ayni tarihin 3 gun oncesi ve 3 gun sonrasini
+    da kontrol eder. Boylece haftanin gunu farkindan kaynaklanan
+    sifir eslesme ihtimali azalir.
+    """
+
     dates = []
+    seen = set()
 
     for offset in range(1, YEARS_BACK + 1):
         try:
-            past = today.replace(year=today.year - offset)
+            anniversary = today.replace(year=today.year - offset)
         except ValueError:
-            past = today.replace(
+            anniversary = today.replace(
                 year=today.year - offset,
                 day=28,
             )
 
-        dates.append(past)
+        for day_offset in range(
+            -HISTORY_DATE_WINDOW,
+            HISTORY_DATE_WINDOW + 1,
+        ):
+            candidate = anniversary + timedelta(days=day_offset)
+
+            if candidate >= today:
+                continue
+
+            if candidate.isoformat() not in seen:
+                seen.add(candidate.isoformat())
+                dates.append(candidate)
+
+    dates.sort(
+        key=lambda item: (
+            abs((item.replace(year=today.year) - today).days)
+            if item.month == today.month
+            else 999,
+            item,
+        )
+    )
 
     return dates
 
@@ -1377,6 +1421,7 @@ def race_history_key(race):
 def collect_historical_results(races, today):
     history = {}
     request_count = 0
+    historical_dates = get_historical_dates(today)
 
     for race in races:
         slug = TRACKS.get(race["track"])
@@ -1392,11 +1437,15 @@ def collect_historical_results(races, today):
             "winners": [],
             "winner_records": [],
             "result_count": 0,
+            "attempted": 0,
         }
 
-        for past_date in get_historical_dates(today):
+        matched_year_set = set()
+
+        for past_date in historical_dates:
             if request_count >= MAX_HISTORY_REQUESTS:
                 print("Gecmis veri istek sinirina ulasildi.")
+                history[key]["matched_years"] = len(matched_year_set)
                 return history
 
             url = history_url(
@@ -1405,14 +1454,18 @@ def collect_historical_results(races, today):
                 race["race_no"],
             )
 
-            html = request_url(url)
             request_count += 1
+            history[key]["attempted"] += 1
+
+            html = request_url(url)
+
+            # Kontrol edilen sayfa sayisi, basarili indirilen
+            # sayfa degil gercek istek denemesi sayisidir.
+            history[key]["checked"] += 1
 
             if not html:
                 time.sleep(REQUEST_DELAY)
                 continue
-
-            history[key]["checked"] += 1
 
             if not history_race_matches(race, html):
                 time.sleep(REQUEST_DELAY)
@@ -1432,7 +1485,7 @@ def collect_historical_results(races, today):
             ]
 
             if winners:
-                history[key]["matched_years"] += 1
+                matched_year_set.add(past_date.year)
 
                 for winner in winners:
                     record = {
@@ -1456,6 +1509,8 @@ def collect_historical_results(races, today):
                         )
 
             time.sleep(REQUEST_DELAY)
+
+        history[key]["matched_years"] = len(matched_year_set)
 
     print(f"Gecmis sonuc istegi: {request_count}")
     return history
@@ -1646,7 +1701,6 @@ def format_galop(horse):
         return "Galop: Veri yok"
 
     distances = galop.get("distances", {})
-
     parts = []
 
     for distance in (400, 600, 800, 1000):
@@ -1663,11 +1717,10 @@ def format_galop(horse):
     jockey_text = galop.get("jockey", "-")
     score = horse.get("galop_score")
 
-    score_text = (
-        f"{score:.1f}/100"
-        if score is not None
-        else "Hesaplanamadi"
-    )
+    if score is not None:
+        score_text = f"{score:.1f}/100"
+    else:
+        score_text = "Karsilastirma yetersiz"
 
     return (
         f"Galop: {date_text} | {surface_text} | "
@@ -1696,7 +1749,7 @@ def format_race(race, history_data):
     )
 
     lines.append(
-        "Gecmis yillarda eslesen kosu: "
+        "Gecmis yillarda eslesen yil: "
         f"{history_data.get('matched_years', 0)}"
     )
 
@@ -1706,8 +1759,13 @@ def format_race(race, history_data):
     )
 
     lines.append(
+        "Eslesen gecmis sonuc tablosu: "
+        f"{history_data.get('result_count', 0)}"
+    )
+
+    lines.append(
         "Puanlama: HP/Form temel puani %80 + Galop %20 "
-        "(galop yoksa temel puan korunur)"
+        "(karsilastirilabilir galop puani yoksa temel puan korunur)"
     )
 
     lines.append("ILK 5 AT:")
@@ -1788,11 +1846,19 @@ def build_report(races, history, galop_count=0):
         if horse.get("galop")
     )
 
+    horses_with_galop_score = sum(
+        1
+        for race in races
+        for horse in race["horses"]
+        if horse.get("galop_score") is not None
+    )
+
     lines = [
         f"TJK AT YARISI ANALIZI v{VERSION}",
         f"Tarih: {now_tr().strftime('%d.%m.%Y')}",
         "Veri kaynagi: tjkbulten.com",
         "Gecmis karsilastirma: Son 5 yil",
+        f"Gecmis tarih araligi: Yil donumu +/- {HISTORY_DATE_WINDOW} gun",
         "Galop kaynagi: Hipodrom galop sayfalari",
         f"Galop donemi: Son {GALOP_DAYS} gun",
         "Galop mesafeleri: 400 / 600 / 800 / 1000 metre",
@@ -1805,6 +1871,7 @@ def build_report(races, history, galop_count=0):
         f"Kontrol edilen hipodrom: {len(TRACKS)}",
         f"Okunan galop kaydi: {galop_count}",
         f"Galop verisi bulunan at: {horses_with_galop}/{total_horses}",
+        f"Galop puani hesaplanan at: {horses_with_galop_score}/{total_horses}",
         "",
     ]
 
@@ -1825,6 +1892,7 @@ def build_report(races, history, galop_count=0):
                 "matched_years": 0,
                 "winners": [],
                 "checked": 0,
+                "result_count": 0,
             },
         )
 
@@ -1882,6 +1950,10 @@ def build_report(races, history, galop_count=0):
     lines.append(
         "Galop verisi bulunmayan atlara galop nedeniyle "
         "puan kesintisi uygulanmaz."
+    )
+    lines.append(
+        "Galop puani, ayni kosuda ayni pist ve mesafede "
+        "en az iki at karsilastirilabiliyorsa hesaplanir."
     )
     lines.append(
         "Ayni isimli atlar kimlik numarasi olmadan "
@@ -2061,8 +2133,11 @@ def main():
             today,
         )
 
-        # Galop verileri alinir ve puanlamaya eklenir.
-        apply_galop_analysis(races, today)
+        print("\nGalop analizi yapiliyor...")
+        galop_records = apply_galop_analysis(
+            races,
+            today,
+        )
 
         for race in races:
             key = race_history_key(race)
@@ -2081,7 +2156,7 @@ def main():
     report = build_report(
         races,
         history,
-        galop_count=0,
+        galop_count=len(galop_records),
     )
 
     print("\n" + report)
@@ -2097,8 +2172,10 @@ def main():
     state["last_report_hash"] = report_hash
     state["last_race_count"] = len(races)
     state["last_history_request_limit"] = MAX_HISTORY_REQUESTS
+    state["history_date_window_days"] = HISTORY_DATE_WINDOW
     state["galop_days"] = GALOP_DAYS
     state["galop_weight"] = GALOP_WEIGHT
+    state["last_galop_record_count"] = len(galop_records)
 
     save_state(state)
 
