@@ -188,26 +188,24 @@ def parse_form(value):
     if not value:
         return []
 
-    compact = re.sub(r"\s+", "", value)
+    # TJK formunda "158-477" gibi tire, yil gecisini gosterebilir.
+    # Birden fazla rakamdan olusan bloklar tek tek bitiris siralarina
+    # ayrilir. Tek basamakli 0, 10. ve daha geri siralari temsil eder.
+    compact = re.sub(r"[\\s\\-–—/]+", "", value)
 
-    # Bitişik form dizisi.
-    if re.fullmatch(r"\d{3,6}", compact):
+    if re.fullmatch(r"\\d{1,6}", compact):
         return [int(char) for char in compact[-6:]]
 
-    # Ayrılmış form dizisi.
-    matches = re.findall(r"(?<!\d)\d+(?!\d)", value)
-
+    # Acik ayiricili kayitlarda "10-1-2" ifadesi 10., 1., 2.
+    # siralaridir; 10+ sonuc 0 olarak puanlanir.
+    tokens = re.findall(r"\\d+", value)
     results = []
 
-    for item in matches[-6:]:
-        try:
-            number = int(item)
-
-            if 0 <= number <= 9:
-                results.append(number)
-
-        except ValueError:
-            continue
+    for token in tokens:
+        if len(token) == 1:
+            results.append(int(token))
+        else:
+            results.extend(int(char) for char in token)
 
     return results[-6:]
 
