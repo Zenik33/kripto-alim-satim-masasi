@@ -1,54 +1,81 @@
-
-name: TJK Yaris Analiz
+```yaml
+name: TJK Analiz Bot
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "*/15 * * * *"
 
 permissions:
   contents: write
 
 concurrency:
-  group: tjk-yaris-analiz
+  group: tjk-analiz-bot
   cancel-in-progress: false
 
 jobs:
-  analyze:
+  tjk-analiz:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
       - name: Depoyu indir
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+          persist-credentials: true
 
-      - name: Python kur
+      - name: Python 3.11 kur
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Paketleri kur
+      - name: Git kullanici ayarlari
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install requests PyMuPDF
-          python -c "import pymupdf; print('PDF OKUMA HAZIR')"
+          git config user.name "TJK Analiz Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config pull.rebase true
 
-      - name: TJK analizini çalıştır
+      - name: Uzak GitHub degisikliklerini al
+        run: |
+          git fetch origin main
+          git pull --rebase origin main
+
+      - name: Python dosyasini kontrol et
+        run: |
+          if [ ! -f tjk_analiz.py ]; then
+            echo "HATA: tjk_analiz.py bulunamadi."
+            exit 1
+          fi
+
+      - name: TJK analizini calistir
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python tjk_analiz.py
-
-      - name: Durumu kaydet
+          PYTHONUNBUFFERED: "1"
         run: |
-          git config user.name "TJK Analiz Bot"
-          git config user.email "actions@github.com"
+          python tjk_analiz.py
 
-          if [ -f tjk_state.json ]; then
-            git add tjk_state.json
-            git diff --cached --quiet || git commit -m "TJK analiz kaydi"
-            git push
+      - name: TJK durum dosyasini kaydet
+        run: |
+          git add tjk_state.json
+
+          if git diff --cached --quiet; then
+            echo "Kaydedilecek yeni TJK durum degisikligi yok."
           else
-            echo "Henüz tahmin kaydı oluşturulmadı."
-            echo "PDF veri kaynağı düzeltilmeyi bekliyor."
+            git commit -m "TJK analiz kaydi"
           fi
+
+      - name: GitHub degisikliklerini tekrar kontrol et
+        run: |
+          git fetch origin main
+
+          if ! git merge-base --is-ancestor origin/main HEAD; then
+            git pull --rebase origin main
+          fi
+
+      - name: GitHub'a gonder
+        run: |
+          git push origin HEAD:main
+```
