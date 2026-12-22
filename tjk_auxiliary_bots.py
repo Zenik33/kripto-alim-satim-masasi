@@ -1,0 +1,237 @@
+# -*- coding: utf-8 -*-
+"""TJK analizinin ortak sonucunu bes Telegram botuna dagitir.
+Bu dosya yeni tahmin uretmez, bahis yapmaz ve tjk_state.json dosyasini degistirmez.
+"""
+import json
+import os
+from datetime import datetime, timezone
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+STATE_FILE = "tjk_state.json"
+SCHEDULE_FILE = "reports/tjk/auxiliary_schedule_state.json"
+HEADERS = {"User-Agent": "TJK-Auxiliary-Bots/1.0"}
+
+
+def telegram_send(token, chat_id, message):
+    if not token or not chat_id:
+        raise RuntimeError("Telegram token veya chat ID eksik.")
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    chunks = []
+    while len(message) > 3900:
+        split_at = message.rfind("\n", 0, 3900)
+        if split_at < 1000:
+            split_at = 3900
+        chunks.append(message[:split_at])
+        message = message[split_at:].lstrip()
+    if message:
+        chunks.append(message)
+    for chunk in chunks:
+        payload = urlencode({
+            "chat_id": chat_id,
+            "text": chunk,
+            "disable_web_page_preview": "true",
+        }).encode("utf-8")
+        req = Request(url, data=payload, headers=HEADERS)
+        with urlopen(req, timeout=25) as response:
+            result = json.loads(response.read().decode("utf-8"))
+        if not result.get("ok"):
+            raise RuntimeError("Telegram API mesaj gonderimini onaylamadi.")
+
+
+def load_schedule():
+    try:
+        with open(SCHEDULE_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def save_schedule(data):
+    os.makedirs(os.path.dirname(SCHEDULE_FILE), exist_ok=True)
+    temp = SCHEDULE_FILE + ".tmp"
+    with open(temp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+    os.replace(temp, SCHEDULE_FILE)
+
+
+def track_items(state):
+    details = state.get("track_details", {})
+    statuses = state.get("status", {})
+    names = list(dict.fromkeys(list(statuses.keys()) + list(details.keys())))
+    return [(name, statuses.get(name, "Durum bilgisi yok."), details.get(name, {})) for name in names]
+
+
+def report_haberci(state):
+    lines = [
+        "📰 MASA HABERCI | TJK program bilgilendirmesi",
+        f"Tarih: {state.get('date', '-')}",
+    ]
+    for name, status, detail in track_items(state):
+        lines.append(f"{name}: {status}")
+    lines.extend([
+        "Bu mesaj program/veri akis bilgilendirmesidir; bahis veya tahmin garantisi degildir.",
+        "Kaynak: tjkbulten.com",
+    ])
+    return "\n".join(lines)
+
+
+def report_giris_cikis(state):
+    lines = [
+        "🏇 MASA GIRIS-CIKIS | TJK kupon ve sirali ikili onerileri",
+        "Asagidakiler yalnizca ornek analizdir; gercek bahis oynanmaz.",
+    ]
+    any_item = False
+    for name, status, detail in track_items(state):
+        pair = detail.get("strongest_ordered_pair")
+        coupons = detail.get("coupons", [])
+        if not pair and not coupons:
+            continue
+        any_item = True
+        lines.append(f"\n{name}")
+        if pair:
+            lines.append(
+                f"En guclu Sirali Ikili: {pair['race_number']}. kosu | "
+                f"1) {pair['first']['number']} {pair['first']['name']} "
+                f"> 2) {pair['second']['number']} {pair['second']['name']} "
+                f"| Alternatif: {pair['alternative']['number']} {pair['alternative']['name']}"
+            )
+        else:
+            lines.append("Guven/veri kosullarini karsilayan Sirali Ikili bulunamadi.")
+        for coupon in coupons:
+            lines.append(
+                f"Altılı #{coupon.get('coupon_number', '-')}: "
+                f"{coupon.get('start_number')}. kosu baslangicli | "
+                f"{coupon.get('combinations', 0)} kombinasyon | "
+                f"{coupon.get('cost', 0):.2f} TL / bagimsiz 100 TL butce"
+            )
+            for leg in coupon.get("legs", []):
+                horses = ", ".join(
+                    f"{h['number']}-{h['name']}" for h in leg.get("horses", [])
+                )
+                lines.append(f"  {leg.get('race_number')}. kosu: {horses}")
+    if not any_item:
+        lines.append("Bu taramada gecerli Altılı kuponu veya Sirali Ikili adayi olusmadi.")
+    lines.extend([
+        "Her Altılı kuponun ornek butcesi birbirinden bagimsiz 100 TL'dir.",
+        "Sirali Ikili icin birinci/ikinci sira ve tek alternatif gosterilir; fiyat yazilmaz.",
+        "Puanlar kazanma olasiligi degildir. Gercek bahis oynanmaz.",
+    ])
+    return "\n".join(lines)
+
+
+def report_supheci(state):
+    lines = ["🔎 MASA SUPHECI | TJK veri ve tahmin denetimi"]
+    warnings = []
+    for name, status, detail in track_items(state):
+        if "hata" in str(status).lower() or "okunamad" in str(status).lower() or "doğrulanamad" in str(status).lower():
+            warnings.append(f"{name}: kaynak/veri sorunu - {status}")
+        if detail:
+            if detail.get("race_count", 0) == 0:
+                warnings.append(f"{name}: dogrulanmis kosu yok")
+            if detail.get("sixfold_starts") and not detail.get("coupons"):
+                warnings.append(f"{name}: Altılı baslangici var ancak kupon olusmamis")
+            if detail.get("race_count", 0) and not detail.get("strongest_ordered_pair"):
+                warnings.append(f"{name}: veri/gap esiklerini gecen Sirali Ikili yok")
+            for coupon in detail.get("coupons", []):
+                if coupon.get("combinations", 0) > 80:
+                    warnings.append(f"{name}: Altılı #{coupon.get('coupon_number')} 80 kombinasyon sinirini asiyor")
+                if coupon.get("cost", 0) > 100.0001:
+                    warnings.append(f"{name}: Altılı #{coupon.get('coupon_number')} 100 TL butceyi asiyor")
+    if warnings:
+        lines.extend(f"⚠️ {item}" for item in warnings[:20])
+    else:
+        lines.append("Kayitli TJK durumunda belirgin veri/butce ihlali gorulmedi.")
+    lines.append("Bu denetim tahminin dogru cikacagini garanti etmez.")
+    return "\n".join(lines)
+
+
+def report_risk(state):
+    coupons = []
+    for name, _, detail in track_items(state):
+        for coupon in detail.get("coupons", []):
+            coupons.append((name, coupon))
+    total_cost = sum(float(c.get("cost", 0) or 0) for _, c in coupons)
+    violations = [
+        (name, c) for name, c in coupons
+        if float(c.get("cost", 0) or 0) > 100.0001 or int(c.get("combinations", 0) or 0) > 80
+    ]
+    lines = [
+        "🛡 MASA RISK | TJK ornek butce kontrolu",
+        f"Dogrulanan kosu: {state.get('race_count', 0)}",
+        f"Okunan at: {state.get('horse_count', 0)}",
+        f"Olusan Altılı kuponu: {len(coupons)}",
+        f"Kuponlarin toplam ornek maliyeti: {total_cost:.2f} TL",
+        "Butce kurali: her kupon icin bagimsiz 100 TL; kupon butceleri birbirine eklenmez.",
+        "Kombinasyon siniri: kupon basina en fazla 80.",
+    ]
+    if violations:
+        lines.append("UYARI: Butce/kombinasyon siniri asimi tespit edildi.")
+        for name, c in violations:
+            lines.append(f"{name} Altılı #{c.get('coupon_number')}: {c.get('combinations')} kombinasyon, {c.get('cost')} TL")
+    else:
+        lines.append("Kayitli kuponlarda 100 TL ve 80 kombinasyon sinirlari korunuyor.")
+    lines.append("Gercek bahis veya para transferi yapilmaz.")
+    return "\n".join(lines)
+
+
+def report_gunlukcu(state):
+    lines = [
+        "📊 MASA GUNLUKCU | TJK gunluk analiz ozeti",
+        f"Tarih: {state.get('date', '-')}",
+        f"Toplam dogrulanan kosu: {state.get('race_count', 0)}",
+        f"Toplam okunan at: {state.get('horse_count', 0)}",
+    ]
+    total_coupons = 0
+    for name, status, detail in track_items(state):
+        count = len(detail.get("coupons", []))
+        total_coupons += count
+        lines.append(f"{name}: {status} | olusan Altılı: {count}")
+    lines.append(f"Toplam olusan ornek Altılı: {total_coupons}")
+    lines.append("Bu rapor analiz/veri ozetidir; gercek bahis veya kazanc kaydi degildir.")
+    return "\n".join(lines)
+
+
+def main():
+    if not os.path.exists(STATE_FILE):
+        raise FileNotFoundError("tjk_state.json bulunamadi; once tjk_analiz.py calismali.")
+    with open(STATE_FILE, "r", encoding="utf-8") as f:
+        state = json.load(f)
+
+    now = datetime.now(timezone.utc)
+    today = now.strftime("%Y-%m-%d")
+    bucket = now.strftime("%Y-%m-%d-") + str((now.hour // 4) * 4).zfill(2)
+    schedule = load_schedule()
+    chat_id = os.getenv("TELEGRAM_CHAT_ID")
+
+    bots = [
+        ("GIRISCIKIS_BOT_TOKEN", "Masa Giris-Cikis", lambda: report_giris_cikis(state), None, None),
+        ("SUPHECI_BOT_TOKEN", "Masa Supheci", lambda: report_supheci(state), None, None),
+        ("RISK_BOT_TOKEN", "Masa Risk", lambda: report_risk(state), None, None),
+        ("HABERCI_BOT_TOKEN", "Masa Haberci", lambda: report_haberci(state), "haberci_bucket", bucket),
+        ("GUNLUKCU_BOT_TOKEN", "Masa Gunlukcu", lambda: report_gunlukcu(state), "gunlukcu_date", today),
+    ]
+
+    failures = []
+    for env_name, label, build_message, state_key, due_value in bots:
+        if state_key and schedule.get(state_key) == due_value:
+            print(f"{label}: bu zaman diliminde zaten gonderildi; atlandi.")
+            continue
+        try:
+            telegram_send(os.getenv(env_name, "").strip(), chat_id, build_message())
+            print(f"{label}: TJK mesaji gonderildi.")
+            if state_key:
+                schedule[state_key] = due_value
+                save_schedule(schedule)
+        except Exception as exc:
+            failures.append(label)
+            print(f"{label}: GONDERIM HATASI ({type(exc).__name__}: {exc})")
+
+    if failures:
+        raise RuntimeError("TJK mesaj gonderilemeyen botlar: " + ", ".join(failures))
+    print("TJK yardimci bot raporlari tamamlandi.")
+
+
+if __name__ == "__main__":
+    main()
