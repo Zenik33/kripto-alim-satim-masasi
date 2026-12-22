@@ -1186,44 +1186,56 @@ def format_report(
         valid = [
             horse
             for horse in race["horses"]
-            if horse["score"] is not None
+            if (
+                horse.get("score") is not None
+                and has_complete_data(horse)
+            )
         ]
+        valid.sort(key=lambda horse: horse["score"], reverse=True)
 
         if not valid:
             lines.append(
-                "Puanlama için yeterli veri bulunamadı."
+                "Ana sıralama için yeterli form + HP verisi bulunamadı."
             )
-            lines.append("")
-            continue
+        else:
+            for index, horse in enumerate(valid[:5], start=1):
+                hp_text = str(int(horse["hp"]))
+                form_text = "".join(map(str, horse["form"]))
 
-        for index, horse in enumerate(valid[:5], start=1):
-            hp_text = (
-                str(int(horse["hp"]))
-                if horse["hp"] is not None
-                else "Veri yok"
-            )
+                lines.append(
+                    f"{index}) {horse['number']} - "
+                    f"{horse['name']} "
+                    f"| Puan: {horse['score']:.1f} "
+                    f"| HP: {hp_text} "
+                    f"| Form: {form_text} "
+                    f"| Veri yeterliliği: %{horse['data_confidence']:.0f} "
+                    f"| FORM+HP UYGUN"
+                )
 
-            form_text = (
-                "".join(map(str, horse["form"]))
-                if horse["form"]
-                else "Veri yok"
+        excluded = [
+            horse for horse in race["horses"]
+            if (
+                horse.get("score") is not None
+                and not has_complete_data(horse)
             )
-
-            eligibility_text = (
-                "FORM+HP UYGUN"
-                if has_complete_data(horse)
-                else "EKSİK VERİ - ANA SEÇİM DIŞI"
-            )
-
-            lines.append(
-                f"{index}) {horse['number']} - "
-                f"{horse['name']} "
-                f"| Puan: {horse['score']:.1f} "
-                f"| HP: {hp_text} "
-                f"| Form: {form_text} "
-                f"| Veri yeterliliği: %{horse['data_confidence']:.0f} "
-                f"| {eligibility_text}"
-            )
+        ]
+        if excluded:
+            lines.append("⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:")
+            for horse in excluded[:5]:
+                hp_text = (
+                    str(int(horse["hp"]))
+                    if isinstance(horse.get("hp"), (int, float))
+                    else "Veri yok"
+                )
+                form_text = (
+                    "".join(map(str, horse.get("form") or []))
+                    or "Veri yok"
+                )
+                lines.append(
+                    f"- {horse['number']} - {horse['name']} "
+                    f"| HP: {hp_text} | Form: {form_text} "
+                    f"| Ana seçim dışı"
+                )
 
         lines.append("")
 
