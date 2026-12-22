@@ -1,7 +1,7 @@
 ```yaml
 name: TJK Analiz Bot
 
-on:
+'on':
   workflow_dispatch:
   schedule:
     - cron: '*/15 * * * *'
@@ -40,10 +40,6 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests beautifulsoup4
 
-      - name: Uzak degisiklikleri al
-        run: |
-          git fetch origin main
-
       - name: TJK analizini calistir
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -62,4 +58,3 @@ jobs:
             echo "Kaydedilecek degisiklik yok."
           fi
 ```
-
