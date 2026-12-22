@@ -36,7 +36,7 @@ def save_report_archive(report):
     print(f"TJK raporu arsivlendi: {path}", flush=True)
 
 
-VERSION = "3.0"
+VERSION = "3.1"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
@@ -1195,7 +1195,7 @@ def format_report(
             )
 
             eligibility_text = (
-                "TAM VERİ"
+                "FORM+HP UYGUN"
                 if has_complete_data(horse)
                 else "EKSİK VERİ - ANA SEÇİM DIŞI"
             )
@@ -1347,6 +1347,9 @@ def format_report(
     )
     lines.append(
         "📌 Bu şartı karşılamayan atlar eksik veri nedeniyle ana kupon seçimlerine alınmaz."
+    )
+    lines.append(
+        "📌 Puanlama şu an yalnızca form ve HP kullanır; jokey, kilo, mesafe ve pist uyumu puana dahil değildir."
     )
 
     lines.append(
