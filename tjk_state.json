@@ -1,7 +1,7 @@
 {
-  "version": "3.9",
+  "version": "4.0",
   "date": "22.12.2026",
-  "updated_at": "2026-12-22T10:50:25.827265+03:00",
+  "updated_at": "2026-12-22T11:17:28.038542+03:00",
   "tracks": [
     {
       "track": "Adana",
@@ -14,157 +14,253 @@
               "number": 3,
               "name": "ROCKSTAR",
               "jockey": "S.ÇELİK",
-              "score": 59.2,
+              "score": 55.0,
               "eligible": true,
               "close_group": true,
               "hp": 85.0,
               "weight": 59.5,
               "form": "9 7 4 4 1 4",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 8,
-              "name": "MEGA STAR",
-              "jockey": "M.S.ÇELİK",
-              "score": 52.3,
-              "eligible": true,
-              "close_group": false,
-              "hp": 90.0,
-              "weight": 58.5,
-              "form": "5 6 8 9 2 6",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 53.1,
+              "hp_score": 85.7,
+              "weight_score": 0.0
             },
             {
               "number": 12,
               "name": "ODABAŞI",
               "jockey": "M.ÇELİK",
-              "score": 46.6,
+              "score": 49.5,
               "eligible": true,
               "close_group": false,
               "hp": 61.0,
               "weight": 55.5,
               "form": "6 7 3 1 6 9",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 36.2,
+              "hp_score": 47.6,
+              "weight_score": 100.0
+            },
+            {
+              "number": 8,
+              "name": "MEGA STAR",
+              "jockey": "M.S.ÇELİK",
+              "score": 49.3,
+              "eligible": true,
+              "close_group": false,
+              "hp": 90.0,
+              "weight": 58.5,
+              "form": "5 6 8 9 2 6",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 31.0,
+              "hp_score": 93.7,
+              "weight_score": 25.0
             },
             {
               "number": 4,
               "name": "KAŞEMUM KARA",
               "jockey": "H.ÇİZİK",
-              "score": 44.2,
+              "score": 41.2,
               "eligible": true,
               "close_group": false,
               "hp": 94.0,
               "weight": 58.5,
               "form": "8 5 0 4 0 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 12.1,
+              "hp_score": 100.0,
+              "weight_score": 25.0
             },
             {
               "number": 11,
               "name": "FOTOROMAN",
               "jockey": "M.A.AKGÖBEK",
-              "score": 37.4,
+              "score": 38.7,
               "eligible": true,
               "close_group": false,
               "hp": 70.0,
               "weight": 56.5,
               "form": "0 7 0 0 7 5",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 15.0,
+              "hp_score": 61.9,
+              "weight_score": 75.0
             },
             {
               "number": 7,
               "name": "FISILTIKAYA",
               "jockey": "M.T.COŞKUN",
-              "score": 34.9,
+              "score": 35.8,
               "eligible": true,
               "close_group": false,
               "hp": 52.0,
               "weight": 57.5,
               "form": "9 0 3 8 4 4",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 2,
-              "name": "BİRÇETİN",
-              "jockey": "E.ÇİZİK",
-              "score": 31.4,
-              "eligible": true,
-              "close_group": false,
-              "hp": 77.0,
-              "weight": 59.5,
-              "form": "7 3 7 8 8 9",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 33.1,
+              "hp_score": 33.3,
+              "weight_score": 50.0
             },
             {
               "number": 9,
               "name": "BAŞARAN TAY",
               "jockey": "M.ÖZDEMİR",
-              "score": 31.4,
+              "score": 30.6,
               "eligible": true,
               "close_group": false,
               "hp": 59.0,
               "weight": 58.5,
               "form": "4 3 6 0 0 4",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 1,
-              "name": "ASIL OĞUL",
-              "jockey": "K.C.ABİŞ",
-              "score": 28.8,
-              "eligible": true,
-              "close_group": false,
-              "hp": 50.0,
-              "weight": 59.5,
-              "form": "0 9 7 5 3 5",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 24.3,
+              "hp_score": 44.4,
+              "weight_score": 25.0
             },
             {
               "number": 10,
               "name": "KÜLÜNÇE BEYİ",
               "jockey": "E.ATLAMAZ",
-              "score": 25.5,
+              "score": 29.9,
               "eligible": true,
               "close_group": false,
               "hp": 31.0,
               "weight": 56.0,
               "form": "5 0 8 8 3 4",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 30.5,
+              "hp_score": 0.0,
+              "weight_score": 87.5
+            },
+            {
+              "number": 2,
+              "name": "BİRÇETİN",
+              "jockey": "E.ÇİZİK",
+              "score": 28.2,
+              "eligible": true,
+              "close_group": false,
+              "hp": 77.0,
+              "weight": 59.5,
+              "form": "7 3 7 8 8 9",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 10.7,
+              "hp_score": 73.0,
+              "weight_score": 0.0
+            },
+            {
+              "number": 1,
+              "name": "ASIL OĞUL",
+              "jockey": "K.C.ABİŞ",
+              "score": 27.1,
+              "eligible": true,
+              "close_group": false,
+              "hp": 50.0,
+              "weight": 59.5,
+              "form": "0 9 7 5 3 5",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 33.1,
+              "hp_score": 30.2,
+              "weight_score": 0.0
             },
             {
               "number": 6,
               "name": "YOSUNKAYA",
               "jockey": "T.BALİ",
-              "score": 18.2,
+              "score": 19.8,
               "eligible": true,
               "close_group": false,
               "hp": 34.0,
               "weight": 58.0,
               "form": "9 0 8 6 4 6",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 23.3,
+              "hp_score": 4.8,
+              "weight_score": 37.5
             },
             {
               "number": 5,
               "name": "MUTWAKEL",
               "jockey": "F.R.BEBEK",
-              "score": 13.8,
+              "score": 15.5,
               "eligible": true,
               "close_group": false,
               "hp": 33.0,
               "weight": 58.0,
               "form": "2 9 8 8 4 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 16.2,
+              "hp_score": 3.2,
+              "weight_score": 37.5
             }
           ]
         },
@@ -175,92 +271,148 @@
               "number": 1,
               "name": "ARDANUÇDAN",
               "jockey": "V.ABİŞ",
-              "score": 69.4,
+              "score": 64.5,
               "eligible": true,
               "close_group": true,
               "hp": 34.0,
               "weight": 59.0,
               "form": "8 8 3 3 2 2",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 62.6,
+              "hp_score": 100.0,
+              "weight_score": 0.0
             },
             {
               "number": 3,
               "name": "REYNA KIZI",
               "jockey": "M.A.AKGÖBEK",
-              "score": 61.6,
+              "score": 57.0,
               "eligible": true,
               "close_group": false,
               "hp": 33.0,
               "weight": 59.0,
               "form": "2 8 6 3 2 4",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 51.2,
+              "hp_score": 95.7,
+              "weight_score": 0.0
             },
             {
               "number": 2,
               "name": "BAŞKUT ANA",
               "jockey": "M.T.COŞKUN",
-              "score": 47.2,
+              "score": 44.9,
               "eligible": true,
               "close_group": false,
               "hp": 32.0,
               "weight": 57.0,
               "form": "0 3 2 8 7 9",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 21.7,
+              "hp_score": 91.3,
+              "weight_score": 33.3
             },
             {
               "number": 6,
               "name": "MAHPAREM",
               "jockey": "S.ÇELİK",
-              "score": 43.7,
+              "score": 42.6,
               "eligible": true,
               "close_group": false,
               "hp": 24.0,
               "weight": 57.0,
               "form": "5 4 6 5 5 4",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 5,
-              "name": "İMPO",
-              "jockey": "M.ÇELİK",
-              "score": 24.1,
-              "eligible": true,
-              "close_group": false,
-              "hp": 18.0,
-              "weight": 57.0,
-              "form": "- - - 8 4 8",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 37.4,
+              "hp_score": 56.5,
+              "weight_score": 33.3
             },
             {
               "number": 4,
               "name": "IŞIKÖREN",
               "jockey": "M.AKDAĞ",
-              "score": 19.6,
+              "score": 24.8,
               "eligible": true,
               "close_group": false,
               "hp": 11.0,
               "weight": 53.0,
               "form": "- - - 0 0 5",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 17.5,
+              "hp_score": 0.0,
+              "weight_score": 100.0
+            },
+            {
+              "number": 5,
+              "name": "İMPO",
+              "jockey": "M.ÇELİK",
+              "score": 24.4,
+              "eligible": true,
+              "close_group": false,
+              "hp": 18.0,
+              "weight": 57.0,
+              "form": "- - - 8 4 8",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 18.3,
+              "hp_score": 30.4,
+              "weight_score": 33.3
             },
             {
               "number": 8,
               "name": "TEPEBAĞ KIZI",
               "jockey": "E.ATLAMAZ",
-              "score": 15.5,
+              "score": 20.3,
               "eligible": true,
               "close_group": false,
               "hp": 14.0,
               "weight": 53.0,
               "form": "5 0 0 0 0 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 1.7,
+              "hp_score": 13.0,
+              "weight_score": 100.0
             },
             {
               "number": 7,
@@ -275,8 +427,15 @@
               "confidence": "Siralamaya uygun degil",
               "missing": [
                 "Form",
-                "HP"
-              ]
+                "HP",
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": null,
+              "hp_score": null,
+              "weight_score": 33.3
             }
           ]
         },
@@ -287,105 +446,148 @@
               "number": 1,
               "name": "BERMEDEE",
               "jockey": "S.ÇELİK",
-              "score": 71.2,
+              "score": 66.6,
               "eligible": true,
               "close_group": true,
               "hp": 58.0,
               "weight": 59.5,
               "form": "7 4 4 3 2 2",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 64.8,
+              "hp_score": 100.0,
+              "weight_score": 6.2
             },
             {
               "number": 2,
               "name": "SOUTHERN SECRET",
               "jockey": "R.KURT",
-              "score": 57.7,
+              "score": 55.4,
               "eligible": true,
               "close_group": false,
               "hp": 54.0,
               "weight": 57.5,
               "form": "1 6 5 1 5 6",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 46.7,
+              "hp_score": 82.6,
+              "weight_score": 31.2
             },
             {
               "number": 4,
               "name": "EİKO",
               "jockey": "S.ÇELİK",
-              "score": 54.7,
+              "score": 52.3,
               "eligible": true,
               "close_group": false,
               "hp": 50.0,
               "weight": 58.5,
               "form": "1 2 6 3 3 4",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 54.5,
+              "hp_score": 65.2,
+              "weight_score": 18.8
             },
             {
               "number": 8,
               "name": "KARAMAÇABEY",
               "jockey": "M.AKYAVUZ",
-              "score": 51.5,
+              "score": 51.2,
               "eligible": true,
               "close_group": false,
               "hp": 46.0,
               "weight": 56.5,
               "form": "2 4 7 3 4 2",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 55.2,
+              "hp_score": 47.8,
+              "weight_score": 43.8
             },
             {
               "number": 6,
               "name": "MY SON BERA",
               "jockey": "E.ÇİZİK",
-              "score": 51.3,
+              "score": 50.5,
               "eligible": true,
               "close_group": false,
               "hp": 47.0,
               "weight": 57.0,
               "form": "6 5 3 3 6 2",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 53.3,
+              "hp_score": 52.2,
+              "weight_score": 37.5
             },
             {
               "number": 5,
               "name": "AKIN BEYLİ",
               "jockey": "H.ÇİZİK",
-              "score": 44.8,
+              "score": 43.6,
               "eligible": true,
               "close_group": false,
               "hp": 48.0,
               "weight": 57.5,
               "form": "6 2 5 6 5 4",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 39.8,
+              "hp_score": 56.5,
+              "weight_score": 31.2
             },
             {
               "number": 9,
               "name": "MR HERMES",
               "jockey": "V.ABİŞ",
-              "score": 43.2,
+              "score": 43.1,
               "eligible": true,
               "close_group": false,
               "hp": 46.0,
               "weight": 56.5,
               "form": "6 3 4 4 5 5",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 3,
-              "name": "BABA BATTAL",
-              "jockey": "İ.AKYAVUZ",
-              "score": 41.1,
-              "eligible": true,
-              "close_group": false,
-              "hp": 53.0,
-              "weight": 60.0,
-              "form": "3 3 5 3 0 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 40.2,
+              "hp_score": 47.8,
+              "weight_score": 43.8
             },
             {
               "number": 7,
@@ -397,47 +599,100 @@
               "hp": 46.0,
               "weight": 56.5,
               "form": "1 6 4 4 6 7",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 32.4,
+              "hp_score": 47.8,
+              "weight_score": 43.8
+            },
+            {
+              "number": 3,
+              "name": "BABA BATTAL",
+              "jockey": "İ.AKYAVUZ",
+              "score": 37.5,
+              "eligible": true,
+              "close_group": false,
+              "hp": 53.0,
+              "weight": 60.0,
+              "form": "3 3 5 3 0 0",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 25.0,
+              "hp_score": 78.3,
+              "weight_score": 0.0
             },
             {
               "number": 12,
               "name": "SPRINT MASTER",
               "jockey": "M.ÇELİK",
-              "score": 28.5,
+              "score": 33.5,
               "eligible": true,
               "close_group": false,
               "hp": 35.0,
               "weight": 52.0,
               "form": "- 9 8 2 4 7",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 33.7,
+              "hp_score": 0.0,
+              "weight_score": 100.0
             },
             {
               "number": 10,
               "name": "LACCARETHA",
               "jockey": "E.ATLAMAZ",
-              "score": 27.4,
+              "score": 32.2,
               "eligible": true,
               "close_group": false,
               "hp": 37.0,
               "weight": 52.0,
               "form": "6 6 6 1 0 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 26.2,
+              "hp_score": 8.7,
+              "weight_score": 100.0
             },
             {
               "number": 11,
               "name": "NAMASTE",
               "jockey": "M.A.SOLMAZ",
-              "score": 27.2,
+              "score": 32.2,
               "eligible": true,
               "close_group": false,
               "hp": 35.0,
               "weight": 52.0,
               "form": "0 5 4 3 0 5",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 31.2,
+              "hp_score": 0.0,
+              "weight_score": 100.0
             }
           ]
         },
@@ -448,209 +703,337 @@
               "number": 3,
               "name": "RUNNER ON RIVER",
               "jockey": "H.ÇİZİK",
-              "score": 69.3,
+              "score": 64.5,
               "eligible": true,
               "close_group": true,
               "hp": 52.0,
               "weight": 61.5,
               "form": "3 2 2 0 3 1",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 64.8,
+              "hp_score": 96.2,
+              "weight_score": 0.0
             },
             {
               "number": 14,
               "name": "LORD SEYFO",
               "jockey": "İ.AKYAVUZ",
-              "score": 57.9,
+              "score": 58.0,
               "eligible": true,
               "close_group": false,
               "hp": 41.0,
               "weight": 56.0,
               "form": "2 3 4 1 5 3",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 60.5,
+              "hp_score": 53.8,
+              "weight_score": 57.9
             },
             {
               "number": 8,
               "name": "MANY MORE",
               "jockey": "M.A.AKGÖBEK",
-              "score": 53.6,
+              "score": 51.7,
               "eligible": true,
               "close_group": false,
               "hp": 46.0,
               "weight": 58.5,
               "form": "1 3 5 1 4 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 45.2,
+              "hp_score": 73.1,
+              "weight_score": 31.6
             },
             {
               "number": 12,
               "name": "FRÜHLİNG",
               "jockey": "M.S.ÇELİK",
-              "score": 49.7,
+              "score": 49.2,
               "eligible": true,
               "close_group": false,
               "hp": 43.0,
               "weight": 57.0,
               "form": "6 4 5 0 7 1",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 42.6,
+              "hp_score": 61.5,
+              "weight_score": 47.4
             },
             {
               "number": 4,
               "name": "MY BOY GÖKSU",
               "jockey": "M.T.COŞKUN",
-              "score": 49.1,
+              "score": 46.9,
               "eligible": true,
               "close_group": false,
               "hp": 51.0,
               "weight": 58.0,
               "form": "6 2 3 8 8 7",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 23.8,
+              "hp_score": 92.3,
+              "weight_score": 36.8
             },
             {
               "number": 2,
               "name": "TEK NERGİZ",
               "jockey": "T.BALİ",
-              "score": 48.8,
+              "score": 45.1,
               "eligible": true,
               "close_group": false,
               "hp": 53.0,
               "weight": 60.0,
               "form": "3 2 9 8 4 9",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 22.1,
+              "hp_score": 100.0,
+              "weight_score": 15.8
             },
             {
               "number": 5,
               "name": "EL REY ESCORPİON",
               "jockey": "K.C.ABİŞ",
-              "score": 44.0,
+              "score": 43.6,
               "eligible": true,
               "close_group": false,
               "hp": 47.0,
               "weight": 56.0,
               "form": "5 6 9 5 5 8",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 20.5,
+              "hp_score": 76.9,
+              "weight_score": 57.9
             },
             {
               "number": 1,
               "name": "TURBO FANI",
               "jockey": "M.ÇELİK",
-              "score": 43.2,
+              "score": 40.5,
               "eligible": true,
               "close_group": false,
               "hp": 51.0,
               "weight": 59.0,
               "form": "5 6 8 0 6 7",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 15.0,
+              "hp_score": 92.3,
+              "weight_score": 26.3
             },
             {
               "number": 13,
               "name": "VICENTE CALDERON",
               "jockey": "M.ÇELİK",
-              "score": 38.3,
+              "score": 37.8,
               "eligible": true,
               "close_group": false,
               "hp": 42.0,
               "weight": 57.5,
               "form": "8 8 0 8 4 4",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 7,
-              "name": "EL LEON",
-              "jockey": "S.ÇELİK",
-              "score": 37.1,
-              "eligible": true,
-              "close_group": false,
-              "hp": 48.0,
-              "weight": 57.5,
-              "form": "0 5 5 9 0 0",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 6,
-              "name": "SİGUEME",
-              "jockey": "F.R.BEBEK",
-              "score": 36.7,
-              "eligible": true,
-              "close_group": false,
-              "hp": 49.0,
-              "weight": 60.0,
-              "form": "8 8 9 8 5 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 25.2,
+              "hp_score": 57.7,
+              "weight_score": 42.1
             },
             {
               "number": 11,
               "name": "DOUBLE WORLD",
               "jockey": "M.G.ARSLAN",
-              "score": 36.7,
+              "score": 36.0,
               "eligible": true,
               "close_group": false,
               "hp": 44.0,
               "weight": 57.5,
               "form": "9 4 4 5 9 9",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 17.4,
+              "hp_score": 65.4,
+              "weight_score": 42.1
             },
             {
-              "number": 9,
-              "name": "FAST FOTON",
-              "jockey": "E.ATLAMAZ",
-              "score": 35.0,
+              "number": 7,
+              "name": "EL LEON",
+              "jockey": "S.ÇELİK",
+              "score": 35.8,
               "eligible": true,
               "close_group": false,
-              "hp": 45.0,
-              "weight": 56.0,
-              "form": "0 8 3 9 9 0",
-              "confidence": "Normal",
-              "missing": []
+              "hp": 48.0,
+              "weight": 57.5,
+              "form": "0 5 5 9 0 0",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 8.3,
+              "hp_score": 80.8,
+              "weight_score": 42.1
             },
             {
               "number": 10,
               "name": "BORGA",
               "jockey": "M.ÖZDEMİR",
-              "score": 34.7,
+              "score": 35.2,
               "eligible": true,
               "close_group": false,
               "hp": 44.0,
               "weight": 55.5,
               "form": "0 0 7 5 8 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 10.0,
+              "hp_score": 65.4,
+              "weight_score": 63.2
+            },
+            {
+              "number": 9,
+              "name": "FAST FOTON",
+              "jockey": "E.ATLAMAZ",
+              "score": 35.1,
+              "eligible": true,
+              "close_group": false,
+              "hp": 45.0,
+              "weight": 56.0,
+              "form": "0 8 3 9 9 0",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 9.0,
+              "hp_score": 69.2,
+              "weight_score": 57.9
+            },
+            {
+              "number": 6,
+              "name": "SİGUEME",
+              "jockey": "F.R.BEBEK",
+              "score": 33.8,
+              "eligible": true,
+              "close_group": false,
+              "hp": 49.0,
+              "weight": 60.0,
+              "form": "8 8 9 8 5 0",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 10.0,
+              "hp_score": 84.6,
+              "weight_score": 15.8
             },
             {
               "number": 16,
               "name": "OĞUZ KARTALIM",
               "jockey": "M.A.SOLMAZ",
-              "score": 28.8,
+              "score": 33.8,
               "eligible": true,
               "close_group": false,
               "hp": 27.0,
               "weight": 52.0,
               "form": "- - - 2 6 6",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 34.2,
+              "hp_score": 0.0,
+              "weight_score": 100.0
             },
             {
               "number": 15,
               "name": "MAXIMUS WOLF",
               "jockey": "M.KESKİN",
-              "score": 16.7,
+              "score": 21.4,
               "eligible": true,
               "close_group": false,
               "hp": 31.0,
               "weight": 52.0,
               "form": "6 9 0 0 8 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 2.4,
+              "hp_score": 15.4,
+              "weight_score": 100.0
             }
           ]
         },
@@ -661,118 +1044,190 @@
               "number": 1,
               "name": "CESUR ALİ",
               "jockey": "M.KIYAK",
-              "score": 73.1,
+              "score": 68.9,
               "eligible": true,
               "close_group": true,
               "hp": 89.0,
               "weight": 59.0,
               "form": "6 0 6 1 1 2",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 70.5,
+              "hp_score": 94.4,
+              "weight_score": 12.5
             },
             {
               "number": 6,
               "name": "KING DAVUT",
               "jockey": "K.C.ABİŞ",
-              "score": 67.0,
+              "score": 66.3,
               "eligible": true,
-              "close_group": false,
+              "close_group": true,
               "hp": 92.0,
               "weight": 54.0,
               "form": "0 0 5 2 3 5",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 2,
-              "name": "HEARTED",
-              "jockey": "F.S.M.SANSAR",
-              "score": 59.8,
-              "eligible": true,
-              "close_group": false,
-              "hp": 88.0,
-              "weight": 60.0,
-              "form": "4 0 0 0 2 1",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 44.5,
+              "hp_score": 100.0,
+              "weight_score": 75.0
             },
             {
               "number": 9,
               "name": "MARCO KING",
               "jockey": "M.S.ÇELİK",
-              "score": 57.6,
+              "score": 57.4,
               "eligible": true,
               "close_group": false,
               "hp": 77.0,
               "weight": 55.0,
               "form": "1 4 3 0 8 1",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 47.4,
+              "hp_score": 72.2,
+              "weight_score": 62.5
+            },
+            {
+              "number": 2,
+              "name": "HEARTED",
+              "jockey": "F.S.M.SANSAR",
+              "score": 55.3,
+              "eligible": true,
+              "close_group": false,
+              "hp": 88.0,
+              "weight": 60.0,
+              "form": "4 0 0 0 2 1",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 49.8,
+              "hp_score": 92.6,
+              "weight_score": 0.0
             },
             {
               "number": 4,
               "name": "OĞLUM GALİBEY",
               "jockey": "V.ABİŞ",
-              "score": 54.4,
+              "score": 51.5,
               "eligible": true,
               "close_group": false,
               "hp": 76.0,
               "weight": 59.0,
               "form": "4 5 1 5 5 3",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 51.9,
+              "hp_score": 70.4,
+              "weight_score": 12.5
             },
             {
               "number": 5,
               "name": "MR CİNO",
               "jockey": "S.ÇELİK",
-              "score": 51.5,
+              "score": 48.5,
               "eligible": true,
               "close_group": false,
               "hp": 90.0,
               "weight": 58.0,
               "form": "4 5 6 2 7 9",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 27.9,
+              "hp_score": 96.3,
+              "weight_score": 25.0
             },
             {
               "number": 8,
               "name": "REŞATBEYLİ",
               "jockey": "S.ÇELİK",
-              "score": 38.7,
+              "score": 42.0,
               "eligible": true,
               "close_group": false,
               "hp": 61.0,
               "weight": 52.0,
               "form": "6 6 4 5 8 6",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 25.0,
+              "hp_score": 42.6,
+              "weight_score": 100.0
             },
             {
               "number": 7,
               "name": "KARA ÇİÇİN",
               "jockey": "M.T.COŞKUN",
-              "score": 22.6,
+              "score": 25.1,
               "eligible": true,
               "close_group": false,
               "hp": 57.0,
               "weight": 54.0,
               "form": "5 5 0 0 0 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 5.0,
+              "hp_score": 35.2,
+              "weight_score": 75.0
             },
             {
               "number": 3,
               "name": "CASH FOR YOU",
               "jockey": "E.ATLAMAZ",
-              "score": 19.2,
+              "score": 22.3,
               "eligible": true,
               "close_group": false,
               "hp": 38.0,
               "weight": 55.0,
               "form": "8 6 6 3 6 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 23.6,
+              "hp_score": 0.0,
+              "weight_score": 62.5
             }
           ]
         },
@@ -783,170 +1238,274 @@
               "number": 13,
               "name": "KESKİN KUŞ",
               "jockey": "S.ÇELİK",
-              "score": 71.7,
+              "score": 73.4,
               "eligible": true,
               "close_group": true,
               "hp": 98.0,
               "weight": 56.0,
               "form": "2 7 1 5 2 2",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 68.1,
+              "hp_score": 69.2,
+              "weight_score": 100.0
             },
             {
               "number": 7,
               "name": "KOCAEFE",
               "jockey": "Ö.YILDIRIM",
-              "score": 57.9,
+              "score": 54.6,
               "eligible": true,
               "close_group": false,
               "hp": 97.0,
               "weight": 58.5,
               "form": "9 7 1 7 2 1",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 66.2,
+              "hp_score": 61.5,
+              "weight_score": 0.0
             },
             {
               "number": 4,
               "name": "HEDBE",
               "jockey": "H.ÇİZİK",
-              "score": 57.5,
+              "score": 53.3,
               "eligible": true,
               "close_group": false,
               "hp": 100.0,
               "weight": 58.5,
               "form": "4 7 2 2 2 8",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 50.7,
+              "hp_score": 84.6,
+              "weight_score": 0.0
             },
             {
               "number": 10,
               "name": "ATAMANBEY",
               "jockey": "V.ABİŞ",
-              "score": 55.5,
+              "score": 52.8,
               "eligible": true,
               "close_group": false,
               "hp": 99.0,
               "weight": 58.0,
               "form": "4 3 3 0 2 4",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 48.3,
+              "hp_score": 76.9,
+              "weight_score": 20.0
             },
             {
               "number": 3,
               "name": "GÜRAYHAN",
               "jockey": "M.S.ÇELİK",
-              "score": 52.1,
+              "score": 48.3,
               "eligible": true,
               "close_group": false,
               "hp": 99.0,
               "weight": 58.5,
               "form": "6 3 4 4 1 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 45.7,
+              "hp_score": 76.9,
+              "weight_score": 0.0
             },
             {
               "number": 1,
               "name": "DOĞAN KARDEŞLER",
               "jockey": "İ.AKYAVUZ",
-              "score": 52.0,
+              "score": 47.4,
               "eligible": true,
               "close_group": false,
               "hp": 102.0,
               "weight": 58.5,
               "form": "5 0 7 3 3 8",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 31.0,
+              "hp_score": 100.0,
+              "weight_score": 0.0
             },
             {
               "number": 5,
               "name": "KAYAFATİH",
               "jockey": "S.KAYA",
-              "score": 49.3,
+              "score": 45.1,
               "eligible": true,
               "close_group": false,
               "hp": 101.0,
               "weight": 58.5,
               "form": "5 2 4 2 0 9",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 31.0,
+              "hp_score": 92.3,
+              "weight_score": 0.0
             },
             {
               "number": 6,
               "name": "KENT RÜZGARI",
               "jockey": "F.YARDIMCI",
-              "score": 47.3,
+              "score": 44.2,
               "eligible": true,
               "close_group": false,
               "hp": 97.0,
               "weight": 58.5,
               "form": "2 2 0 8 6 1",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 46.9,
+              "hp_score": 61.5,
+              "weight_score": 0.0
             },
             {
               "number": 11,
               "name": "CEVAHİRKAN",
               "jockey": "M.AKYAVUZ",
-              "score": 43.5,
+              "score": 41.8,
               "eligible": true,
               "close_group": false,
               "hp": 96.0,
               "weight": 58.0,
               "form": "2 5 9 4 5 3",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 41.2,
+              "hp_score": 53.8,
+              "weight_score": 20.0
             },
             {
               "number": 9,
               "name": "TUNÇDAĞ",
               "jockey": "E.ÇİZİK",
-              "score": 34.2,
+              "score": 31.6,
               "eligible": true,
               "close_group": false,
               "hp": 96.0,
               "weight": 58.5,
               "form": "0 5 2 0 6 6",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 27.9,
+              "hp_score": 53.8,
+              "weight_score": 0.0
             },
             {
               "number": 2,
               "name": "END GAME",
               "jockey": "M.A.SOLMAZ",
-              "score": 33.7,
+              "score": 30.3,
               "eligible": true,
               "close_group": false,
               "hp": 99.0,
               "weight": 58.5,
               "form": "2 0 9 4 0 9",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 12.4,
+              "hp_score": 76.9,
+              "weight_score": 0.0
             },
             {
               "number": 12,
               "name": "TEYAR",
               "jockey": "F.S.M.SANSAR",
-              "score": 30.1,
+              "score": 30.3,
               "eligible": true,
               "close_group": false,
               "hp": 90.0,
               "weight": 58.0,
               "form": "4 1 1 1 8 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 46.2,
+              "hp_score": 7.7,
+              "weight_score": 20.0
             },
             {
               "number": 8,
               "name": "ORÇUNTAY",
               "jockey": "M.ÇELİK",
-              "score": 29.3,
+              "score": 28.7,
               "eligible": true,
               "close_group": false,
               "hp": 89.0,
               "weight": 58.5,
               "form": "6 6 6 2 1 6",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 53.3,
+              "hp_score": 0.0,
+              "weight_score": 0.0
             }
           ]
         },
@@ -957,92 +1516,148 @@
               "number": 3,
               "name": "GÜLBEGÜM",
               "jockey": "D.KONUK",
-              "score": 59.2,
+              "score": 58.2,
               "eligible": true,
               "close_group": true,
               "hp": 32.0,
               "weight": 55.0,
               "form": "0 9 0 4 2 7",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 31.9,
+              "hp_score": 100.0,
+              "weight_score": 66.7
             },
             {
               "number": 2,
               "name": "AKÇALIKIZ",
               "jockey": "M.KESKİN",
-              "score": 49.3,
+              "score": 46.8,
               "eligible": true,
               "close_group": false,
               "hp": 31.0,
               "weight": 57.0,
               "form": "7 0 6 0 2 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 23.3,
+              "hp_score": 94.7,
+              "weight_score": 33.3
             },
             {
               "number": 1,
               "name": "YILKAR",
               "jockey": "M.G.ARSLAN",
-              "score": 49.0,
+              "score": 45.0,
               "eligible": true,
               "close_group": false,
               "hp": 29.0,
               "weight": 59.0,
               "form": "7 5 3 0 0 2",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 35.5,
+              "hp_score": 84.2,
+              "weight_score": 0.0
             },
             {
               "number": 5,
               "name": "MAVİ YAR",
               "jockey": "R.KURT",
-              "score": 35.7,
+              "score": 38.2,
               "eligible": true,
               "close_group": false,
               "hp": 21.0,
               "weight": 54.0,
               "form": "- 3 6 4 6 9",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 23.0,
+              "hp_score": 42.1,
+              "weight_score": 83.3
             },
             {
               "number": 7,
               "name": "SONASİYE",
               "jockey": "M.T.COŞKUN",
-              "score": 31.8,
+              "score": 35.4,
               "eligible": true,
               "close_group": false,
               "hp": 20.0,
               "weight": 53.0,
               "form": "9 5 4 7 7 9",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 16.2,
+              "hp_score": 36.8,
+              "weight_score": 100.0
             },
             {
               "number": 4,
               "name": "İLTER",
               "jockey": "S.ÇELİK",
-              "score": 21.1,
+              "score": 25.9,
               "eligible": true,
               "close_group": false,
               "hp": 15.0,
               "weight": 53.0,
               "form": "6 7 8 5 7 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 13.6,
+              "hp_score": 10.5,
+              "weight_score": 100.0
             },
             {
               "number": 6,
               "name": "SEVOLA",
               "jockey": "S.ÇELİK",
-              "score": 8.8,
+              "score": 10.5,
               "eligible": true,
               "close_group": false,
               "hp": 13.0,
               "weight": 57.0,
               "form": "- - - 5 8 8",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 10.0,
+              "hp_score": 0.0,
+              "weight_score": 33.3
             },
             {
               "number": 8,
@@ -1056,8 +1671,15 @@
               "form": "- - - - - 3",
               "confidence": "Siralamaya uygun degil",
               "missing": [
-                "HP"
-              ]
+                "HP",
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 60.0,
+              "hp_score": null,
+              "weight_score": 83.3
             }
           ]
         },
@@ -1065,82 +1687,130 @@
           "race": 8,
           "horses": [
             {
-              "number": 2,
-              "name": "KRAKEN",
-              "jockey": "M.AKYAVUZ",
-              "score": 61.3,
-              "eligible": true,
-              "close_group": true,
-              "hp": 60.0,
-              "weight": 61.0,
-              "form": "7 3 2 6 3 3",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 1,
-              "name": "YETİM AMCA",
-              "jockey": "S.ÇELİK",
-              "score": 60.4,
-              "eligible": true,
-              "close_group": true,
-              "hp": 63.0,
-              "weight": 59.5,
-              "form": "4 7 7 4 6 2",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
               "number": 13,
               "name": "ÇELİK PARÇASI",
               "jockey": "M.UYAR",
-              "score": 59.9,
+              "score": 62.4,
               "eligible": true,
               "close_group": true,
               "hp": 48.0,
               "weight": 52.0,
               "form": "4 5 9 2 3 2",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 57.9,
+              "hp_score": 51.6,
+              "weight_score": 100.0
             },
             {
               "number": 11,
               "name": "UMUTSER",
               "jockey": "V.ABİŞ",
-              "score": 57.3,
+              "score": 58.1,
               "eligible": true,
               "close_group": false,
               "hp": 48.0,
               "weight": 55.0,
               "form": "4 3 9 2 2 3",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 59.3,
+              "hp_score": 51.6,
+              "weight_score": 66.7
             },
             {
-              "number": 8,
-              "name": "MENDERES KIZI",
-              "jockey": "F.S.M.SANSAR",
-              "score": 54.4,
+              "number": 2,
+              "name": "KRAKEN",
+              "jockey": "M.AKYAVUZ",
+              "score": 56.9,
               "eligible": true,
               "close_group": false,
-              "hp": 53.0,
-              "weight": 57.5,
-              "form": "4 3 4 9 6 1",
-              "confidence": "Normal",
-              "missing": []
+              "hp": 60.0,
+              "weight": 61.0,
+              "form": "7 3 2 6 3 3",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 54.0,
+              "hp_score": 90.3,
+              "weight_score": 0.0
+            },
+            {
+              "number": 1,
+              "name": "YETİM AMCA",
+              "jockey": "S.ÇELİK",
+              "score": 56.5,
+              "eligible": true,
+              "close_group": false,
+              "hp": 63.0,
+              "weight": 59.5,
+              "form": "4 7 7 4 6 2",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 43.1,
+              "hp_score": 100.0,
+              "weight_score": 16.7
             },
             {
               "number": 12,
               "name": "YAKUP ABİ",
               "jockey": "F.R.BEBEK",
-              "score": 52.7,
+              "score": 54.3,
               "eligible": true,
               "close_group": false,
               "hp": 46.0,
               "weight": 54.0,
               "form": "3 9 2 5 2 4",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 52.9,
+              "hp_score": 45.2,
+              "weight_score": 77.8
+            },
+            {
+              "number": 8,
+              "name": "MENDERES KIZI",
+              "jockey": "F.S.M.SANSAR",
+              "score": 53.1,
+              "eligible": true,
+              "close_group": false,
+              "hp": 53.0,
+              "weight": 57.5,
+              "form": "4 3 4 9 6 1",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 48.8,
+              "hp_score": 67.7,
+              "weight_score": 38.9
             },
             {
               "number": 10,
@@ -1152,151 +1822,247 @@
               "hp": 50.0,
               "weight": 56.0,
               "form": "0 3 2 4 6 4",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 44.5,
+              "hp_score": 58.1,
+              "weight_score": 55.6
             },
             {
               "number": 4,
               "name": "ESENYIL",
               "jockey": "K.C.ABİŞ",
-              "score": 47.4,
+              "score": 47.6,
               "eligible": true,
               "close_group": false,
               "hp": 54.0,
               "weight": 55.0,
               "form": "7 7 5 3 6 7",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 3,
-              "name": "DİLMAKIZ",
-              "jockey": "İ.AKYAVUZ",
-              "score": 43.7,
-              "eligible": true,
-              "close_group": false,
-              "hp": 56.0,
-              "weight": 59.0,
-              "form": "3 1 9 8 0 4",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 9,
-              "name": "GONDAR",
-              "jockey": "H.ÇİZİK",
-              "score": 43.4,
-              "eligible": true,
-              "close_group": false,
-              "hp": 52.0,
-              "weight": 57.0,
-              "form": "6 3 1 4 0 0",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 14,
-              "name": "GÜLÜMSE BİRAZ",
-              "jockey": "M.A.AKGÖBEK",
-              "score": 43.2,
-              "eligible": true,
-              "close_group": false,
-              "hp": 45.0,
-              "weight": 53.5,
-              "form": "4 6 4 3 3 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 28.8,
+              "hp_score": 71.0,
+              "weight_score": 66.7
             },
             {
               "number": 16,
               "name": "EMSALLİ ER",
               "jockey": "M.ÇELİK",
-              "score": 42.3,
+              "score": 46.1,
               "eligible": true,
               "close_group": false,
               "hp": 40.0,
               "weight": 52.0,
               "form": "4 4 5 0 1 6",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 42.4,
+              "hp_score": 25.8,
+              "weight_score": 100.0
+            },
+            {
+              "number": 14,
+              "name": "GÜLÜMSE BİRAZ",
+              "jockey": "M.A.AKGÖBEK",
+              "score": 45.5,
+              "eligible": true,
+              "close_group": false,
+              "hp": 45.0,
+              "weight": 53.5,
+              "form": "4 6 4 3 3 0",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 36.7,
+              "hp_score": 41.9,
+              "weight_score": 83.3
+            },
+            {
+              "number": 9,
+              "name": "GONDAR",
+              "jockey": "H.ÇİZİK",
+              "score": 42.7,
+              "eligible": true,
+              "close_group": false,
+              "hp": 52.0,
+              "weight": 57.0,
+              "form": "6 3 1 4 0 0",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 29.8,
+              "hp_score": 64.5,
+              "weight_score": 44.4
             },
             {
               "number": 5,
               "name": "SALAMCI HAYRETTİN",
               "jockey": "M.T.COŞKUN",
-              "score": 42.2,
+              "score": 42.6,
               "eligible": true,
               "close_group": false,
               "hp": 54.0,
               "weight": 55.0,
               "form": "6 0 0 0 5 5",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 19.5,
+              "hp_score": 71.0,
+              "weight_score": 66.7
+            },
+            {
+              "number": 3,
+              "name": "DİLMAKIZ",
+              "jockey": "İ.AKYAVUZ",
+              "score": 41.3,
+              "eligible": true,
+              "close_group": false,
+              "hp": 56.0,
+              "weight": 59.0,
+              "form": "3 1 9 8 0 4",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 26.2,
+              "hp_score": 77.4,
+              "weight_score": 22.2
             },
             {
               "number": 7,
               "name": "KAYNARHANIM",
               "jockey": "M.KESKİN",
-              "score": 30.9,
+              "score": 30.0,
               "eligible": true,
               "close_group": false,
               "hp": 53.0,
               "weight": 57.5,
               "form": "5 9 8 0 7 0",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 6,
-              "name": "UÇAN HÜMA",
-              "jockey": "Ö.ORDU",
-              "score": 28.3,
-              "eligible": true,
-              "close_group": false,
-              "hp": 54.0,
-              "weight": 58.0,
-              "form": "8 0 0 0 0 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 6.0,
+              "hp_score": 67.7,
+              "weight_score": 38.9
             },
             {
               "number": 15,
               "name": "GÜMBÜRSOY",
               "jockey": "D.KONUK",
-              "score": 27.2,
+              "score": 29.8,
               "eligible": true,
               "close_group": false,
               "hp": 45.0,
               "weight": 53.5,
               "form": "7 8 4 0 0 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 7.6,
+              "hp_score": 41.9,
+              "weight_score": 83.3
+            },
+            {
+              "number": 6,
+              "name": "UÇAN HÜMA",
+              "jockey": "Ö.ORDU",
+              "score": 27.1,
+              "eligible": true,
+              "close_group": false,
+              "hp": 54.0,
+              "weight": 58.0,
+              "form": "8 0 0 0 0 0",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 0.2,
+              "hp_score": 71.0,
+              "weight_score": 33.3
             },
             {
               "number": 17,
               "name": "HAMURKAR BİR",
               "jockey": "M.AKDAĞ",
-              "score": 21.2,
+              "score": 26.1,
               "eligible": true,
               "close_group": false,
               "hp": 35.0,
               "weight": 52.0,
               "form": "0 0 1 0 0 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 14.3,
+              "hp_score": 9.7,
+              "weight_score": 100.0
             },
             {
               "number": 18,
               "name": "ESRA KIZ",
               "jockey": "E.ATLAMAZ",
-              "score": 14.1,
+              "score": 19.4,
               "eligible": true,
               "close_group": false,
               "hp": 32.0,
               "weight": 52.0,
               "form": "0 0 0 0 6 8",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 7.4,
+              "hp_score": 0.0,
+              "weight_score": 100.0
             }
           ]
         }
@@ -1330,105 +2096,169 @@
               "number": 1,
               "name": "ÇİLDUTAY",
               "jockey": "A.CEYLAN",
-              "score": 49.7,
+              "score": 45.1,
               "eligible": true,
               "close_group": true,
               "hp": 33.0,
               "weight": 62.0,
               "form": "4 8 9 7 5 4",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 26.7,
+              "hp_score": 100.0,
+              "weight_score": 0.0
             },
             {
               "number": 6,
               "name": "EDEPLİ",
               "jockey": "G.ÖZÇELİK",
-              "score": 45.1,
+              "score": 44.9,
               "eligible": true,
-              "close_group": false,
+              "close_group": true,
               "hp": 24.0,
               "weight": 57.0,
               "form": "0 9 5 2 0 5",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 30.2,
+              "hp_score": 65.4,
+              "weight_score": 55.6
             },
             {
               "number": 14,
               "name": "FERATUN",
               "jockey": "E.CANKILIÇ",
-              "score": 41.6,
+              "score": 41.8,
               "eligible": true,
               "close_group": false,
               "hp": 22.0,
               "weight": 57.0,
               "form": "6 4 8 5 6 5",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 28.8,
+              "hp_score": 57.7,
+              "weight_score": 55.6
             },
             {
               "number": 8,
               "name": "KADİFE KIZ",
               "jockey": "Ç.TAŞCI",
-              "score": 38.7,
+              "score": 41.6,
               "eligible": true,
               "close_group": false,
               "hp": 16.0,
               "weight": 54.0,
               "form": "8 6 4 5 7 4",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 32.1,
+              "hp_score": 34.6,
+              "weight_score": 88.9
             },
             {
               "number": 4,
               "name": "DİŞLİBAŞAK",
               "jockey": "Y.GÖKÇE",
-              "score": 28.3,
+              "score": 31.2,
               "eligible": true,
               "close_group": false,
               "hp": 18.0,
               "weight": 54.0,
               "form": "9 9 0 9 8 6",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 8.3,
+              "hp_score": 42.3,
+              "weight_score": 88.9
             },
             {
               "number": 12,
               "name": "VENÜS YILDIZI",
               "jockey": "M.N.SUNKAR",
-              "score": 27.3,
+              "score": 28.5,
               "eligible": true,
               "close_group": false,
               "hp": 17.0,
               "weight": 57.0,
               "form": "- 0 0 0 9 4",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 15.0,
+              "hp_score": 38.5,
+              "weight_score": 55.6
             },
             {
               "number": 2,
               "name": "ASUMAN ABLA",
               "jockey": "T.YILDIZ",
-              "score": 11.5,
+              "score": 14.2,
               "eligible": true,
               "close_group": false,
               "hp": 8.0,
               "weight": 57.0,
               "form": "0 0 0 8 6 8",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 8.3,
+              "hp_score": 3.8,
+              "weight_score": 55.6
             },
             {
               "number": 5,
               "name": "DURUGÖZELİ",
               "jockey": "M.KEÇECİ",
-              "score": 7.2,
+              "score": 10.2,
               "eligible": true,
               "close_group": false,
               "hp": 7.0,
               "weight": 57.0,
               "form": "- 0 0 9 8 8",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 3.0,
+              "hp_score": 0.0,
+              "weight_score": 55.6
             },
             {
               "number": 3,
@@ -1443,8 +2273,15 @@
               "confidence": "Siralamaya uygun degil",
               "missing": [
                 "Form",
-                "HP"
-              ]
+                "HP",
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": null,
+              "hp_score": null,
+              "weight_score": 100.0
             },
             {
               "number": 7,
@@ -1459,8 +2296,15 @@
               "confidence": "Siralamaya uygun degil",
               "missing": [
                 "Form",
-                "HP"
-              ]
+                "HP",
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": null,
+              "hp_score": null,
+              "weight_score": 100.0
             },
             {
               "number": 9,
@@ -1474,8 +2318,15 @@
               "form": "- - - - 4 9",
               "confidence": "Siralamaya uygun degil",
               "missing": [
-                "HP"
-              ]
+                "HP",
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 15.0,
+              "hp_score": null,
+              "weight_score": 77.8
             },
             {
               "number": 10,
@@ -1490,8 +2341,15 @@
               "confidence": "Siralamaya uygun degil",
               "missing": [
                 "Form",
-                "HP"
-              ]
+                "HP",
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": null,
+              "hp_score": null,
+              "weight_score": 100.0
             },
             {
               "number": 11,
@@ -1505,8 +2363,15 @@
               "form": "- - - - - 4",
               "confidence": "Siralamaya uygun degil",
               "missing": [
-                "HP"
-              ]
+                "HP",
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 45.0,
+              "hp_score": null,
+              "weight_score": 55.6
             },
             {
               "number": 13,
@@ -1521,8 +2386,15 @@
               "confidence": "Siralamaya uygun degil",
               "missing": [
                 "Form",
-                "HP"
-              ]
+                "HP",
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": null,
+              "hp_score": null,
+              "weight_score": 55.6
             }
           ]
         },
@@ -1533,118 +2405,190 @@
               "number": 3,
               "name": "SHINING FORCE",
               "jockey": "A.KURŞUN",
-              "score": 55.9,
+              "score": 52.5,
               "eligible": true,
               "close_group": true,
               "hp": 71.0,
               "weight": 61.0,
               "form": "3 5 1 5 5 5",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 2,
-              "name": "ŞEN AKYÜZ",
-              "jockey": "N.ŞEN",
-              "score": 52.9,
-              "eligible": true,
-              "close_group": true,
-              "hp": 78.0,
-              "weight": 62.0,
-              "form": "6 6 6 6 4 5",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 45.5,
+              "hp_score": 84.8,
+              "weight_score": 12.5
             },
             {
               "number": 5,
               "name": "OĞLUM SALİH",
               "jockey": "M.N.SUNKAR",
-              "score": 51.9,
+              "score": 48.8,
               "eligible": true,
               "close_group": false,
               "hp": 77.0,
               "weight": 60.0,
               "form": "1 9 8 4 7 5",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 27.6,
+              "hp_score": 97.8,
+              "weight_score": 25.0
+            },
+            {
+              "number": 2,
+              "name": "ŞEN AKYÜZ",
+              "jockey": "N.ŞEN",
+              "score": 48.3,
+              "eligible": true,
+              "close_group": false,
+              "hp": 78.0,
+              "weight": 62.0,
+              "form": "6 6 6 6 4 5",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 32.6,
+              "hp_score": 100.0,
+              "weight_score": 0.0
             },
             {
               "number": 8,
               "name": "I RO",
               "jockey": "M.KEÇECİ",
-              "score": 43.0,
+              "score": 43.4,
               "eligible": true,
               "close_group": false,
               "hp": 70.0,
               "weight": 56.0,
               "form": "2 6 6 8 8 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 11.9,
+              "hp_score": 82.6,
+              "weight_score": 75.0
             },
             {
               "number": 6,
               "name": "AĞA HALİL",
               "jockey": "M.KAYA",
-              "score": 40.7,
+              "score": 42.2,
               "eligible": true,
               "close_group": false,
               "hp": 47.0,
               "weight": 57.0,
               "form": "5 4 6 2 9 3",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 1,
-              "name": "SOLİDO HERMANOS",
-              "jockey": "S.YILDIZ",
-              "score": 32.3,
-              "eligible": true,
-              "close_group": false,
-              "hp": 57.0,
-              "weight": 59.0,
-              "form": "4 8 0 6 0 5",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 4,
-              "name": "FOOT LOOS",
-              "jockey": "H.YILDIZ",
-              "score": 31.2,
-              "eligible": true,
-              "close_group": false,
-              "hp": 64.0,
-              "weight": 60.0,
-              "form": "5 8 7 9 7 9",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 41.9,
+              "hp_score": 32.6,
+              "weight_score": 62.5
             },
             {
               "number": 9,
               "name": "CENTURIES VICTORY",
               "jockey": "Ç.TAŞCI",
-              "score": 27.5,
+              "score": 32.4,
               "eligible": true,
               "close_group": false,
               "hp": 34.0,
               "weight": 54.0,
               "form": "3 0 5 9 5 4",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 29.0,
+              "hp_score": 4.3,
+              "weight_score": 100.0
+            },
+            {
+              "number": 1,
+              "name": "SOLİDO HERMANOS",
+              "jockey": "S.YILDIZ",
+              "score": 31.9,
+              "eligible": true,
+              "close_group": false,
+              "hp": 57.0,
+              "weight": 59.0,
+              "form": "4 8 0 6 0 5",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 17.4,
+              "hp_score": 54.3,
+              "weight_score": 37.5
+            },
+            {
+              "number": 4,
+              "name": "FOOT LOOS",
+              "jockey": "H.YILDIZ",
+              "score": 29.5,
+              "eligible": true,
+              "close_group": false,
+              "hp": 64.0,
+              "weight": 60.0,
+              "form": "5 8 7 9 7 9",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 7.9,
+              "hp_score": 69.6,
+              "weight_score": 25.0
             },
             {
               "number": 7,
               "name": "DEEP OF ANCESTOR",
               "jockey": "U.TEMUR",
-              "score": 13.7,
+              "score": 17.6,
               "eligible": true,
               "close_group": false,
               "hp": 32.0,
               "weight": 56.0,
               "form": "3 5 7 7 0 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 11.2,
+              "hp_score": 0.0,
+              "weight_score": 75.0
             }
           ]
         },
@@ -1655,144 +2599,232 @@
               "number": 1,
               "name": "STEEL ROCK",
               "jockey": "M.KAYA",
-              "score": 74.3,
+              "score": 69.2,
               "eligible": true,
               "close_group": true,
               "hp": 73.0,
               "weight": 63.0,
               "form": "2 1 2 2 3 3",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 71.4,
+              "hp_score": 100.0,
+              "weight_score": 0.0
             },
             {
               "number": 4,
               "name": "LEADER TULIP",
               "jockey": "Y.GÖKÇE",
-              "score": 66.5,
+              "score": 65.7,
               "eligible": true,
               "close_group": false,
               "hp": 64.0,
               "weight": 56.5,
               "form": "2 0 2 1 2 5",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 6,
-              "name": "LİSENDORA",
-              "jockey": "E.CANKILIÇ",
-              "score": 60.2,
-              "eligible": true,
-              "close_group": false,
-              "hp": 61.0,
-              "weight": 57.0,
-              "form": "2 4 9 1 1 6",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 63.3,
+              "hp_score": 74.3,
+              "weight_score": 56.5
             },
             {
               "number": 8,
               "name": "MAEGELLE",
               "jockey": "U.TEMUR",
-              "score": 60.0,
+              "score": 61.0,
               "eligible": true,
               "close_group": false,
               "hp": 56.0,
               "weight": 54.5,
               "form": "2 3 0 5 1 2",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 62.9,
+              "hp_score": 51.4,
+              "weight_score": 73.9
+            },
+            {
+              "number": 6,
+              "name": "LİSENDORA",
+              "jockey": "E.CANKILIÇ",
+              "score": 59.5,
+              "eligible": true,
+              "close_group": false,
+              "hp": 61.0,
+              "weight": 57.0,
+              "form": "2 4 9 1 1 6",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 58.1,
+              "hp_score": 65.7,
+              "weight_score": 52.2
             },
             {
               "number": 2,
               "name": "PRENSES YAZ",
               "jockey": "F.YÜCEL",
-              "score": 56.6,
+              "score": 54.1,
               "eligible": true,
               "close_group": false,
               "hp": 71.0,
               "weight": 59.0,
               "form": "7 2 3 8 6 4",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 36.7,
+              "hp_score": 94.3,
+              "weight_score": 34.8
             },
             {
               "number": 3,
               "name": "DEEP IRON",
               "jockey": "S.YILDIZ",
-              "score": 44.9,
+              "score": 43.8,
               "eligible": true,
               "close_group": false,
               "hp": 64.0,
               "weight": 58.0,
               "form": "9 0 4 8 2 9",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 26.4,
+              "hp_score": 74.3,
+              "weight_score": 43.5
             },
             {
               "number": 5,
               "name": "QUIET RIVER",
               "jockey": "M.N.SUNKAR",
-              "score": 43.8,
+              "score": 42.5,
               "eligible": true,
               "close_group": false,
               "hp": 62.0,
               "weight": 59.0,
               "form": "7 7 6 3 5 7",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 29.8,
+              "hp_score": 68.6,
+              "weight_score": 34.8
             },
             {
               "number": 7,
               "name": "COMING RAIN",
               "jockey": "M.BAL",
-              "score": 39.8,
+              "score": 41.7,
               "eligible": true,
               "close_group": false,
               "hp": 57.0,
               "weight": 53.5,
               "form": "7 6 0 4 8 5",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 22.9,
+              "hp_score": 54.3,
+              "weight_score": 82.6
             },
             {
               "number": 9,
               "name": "MURATIN KIZI",
               "jockey": "B.BÜLBÜL",
-              "score": 32.6,
+              "score": 36.6,
               "eligible": true,
               "close_group": false,
               "hp": 47.0,
               "weight": 51.5,
               "form": "9 9 7 4 8 4",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 24.8,
+              "hp_score": 25.7,
+              "weight_score": 100.0
             },
             {
               "number": 10,
               "name": "LIFE AND LIGHT",
               "jockey": "A.ASLAN",
-              "score": 22.5,
+              "score": 27.4,
               "eligible": true,
               "close_group": false,
               "hp": 38.0,
               "weight": 52.0,
               "form": "0 0 6 7 0 3",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 23.6,
+              "hp_score": 0.0,
+              "weight_score": 95.7
             },
             {
               "number": 11,
               "name": "YOU AND ME",
               "jockey": "H.YILDIZ",
-              "score": 19.0,
+              "score": 23.9,
               "eligible": true,
               "close_group": false,
               "hp": 38.0,
               "weight": 52.0,
               "form": "5 5 7 9 0 5",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 17.1,
+              "hp_score": 0.0,
+              "weight_score": 95.7
             }
           ]
         },
@@ -1803,131 +2835,211 @@
               "number": 6,
               "name": "HATUNUM SULTAN",
               "jockey": "R.B.DÜNDAR",
-              "score": 58.5,
+              "score": 59.3,
               "eligible": true,
               "close_group": true,
               "hp": 27.0,
               "weight": 53.0,
               "form": "- - 8 9 3 7",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 24.5,
+              "hp_score": 100.0,
+              "weight_score": 100.0
             },
             {
               "number": 1,
               "name": "ATAKÖY GÜZELİ",
               "jockey": "U.TEMUR",
-              "score": 48.2,
+              "score": 44.4,
               "eligible": true,
               "close_group": false,
               "hp": 23.0,
               "weight": 57.0,
               "form": "4 7 7 4 6 3",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 37.4,
+              "hp_score": 78.9,
+              "weight_score": 0.0
             },
             {
               "number": 2,
               "name": "BUZLUBADEM",
               "jockey": "N.ŞEN",
-              "score": 45.6,
+              "score": 41.7,
               "eligible": true,
               "close_group": false,
               "hp": 24.0,
               "weight": 57.0,
               "form": "0 3 4 0 9 3",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 29.3,
+              "hp_score": 84.2,
+              "weight_score": 0.0
             },
             {
               "number": 13,
               "name": "SAADIN CEVHERİ",
               "jockey": "M.KEÇECİ",
-              "score": 45.1,
+              "score": 41.0,
               "eligible": true,
               "close_group": false,
               "hp": 25.0,
               "weight": 57.0,
               "form": "6 0 3 8 3 0",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 7,
-              "name": "HÜNERİM",
-              "jockey": "O.YILDIZ",
-              "score": 41.6,
-              "eligible": true,
-              "close_group": false,
-              "hp": 22.0,
-              "weight": 57.0,
-              "form": "0 6 5 4 0 4",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 10,
-              "name": "MISRADA",
-              "jockey": "G.ÖZÇELİK",
-              "score": 38.3,
-              "eligible": true,
-              "close_group": false,
-              "hp": 19.0,
-              "weight": 57.0,
-              "form": "0 9 8 3 4 5",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 25.0,
+              "hp_score": 89.5,
+              "weight_score": 0.0
             },
             {
               "number": 9,
               "name": "MENESSAL",
               "jockey": "Ç.TAŞCI",
-              "score": 35.0,
+              "score": 38.3,
               "eligible": true,
               "close_group": false,
               "hp": 16.0,
               "weight": 53.0,
               "form": "7 5 0 6 5 8",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 18.6,
+              "hp_score": 42.1,
+              "weight_score": 100.0
+            },
+            {
+              "number": 7,
+              "name": "HÜNERİM",
+              "jockey": "O.YILDIZ",
+              "score": 38.2,
+              "eligible": true,
+              "close_group": false,
+              "hp": 22.0,
+              "weight": 57.0,
+              "form": "0 6 5 4 0 4",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 28.8,
+              "hp_score": 73.7,
+              "weight_score": 0.0
+            },
+            {
+              "number": 10,
+              "name": "MISRADA",
+              "jockey": "G.ÖZÇELİK",
+              "score": 35.5,
+              "eligible": true,
+              "close_group": false,
+              "hp": 19.0,
+              "weight": 57.0,
+              "form": "0 9 8 3 4 5",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 32.9,
+              "hp_score": 57.9,
+              "weight_score": 0.0
             },
             {
               "number": 4,
               "name": "EMOŞUN KIZI",
               "jockey": "M.N.SUNKAR",
-              "score": 21.8,
+              "score": 19.9,
               "eligible": true,
               "close_group": false,
               "hp": 16.0,
               "weight": 57.0,
               "form": "8 6 9 0 6 7",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 12.9,
+              "hp_score": 42.1,
+              "weight_score": 0.0
             },
             {
               "number": 8,
               "name": "KIZIM NİA",
               "jockey": "F.YÜCEL",
-              "score": 11.4,
+              "score": 16.7,
               "eligible": true,
               "close_group": false,
               "hp": 8.0,
               "weight": 53.0,
               "form": "- - - 0 0 8",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 2.5,
+              "hp_score": 0.0,
+              "weight_score": 100.0
             },
             {
               "number": 12,
               "name": "PISTACHIO",
               "jockey": "Y.GÖKÇE",
-              "score": 8.2,
+              "score": 12.3,
               "eligible": true,
               "close_group": false,
               "hp": 8.0,
               "weight": 54.0,
               "form": "- 9 0 0 8 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 1.3,
+              "hp_score": 0.0,
+              "weight_score": 75.0
             },
             {
               "number": 3,
@@ -1941,8 +3053,15 @@
               "form": "- - - - - 6",
               "confidence": "Siralamaya uygun degil",
               "missing": [
-                "HP"
-              ]
+                "HP",
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 25.0,
+              "hp_score": null,
+              "weight_score": 100.0
             },
             {
               "number": 5,
@@ -1956,8 +3075,15 @@
               "form": "- - - - 0 7",
               "confidence": "Siralamaya uygun degil",
               "missing": [
-                "HP"
-              ]
+                "HP",
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 10.0,
+              "hp_score": null,
+              "weight_score": 0.0
             },
             {
               "number": 11,
@@ -1972,8 +3098,15 @@
               "confidence": "Siralamaya uygun degil",
               "missing": [
                 "Form",
-                "HP"
-              ]
+                "HP",
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": null,
+              "hp_score": null,
+              "weight_score": 75.0
             },
             {
               "number": 14,
@@ -1987,8 +3120,15 @@
               "form": "- - - - - 0",
               "confidence": "Siralamaya uygun degil",
               "missing": [
-                "HP"
-              ]
+                "HP",
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 0.0,
+              "hp_score": null,
+              "weight_score": 100.0
             },
             {
               "number": 15,
@@ -2002,8 +3142,15 @@
               "form": "- - - - 0 6",
               "confidence": "Siralamaya uygun degil",
               "missing": [
-                "HP"
-              ]
+                "HP",
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 16.7,
+              "hp_score": null,
+              "weight_score": 0.0
             }
           ]
         },
@@ -2011,30 +3158,46 @@
           "race": 5,
           "horses": [
             {
-              "number": 1,
-              "name": "BRAVO ÇEVİK",
-              "jockey": "G.ÖZÇELİK",
-              "score": 75.5,
-              "eligible": true,
-              "close_group": true,
-              "hp": 57.0,
-              "weight": 59.5,
-              "form": "4 4 1 1 1 5",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
               "number": 6,
               "name": "YAĞIZ EFENDİ",
               "jockey": "A.ASLAN",
-              "score": 75.2,
+              "score": 77.0,
               "eligible": true,
               "close_group": true,
               "hp": 44.0,
               "weight": 53.0,
               "form": "- - - - 2 1",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 93.3,
+              "hp_score": 43.5,
+              "weight_score": 86.7
+            },
+            {
+              "number": 1,
+              "name": "BRAVO ÇEVİK",
+              "jockey": "G.ÖZÇELİK",
+              "score": 70.4,
+              "eligible": true,
+              "close_group": false,
+              "hp": 57.0,
+              "weight": 59.5,
+              "form": "4 4 1 1 1 5",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 73.6,
+              "hp_score": 100.0,
+              "weight_score": 0.0
             },
             {
               "number": 2,
@@ -2046,99 +3209,163 @@
               "hp": 52.0,
               "weight": 54.0,
               "form": "2 3 2 2 9 3",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 53.3,
+              "hp_score": 78.3,
+              "weight_score": 73.3
             },
             {
               "number": 7,
               "name": "İLARMALI",
               "jockey": "H.YILDIZ",
-              "score": 51.8,
+              "score": 55.7,
               "eligible": true,
               "close_group": false,
               "hp": 38.0,
               "weight": 52.0,
               "form": "- - 4 5 4 1",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 3,
-              "name": "BECENE REİS",
-              "jockey": "M.ÇİÇEK",
-              "score": 51.1,
-              "eligible": true,
-              "close_group": false,
-              "hp": 47.0,
-              "weight": 54.5,
-              "form": "2 6 2 9 3 4",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 5,
-              "name": "RAZENOID",
-              "jockey": "F.YÜCEL",
-              "score": 49.9,
-              "eligible": true,
-              "close_group": false,
-              "hp": 44.0,
-              "weight": 53.0,
-              "form": "6 3 0 5 1 5",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 65.0,
+              "hp_score": 17.4,
+              "weight_score": 100.0
             },
             {
               "number": 9,
               "name": "LEYDİ TOPÇU",
               "jockey": "E.AKTUĞ",
-              "score": 48.5,
+              "score": 53.1,
               "eligible": true,
               "close_group": false,
               "hp": 34.0,
               "weight": 52.0,
               "form": "- - - 0 3 1",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 70.0,
+              "hp_score": 0.0,
+              "weight_score": 100.0
+            },
+            {
+              "number": 5,
+              "name": "RAZENOID",
+              "jockey": "F.YÜCEL",
+              "score": 52.2,
+              "eligible": true,
+              "close_group": false,
+              "hp": 44.0,
+              "weight": 53.0,
+              "form": "6 3 0 5 1 5",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 47.4,
+              "hp_score": 43.5,
+              "weight_score": 86.7
+            },
+            {
+              "number": 3,
+              "name": "BECENE REİS",
+              "jockey": "M.ÇİÇEK",
+              "score": 51.8,
+              "eligible": true,
+              "close_group": false,
+              "hp": 47.0,
+              "weight": 54.5,
+              "form": "2 6 2 9 3 4",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 44.8,
+              "hp_score": 56.5,
+              "weight_score": 66.7
             },
             {
               "number": 4,
               "name": "DENİZARES",
               "jockey": "A.KURŞUN",
-              "score": 46.4,
+              "score": 47.1,
               "eligible": true,
               "close_group": false,
               "hp": 47.0,
               "weight": 54.5,
               "form": "4 2 3 0 4 6",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 36.2,
+              "hp_score": 56.5,
+              "weight_score": 66.7
             },
             {
               "number": 10,
               "name": "WAKABAYASHI",
               "jockey": "B.ÇETİN",
-              "score": 42.1,
+              "score": 46.8,
               "eligible": true,
               "close_group": false,
               "hp": 34.0,
               "weight": 52.0,
               "form": "- - - 1 5 3",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 58.3,
+              "hp_score": 0.0,
+              "weight_score": 100.0
             },
             {
               "number": 8,
               "name": "GÖKTE YAZI",
               "jockey": "B.BÜLBÜL",
-              "score": 38.7,
+              "score": 43.4,
               "eligible": true,
               "close_group": false,
               "hp": 35.0,
               "weight": 52.0,
               "form": "- - 7 1 3 6",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 49.5,
+              "hp_score": 4.3,
+              "weight_score": 100.0
             }
           ]
         },
@@ -2149,118 +3376,190 @@
               "number": 4,
               "name": "ERKŞAN",
               "jockey": "G.ÖZÇELİK",
-              "score": 75.4,
+              "score": 73.1,
               "eligible": true,
               "close_group": true,
               "hp": 99.0,
               "weight": 59.0,
               "form": "8 2 1 4 4 2",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 64.3,
+              "hp_score": 100.0,
+              "weight_score": 50.0
             },
             {
               "number": 5,
               "name": "KAYALARIN ŞAHI",
               "jockey": "M.ÇİÇEK",
-              "score": 73.7,
+              "score": 71.7,
               "eligible": true,
               "close_group": true,
               "hp": 98.0,
               "weight": 59.0,
               "form": "2 3 1 6 5 1",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 2,
-              "name": "SERT KALELİ",
-              "jockey": "A.KURŞUN",
-              "score": 45.8,
-              "eligible": true,
-              "close_group": false,
-              "hp": 95.0,
-              "weight": 60.0,
-              "form": "3 6 7 7 7 2",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 65.5,
+              "hp_score": 93.3,
+              "weight_score": 50.0
             },
             {
               "number": 6,
               "name": "BİNBİR FATİH",
               "jockey": "M.KAYA",
-              "score": 45.1,
+              "score": 48.6,
               "eligible": true,
               "close_group": false,
               "hp": 89.0,
               "weight": 58.0,
               "form": "5 2 8 3 5 4",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 42.6,
+              "hp_score": 33.3,
+              "weight_score": 100.0
+            },
+            {
+              "number": 2,
+              "name": "SERT KALELİ",
+              "jockey": "A.KURŞUN",
+              "score": 42.3,
+              "eligible": true,
+              "close_group": false,
+              "hp": 95.0,
+              "weight": 60.0,
+              "form": "3 6 7 7 7 2",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 36.7,
+              "hp_score": 73.3,
+              "weight_score": 0.0
             },
             {
               "number": 1,
               "name": "MUZATCAN",
               "jockey": "O.YILDIZ",
-              "score": 43.9,
+              "score": 39.5,
               "eligible": true,
               "close_group": false,
               "hp": 99.0,
               "weight": 60.0,
               "form": "7 8 5 7 0 6",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 8,
-              "name": "MEGAFAUNA",
-              "jockey": "N.ŞEN",
-              "score": 29.9,
-              "eligible": true,
-              "close_group": false,
-              "hp": 90.0,
-              "weight": 58.0,
-              "form": "8 3 0 6 9 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 16.2,
+              "hp_score": 100.0,
+              "weight_score": 0.0
             },
             {
               "number": 7,
               "name": "LOSTRA",
               "jockey": "S.YILDIZ",
-              "score": 28.7,
+              "score": 33.7,
               "eligible": true,
               "close_group": false,
               "hp": 84.0,
               "weight": 58.0,
               "form": "7 1 6 1 8 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 34.0,
+              "hp_score": 0.0,
+              "weight_score": 100.0
+            },
+            {
+              "number": 8,
+              "name": "MEGAFAUNA",
+              "jockey": "N.ŞEN",
+              "score": 33.5,
+              "eligible": true,
+              "close_group": false,
+              "hp": 90.0,
+              "weight": 58.0,
+              "form": "8 3 0 6 9 0",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 10.7,
+              "hp_score": 40.0,
+              "weight_score": 100.0
             },
             {
               "number": 9,
               "name": "ÖZTUĞ",
               "jockey": "M.KEÇECİ",
-              "score": 28.6,
+              "score": 32.4,
               "eligible": true,
               "close_group": false,
               "hp": 89.0,
               "weight": 58.0,
               "form": "5 6 8 7 7 8",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 12.6,
+              "hp_score": 33.3,
+              "weight_score": 100.0
             },
             {
               "number": 3,
               "name": "ASLAN YAĞIZ",
               "jockey": "T.YILDIZ",
-              "score": 24.5,
+              "score": 25.4,
               "eligible": true,
               "close_group": false,
               "hp": 90.0,
               "weight": 59.0,
               "form": "4 8 4 8 0 9",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 10.0,
+              "hp_score": 40.0,
+              "weight_score": 50.0
             }
           ]
         },
@@ -2271,170 +3570,274 @@
               "number": 5,
               "name": "ÇİĞDEMGELİN",
               "jockey": "M.ÇİÇEK",
-              "score": 82.5,
+              "score": 79.3,
               "eligible": true,
               "close_group": true,
               "hp": 65.0,
               "weight": 58.0,
               "form": "2 1 2 2 3 1",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 82.9,
+              "hp_score": 96.0,
+              "weight_score": 33.3
             },
             {
               "number": 4,
               "name": "KARAKÖPRÜ ATEŞİ",
               "jockey": "M.KAYA",
-              "score": 72.6,
+              "score": 69.6,
               "eligible": true,
               "close_group": false,
               "hp": 58.0,
               "weight": 59.0,
               "form": "3 0 2 1 1 1",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 1,
-              "name": "ÇERKES ENVER",
-              "jockey": "A.KURŞUN",
-              "score": 65.1,
-              "eligible": true,
-              "close_group": false,
-              "hp": 61.0,
-              "weight": 60.0,
-              "form": "7 9 2 1 2 3",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 8,
-              "name": "ÇAĞIM",
-              "jockey": "M.N.SUNKAR",
-              "score": 63.1,
-              "eligible": true,
-              "close_group": false,
-              "hp": 51.0,
-              "weight": 57.0,
-              "form": "2 6 4 2 1 1",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 6,
-              "name": "GÜZEL ZEHRA",
-              "jockey": "Ö.F.ÖZEN",
-              "score": 62.6,
-              "eligible": true,
-              "close_group": false,
-              "hp": 61.0,
-              "weight": 58.0,
-              "form": "5 4 1 7 1 5",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 85.7,
+              "hp_score": 68.0,
+              "weight_score": 16.7
             },
             {
               "number": 11,
               "name": "BALKIZIM",
               "jockey": "O.YILDIZ",
-              "score": 62.4,
+              "score": 64.4,
               "eligible": true,
               "close_group": false,
               "hp": 51.0,
               "weight": 55.0,
               "form": "2 6 1 3 1 3",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 72.9,
+              "hp_score": 40.0,
+              "weight_score": 83.3
+            },
+            {
+              "number": 8,
+              "name": "ÇAĞIM",
+              "jockey": "M.N.SUNKAR",
+              "score": 63.2,
+              "eligible": true,
+              "close_group": false,
+              "hp": 51.0,
+              "weight": 57.0,
+              "form": "2 6 4 2 1 1",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 80.2,
+              "hp_score": 40.0,
+              "weight_score": 50.0
+            },
+            {
+              "number": 1,
+              "name": "ÇERKES ENVER",
+              "jockey": "A.KURŞUN",
+              "score": 60.9,
+              "eligible": true,
+              "close_group": false,
+              "hp": 61.0,
+              "weight": 60.0,
+              "form": "7 9 2 1 2 3",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 67.4,
+              "hp_score": 80.0,
+              "weight_score": 0.0
+            },
+            {
+              "number": 6,
+              "name": "GÜZEL ZEHRA",
+              "jockey": "Ö.F.ÖZEN",
+              "score": 60.4,
+              "eligible": true,
+              "close_group": false,
+              "hp": 61.0,
+              "weight": 58.0,
+              "form": "5 4 1 7 1 5",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 56.9,
+              "hp_score": 80.0,
+              "weight_score": 33.3
             },
             {
               "number": 2,
               "name": "ENDER ŞOVALYE",
               "jockey": "E.CANKILIÇ",
-              "score": 61.1,
+              "score": 56.3,
               "eligible": true,
               "close_group": false,
               "hp": 66.0,
               "weight": 60.0,
               "form": "1 3 1 1 7 9",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 3,
-              "name": "GÖZÜDELİ",
-              "jockey": "U.TEMUR",
-              "score": 46.9,
-              "eligible": true,
-              "close_group": false,
-              "hp": 61.0,
-              "weight": 60.0,
-              "form": "6 4 9 1 5 8",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 10,
-              "name": "PARSIBEY",
-              "jockey": "G.ÖZÇELİK",
-              "score": 46.5,
-              "eligible": true,
-              "close_group": false,
-              "hp": 48.0,
-              "weight": 57.0,
-              "form": "7 6 7 2 3 2",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 47.4,
+              "hp_score": 100.0,
+              "weight_score": 0.0
             },
             {
               "number": 13,
               "name": "YOLDERE GÜZELİ",
               "jockey": "N.ŞEN",
-              "score": 45.2,
+              "score": 49.9,
               "eligible": true,
               "close_group": false,
               "hp": 41.0,
               "weight": 54.0,
               "form": "3 4 4 1 3 3",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 64.0,
+              "hp_score": 0.0,
+              "weight_score": 100.0
+            },
+            {
+              "number": 10,
+              "name": "PARSIBEY",
+              "jockey": "G.ÖZÇELİK",
+              "score": 47.3,
+              "eligible": true,
+              "close_group": false,
+              "hp": 48.0,
+              "weight": 57.0,
+              "form": "7 6 7 2 3 2",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 57.6,
+              "hp_score": 28.0,
+              "weight_score": 50.0
             },
             {
               "number": 9,
               "name": "DEVRAN BEY",
               "jockey": "T.YILDIZ",
-              "score": 42.8,
+              "score": 43.2,
               "eligible": true,
               "close_group": false,
               "hp": 52.0,
               "weight": 57.0,
               "form": "3 8 2 2 4 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 40.7,
+              "hp_score": 44.0,
+              "weight_score": 50.0
+            },
+            {
+              "number": 3,
+              "name": "GÖZÜDELİ",
+              "jockey": "U.TEMUR",
+              "score": 43.1,
+              "eligible": true,
+              "close_group": false,
+              "hp": 61.0,
+              "weight": 60.0,
+              "form": "6 4 9 1 5 8",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 34.3,
+              "hp_score": 80.0,
+              "weight_score": 0.0
             },
             {
               "number": 12,
               "name": "ALBAYRAKHAN",
               "jockey": "H.ŞİMŞEK",
-              "score": 33.6,
+              "score": 37.4,
               "eligible": true,
               "close_group": false,
               "hp": 42.0,
               "weight": 55.0,
               "form": "- - - - 1 7",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 43.3,
+              "hp_score": 4.0,
+              "weight_score": 83.3
             },
             {
               "number": 7,
               "name": "ALCANBERK",
               "jockey": "E.AKTUĞ",
-              "score": 32.5,
+              "score": 32.8,
               "eligible": true,
               "close_group": false,
               "hp": 54.0,
               "weight": 57.0,
               "form": "4 5 2 9 0 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 16.9,
+              "hp_score": 52.0,
+              "weight_score": 50.0
             }
           ]
         },
@@ -2445,105 +3848,169 @@
               "number": 2,
               "name": "DAĞARDI",
               "jockey": "A.CEYLAN",
-              "score": 64.2,
+              "score": 60.3,
               "eligible": true,
               "close_group": true,
               "hp": 30.0,
               "weight": 58.0,
               "form": "7 4 2 9 4 2",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 50.0,
+              "hp_score": 100.0,
+              "weight_score": 16.7
             },
             {
               "number": 11,
               "name": "MRS MALİBU",
               "jockey": "B.ÇETİN",
-              "score": 51.8,
+              "score": 53.6,
               "eligible": true,
               "close_group": false,
               "hp": 25.0,
               "weight": 53.0,
               "form": "9 7 5 6 4 7",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 26.2,
+              "hp_score": 78.3,
+              "weight_score": 100.0
             },
             {
               "number": 12,
               "name": "NİLPERİ",
               "jockey": "M.KAYA",
-              "score": 46.6,
+              "score": 44.4,
               "eligible": true,
               "close_group": false,
               "hp": 27.0,
               "weight": 57.0,
               "form": "- 4 9 3 9 6",
-              "confidence": "Normal",
-              "missing": []
-            },
-            {
-              "number": 1,
-              "name": "BANGU",
-              "jockey": "N.ŞEN",
-              "score": 41.7,
-              "eligible": true,
-              "close_group": false,
-              "hp": 27.0,
-              "weight": 59.0,
-              "form": "0 3 3 6 0 8",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 23.3,
+              "hp_score": 87.0,
+              "weight_score": 33.3
             },
             {
               "number": 8,
               "name": "İVECEN",
               "jockey": "Y.GÖKÇE",
-              "score": 40.3,
+              "score": 41.7,
               "eligible": true,
               "close_group": false,
               "hp": 23.0,
               "weight": 54.0,
               "form": "0 0 3 8 0 7",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 13.8,
+              "hp_score": 69.6,
+              "weight_score": 83.3
+            },
+            {
+              "number": 1,
+              "name": "BANGU",
+              "jockey": "N.ŞEN",
+              "score": 37.8,
+              "eligible": true,
+              "close_group": false,
+              "hp": 27.0,
+              "weight": 59.0,
+              "form": "0 3 3 6 0 8",
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 20.5,
+              "hp_score": 87.0,
+              "weight_score": 0.0
             },
             {
               "number": 4,
               "name": "DERİN DERYA",
               "jockey": "U.TEMUR",
-              "score": 34.4,
+              "score": 33.3,
               "eligible": true,
               "close_group": false,
               "hp": 22.0,
               "weight": 57.0,
               "form": "3 0 5 7 0 7",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 15.0,
+              "hp_score": 65.2,
+              "weight_score": 33.3
             },
             {
               "number": 14,
               "name": "YAZGILI",
               "jockey": "F.YÜCEL",
-              "score": 19.0,
+              "score": 23.7,
               "eligible": true,
               "close_group": false,
               "hp": 10.0,
               "weight": 53.0,
               "form": "- - 7 0 7 8",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 8.0,
+              "hp_score": 13.0,
+              "weight_score": 100.0
             },
             {
               "number": 6,
               "name": "GÜLENYAR",
               "jockey": "C.YILDIRIM",
-              "score": 8.6,
+              "score": 13.1,
               "eligible": true,
               "close_group": false,
               "hp": 7.0,
               "weight": 54.0,
               "form": "- - 8 0 0 0",
-              "confidence": "Normal",
-              "missing": []
+              "confidence": "Orta veri",
+              "missing": [
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 0.5,
+              "hp_score": 0.0,
+              "weight_score": 83.3
             },
             {
               "number": 3,
@@ -2558,8 +4025,15 @@
               "confidence": "Siralamaya uygun degil",
               "missing": [
                 "Form",
-                "HP"
-              ]
+                "HP",
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": null,
+              "hp_score": null,
+              "weight_score": 33.3
             },
             {
               "number": 5,
@@ -2573,8 +4047,15 @@
               "form": "- - - - - 0",
               "confidence": "Siralamaya uygun degil",
               "missing": [
-                "HP"
-              ]
+                "HP",
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 0.0,
+              "hp_score": null,
+              "weight_score": 33.3
             },
             {
               "number": 7,
@@ -2588,8 +4069,15 @@
               "form": "- - - - - 9",
               "confidence": "Siralamaya uygun degil",
               "missing": [
-                "HP"
-              ]
+                "HP",
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 0.0,
+              "hp_score": null,
+              "weight_score": 100.0
             },
             {
               "number": 9,
@@ -2603,8 +4091,15 @@
               "form": "- - - - 4 7",
               "confidence": "Siralamaya uygun degil",
               "missing": [
-                "HP"
-              ]
+                "HP",
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 25.0,
+              "hp_score": null,
+              "weight_score": 100.0
             },
             {
               "number": 10,
@@ -2618,8 +4113,15 @@
               "form": "- - - - - 9",
               "confidence": "Siralamaya uygun degil",
               "missing": [
-                "HP"
-              ]
+                "HP",
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 0.0,
+              "hp_score": null,
+              "weight_score": 100.0
             },
             {
               "number": 13,
@@ -2634,8 +4136,15 @@
               "confidence": "Siralamaya uygun degil",
               "missing": [
                 "Form",
-                "HP"
-              ]
+                "HP",
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": null,
+              "hp_score": null,
+              "weight_score": 33.3
             },
             {
               "number": 15,
@@ -2649,8 +4158,15 @@
               "form": "- - - - 0 9",
               "confidence": "Siralamaya uygun degil",
               "missing": [
-                "HP"
-              ]
+                "HP",
+                "Jokey istatistigi",
+                "Pist/mesafe istatistigi"
+              ],
+              "jockey_stats": null,
+              "track_stats": null,
+              "form_score": 0.0,
+              "hp_score": null,
+              "weight_score": 33.3
             }
           ]
         }
