@@ -1,13 +1,12 @@
 
 # -*- coding: utf-8 -*-
 # ============================================================
-# TJK ANALIZ BOTU v2.3
-# v2.2 KORUNAN SURUM
-# YEREL KOSU BAGLAMI OKUMA DUZELTMESI
-# ALTILI BASLANGICI: TABLODAN SONRAKI KOSU BOLUMUNDE ARANIR
+# TJK ANALIZ BOTU v2.4
+# v2.3 TEMELI KORUNMUSTUR
+# BIRDEN FAZLA ALTILI BASLANGICINI AYRI AYRI OKUR
+# HER ALTILI ICIN BAGIMSIZ 100 TL BUTCE
 # HP + SON 6 FORM PUANLAMASI
-# 100 TL ORNEK ALTILI GANYAN
-# TEK EN GUCLU SIRALI IKILI
+# HER HIPODROM ICIN TEK EN GUCLU SIRALI IKILI
 # GERCEK BAHIS YOKTUR
 # ============================================================
 
@@ -20,7 +19,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
 
-VERSION = "2.3"
+VERSION = "2.4"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
@@ -33,9 +32,10 @@ TRACKS = {
     "KOCAELI": "kocaeli",
 }
 
-BUDGET = 100.0
+# HER ALTILI ICIN AYRI AYRI 100 TL
+BUDGET_PER_COUPON = 100.0
 UNIT_PRICE = 1.25
-MAX_COMBINATIONS = int(BUDGET / UNIT_PRICE)
+MAX_COMBINATIONS = int(BUDGET_PER_COUPON / UNIT_PRICE)
 
 HEADERS = {
     "User-Agent": (
@@ -126,13 +126,29 @@ def find_column(headers, alternatives):
 # ============================================================
 
 def parse_form(value):
+    """
+    Form verisi bazen 9 7 4 4 1 4,
+    bazen de 974414 biçiminde gelebilir.
+    Bitişik altı rakamı ayrı sonuçlar olarak okur.
+    """
+
     value = clean_text(value)
 
     if not value:
         return []
 
+    compact = re.sub(r"\s+", "", value)
+
+    # Bitişik 3-6 rakamlı form dizisi
+    if re.fullmatch(r"\d{3,6}", compact):
+        return [
+            int(char)
+            for char in compact[-6:]
+        ]
+
+    # Ayrılmış veya sembollü form verisi
     matches = re.findall(
-        r"(?<!\d)-?\d+(?!\d)",
+        r"(?<!\d)\d+(?!\d)",
         value
     )
 
@@ -140,11 +156,15 @@ def parse_form(value):
 
     for item in matches[-6:]:
         try:
-            results.append(abs(int(item)))
+            number = int(item)
+
+            if 0 <= number <= 99:
+                results.append(number)
+
         except ValueError:
             continue
 
-    return results
+    return results[-6:]
 
 
 def form_score(form):
@@ -504,16 +524,10 @@ def get_page(track_slug, date_slug):
 
 
 # ============================================================
-# KOSU BAGLAMI v2.3
+# KOSU BAGLAMI
 # ============================================================
 
 def get_race_context(table):
-    """
-    Yalnızca mevcut tablodan geriye doğru gider.
-    Önceki tabloya ulaşıldığında durur.
-    Üst kapsayıcıların tüm metnini tekrar tekrar eklemez.
-    """
-
     context_parts = []
 
     for element in table.previous_elements:
@@ -532,18 +546,9 @@ def get_race_context(table):
 
 
 def get_race_following_context(table):
-    """
-    Mevcut at tablosundan sonraki metinleri okur.
-    Sonraki at tablosuna ulaştığında durur.
-
-    Altılı başlangıcı gibi tablo sonrasında bulunan
-    işaretleri doğru koşuyla eşleştirmek için kullanılır.
-    """
-
     context_parts = []
 
     for element in table.next_elements:
-        # Mevcut tablonun kendi hücrelerini atla.
         parent = getattr(element, "parent", None)
         inside_current_table = False
 
@@ -551,12 +556,12 @@ def get_race_following_context(table):
             if parent is table:
                 inside_current_table = True
                 break
+
             parent = getattr(parent, "parent", None)
 
         if inside_current_table:
             continue
 
-        # Sonraki koşunun tablosuna gelince dur.
         if getattr(element, "name", None) == "table":
             break
 
@@ -567,6 +572,40 @@ def get_race_following_context(table):
                 context_parts.append(value)
 
     return clean_text(" ".join(context_parts))
+
+
+# ============================================================
+# ALTILI BASLANGIC ISARETI
+# ============================================================
+
+def has_sixfold_marker(text):
+    """
+    Yalnızca ilgili at tablosundan sonraki bölümde
+    açık Altılı başlangıç ibaresi aranır.
+    """
+
+    normalized = normalize(text).lower()
+
+    patterns = [
+        r"6\s*['’]?\s*li\s*ganyan\s*bu\s*kosudan\s*baslar",
+        r"6\s*['’]?\s*li\s*ganyan\s*bu\s*kosudan\s*itibaren",
+        r"6\s*['’]?\s*li\s*ganyan\s*\d+\s*\.?\s*kosudan\s*baslar",
+        r"alt[iı]l[iı]\s*ganyan\s*bu\s*kosudan\s*baslar",
+        r"alt[iı]l[iı]\s*ganyan\s*\d+\s*\.?\s*kosudan\s*baslar",
+    ]
+
+    for pattern in patterns:
+        if re.search(pattern, normalized):
+            return True
+
+    # Bazı sayfalarda ifade ile koşu numarası ayrı yazılabilir.
+    if (
+        re.search(r"6\s*['’]?\s*li\s*ganyan", normalized)
+        and re.search(r"bu\s*kosudan\s*baslar", normalized)
+    ):
+        return True
+
+    return False
 
 
 def get_race_info(table, race_number):
@@ -583,15 +622,10 @@ def get_race_info(table, race_number):
         "data_warning": "",
     }
 
-    # Mesafe ve pist için tablonun önündeki yerel bölüm.
     context = get_race_context(table)
     normalized = normalize(context).lower()
 
-    # Altılı başlangıcı için tablonun arkasındaki yerel bölüm.
     following_context = get_race_following_context(table)
-    normalized_following = normalize(
-        following_context
-    ).lower()
 
     time_matches = re.findall(
         r"\b(\d{1,2}:\d{2})\b",
@@ -640,14 +674,9 @@ def get_race_info(table, race_number):
             count_matches[-1]
         )
 
-    # ÖNEMLİ:
-    # Altılı ibaresi artık önceki koşu bağlamında aranmaz.
-    # Yalnızca bu at tablosundan sonraki bölümde aranır.
-    if re.search(
-        r"6\s*['’]?\s*li\s*ganyan\s*bu\s*kosudan\s*baslar",
-        normalized_following
-    ):
-        info["sixfold_start"] = True
+    info["sixfold_start"] = has_sixfold_marker(
+        following_context
+    )
 
     info["race_type"] = context[-220:]
 
@@ -765,25 +794,31 @@ def parse_races(html, track_name, source_url):
 
 
 # ============================================================
-# ALTILI BASLANGICI
+# BIRDEN FAZLA ALTILI BASLANGICINI BULMA
 # ============================================================
 
-def find_sixfold_start(html, races):
+def find_sixfold_starts(html, races):
     """
-    Altılı başlangıcı yalnızca ilgili at tablosundan
-    sonraki bölümde bulunan açık işaretle kabul edilir.
+    Her koşunun kendi tablosundan sonraki açık işareti
+    ayrı ayrı değerlendirir.
+
+    Örnek:
+    Adana: [1]
+    Antalya: [1, 3]
+
+    Bulunan her başlangıç için ayrı kupon oluşturulur.
     """
 
-    marked_races = [
-        race["number"]
-        for race in races
-        if race.get("sixfold_start")
-    ]
+    marked_races = []
 
-    if not marked_races:
-        return None
+    for race in races:
+        if race.get("sixfold_start"):
+            marked_races.append(race["number"])
 
-    return min(marked_races)
+    # Tekrarlanan başlangıçları temizle.
+    marked_races = sorted(set(marked_races))
+
+    return marked_races
 
 
 # ============================================================
@@ -834,11 +869,13 @@ def build_coupon(races, start_number):
 
         usable_horses.append(valid_horses)
 
+    # Her ayakta önce en yüksek puanlı at.
     picks = [
         [horses[0]]
         for horses in usable_horses
     ]
 
+    # Her kupon için ayrı 100 TL sınırı.
     while True:
         combinations = 1
 
@@ -893,16 +930,44 @@ def build_coupon(races, start_number):
 
     cost = combinations * UNIT_PRICE
 
-    if cost > BUDGET:
+    if cost > BUDGET_PER_COUPON:
         return None
 
     return {
+        "start_number": start_number,
         "races": selected_races,
         "picks": picks,
         "combinations": combinations,
         "cost": round(cost, 2),
-        "remaining": round(BUDGET - cost, 2),
+        "remaining": round(
+            BUDGET_PER_COUPON - cost,
+            2
+        ),
+        "budget": BUDGET_PER_COUPON,
     }
+
+
+# ============================================================
+# TUM ALTILILARI AYRI AYRI OLUSTUR
+# ============================================================
+
+def build_all_coupons(races, sixfold_starts):
+    coupons = []
+
+    for index, start_number in enumerate(
+        sixfold_starts,
+        start=1
+    ):
+        coupon = build_coupon(
+            races,
+            start_number
+        )
+
+        if coupon:
+            coupon["coupon_number"] = index
+            coupons.append(coupon)
+
+    return coupons
 
 
 # ============================================================
@@ -958,8 +1023,8 @@ def strongest_ordered_pair(races):
 def format_report(
     track_name,
     races,
-    sixfold_start,
-    coupon,
+    sixfold_starts,
+    coupons,
     pair
 ):
     lines = []
@@ -976,9 +1041,14 @@ def format_report(
         f"Okunan koşu: {len(races)}"
     )
 
-    if sixfold_start:
+    if sixfold_starts:
+        start_text = ", ".join(
+            f"{number}. koşu"
+            for number in sixfold_starts
+        )
+
         lines.append(
-            f"Altılı başlangıcı: {sixfold_start}. koşu"
+            f"Altılı başlangıçları: {start_text}"
         )
     else:
         lines.append(
@@ -987,6 +1057,7 @@ def format_report(
 
     lines.append("")
 
+    # Koşu analizleri
     for race in races:
         heading = f"🏁 {race['number']}. KOŞU"
 
@@ -1049,51 +1120,74 @@ def format_report(
 
         lines.append("")
 
-    if coupon:
-        lines.append("🎟️ ÖRNEK ALTILI GANYAN")
-        lines.append("Gerçek bahis değildir.")
+    # Her Altılı için ayrı 100 TL kupon
+    if coupons:
+        for coupon in coupons:
+            coupon_number = coupon["coupon_number"]
 
-        for index, (race, picks) in enumerate(
-            zip(coupon["races"], coupon["picks"]),
-            start=1
-        ):
-            names = ", ".join(
-                f"{horse['number']}-{horse['name']}"
-                for horse in picks
+            lines.append(
+                f"🎟️ {coupon_number}. ALTILI GANYAN"
             )
 
             lines.append(
-                f"{index}. Ayak "
-                f"({race['number']}. koşu): {names}"
+                f"Başlangıç: "
+                f"{coupon['start_number']}. koşu"
             )
 
-        lines.append(
-            f"Kombinasyon: {coupon['combinations']}"
-        )
+            lines.append(
+                "Gerçek bahis değildir. "
+                "Bu kuponun bağımsız bütçesi 100 TL'dir."
+            )
 
-        lines.append(
-            f"Birim fiyat: {UNIT_PRICE:.2f} TL"
-        )
+            for index, (race, picks) in enumerate(
+                zip(
+                    coupon["races"],
+                    coupon["picks"]
+                ),
+                start=1
+            ):
+                names = ", ".join(
+                    f"{horse['number']}-{horse['name']}"
+                    for horse in picks
+                )
 
-        lines.append(
-            f"Örnek tutar: {coupon['cost']:.2f} TL"
-        )
+                lines.append(
+                    f"{index}. Ayak "
+                    f"({race['number']}. koşu): {names}"
+                )
 
-        lines.append(
-            f"Kullanılmayan bütçe: "
-            f"{coupon['remaining']:.2f} TL"
-        )
+            lines.append(
+                f"Kombinasyon: {coupon['combinations']}"
+            )
 
-        lines.append("")
+            lines.append(
+                f"Birim fiyat: {UNIT_PRICE:.2f} TL"
+            )
+
+            lines.append(
+                f"Bu Altılının bütçesi: "
+                f"{coupon['budget']:.2f} TL"
+            )
+
+            lines.append(
+                f"Örnek tutar: {coupon['cost']:.2f} TL"
+            )
+
+            lines.append(
+                f"Kullanılmayan bütçe: "
+                f"{coupon['remaining']:.2f} TL"
+            )
+
+            lines.append("")
 
     else:
         lines.append(
             "🎟️ ALTILI: Güvenilir veriyle kupon oluşturulamadı."
         )
 
-        if sixfold_start is None:
+        if not sixfold_starts:
             lines.append(
-                "Altılı başlangıcı doğrulanamadı."
+                "Altılı başlangıç işareti doğrulanamadı."
             )
         else:
             lines.append(
@@ -1104,6 +1198,7 @@ def format_report(
 
         lines.append("")
 
+    # Tek en güçlü sıralı ikili
     if pair:
         lines.append("🥇 EN GÜÇLÜ SIRALI İKİLİ")
 
@@ -1139,6 +1234,10 @@ def format_report(
 
     lines.append(
         "📌 Eksik veriler için puan uydurulmamıştır."
+    )
+
+    lines.append(
+        "📌 Her Altılı için ayrı 100 TL örnek bütçe uygulanır."
     )
 
     lines.append(
@@ -1274,6 +1373,8 @@ def main():
     all_races = []
     status = {}
 
+    state_details = {}
+
     for track_name, track_slug in TRACKS.items():
         try:
             print(
@@ -1325,14 +1426,16 @@ def main():
                 time.sleep(1)
                 continue
 
-            sixfold_start = find_sixfold_start(
+            # BIRDEN FAZLA ALTILI BASLANGICI
+            sixfold_starts = find_sixfold_starts(
                 html,
                 valid_races
             )
 
-            coupon = build_coupon(
+            # HER BASLANGIC ICIN AYRI 100 TL KUPON
+            coupons = build_all_coupons(
                 valid_races,
-                sixfold_start
+                sixfold_starts
             )
 
             pair = strongest_ordered_pair(
@@ -1342,8 +1445,8 @@ def main():
             report = format_report(
                 track_name,
                 valid_races,
-                sixfold_start,
-                coupon,
+                sixfold_starts,
+                coupons,
                 pair
             )
 
@@ -1359,13 +1462,34 @@ def main():
 
             status[track_name] = (
                 f"{len(valid_races)} koşu, "
-                f"{horse_count} at okundu."
+                f"{horse_count} at okundu. "
+                f"{len(sixfold_starts)} Altılı başlangıcı, "
+                f"{len(coupons)} kupon oluşturuldu."
             )
+
+            state_details[track_name] = {
+                "race_count": len(valid_races),
+                "horse_count": horse_count,
+                "sixfold_starts": sixfold_starts,
+                "coupon_count": len(coupons),
+                "coupons": [
+                    {
+                        "start_number": coupon["start_number"],
+                        "combinations": coupon["combinations"],
+                        "cost": coupon["cost"],
+                        "remaining": coupon["remaining"],
+                        "budget": coupon["budget"],
+                    }
+                    for coupon in coupons
+                ],
+            }
 
             print(
                 f"{track_name}: "
                 f"{len(valid_races)} koşu, "
-                f"{horse_count} at."
+                f"{horse_count} at, "
+                f"{len(sixfold_starts)} Altılı başlangıcı, "
+                f"{len(coupons)} kupon."
             )
 
             time.sleep(1)
@@ -1425,6 +1549,7 @@ def main():
             len(race["horses"])
             for race in all_races
         ),
+        "track_details": state_details,
     }
 
     with open(
