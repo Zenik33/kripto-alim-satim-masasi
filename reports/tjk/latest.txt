@@ -1,7 +1,7 @@
-🏇 TJK ANALİZ BOTU v3.2
-Tarih: 22.12.2026 23:00
+🏇 TJK ANALİZ BOTU v3.3
+Tarih: 22.12.2026 23:01
 
-🏇 TJK AT YARIŞI ANALİZİ v3.2
+🏇 TJK AT YARIŞI ANALİZİ v3.3
 Hipodrom: ADANA
 Okunan koşu: 8
 Altılı başlangıçları: 1. koşu, 3. koşu
@@ -116,7 +116,7 @@ Alternatif: 4 HEDBE (puan 63.9)
 📌 Her Altılı için ayrı 100 TL örnek bütçe uygulanır.
 📌 Kaynak: tjkbulten.com; TJK ile resmi bağlantısı olmayan bağımsız bir bülten sitesidir.
 
-🏇 TJK AT YARIŞI ANALİZİ v3.2
+🏇 TJK AT YARIŞI ANALİZİ v3.3
 Hipodrom: ANTALYA
 Okunan koşu: 8
 Altılı başlangıçları: 1. koşu, 3. koşu
