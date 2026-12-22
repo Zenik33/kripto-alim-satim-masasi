@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ============================================================
-# TJK ANALIZ BOTU v2.6
+# TJK ANALIZ BOTU v2.7
 # v2.4 VERI CEKME VE TELEGRAM YAPISI KORUNDU
 # DUZELTILENLER:
 # - HP yapay min-max normalizasyonu kaldirildi
@@ -23,7 +23,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
 
-VERSION = "2.6"
+VERSION = "2.7"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
@@ -279,9 +279,9 @@ def score_race(horses):
             components.append((adjusted_form, 0.55))
 
         if hp is not None and hp > 0:
-            # TJK HP 0-100 bandinda mutlak degerdir; yarisa gore
-            # normalize etmek dusuk HP'li ati yapay sekilde one tasir.
-            hp_score = max(0.0, min(100.0, hp))
+            # TJK genel hukumlerinde HP 1-140 araligindadir.
+            # Yaristaki en yuksek HP'ye gore normalize edilmez.
+            hp_score = max(0.0, min(100.0, (hp / 140.0) * 100.0))
             components.append((hp_score, 0.45))
 
         if not components:
@@ -870,7 +870,7 @@ def build_coupon(races, start_number):
             if (
                 horse.get("score") is not None
                 and isinstance(horse.get("score"), (int, float))
-                and horse.get("data_confidence", 0) >= 35
+                and horse.get("data_confidence", 0) >= 60
             )
         ]
         valid_horses.sort(key=lambda horse: horse["score"], reverse=True)
@@ -885,11 +885,11 @@ def build_coupon(races, start_number):
             horse for horse in valid_horses
             if (
                 leader_score - horse["score"] <= 14.0
-                and horse.get("data_confidence", 0) >= 40
+                and horse.get("data_confidence", 0) >= 60
             )
         ]
 
-        if len(eligible) < 2:
+        if not eligible:
             return None
 
         usable_horses.append(eligible)
@@ -1000,7 +1000,7 @@ def strongest_ordered_pair(races):
             horse for horse in race["horses"]
             if (
                 horse["score"] is not None
-                and horse.get("data_confidence", 0) >= 45
+                and horse.get("data_confidence", 0) >= 65
             )
         ]
 
@@ -1042,7 +1042,7 @@ def strongest_ordered_pair(races):
 
         # Sirali ikili icin cok buyuk lider farkini veya zayif
         # veri guvenini tasiyan kosulari aday yapma.
-        if gap > 18.0 or reliability < 45.0:
+        if gap > 18.0 or reliability < 65.0:
             continue
 
         candidates.append({
