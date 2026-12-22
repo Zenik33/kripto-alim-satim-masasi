@@ -7,13 +7,13 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 # =========================================================
-# MASA TARAYICI 7.7
+# MASA TARAYICI 7.8
 # BINANCE SPOT | SANAL ISLEM | GOLGE ANALIZ
-# API YEDEK BAGLANTILI
+# MUHASEBE KONTROLU | API YEDEK BAGLANTILI
 # GERCEK EMIRLER KAPALI
 # =========================================================
 
-VERSION = "7.7"
+VERSION = "7.8"
 REAL_ORDERS_ENABLED = False
 
 API_BASES = [
@@ -112,7 +112,6 @@ def api_get(path, params=None):
     bases = []
     if ACTIVE_API_BASE:
         bases.append(ACTIVE_API_BASE)
-
     bases.extend(base for base in API_BASES if base not in bases)
 
     errors = []
@@ -122,7 +121,7 @@ def api_get(path, params=None):
         request = urllib.request.Request(
             url,
             headers={
-                "User-Agent": "MasaTarayici/7.7",
+                "User-Agent": "MasaTarayici/7.8",
                 "Accept": "application/json"
             }
         )
@@ -177,7 +176,10 @@ def default_state():
         "daily_date": "",
         "daily_start_equity": STARTING_CASH,
         "scan_count": 0,
-        "performance": {}
+        "performance": {},
+        "accounting_ledger": [],
+        "accounting_baseline": None,
+        "legacy_accounting_difference": None
     }
 
 
@@ -185,49 +187,42 @@ def load_state():
     if not os.path.exists(STATE_FILE):
         return default_state()
 
-    try:
-        with open(STATE_FILE, "r", encoding="utf-8") as file:
-            state = json.load(file)
+    # Bozuk dosyada varsayilana donup mevcut portfoyu silme.
+    with open(STATE_FILE, "r", encoding="utf-8") as file:
+        state = json.load(file)
 
-        if not isinstance(state, dict):
-            return default_state()
+    if not isinstance(state, dict):
+        raise RuntimeError("paper_state.json geçerli bir sözlük değil.")
 
-        defaults = default_state()
+    defaults = default_state()
 
-        for key, value in defaults.items():
-            if key not in state or state[key] is None:
-                state[key] = value
+    for key, value in defaults.items():
+        if key not in state or state[key] is None:
+            state[key] = value
 
-        for key in (
-            "positions", "trades", "history",
-            "shadow_active", "shadow_history", "shadow_snapshots"
-        ):
-            if not isinstance(state.get(key), list):
-                state[key] = []
+    for key in (
+        "positions", "trades", "history",
+        "shadow_active", "shadow_history", "shadow_snapshots",
+        "accounting_ledger"
+    ):
+        if not isinstance(state.get(key), list):
+            state[key] = []
 
-        for key in ("cooldowns", "last_alerts", "performance"):
-            if not isinstance(state.get(key), dict):
-                state[key] = {}
+    for key in ("cooldowns", "last_alerts", "performance"):
+        if not isinstance(state.get(key), dict):
+            state[key] = {}
 
-        state["initial_cash"] = number(
-            state.get("initial_cash"),
-            number(state.get("initial_balance"), STARTING_CASH)
-        )
+    state["initial_cash"] = number(
+        state.get("initial_cash"),
+        number(state.get("initial_balance"), STARTING_CASH)
+    )
+    state["initial_balance"] = number(
+        state.get("initial_balance"),
+        state["initial_cash"]
+    )
+    state["cash"] = number(state.get("cash"), state["initial_cash"])
 
-        state["initial_balance"] = number(
-            state.get("initial_balance"),
-            state["initial_cash"]
-        )
-
-        state["cash"] = number(
-            state.get("cash"),
-            state["initial_cash"]
-        )
-
-        return state
-
-    except Exception:
-        return default_state()
+    return state
 
 
 def save_state(state):
@@ -235,7 +230,6 @@ def save_state(state):
     state["updated_at"] = iso_now()
 
     temporary = STATE_FILE + ".tmp"
-
     with open(temporary, "w", encoding="utf-8") as file:
         json.dump(state, file, ensure_ascii=False, indent=2)
 
@@ -244,12 +238,11 @@ def save_state(state):
 
 def get_exchange_symbols():
     data = api_get("/api/v3/exchangeInfo")
-    symbols = []
+    eligible = set()
 
     for item in data.get("symbols", []):
         if item.get("status") != "TRADING":
             continue
-
         if item.get("isSpotTradingAllowed") is False:
             continue
 
@@ -259,16 +252,27 @@ def get_exchange_symbols():
 
         if quote not in ("USDT", "TRY"):
             continue
-
         if base in EXCLUDED_BASES:
             continue
-
         if any(symbol.endswith(x) for x in LEVERAGED_SUFFIXES):
             continue
 
-        symbols.append(symbol)
+        eligible.add(symbol)
 
-    return symbols[:MAX_SYMBOLS]
+    # Ilk 120 sembol yerine hacmi en yuksek 120 sembol.
+    tickers = api_get("/api/v3/ticker/24hr")
+    ranked = []
+
+    for ticker in tickers:
+        symbol = ticker.get("symbol", "")
+        if symbol not in eligible:
+            continue
+
+        quote_volume = number(ticker.get("quoteVolume"))
+        ranked.append((quote_volume, symbol))
+
+    ranked.sort(reverse=True)
+    return [symbol for _, symbol in ranked[:MAX_SYMBOLS]]
 
 
 def get_klines(symbol, interval, limit=120):
@@ -324,7 +328,6 @@ def calculate_rsi(closes, period=14):
         avg_gain = (
             avg_gain * (period - 1) + gains[i]
         ) / period
-
         avg_loss = (
             avg_loss * (period - 1) + losses[i]
         ) / period
@@ -381,7 +384,6 @@ def calculate_timeframe_score(klines):
     )
 
     score = 50.0
-
     score += 10 if current > ema20 else -8
     score += 12 if ema20 > ema50 else -8
     score += max(-12, min(12, momentum * 2))
@@ -429,25 +431,18 @@ def analyze_symbol(symbol):
 
     if d["score"] < MIN_DAILY_SCORE:
         reasons.append("Günlük puan yetersiz")
-
     if h["score"] < MIN_4H_SCORE:
         reasons.append("4 saatlik puan yetersiz")
-
     if w["score"] < MIN_WEEKLY_SCORE:
         reasons.append("Haftalık puan yetersiz")
-
     if combined < MIN_COMBINED_SCORE:
         reasons.append("Birleşik puan yetersiz")
-
     if h["volume_ratio"] < MIN_VOLUME_RATIO:
         reasons.append("Hacim filtresi")
-
     if not RSI_MIN <= h["rsi"] <= RSI_MAX:
         reasons.append("RSI filtresi")
-
     if daily_atr_percent > MAX_DAILY_ATR_PERCENT:
         reasons.append("Günlük oynaklık sınırı")
-
     if four_hour_atr_percent > MAX_4H_ATR_PERCENT:
         reasons.append("4 saatlik oynaklık sınırı")
 
@@ -455,10 +450,8 @@ def analyze_symbol(symbol):
     target_distance = h["atr"] * TARGET_ATR_MULTIPLIER
 
     costs = price * (FEE_RATE * 2 + SLIPPAGE * 2)
-
     net_reward = target_distance - costs
     net_risk = stop_distance + costs
-
     reward_risk = net_reward / net_risk if net_risk > 0 else 0
 
     if reward_risk < MIN_NET_REWARD_RISK:
@@ -482,6 +475,76 @@ def analyze_symbol(symbol):
     }
 
 
+def analyze_symbol_safe(symbol):
+    try:
+        return analyze_symbol(symbol)
+    except Exception:
+        return None
+
+
+def add_ledger_entry(state, event, amount, symbol=""):
+    state.setdefault("accounting_ledger", []).append({
+        "time": iso_now(),
+        "event": event,
+        "symbol": symbol,
+        "cash_change": number(amount)
+    })
+
+
+def initialize_accounting_audit(state):
+    if state.get("accounting_baseline") is not None:
+        return
+
+    performance = calculate_performance(state)
+    initial = number(state.get("initial_cash"), STARTING_CASH)
+    cash = number(state.get("cash"))
+
+    # Eski kayitlardan gelen farki hesapla; nakde veya islemlere dokunma.
+    open_unrealized = 0.0
+
+    for position in state.get("positions", []):
+        entry_cost = number(
+            position.get("cost_tl", position.get("cost"))
+        )
+        last_price = number(
+            position.get("last_price"),
+            number(position.get("entry_price", position.get("entry")))
+        )
+        quantity = number(position.get("quantity"))
+        quote = position.get("quote_asset") or symbol_quote(
+            position.get("symbol", "")
+        )
+
+        rate = get_quote_to_tl_rate(quote)
+        if rate <= 0:
+            rate = 0.0
+
+        estimated_exit = last_price * (1 - SLIPPAGE)
+        proceeds = quantity * estimated_exit * (1 - FEE_RATE) * rate
+        open_unrealized += proceeds - entry_cost
+
+    expected = performance["total_result"] + open_unrealized
+    portfolio_result = cash + sum(
+        number(p.get("quantity"))
+        * number(p.get("last_price"), number(p.get("entry_price", p.get("entry"))))
+        * get_quote_to_tl_rate(
+            p.get("quote_asset") or symbol_quote(p.get("symbol", ""))
+        )
+        for p in state.get("positions", [])
+    ) - initial
+
+    state["legacy_accounting_difference"] = round(
+        portfolio_result - expected, 8
+    )
+
+    state["accounting_baseline"] = {
+        "created": iso_now(),
+        "cash": cash,
+        "closed_trade_count": len(state.get("trades", [])),
+        "closed_trade_result": performance["total_result"]
+    }
+
+
 def open_paper_position(state, analysis):
     if REAL_ORDERS_ENABLED:
         raise RuntimeError("Gerçek emirler kapalı olmalıdır.")
@@ -501,7 +564,6 @@ def open_paper_position(state, analysis):
         return False
 
     cash = number(state.get("cash"))
-
     allocation = min(
         cash,
         number(state.get("initial_cash")) * MAX_POSITION_CASH_PERCENT
@@ -521,6 +583,7 @@ def open_paper_position(state, analysis):
         return False
 
     state["cash"] = cash - total_cost_tl
+    add_ledger_entry(state, "OPEN", -total_cost_tl, symbol)
 
     atr = number(analysis["atr"])
 
@@ -572,6 +635,7 @@ def close_paper_position(state, position, exit_price, reason):
     pnl_tl = net_proceeds_tl - entry_cost_tl
 
     state["cash"] = number(state.get("cash")) + net_proceeds_tl
+    add_ledger_entry(state, "CLOSE", net_proceeds_tl, symbol)
 
     trade = {
         "symbol": symbol,
@@ -618,7 +682,6 @@ def manage_positions(state):
 
         if price <= number(position.get("stop")):
             close_paper_position(state, position, price, "STOP")
-
         elif price >= number(position.get("target")):
             close_paper_position(state, position, price, "HEDEF")
 
@@ -632,7 +695,6 @@ def create_shadow_record(state, analysis):
             continue
 
         created = parse_time(record.get("created"))
-
         if created and now - created < timedelta(
             hours=SHADOW_COOLDOWN_HOURS
         ):
@@ -699,7 +761,6 @@ def update_shadow_history(state):
                 price / entry - 1
             ) * 100
             record["completion_reason"] = "24_SAAT_OLCUM_TAMAMLANDI"
-
             state["shadow_history"].append(record)
         else:
             remaining.append(record)
@@ -711,7 +772,7 @@ def update_shadow_history(state):
 def get_shadow_statistics(records, horizon):
     key = str(horizon)
     measured = []
-    pending = 0
+    pending = []
     elapsed_values = []
 
     for record in records:
@@ -723,21 +784,15 @@ def get_shadow_statistics(records, horizon):
 
             if value is not None:
                 measured.append(number(value))
-
-                elapsed = number(
-                    snapshot.get("actual_elapsed_hours")
-                )
-
+                elapsed = number(snapshot.get("actual_elapsed_hours"))
                 if elapsed > 0:
                     elapsed_values.append(elapsed)
         else:
             created = parse_time(record.get("created"))
-
             if created:
                 age = (utc_now() - created).total_seconds() / 3600
-
                 if age < horizon:
-                    pending += 1
+                    pending.append(record)
 
     wins = sum(1 for x in measured if x > 0)
     average = sum(measured) / len(measured) if measured else 0
@@ -750,11 +805,9 @@ def get_shadow_statistics(records, horizon):
 
     return {
         "measured": len(measured),
-        "pending": pending,
+        "pending": len(pending),
         "wins": wins,
-        "losses": len(measured) - wins - sum(
-            1 for x in measured if x == 0
-        ),
+        "losses": sum(1 for x in measured if x < 0),
         "win_rate": win_rate,
         "average": average,
         "average_elapsed": average_elapsed
@@ -771,7 +824,6 @@ def calculate_performance(state):
 
     for trade in trades:
         pnl = trade.get("pnl_tl")
-
         if pnl is None:
             pnl = trade.get("pnl")
 
@@ -842,17 +894,31 @@ def calculate_equity(state):
     return total
 
 
+def calculate_ledger_check(state):
+    baseline = state.get("accounting_baseline")
+    if not isinstance(baseline, dict):
+        return None
+
+    expected_cash = number(baseline.get("cash"))
+    for entry in state.get("accounting_ledger", []):
+        expected_cash += number(entry.get("cash_change"))
+
+    actual_cash = number(state.get("cash"))
+    return actual_cash - expected_cash
+
+
 def build_report(state, scanned, analyzed, approved, rejection_counts):
     performance = calculate_performance(state)
 
-    initial = number(
-        state.get("initial_cash"),
-        STARTING_CASH
-    )
-
+    initial = number(state.get("initial_cash"), STARTING_CASH)
     cash = number(state.get("cash"))
     equity = calculate_equity(state)
     portfolio_result = equity - initial
+
+    legacy_difference = number(
+        state.get("legacy_accounting_difference")
+    )
+    ledger_difference = calculate_ledger_check(state)
 
     lines = [
         f"MASA TARAYICI {VERSION}",
@@ -886,9 +952,13 @@ def build_report(state, scanned, analyzed, approved, rejection_counts):
         f"Kâr faktörü: {performance['profit_factor']:.3f}",
         f"İşlem başına sonuç: {performance['expectancy']:+.4f} TL",
         f"İşlem kayıtlarının net toplamı: {performance['total_result']:+.2f} TL",
+        f"Portföy - işlem farkı: {portfolio_result - performance['total_result']:+.2f} TL",
+        f"Eski dönem muhasebe farkı: {legacy_difference:+.2f} TL",
         (
-            f"Portföy - işlem farkı: "
-            f"{portfolio_result - performance['total_result']:+.2f} TL"
+            f"Yeni dönem nakit kayıt kontrolü: "
+            f"{ledger_difference:+.4f} TL"
+            if ledger_difference is not None
+            else "Yeni dönem nakit kayıt kontrolü: Başlatılmadı"
         ),
         "--------------------------------",
         "GÖLGE SİNYAL TAKİBİ"
@@ -901,7 +971,6 @@ def build_report(state, scanned, analyzed, approved, rejection_counts):
 
     for horizon in SHADOW_HORIZONS:
         stats = get_shadow_statistics(records, horizon)
-
         lines.append(
             f"{horizon} saat: {stats['measured']} ölçüm | "
             f"Bekleyen: {stats['pending']} | "
@@ -933,6 +1002,9 @@ def build_report(state, scanned, analyzed, approved, rejection_counts):
 
 def run_scan():
     state = load_state()
+
+    # Eski portfoydeki farki sabitle; nakit ve islem kayitlarini degistirme.
+    initialize_accounting_audit(state)
 
     manage_positions(state)
     update_shadow_history(state)
@@ -984,9 +1056,7 @@ def run_scan():
         if any(p.get("symbol") == symbol for p in state["positions"]):
             continue
 
-        last_alert = parse_time(
-            state["last_alerts"].get(symbol)
-        )
+        last_alert = parse_time(state["last_alerts"].get(symbol))
 
         if last_alert and utc_now() - last_alert < timedelta(
             hours=ALERT_COOLDOWN_HOURS
@@ -1008,13 +1078,6 @@ def run_scan():
 
     telegram_send(report)
     save_state(state)
-
-
-def analyze_symbol_safe(symbol):
-    try:
-        return analyze_symbol(symbol)
-    except Exception:
-        return None
 
 
 def main():
