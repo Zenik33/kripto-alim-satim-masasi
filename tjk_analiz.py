@@ -314,9 +314,12 @@ def score_race(horses):
         horse["reliability"] = round(confidence, 1)
         horse["data_confidence"] = round(confidence, 1)
 
+    # Kuponda kullanilamayacak kadar dusuk veri yeterliligine
+    # sahip atlar, yeterli verili atlarin ustunde gorunmesin.
     horses.sort(
         key=lambda horse: (
-            horse["score"] is not None,
+            horse.get("score") is not None
+            and horse.get("data_confidence", 0) >= 60,
             horse["score"] if horse["score"] is not None else -1
         ),
         reverse=True
@@ -1173,7 +1176,7 @@ def format_report(
                 f"| Puan: {horse['score']:.1f} "
                 f"| HP: {hp_text} "
                 f"| Form: {form_text} "
-                f"| Veri kapsamı: %{horse['data_confidence']:.0f}"
+                f"| Veri yeterliliği: %{horse['data_confidence']:.0f}"
             )
 
         lines.append("")
@@ -1202,11 +1205,15 @@ def format_report(
                 ),
                 start=1
             ):
+                # Kupon farkini yalnizca yeterli verili atlar arasinda hesapla.
                 race_leader = max(
                     (
                         horse["score"]
                         for horse in race["horses"]
-                        if horse.get("score") is not None
+                        if (
+                            horse.get("score") is not None
+                            and horse.get("data_confidence", 0) >= 60
+                        )
                     ),
                     default=None
                 )
@@ -1302,7 +1309,10 @@ def format_report(
     )
 
     lines.append(
-        "📌 Veri kapsamı, form/HP bilgilerinin doluluk düzeyidir; tahmin güveni değildir."
+        "📌 Veri yeterliliği puanı, form geçmişi ve HP verisinin kullanılabilirliğini gösterir; kazanma olasılığı değildir."
+    )
+    lines.append(
+        "📌 Sıralamada önce kupon için yeterli veri taşıyan atlar, sonra puanlarına göre gösterilir."
     )
 
     lines.append(
