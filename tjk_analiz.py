@@ -36,7 +36,7 @@ def save_report_archive(report):
     print(f"TJK raporu arsivlendi: {path}", flush=True)
 
 
-VERSION = "3.1"
+VERSION = "3.2"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
@@ -1365,7 +1365,7 @@ def format_report(
     )
 
     lines.append(
-        "📌 Kaynak: tjkbulten.com yarış programı tabloları."
+        "📌 Kaynak: tjkbulten.com; TJK ile resmi bağlantısı olmayan bağımsız bir bülten sitesidir."
     )
 
     return "\n".join(lines)
@@ -1516,9 +1516,23 @@ def main():
             )
 
             if not races:
-                status[track_name] = (
-                    "Bugün okunabilir yarış tablosu yok."
+                page_text = clean_text(
+                    BeautifulSoup(
+                        html,
+                        "html.parser"
+                    ).get_text(" ", strip=True)
                 )
+
+                if re.search(
+                    r"bugün.{0,200}yarış yok",
+                    page_text,
+                    flags=re.IGNORECASE
+                ):
+                    status[track_name] = "Bugün yarış yok."
+                else:
+                    status[track_name] = (
+                        "Bugün okunabilir yarış tablosu yok."
+                    )
 
                 time.sleep(1)
                 continue
