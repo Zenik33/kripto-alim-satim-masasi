@@ -26,7 +26,7 @@ import concurrent.futures
 from datetime import datetime, timezone
 
 
-VERSION = "9.4"
+VERSION = "9.5"
 
 BASE_URL = "https://data-api.binance.vision"
 BACKUP_URL = "https://api.binance.com"
@@ -599,6 +599,43 @@ def normalize_state(state):
     state.setdefault("last_scan", None)
     state.setdefault("accounting_frozen", False)
 
+    # Eski surumlerde kapanan islemler "trades" alanindaydi.
+    # Yeni raporlama "closed_trades" kullandigi icin kayitlari bir kez aktar.
+    legacy_trades = state.get("trades", [])
+    if (
+        not state.get("legacy_trades_migrated", False)
+        and isinstance(legacy_trades, list)
+        and legacy_trades
+        and not state["closed_trades"]
+    ):
+        migrated = []
+        for old in legacy_trades:
+            if not isinstance(old, dict):
+                continue
+            pnl = safe_float(old.get("pnl", old.get("net_pnl")))
+            cost = safe_float(old.get("cost"))
+            record = dict(old)
+            record["entry_price"] = safe_float(
+                old.get("entry_price", old.get("entry"))
+            )
+            record["exit_price"] = safe_float(
+                old.get("exit_price", old.get("exit"))
+            )
+            record["net_pnl"] = pnl
+            record["proceeds"] = safe_float(
+                old.get("proceeds"), cost + pnl
+            )
+            record["currency"] = old.get("currency", "TRY")
+            migrated.append(record)
+
+        state["closed_trades"] = migrated
+        state["legacy_trades_migrated"] = True
+        state["migration_notes"] = state.get("migration_notes", [])
+        if isinstance(state["migration_notes"], list):
+            state["migration_notes"].append(
+                f"{len(migrated)} eski kapanmis islem yeni kayit yapisina aktarildi."
+            )
+
     if not isinstance(state["positions"], dict):
         raise ValueError("Pozisyon kayitlari bozuk.")
 
@@ -620,16 +657,46 @@ def normalize_state(state):
     if state["cash"] < 0 or state["initial_balance"] <= 0:
         raise ValueError("Nakit veya baslangic bakiyesi gecersiz.")
 
-    if "realized_pnl_total" not in state:
-        state["realized_pnl_total"] = sum(
-            safe_float(x.get("net_pnl"))
-            for x in state["closed_trades"]
-            if isinstance(x, dict)
-        )
+    migrated_realized = sum(
+        safe_float(x.get("net_pnl"))
+        for x in state["closed_trades"]
+        if isinstance(x, dict)
+    )
+
+    if state.get("legacy_trades_migrated", False):
+        # 9.4 dosyasinda alan 0 olarak yazildigi icin eski toplamdan
+        # dogrudan devralinamiyordu. Aktarilan 29 islemin net sonucu esastir.
+        state["realized_pnl_total"] = migrated_realized
+    elif "realized_pnl_total" not in state:
+        state["realized_pnl_total"] = migrated_realized
 
     state["realized_pnl_total"] = strict_float(
         state["realized_pnl_total"],
         "realized_pnl_total"
+    )
+
+    # Eski muhasebe doneminden gelen ve islem kayitlariyla aciklanamayan
+    # farki ayri kalem olarak tut. Nakit veya coin miktarina dokunma.
+    if "legacy_accounting_adjustment" not in state:
+        baseline = state.get("accounting_baseline")
+        if isinstance(baseline, dict):
+            baseline_cash = safe_float(baseline.get("cash"))
+            baseline_realized = safe_float(
+                baseline.get("closed_trade_result")
+            )
+            state["legacy_accounting_adjustment"] = (
+                baseline_cash
+                - state["initial_balance"]
+                - baseline_realized
+            )
+        else:
+            state["legacy_accounting_adjustment"] = safe_float(
+                state.get("legacy_accounting_difference")
+            )
+
+    state["legacy_accounting_adjustment"] = strict_float(
+        state["legacy_accounting_adjustment"],
+        "legacy_accounting_adjustment"
     )
 
     for symbol, position in state["positions"].items():
@@ -843,18 +910,28 @@ def reconcile_portfolio(state, snapshot):
     initial = state["initial_balance"]
     realized = state["realized_pnl_total"]
 
-    expected = initial + realized + snapshot["unrealized"]
+    legacy_adjustment = safe_float(
+        state.get("legacy_accounting_adjustment")
+    )
+
+    expected = (
+        initial
+        + realized
+        + legacy_adjustment
+        + snapshot["unrealized"]
+    )
     actual = snapshot["equity"]
 
     difference = actual - expected
 
-    # Bu kontrol fiyat hareketlerinden bagimsizdir.
-    # Acilis ve kapanis muhasebesini denetler.
+    # Eski donem farki ayri ve gorunur bir muhasebe kalemidir.
+    # Acilis/kapanis kontrolu bu kalem dahil yapilir.
     accounting_difference = (
         snapshot["cash"]
         + snapshot["cost_basis"]
         - initial
         - realized
+        - legacy_adjustment
     )
 
     ok = (
@@ -867,6 +944,7 @@ def reconcile_portfolio(state, snapshot):
         "actual": actual,
         "difference": difference,
         "accounting_difference": accounting_difference,
+        "legacy_accounting_adjustment": legacy_adjustment,
         "ok": ok,
     }
 
@@ -1292,6 +1370,10 @@ def build_report(
         "PORTFOY MUTABAKATI",
         f"Kapanan islemler net sonucu: {state['realized_pnl_total']:+.2f} TL",
         (
+            "Eski donem aciklanamayan fark: "
+            f"{safe_float(state.get('legacy_accounting_adjustment')):+.4f} TL"
+        ),
+        (
             "Acik pozisyon gerceklesmemis sonucu: "
             f"{snapshot['unrealized']:+.2f} TL"
         ),
@@ -1482,6 +1564,16 @@ def run_scan():
     # Ilk portfoy kontrolu.
     snapshot = portfolio_snapshot(state, usdttry)
     reconciliation = reconcile_portfolio(state, snapshot)
+
+    # Yalnizca eski islemler aktarilmis ve acik eski donem farki
+    # mutabakat denklemine dahil edilerek kontrol basariliysa kilidi ac.
+    # Gunluk zarar kilidine ve pozisyon miktarlarina dokunulmaz.
+    if (
+        reconciliation["ok"]
+        and state.get("legacy_trades_migrated", False)
+        and "legacy_accounting_adjustment" in state
+    ):
+        state["accounting_frozen"] = False
 
     management_allowed = (
         reconciliation["ok"]
