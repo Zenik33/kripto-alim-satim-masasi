@@ -1,18 +1,15 @@
 
 # -*- coding: utf-8 -*-
 # ============================================================
-# TJK AT YARISI ANALIZ BOTU v1.4
-#
+# TJK AT YARISI ANALIZ BOTU v1.5
 # TJK GUNLUK YARIS PROGRAMI PDF
-# PDF METIN SATIRLARINDAN OKUMA
-# KOSU / AT / START / FORM AYRISTIRMA
-# GERCEK ALTILI BASLANGICINI BULMA
+# SATIR BAZLI PDF OKUMA
+# BIRLESMIS KOSU BASLIKLARINI YAKALAMA
+# AT NO / START NO / AT ADI / FORM
+# GERCEK ALTILI BASLANGICI
 # 100 TL ORNEK ALTILI
 # TEK SIRALI IKILI + ALTERNATIF
-#
-# HP VE GALOP VERISI OKUNMADAN PUAN URETILMEZ.
-# BU SURUM FORM BILGISINI KULLANIR.
-# GERCEK BAHIS GONDERMEZ.
+# GERCEK BAHIS GONDERMEZ
 # ============================================================
 
 import os
@@ -26,12 +23,11 @@ import pdfplumber
 from datetime import datetime, timezone, timedelta
 
 
-VERSION = "1.4"
+VERSION = "1.5"
+STATE_FILE = "tjk_state.json"
 
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
-
-STATE_FILE = "tjk_state.json"
 
 BUDGET = 100.0
 UNIT_PRICE = 1.25
@@ -53,12 +49,6 @@ TRACKS = {
     "IZMIR": ["Izmir", "İzmir"],
     "KOCAELI": ["Kocaeli"],
 }
-
-EXCLUDED_TRACKS = [
-    "Diyarbakır",
-    "Elazığ",
-    "Şanlıurfa",
-]
 
 
 # ============================================================
@@ -88,11 +78,18 @@ def normalize(value):
     for old, new in replacements.items():
         value = value.replace(old, new)
 
-    return re.sub(r"\s+", " ", value).strip()
+    return re.sub(
+        r"\s+",
+        " ",
+        value
+    ).strip()
 
 
 def turkey_now():
-    return datetime.now(timezone.utc) + timedelta(hours=3)
+    return (
+        datetime.now(timezone.utc)
+        + timedelta(hours=3)
+    )
 
 
 def telegram_send(message):
@@ -110,7 +107,11 @@ def telegram_send(message):
     chunks = []
 
     while len(message) > 3900:
-        position = message.rfind("\n", 0, 3900)
+        position = message.rfind(
+            "\n",
+            0,
+            3900
+        )
 
         if position < 500:
             position = 3900
@@ -136,13 +137,19 @@ def telegram_send(message):
             )
 
             if response.status_code != 200:
-                print("Telegram hatasi:", response.text)
+                print(
+                    "Telegram hatasi:",
+                    response.text
+                )
                 success = False
 
             time.sleep(0.5)
 
         except Exception as error:
-            print("Telegram gonderim hatasi:", error)
+            print(
+                "Telegram gonderim hatasi:",
+                error
+            )
             success = False
 
     return success
@@ -182,11 +189,9 @@ def pdf_url_candidates(track, date):
 
 
 def download_program(track, date):
-    candidates = pdf_url_candidates(track, date)
-
     last_error = "PDF bulunamadi"
 
-    for url in candidates:
+    for url in pdf_url_candidates(track, date):
         try:
             response = requests.get(
                 url,
@@ -199,7 +204,10 @@ def download_program(track, date):
                 continue
 
             if response.status_code != 200:
-                last_error = "HTTP " + str(response.status_code)
+                last_error = (
+                    "HTTP "
+                    + str(response.status_code)
+                )
                 continue
 
             if not response.content.startswith(b"%PDF"):
@@ -215,26 +223,38 @@ def download_program(track, date):
 
 
 # ============================================================
-# KOSU BLOKLARINI BUL
+# KOSU BASLIKLARI
 # ============================================================
 
-def is_race_heading(line):
-    return bool(
-        re.match(
-            r"^\s*\d{1,2}\s*\.?\s*K[oö]şu\s*$",
-            line,
-            re.IGNORECASE
-        )
-    )
+def find_race_heading(line):
+    """
+    TJK PDF metninde kosu basligi bazen satirin
+    basinda, bazen onceki satirin sonuna eklenir.
 
+    Ornekler:
+        1.Koşu
+        4.Koşu
+        KGDB4.Koşu
+        DB6.Koşu
 
-def race_number_from_heading(line):
+    Bu nedenle satirin basinda olmasini beklemiyoruz.
+    """
+
     match = re.search(
-        r"(\d{1,2})",
-        line
+        r"(\d{1,2})\s*\.?\s*K[oö]şu\b",
+        str(line),
+        re.IGNORECASE
     )
 
-    return int(match.group(1)) if match else None
+    if not match:
+        return None
+
+    number = int(match.group(1))
+
+    if number < 1 or number > 20:
+        return None
+
+    return number
 
 
 def split_race_blocks(text):
@@ -249,15 +269,34 @@ def split_race_blocks(text):
     current_lines = []
 
     for line in lines:
-        if is_race_heading(line):
+        race_number = find_race_heading(line)
+
+        if race_number is not None:
             if current_number is not None:
                 blocks.append({
                     "number": current_number,
                     "lines": current_lines,
                 })
 
-            current_number = race_number_from_heading(line)
+            current_number = race_number
             current_lines = []
+
+            # Baslikla ayni satirda baska metin varsa
+            # yalnizca baslik sonrasi bolumu ekle.
+            match = re.search(
+                r"\d{1,2}\s*\.?\s*K[oö]şu\b",
+                line,
+                re.IGNORECASE
+            )
+
+            if match:
+                remainder = clean(
+                    line[match.end():]
+                )
+
+                if remainder:
+                    current_lines.append(remainder)
+
         elif current_number is not None:
             current_lines.append(line)
 
@@ -292,31 +331,26 @@ def parse_race_metadata(lines):
     surface = None
 
     for line in lines:
-        normalized_line = normalize(line)
+        value = normalize(line)
 
-        if normalized_line == "KUM":
+        if value == "KUM":
             surface = "Kum"
             break
 
-        if normalized_line == "SENTETIK":
+        if value == "SENTETIK":
             surface = "Sentetik"
             break
 
-        if normalized_line in ("CIM", "ÇIM"):
+        if value in ("CIM",):
             surface = "Çim"
             break
 
-    sixfold_start = False
-
-    for line in lines:
-        normalized_line = normalize(line)
-
-        if re.search(
-            r"\b6\s*['’]?\s*LI\s+GANYAN\b",
-            normalized_line
-        ):
-            sixfold_start = True
-            break
+    sixfold_start = bool(
+        re.search(
+            r"\b6\s*['’]?\s*LI\s*GANYAN",
+            normalized
+        )
+    )
 
     return {
         "distance": distance,
@@ -326,7 +360,7 @@ def parse_race_metadata(lines):
 
 
 # ============================================================
-# AT SATIRI OKUMA
+# AT SATIRLARI
 # ============================================================
 
 def is_horse_number(line):
@@ -350,10 +384,14 @@ def is_gate_number(line):
 def parse_gate_number(line):
     match = re.search(
         r"\d+",
-        line
+        str(line)
     )
 
-    return int(match.group()) if match else None
+    return (
+        int(match.group())
+        if match
+        else None
+    )
 
 
 def is_detail_line(line):
@@ -367,15 +405,14 @@ def is_detail_line(line):
 
 def parse_form_from_detail(line):
     """
-    Günlük programdaki detay satırının sonundaki
-    son yarış formunu alır.
+    Detay satirinin sonunda bulunan son 6 yaris
+    sonucunu okur.
 
-    Örnek:
-    5y a a 56,5 SONALP-AHUNİGAR 6 6 070075
+    Ornek:
+    5y a a 56,5 SONALP-AHUNIGAR 6 6 070075
 
-    Son değer: 070075
-
-    HP alanı bu sürümde kullanılmaz.
+    Form:
+    070075
     """
 
     text = clean(line)
@@ -388,12 +425,10 @@ def parse_form_from_detail(line):
     if not match:
         return None
 
-    form = match.group(1)
-
     digits = re.sub(
         r"[^0-9]",
         "",
-        form
+        match.group(1)
     )
 
     if len(digits) < 3:
@@ -402,27 +437,32 @@ def parse_form_from_detail(line):
     return digits[-6:]
 
 
-def form_score(form):
+# ============================================================
+# FORM PUANI
+# ============================================================
+
+FORM_POINTS = {
+    "1": 100,
+    "2": 85,
+    "3": 70,
+    "4": 55,
+    "5": 40,
+    "6": 28,
+    "7": 18,
+    "8": 10,
+    "9": 5,
+    "0": 0,
+}
+
+
+def calculate_form_score(form):
     if not form:
         return None
 
-    points = {
-        "1": 100,
-        "2": 85,
-        "3": 70,
-        "4": 55,
-        "5": 40,
-        "6": 28,
-        "7": 18,
-        "8": 10,
-        "9": 5,
-        "0": 0,
-    }
-
     values = [
-        points[digit]
+        FORM_POINTS[digit]
         for digit in form
-        if digit in points
+        if digit in FORM_POINTS
     ]
 
     if not values:
@@ -435,21 +475,10 @@ def form_score(form):
 
 
 # ============================================================
-# JOKEYDEN AT ADINI AYIR
+# AT ADI AYRISTIRMA
 # ============================================================
 
 def extract_horse_name(identity_lines):
-    """
-    At ismi ve jokey aynı satırda olduğunda
-    jokey adının başladığı noktayı ayırır.
-
-    Örnek:
-    ROCKSTAR S.ÇELİK R.TAŞDELEN R. ENV. ADVAN
-
-    At adı:
-    ROCKSTAR
-    """
-
     combined = clean(
         " ".join(identity_lines)
     )
@@ -457,6 +486,8 @@ def extract_horse_name(identity_lines):
     if not combined:
         return None
 
+    # Jokey isimlerinin baslangicini bul.
+    # Ornek: K.C.ABIS, M.A.AKGOBEK, S.CELIK
     jockey_pattern = re.compile(
         r"\b(?:[A-ZÇĞİÖŞÜ]\.){1,3}"
         r"[A-ZÇĞİÖŞÜ][A-ZÇĞİÖŞÜ'-]*",
@@ -470,13 +501,12 @@ def extract_horse_name(identity_lines):
             combined[:match.start()]
         )
     else:
-        # Jokey sınırı bulunamazsa satırın tamamını
-        # at adı kabul etmiyoruz. Yanlış isim üretmemek
-        # için ilk satırdaki metni sınırlıyoruz.
+        # Jokey ayraci bulunamazsa butun satiri
+        # at adi kabul etmeyerek ilk satirla sinirla.
         name = clean(identity_lines[0])
 
     name = re.sub(
-        r"\s+\(SATILIK\)$",
+        r"\s*\(SATILIK\)\s*$",
         "",
         name,
         flags=re.IGNORECASE
@@ -484,21 +514,21 @@ def extract_horse_name(identity_lines):
 
     name = clean(name)
 
-    if not name:
-        return None
-
-    if len(name) > 55:
+    if not name or len(name) > 60:
         return None
 
     return name
 
 
-# ============================================================
-# AT KAYDI
-# ============================================================
-
-def parse_horse_record(number, gate, identity_lines, detail_line):
-    name = extract_horse_name(identity_lines)
+def parse_horse_record(
+    number,
+    gate,
+    identity_lines,
+    detail_line
+):
+    name = extract_horse_name(
+        identity_lines
+    )
 
     if not name:
         return None
@@ -507,7 +537,9 @@ def parse_horse_record(number, gate, identity_lines, detail_line):
         detail_line
     )
 
-    score = form_score(form)
+    score = calculate_form_score(
+        form
+    )
 
     return {
         "number": number,
@@ -559,21 +591,11 @@ def parse_horses_from_race(lines):
                 detail_line = candidate
                 break
 
-            # Yeni at numarası gelmiş ama detay satırı
-            # bulunamamışsa bu kayıt eksik kabul edilir.
+            # Sonraki at baslamissa onceki kayit eksiktir.
             if (
                 is_horse_number(candidate)
                 and cursor + 1 < len(lines)
                 and is_gate_number(lines[cursor + 1])
-            ):
-                break
-
-            # Koşu bahis açıklamasına geldiysek dur.
-            normalized = normalize(candidate)
-
-            if (
-                "GANYAN" in normalized
-                and "BU KOSUDAN BASLAR" in normalized
             ):
                 break
 
@@ -592,16 +614,16 @@ def parse_horses_from_race(lines):
                 horses.append(horse)
 
             index = cursor + 1
+
         else:
             index += 1
 
-    # Aynı at numarası birden fazla geldiyse
-    # koşuyu güvenilir kabul etme.
     numbers = [
         horse["number"]
         for horse in horses
     ]
 
+    # Tekrarlanan numarali kosuyu kabul etme.
     if len(numbers) != len(set(numbers)):
         return []
 
@@ -617,34 +639,47 @@ def parse_horses_from_race(lines):
 # ============================================================
 
 def extract_program(pdf_bytes, track):
-    races = []
-
     try:
         pdf = pdfplumber.open(
             io.BytesIO(pdf_bytes)
         )
+
     except Exception as error:
-        return [], "PDF ACILAMADI: " + str(error)
+        return [], (
+            "PDF ACILAMADI: "
+            + str(error)
+        )
+
+    page_texts = []
 
     try:
-        full_text = []
-
         for page in pdf.pages:
             page_text = page.extract_text(
                 layout=False
             ) or ""
 
-            full_text.append(page_text)
+            page_texts.append(page_text)
 
     finally:
         pdf.close()
 
-    text = "\n".join(full_text)
+    text = "\n".join(page_texts)
+
+    if not text.strip():
+        return [], "PDF METNI BOS"
 
     blocks = split_race_blocks(text)
 
     if not blocks:
+        print(
+            track,
+            "PDF ilk metin satirlari:",
+            repr(text[:1500])
+        )
+
         return [], "KOSU BASLIKLARI OKUNAMADI"
+
+    races = []
 
     for block in blocks:
         metadata = parse_race_metadata(
@@ -681,7 +716,7 @@ def extract_program(pdf_bytes, track):
         races.append(race)
 
     if not races:
-        return [], "PDF INDIRILDI AMA AT SATIRLARI OKUNAMADI"
+        return [], "KOSULAR BULUNDU AMA AT SATIRLARI OKUNAMADI"
 
     race_numbers = [
         race["race_number"]
@@ -718,7 +753,7 @@ def scan_programs():
 
         if not pdf_bytes:
             status[track] = (
-                "GUNLUK PDF BULUNAMADI: "
+                "PDF BULUNAMADI: "
                 + str(error)
             )
             continue
@@ -744,15 +779,17 @@ def scan_programs():
 
         print(
             track,
-            len(races),
-            "kosu okundu."
+            "okunan kosu:",
+            len(races)
         )
 
         time.sleep(0.5)
 
     all_races.sort(
         key=lambda race: (
-            list(TRACKS.keys()).index(race["track"]),
+            list(TRACKS.keys()).index(
+                race["track"]
+            ),
             race["race_number"]
         )
     )
@@ -781,7 +818,7 @@ def analyze_race(race):
 
 
 # ============================================================
-# GERCEK ALTILI BASLANGICINDAN KUPON
+# GERCEK ALTILI BASLANGICI
 # ============================================================
 
 def find_six_race_group(races):
@@ -825,15 +862,20 @@ def find_six_race_group(races):
             ):
                 continue
 
-            group = [
-                found[number]
-                for number in expected
-            ]
-
-            return track, group
+            return (
+                track,
+                [
+                    found[number]
+                    for number in expected
+                ]
+            )
 
     return None, None
 
+
+# ============================================================
+# 100 TL ORNEK ALTILI
+# ============================================================
 
 def create_coupon(races):
     track, six_races = find_six_race_group(
@@ -926,7 +968,7 @@ def create_coupon(races):
 
 
 # ============================================================
-# TEK SIRALI IKILI
+# EN GUCLU SIRALI IKILI
 # ============================================================
 
 def find_best_pair(races):
@@ -953,7 +995,7 @@ def find_best_pair(races):
 
         gap = first["score"] - second["score"]
 
-        confidence_score = (
+        score = (
             first["score"] * 0.55
             + second["score"] * 0.45
             - gap * 0.10
@@ -964,7 +1006,7 @@ def find_best_pair(races):
             "first": first,
             "second": second,
             "alternative": alternative,
-            "score": confidence_score,
+            "score": score,
         })
 
     if not candidates:
@@ -979,7 +1021,7 @@ def find_best_pair(races):
 
 
 # ============================================================
-# RAPORLAMA
+# RAPOR
 # ============================================================
 
 def report_race(race):
@@ -1057,14 +1099,14 @@ def report_coupon(coupon):
 
     if coupon is None:
         lines.append(
-            "Resmi programda gerçek 6'lı başlangıcı "
-            "ve devamındaki 6 koşu doğrulanamadı."
+            "Resmi programda gercek 6'li baslangici "
+            "ve devamindaki 6 kosu dogrulanamadi."
         )
         return "\n".join(lines)
 
     if coupon.get("error"):
         lines.append(
-            "Kupon oluşturulmadı: "
+            "Kupon olusturulmadi: "
             + coupon["error"]
         )
         return "\n".join(lines)
@@ -1088,7 +1130,7 @@ def report_coupon(coupon):
             str(index)
             + ". Ayak - "
             + str(leg["race"]["race_number"])
-            + ". Koşu: "
+            + ". Kosu: "
             + selections
         )
 
@@ -1113,12 +1155,12 @@ def report_coupon(coupon):
 def report_pair(pair):
     lines = [
         "",
-        "🥇 EN GÜÇLÜ SIRALI İKİLİ TAHMİNİ"
+        "🥇 EN GUCLU 1 ADET SIRALI IKILI"
     ]
 
     if not pair:
         lines.append(
-            "Yeterli form verisi olan uygun koşu bulunamadı."
+            "Yeterli form verisi olan uygun kosu bulunamadi."
         )
         return "\n".join(lines)
 
@@ -1128,7 +1170,7 @@ def report_pair(pair):
         race["track"]
         + " "
         + str(race["race_number"])
-        + ". Koşu"
+        + ". Kosu"
     )
 
     lines.append(
@@ -1153,7 +1195,7 @@ def report_pair(pair):
     )
 
     lines.append(
-        "Sıralı tahmin puanı kazanma olasılığı değildir."
+        "Bu tahmin kesin sonuc veya kazanma olasiligi degildir."
     )
 
     return "\n".join(lines)
@@ -1175,13 +1217,13 @@ def build_report(races, status):
     )
 
     lines = [
-        "🏇 TJK AT YARIŞI ANALİZİ v" + VERSION,
+        "🏇 TJK AT YARISI ANALİZİ v" + VERSION,
         "Saat: " + now,
         "",
-        "Kaynak: TJK günlük yarış programı PDF",
-        "Puanlama: Son yarış formu",
-        "HP ve galop verisi bu sürümde puanlamaya dahil değildir.",
-        "Puanlar kazanma olasılığı değildir.",
+        "Kaynak: TJK gunluk yaris programi PDF",
+        "Puanlama: Son alti yaris formu",
+        "HP ve galop bu surumde puanlamaya dahil degildir.",
+        "Puanlar kazanma olasiligi degildir.",
         "",
         "HIPODROM DURUMU",
     ]
@@ -1196,19 +1238,21 @@ def build_report(races, status):
 
     lines.extend([
         "",
-        "Okunan koşu: " + str(len(races)),
+        "Okunan kosu: " + str(len(races)),
         "Okunan at: " + str(total_horses),
         "Form verisi bulunan at: " + str(form_horses),
         "",
-        "📋 KOŞU ANALİZLERİ",
+        "📋 KOSU ANALIZLERI",
         "",
     ])
 
     for race in races:
         analyze_race(race)
+
         lines.append(
             report_race(race)
         )
+
         lines.append("")
 
     coupon = create_coupon(races)
@@ -1224,12 +1268,12 @@ def build_report(races, status):
 
     lines.extend([
         "",
-        "⚠️ AÇIKLAMALAR",
+        "⚠️ ACIKLAMALAR",
         "Eksik form verisi olan atlara puan verilmez.",
-        "HP veya galop verisi tahmin edilerek eklenmez.",
-        "Altılı başlangıcı resmi PDF'den doğrulanır.",
-        "Gerçek bahis oynanmaz.",
-        "Kazanç garantisi yoktur.",
+        "HP ve galop verisi tahmin edilerek eklenmez.",
+        "Altılı baslangici resmi PDF'den aranir.",
+        "Gercek bahis oynanmaz.",
+        "Kazanc garantisi yoktur.",
     ])
 
     return "\n".join(lines)
@@ -1248,10 +1292,10 @@ def main():
 
     if not races:
         message = (
-            "TJK ANALİZ BOTU v"
+            "TJK ANALIZ BOTU v"
             + VERSION
             + "\n\n"
-            + "Okunabilir yarış verisi bulunamadı.\n\n"
+            + "Okunabilir yaris verisi bulunamadi.\n\n"
             + json.dumps(
                 status,
                 ensure_ascii=False,
