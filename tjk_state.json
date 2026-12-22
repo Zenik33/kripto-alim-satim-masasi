@@ -1,10 +1,10 @@
 {
-  "version": "6.6",
+  "version": "6.7",
   "date": "2026-12-22",
   "status": "program_not_found",
   "race_count": 0,
   "horse_count": 0,
-  "last_run": "2026-12-22T13:21:08.097267+03:00",
-  "last_report_hash": "eed366f6ccaa89bdd583c4759f05e5aec69a2c00e4a02fbcbac8e386413443d7",
+  "last_run": "2026-12-22T13:26:04.665110+03:00",
+  "last_report_hash": "3d9873f5d3fd4f2ac684ee24831f53c905e996a32dc7c91ee292725f4a175b75",
   "last_race_count": 0
 }
