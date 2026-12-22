@@ -2,6 +2,10 @@
 name: TJK Analiz Bot
 
 on:
+  push:
+    paths:
+      - 'tjk_analiz.py'
+      - '.github/workflows/tjk-analiz.yml'
   workflow_dispatch:
   schedule:
     - cron: '*/15 * * * *'
