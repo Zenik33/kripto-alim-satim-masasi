@@ -8,13 +8,13 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 
 # =========================================================
-# MASA TARAYICI 7.9
+# MASA TARAYICI 8.0
 # BINANCE SPOT | SANAL ISLEM | GOLGE ANALIZ
-# ANALIZ HATA TAKIBI | MUHASEBE KONTROLU
+# ADAPTIF MUM VERISI | HATA TAKIBI | MUHASEBE DENETIMI
 # GERCEK EMIRLER KAPALI
 # =========================================================
 
-VERSION = "7.9"
+VERSION = "8.0"
 REAL_ORDERS_ENABLED = False
 
 API_BASES = [
@@ -60,9 +60,6 @@ SHADOW_HORIZONS = (4, 12, 24)
 SHADOW_MAX_RECORDS = 1500
 SHADOW_COOLDOWN_HOURS = 4
 ALERT_COOLDOWN_HOURS = 6
-
-# Olcum hedefinden sonraki gecikme bu degerle raporlanir.
-# Gecikmis olcumler silinmez; gercek olcum suresi ayri gosterilir.
 SHADOW_LATE_WARNING_MINUTES = 30
 
 EXCLUDED_BASES = {
@@ -122,11 +119,10 @@ def api_get(path, params=None):
     errors = []
 
     for base in bases:
-        url = base + path + suffix
         request = urllib.request.Request(
-            url,
+            base + path + suffix,
             headers={
-                "User-Agent": "MasaTarayici/7.9",
+                "User-Agent": "MasaTarayici/8.0",
                 "Accept": "application/json"
             }
         )
@@ -140,8 +136,7 @@ def api_get(path, params=None):
             errors.append(f"{base}: {error}")
 
     raise RuntimeError(
-        "Binance API adreslerinin hiçbiri yanıt vermedi. "
-        + " | ".join(errors)
+        "Binance API yanıt vermedi. " + " | ".join(errors)
     )
 
 
@@ -150,6 +145,7 @@ def telegram_send(message):
         return False
 
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
+
     payload = urllib.parse.urlencode({
         "chat_id": TELEGRAM_CHAT_ID,
         "text": message,
@@ -192,7 +188,7 @@ def load_state():
     if not os.path.exists(STATE_FILE):
         return default_state()
 
-    # Dosya okunamazsa yeni portfoy olusturup eskisini ezme.
+    # Bozuk dosyada yeni portfoy baslatma; mevcut veriyi koru.
     with open(STATE_FILE, "r", encoding="utf-8") as file:
         state = json.load(file)
 
@@ -205,13 +201,11 @@ def load_state():
         if key not in state or state[key] is None:
             state[key] = value
 
-    list_keys = (
+    for key in (
         "positions", "trades", "history",
-        "shadow_active", "shadow_history", "shadow_snapshots",
-        "accounting_ledger"
-    )
-
-    for key in list_keys:
+        "shadow_active", "shadow_history",
+        "shadow_snapshots", "accounting_ledger"
+    ):
         if not isinstance(state.get(key), list):
             state[key] = []
 
@@ -244,6 +238,29 @@ def save_state(state):
     os.replace(temporary, STATE_FILE)
 
 
+def get_ticker_price(symbol):
+    result = api_get("/api/v3/ticker/price", {"symbol": symbol})
+    return number(result.get("price"))
+
+
+def get_quote_to_tl_rate(quote):
+    if quote == "TRY":
+        return 1.0
+
+    if quote == "USDT":
+        return get_ticker_price("USDTTRY")
+
+    return 0.0
+
+
+def symbol_quote(symbol):
+    if symbol.endswith("USDT"):
+        return "USDT"
+    if symbol.endswith("TRY"):
+        return "TRY"
+    return ""
+
+
 def get_exchange_symbols():
     data = api_get("/api/v3/exchangeInfo")
     eligible = {}
@@ -272,8 +289,6 @@ def get_exchange_symbols():
 
     tickers = api_get("/api/v3/ticker/24hr")
 
-    # USDT ve TRY hacimlerini ayni para birimine cevir.
-    # Boylece iki farkli kotasyon hacmi dogrudan karsilastirilmaz.
     try:
         usdt_try_rate = get_ticker_price("USDTTRY")
     except Exception:
@@ -295,10 +310,8 @@ def get_exchange_symbols():
         else:
             volume_tl = quote_volume * usdt_try_rate
 
-        if volume_tl <= 0:
-            continue
-
-        ranked.append((volume_tl, symbol))
+        if volume_tl > 0:
+            ranked.append((volume_tl, symbol))
 
     ranked.sort(reverse=True)
     return [symbol for _, symbol in ranked[:MAX_SYMBOLS]]
@@ -310,32 +323,6 @@ def get_klines(symbol, interval, limit=120):
         "interval": interval,
         "limit": limit
     })
-
-
-def get_ticker_price(symbol):
-    result = api_get("/api/v3/ticker/price", {"symbol": symbol})
-    return number(result.get("price"))
-
-
-def get_quote_to_tl_rate(quote):
-    if quote == "TRY":
-        return 1.0
-
-    if quote == "USDT":
-        try:
-            return get_ticker_price("USDTTRY")
-        except Exception:
-            return 0.0
-
-    return 0.0
-
-
-def symbol_quote(symbol):
-    if symbol.endswith("USDT"):
-        return "USDT"
-    if symbol.endswith("TRY"):
-        return "TRY"
-    return ""
 
 
 def calculate_rsi(closes, period=14):
@@ -370,7 +357,7 @@ def calculate_rsi(closes, period=14):
 
 
 def calculate_atr(klines, period=14):
-    if len(klines) < period + 1:
+    if len(klines) < 15:
         return 0.0
 
     ranges = []
@@ -386,27 +373,59 @@ def calculate_atr(klines, period=14):
             abs(low - previous)
         ))
 
-    return sum(ranges[-period:]) / period
+    selected = ranges[-period:]
+
+    if not selected:
+        return 0.0
+
+    return sum(selected) / len(selected)
 
 
-def calculate_timeframe_score(klines):
-    if len(klines) < 60:
-        raise ValueError("Yetersiz mum verisi")
+def calculate_timeframe_score(klines, timeframe):
+    """
+    Günlük ve 4 saatlik: en az 60 mum.
+    Haftalık: en az 30 mum.
+    Haftalık geçmişi kısa olan yeni semboller artık otomatik
+    olarak 60 mum şartına takılmaz.
+    """
+
+    minimum = 30 if timeframe == "1w" else 60
+
+    if len(klines) < minimum:
+        raise ValueError(
+            f"{timeframe} yetersiz mum: {len(klines)}/{minimum}"
+        )
 
     closes = [number(row[4]) for row in klines]
     volumes = [number(row[5]) for row in klines]
 
     current = closes[-1]
-    ema20 = sum(closes[-20:]) / 20
-    ema50 = sum(closes[-50:]) / 50
+
+    short_period = min(20, len(closes) - 1)
+    long_period = min(50, len(closes) - 1)
+
+    if short_period < 10 or long_period < 15:
+        raise ValueError(f"{timeframe} hareketli ortalama verisi yetersiz")
+
+    ema20 = sum(closes[-short_period:]) / short_period
+    ema50 = sum(closes[-long_period:]) / long_period
+
+    momentum_period = min(10, len(closes) - 1)
+
+    momentum_base = closes[-momentum_period - 1]
 
     momentum = (
-        (current / closes[-10] - 1) * 100
-        if closes[-10] else 0
+        (current / momentum_base - 1) * 100
+        if momentum_base else 0
     )
 
     rsi = calculate_rsi(closes)
-    average_volume = sum(volumes[-21:-1]) / 20
+
+    volume_period = min(20, len(volumes) - 1)
+    average_volume = (
+        sum(volumes[-volume_period - 1:-1]) / volume_period
+        if volume_period > 0 else 0
+    )
 
     volume_ratio = (
         volumes[-1] / average_volume
@@ -434,23 +453,27 @@ def calculate_timeframe_score(klines):
         "rsi": rsi,
         "volume_ratio": volume_ratio,
         "atr": calculate_atr(klines),
-        "price": current
+        "price": current,
+        "candle_count": len(klines)
     }
 
 
 def analyze_symbol(symbol):
     daily = get_klines(symbol, "1d", 100)
     four_hour = get_klines(symbol, "4h", 100)
-    weekly = get_klines(symbol, "1w", 80)
+    weekly = get_klines(symbol, "1w", 100)
 
-    d = calculate_timeframe_score(daily)
-    h = calculate_timeframe_score(four_hour)
-    w = calculate_timeframe_score(weekly)
+    d = calculate_timeframe_score(daily, "1d")
+    h = calculate_timeframe_score(four_hour, "4h")
+    w = calculate_timeframe_score(weekly, "1w")
 
     price = h["price"]
 
-    daily_atr_percent = d["atr"] / price * 100 if price else 0
-    four_hour_atr_percent = h["atr"] / price * 100 if price else 0
+    if price <= 0:
+        raise ValueError("Geçersiz fiyat")
+
+    daily_atr_percent = d["atr"] / price * 100
+    four_hour_atr_percent = h["atr"] / price * 100
 
     combined = (
         d["score"] * DAILY_WEIGHT
@@ -522,11 +545,10 @@ def analyze_symbol_safe(symbol):
             "result": analyze_symbol(symbol)
         }
     except Exception as error:
-        message = f"{type(error).__name__}: {error}"
         return {
             "ok": False,
             "symbol": symbol,
-            "error": message[:180]
+            "error": f"{type(error).__name__}: {error}"[:180]
         }
 
 
@@ -601,13 +623,14 @@ def initialize_accounting_audit(state):
         return
 
     performance = calculate_performance(state)
+
     initial = number(state.get("initial_cash"), STARTING_CASH)
     cash = number(state.get("cash"))
 
     open_position_value = 0.0
 
     for position in state.get("positions", []):
-        last_price = number(
+        price = number(
             position.get("last_price"),
             number(position.get("entry_price", position.get("entry")))
         )
@@ -622,13 +645,12 @@ def initialize_accounting_audit(state):
         except Exception:
             rate = 0.0
 
-        open_position_value += quantity * last_price * rate
+        open_position_value += quantity * price * rate
 
     portfolio_result = cash + open_position_value - initial
-    expected_result = performance["total_result"]
 
     state["legacy_accounting_difference"] = round(
-        portfolio_result - expected_result, 8
+        portfolio_result - performance["total_result"], 8
     )
 
     state["accounting_baseline"] = {
@@ -650,8 +672,7 @@ def calculate_ledger_check(state):
     for entry in state.get("accounting_ledger", []):
         expected_cash += number(entry.get("cash_change"))
 
-    actual_cash = number(state.get("cash"))
-    return actual_cash - expected_cash
+    return number(state.get("cash")) - expected_cash
 
 
 def open_paper_position(state, analysis):
@@ -823,12 +844,39 @@ def create_shadow_record(state, analysis):
         "daily_atr_percent": analysis["daily_atr_percent"],
         "four_hour_atr_percent": analysis["four_hour_atr_percent"],
         "volume_ratio": analysis["volume_ratio"],
-        "risk_label": "NORMAL",
         "snapshots": {},
         "completed": None,
         "schema_version": 2,
         "cohort_version": VERSION
     })
+
+
+def get_historical_price_at(symbol, target_time):
+    """
+    Hedef zamana en yakin 1 dakikalik mumun kapanis fiyatini getirir.
+    Boylece olcum sadece mevcut tarama anina bagli kalmaz.
+    """
+
+    target_ms = int(target_time.timestamp() * 1000)
+
+    rows = api_get("/api/v3/klines", {
+        "symbol": symbol,
+        "interval": "1m",
+        "startTime": target_ms,
+        "limit": 1
+    })
+
+    if not rows:
+        return None
+
+    row = rows[0]
+    return {
+        "price": number(row[4]),
+        "candle_time": datetime.fromtimestamp(
+            number(row[0]) / 1000,
+            tz=timezone.utc
+        )
+    }
 
 
 def update_shadow_history(state):
@@ -843,38 +891,60 @@ def update_shadow_history(state):
         if not created or entry <= 0 or not symbol:
             continue
 
-        try:
-            price = get_ticker_price(symbol)
-        except Exception:
-            remaining.append(record)
-            continue
-
-        elapsed = (now - created).total_seconds() / 3600
         snapshots = record.setdefault("snapshots", {})
 
         for horizon in SHADOW_HORIZONS:
             key = str(horizon)
 
-            if key in snapshots or elapsed < horizon:
+            if key in snapshots:
                 continue
 
-            delay_minutes = max(0, (elapsed - horizon) * 60)
+            target_time = created + timedelta(hours=horizon)
+
+            if now < target_time:
+                continue
+
+            try:
+                historical = get_historical_price_at(
+                    symbol,
+                    target_time
+                )
+
+                if historical:
+                    price = historical["price"]
+                    measured_at = historical["candle_time"]
+                    source = "1m_historical"
+                else:
+                    price = get_ticker_price(symbol)
+                    measured_at = now
+                    source = "current_fallback"
+
+            except Exception:
+                # Veri alinmazsa olcumu uydurma; sonraki taramada tekrar dene.
+                continue
+
+            if price <= 0:
+                continue
+
+            elapsed = (measured_at - created).total_seconds() / 3600
+            delay_minutes = max(
+                0,
+                (measured_at - target_time).total_seconds() / 60
+            )
 
             snapshots[key] = {
                 "price": price,
                 "change_percent": (price / entry - 1) * 100,
                 "recorded": now.isoformat(),
+                "measured_at": measured_at.isoformat(),
                 "actual_elapsed_hours": elapsed,
                 "delay_minutes": delay_minutes,
-                "late": delay_minutes > SHADOW_LATE_WARNING_MINUTES
+                "late": delay_minutes > SHADOW_LATE_WARNING_MINUTES,
+                "source": source
             }
 
         if all(str(h) in snapshots for h in SHADOW_HORIZONS):
             record["completed"] = now.isoformat()
-            record["final_price"] = price
-            record["final_change_percent"] = (
-                price / entry - 1
-            ) * 100
             record["completion_reason"] = "24_SAAT_OLCUM_TAMAMLANDI"
             state["shadow_history"].append(record)
         else:
@@ -922,29 +992,23 @@ def get_shadow_statistics(records, horizon):
                     pending += 1
 
     wins = sum(1 for x in measured if x > 0)
-    average = sum(measured) / len(measured) if measured else 0
-    win_rate = wins / len(measured) * 100 if measured else 0
-
-    average_elapsed = (
-        sum(elapsed_values) / len(elapsed_values)
-        if elapsed_values else 0
-    )
-
-    average_delay = (
-        sum(delay_values) / len(delay_values)
-        if delay_values else 0
-    )
 
     return {
         "measured": len(measured),
         "pending": pending,
         "wins": wins,
         "losses": sum(1 for x in measured if x < 0),
-        "win_rate": win_rate,
-        "average": average,
-        "average_elapsed": average_elapsed,
+        "win_rate": wins / len(measured) * 100 if measured else 0,
+        "average": sum(measured) / len(measured) if measured else 0,
+        "average_elapsed": (
+            sum(elapsed_values) / len(elapsed_values)
+            if elapsed_values else 0
+        ),
         "late": late_count,
-        "average_delay": average_delay
+        "average_delay": (
+            sum(delay_values) / len(delay_values)
+            if delay_values else 0
+        )
     }
 
 
@@ -1050,9 +1114,9 @@ def build_report(
             f"Bekleyen: {stats['pending']} | "
             f"Başarı %{stats['win_rate']:.1f} | "
             f"Ortalama {stats['average']:+.2f}% | "
-            f"Ort. süre {stats['average_elapsed']:.1f} saat | "
+            f"Ort. süre {stats['average_elapsed']:.2f} saat | "
             f"Gecikmeli: {stats['late']} | "
-            f"Ort. gecikme: {stats['average_delay']:.0f} dk"
+            f"Ort. gecikme: {stats['average_delay']:.1f} dk"
         )
 
     lines.extend([
@@ -1069,8 +1133,8 @@ def build_report(
             "ANALİZ EDİLEMEYENLERİN HATA NEDENLERİ"
         ])
 
-        for error, count in analysis_errors.most_common(6):
-            lines.append(f"{count} sembol: {error[:120]}")
+        for error, count in analysis_errors.most_common(8):
+            lines.append(f"{count} sembol: {error[:130]}")
 
     if approved == 0:
         lines.extend([
@@ -1094,7 +1158,8 @@ def run_scan():
     except Exception as error:
         telegram_send(
             f"MASA TARAYICI {VERSION}\n"
-            f"Binance bağlantısı kurulamadı:\n{type(error).__name__}: {error}"
+            f"Binance bağlantı hatası:\n"
+            f"{type(error).__name__}: {error}"
         )
         save_state(state)
         return
