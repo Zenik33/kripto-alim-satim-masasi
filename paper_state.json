@@ -1,11 +1,11 @@
 {
-  "version": "8.3",
+  "version": "8.4",
   "status": "running",
   "started": "2026-11-19T09:57:17.108801+00:00",
   "deadline": null,
   "cash": 51.22977045219582,
-  "positions": [
-    {
+  "positions": {
+    "币安人生USDT": {
       "symbol": "币安人生USDT",
       "entry": 0.5088543,
       "entry_price": 0.5088543,
@@ -16,12 +16,12 @@
       "stop": 0.48866858571428573,
       "target": 0.5424971571428571,
       "peak_price": 0.5088543,
-      "last_price": 0.4935,
+      "last_price": 0.4999,
       "opened": "2026-12-22T09:40:13.852883+00:00",
       "entry_score": 92.79,
       "quote_asset": "USDT"
     },
-    {
+    "GOOGLBUSDT": {
       "symbol": "GOOGLBUSDT",
       "entry": 289.254555,
       "entry_price": 289.254555,
@@ -32,12 +32,12 @@
       "stop": 284.7438407142857,
       "target": 296.77241214285715,
       "peak_price": 289.254555,
-      "last_price": 288.6,
+      "last_price": 288.17,
       "opened": "2026-12-22T09:40:14.801538+00:00",
       "entry_score": 76.92,
       "quote_asset": "USDT"
     }
-  ],
+  },
   "trades": [
     {
       "symbol": "SHELLTRY",
@@ -524,7 +524,7 @@
   "daily_date": "2026-12-22",
   "daily_start_equity": 96.11843727484644,
   "last_report": "2026-12-22T03:47:37.893917+00:00",
-  "scan_count": 221,
+  "scan_count": 222,
   "shadow_active": [
     {
       "symbol": "GOOGLBUSDT",
@@ -4211,7 +4211,7 @@
   ],
   "initial_balance": 100.0,
   "created_at": "2026-12-22T08:07:46.870612+00:00",
-  "updated_at": "2026-12-22T09:40:18.162935+00:00",
+  "updated_at": "2026-12-22T09:54:47.634445+00:00",
   "initial_cash": 100.0,
   "history": [],
   "last_alerts": {
@@ -4254,5 +4254,9 @@
     "closed_trade_result": -3.7101163425375145,
     "ledger_start_index": 0
   },
-  "legacy_accounting_difference": -5.02011321
+  "legacy_accounting_difference": -5.02011321,
+  "daily_loss_locked": true,
+  "migration_notes": [
+    "2 eski pozisyon liste biçiminden sözlüğe dönüştürüldü."
+  ]
 }
