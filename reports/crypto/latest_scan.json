@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-22T21:58:59.911265+00:00",
+  "generated_at": "2026-12-22T22:01:36.718158+00:00",
   "version": "9.5",
-  "usdttry": 51.31,
+  "usdttry": 51.3,
   "approved_candidates": [],
   "analysis_count": 525,
   "error_count": 0,
@@ -669,29 +669,29 @@
     "accounting_frozen": false,
     "snapshot": {
       "cash": 51.22977045219582,
-      "market_value": 40.69212376292106,
+      "market_value": 40.7841143971059,
       "cost_basis": 40.04,
-      "unrealized": 0.652123762921061,
-      "equity": 91.92189421511688,
+      "unrealized": 0.7441143971059034,
+      "equity": 92.01388484930172,
       "details": [
         {
           "symbol": "币安人生USDT",
-          "price": 0.5244,
+          "price": 0.527,
           "quantity": 0.7646689010307248,
           "cost": 20.02,
-          "value": 20.574918591953278,
-          "unrealized": 0.5549185919532782,
+          "value": 20.672900206255747,
+          "unrealized": 0.6529002062557474,
           "entry_price": 0.5088543,
           "price_safe": true,
           "price_warning": ""
         },
         {
           "symbol": "GOOGLBUSDT",
-          "price": 291.46,
+          "price": 291.43,
           "quantity": 0.0013451994156695607,
           "cost": 20.02,
-          "value": 20.117205170967782,
-          "unrealized": 0.0972051709677828,
+          "value": 20.111214190850156,
+          "unrealized": 0.09121419085015603,
           "entry_price": 289.254555,
           "price_safe": true,
           "price_warning": ""
@@ -699,7 +699,7 @@
       ],
       "anomalies": []
     },
-    "daily_change_percent": 0.7145013728972027,
+    "daily_change_percent": 0.8152911894257988,
     "performance": {
       "total": 29,
       "wins": 11,
@@ -711,8 +711,8 @@
       "average": -0.12793504629439703
     },
     "reconciliation": {
-      "expected": 91.92189421511688,
-      "actual": 91.92189421511688,
+      "expected": 92.01388484930172,
+      "actual": 92.01388484930172,
       "difference": 0.0,
       "accounting_difference": 0.0,
       "legacy_accounting_adjustment": -5.0201132052666715,
