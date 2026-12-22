@@ -1620,14 +1620,52 @@ def main():
                 "coupon_count": len(coupons),
                 "coupons": [
                     {
+                        "coupon_number": coupon["coupon_number"],
                         "start_number": coupon["start_number"],
                         "combinations": coupon["combinations"],
                         "cost": coupon["cost"],
                         "remaining": coupon["remaining"],
                         "budget": coupon["budget"],
+                        "legs": [
+                            {
+                                "race_number": race["number"],
+                                "horses": [
+                                    {
+                                        "number": horse["number"],
+                                        "name": horse["name"],
+                                        "score": horse["score"],
+                                    }
+                                    for horse in picks
+                                ],
+                            }
+                            for race, picks in zip(coupon["races"], coupon["picks"])
+                        ],
                     }
                     for coupon in coupons
                 ],
+                "strongest_ordered_pair": (
+                    {
+                        "race_number": pair["race"]["number"],
+                        "time": pair["race"].get("time", ""),
+                        "first": {
+                            "number": pair["first"]["number"],
+                            "name": pair["first"]["name"],
+                            "score": pair["first"]["score"],
+                        },
+                        "second": {
+                            "number": pair["second"]["number"],
+                            "name": pair["second"]["name"],
+                            "score": pair["second"]["score"],
+                        },
+                        "alternative": {
+                            "number": pair["alternative"]["number"],
+                            "name": pair["alternative"]["name"],
+                            "score": pair["alternative"]["score"],
+                        },
+                        "gap": round(pair["gap"], 2),
+                    }
+                    if pair else None
+                ),
             }
 
             print(
