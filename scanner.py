@@ -100,7 +100,7 @@ EXCLUDED_BASES = {
 EXCLUDED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR")
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 MASA-Scanner/9.4",
+    "User-Agent": "Mozilla/5.0 MASA-Scanner/9.5",
     "Accept": "application/json",
 }
 
