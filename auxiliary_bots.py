@@ -181,31 +181,77 @@ def report_gunlukcu(token, chat_id, data):
     telegram_send(token, chat_id, "\n".join(lines))
 
 
+SCHEDULE_FILE = "reports/crypto/auxiliary_schedule_state.json"
+
+
+def load_schedule_state():
+    if not os.path.exists(SCHEDULE_FILE):
+        return {}
+    try:
+        with open(SCHEDULE_FILE, "r", encoding="utf-8") as file:
+            value = json.load(file)
+        return value if isinstance(value, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def save_schedule_state(state):
+    os.makedirs(os.path.dirname(SCHEDULE_FILE), exist_ok=True)
+    temporary = SCHEDULE_FILE + ".tmp"
+    with open(temporary, "w", encoding="utf-8") as file:
+        json.dump(state, file, ensure_ascii=False, indent=2)
+    os.replace(temporary, SCHEDULE_FILE)
+
+
 def main():
     if not os.path.exists(DATA_FILE):
         raise FileNotFoundError(f"{DATA_FILE} bulunamadi; once scanner.py calismali.")
     with open(DATA_FILE, "r", encoding="utf-8") as file:
         data = json.load(file)
+
+    now = datetime.now(timezone.utc)
+    today_key = now.strftime("%Y-%m-%d")
+    news_bucket = now.strftime("%Y-%m-%d-") + str((now.hour // 4) * 4).zfill(2)
+    schedule = load_schedule_state()
     chat_id = os.getenv("TELEGRAM_CHAT_ID")
+
+    # Haberci: 4 saatlik UTC diliminde bir kez.
+    # Gunlukcu: UTC takvim gununde bir kez.
+    # Giris-Cikis, Supheci ve Risk: her basarili taramada.
     bots = [
-        ("HABERCI_BOT_TOKEN", "Masa Haberci", lambda t: report_haberci(t, chat_id)),
-        ("GIRISCIKIS_BOT_TOKEN", "Masa Giris-Cikis", lambda t: report_giris_cikis(t, chat_id, data)),
-        ("SUPHECI_BOT_TOKEN", "Masa Supheci", lambda t: report_supheci(t, chat_id, data)),
-        ("RISK_BOT_TOKEN", "Masa Risk", lambda t: report_risk(t, chat_id, data)),
-        ("GUNLUKCU_BOT_TOKEN", "Masa Gunlukcu", lambda t: report_gunlukcu(t, chat_id, data)),
+        ("GIRISCIKIS_BOT_TOKEN", "Masa Giris-Cikis",
+         lambda t: report_giris_cikis(t, chat_id, data), None, None),
+        ("SUPHECI_BOT_TOKEN", "Masa Supheci",
+         lambda t: report_supheci(t, chat_id, data), None, None),
+        ("RISK_BOT_TOKEN", "Masa Risk",
+         lambda t: report_risk(t, chat_id, data), None, None),
+        ("HABERCI_BOT_TOKEN", "Masa Haberci",
+         lambda t: report_haberci(t, chat_id),
+         "haberci_bucket", news_bucket),
+        ("GUNLUKCU_BOT_TOKEN", "Masa Gunlukcu",
+         lambda t: report_gunlukcu(t, chat_id),
+         "gunlukcu_date", today_key),
     ]
+
     failures = []
-    for env_name, label, action in bots:
+    for env_name, label, action, state_key, due_value in bots:
+        if state_key and schedule.get(state_key) == due_value:
+            print(f"{label}: bu zaman diliminde zaten gonderildi; atlandi.")
+            continue
         token = os.getenv(env_name)
         try:
             action(token)
             print(f"{label}: mesaj gonderildi.")
+            if state_key:
+                schedule[state_key] = due_value
+                save_schedule_state(schedule)
         except Exception as exc:
             failures.append(label)
             print(f"{label}: GONDERIM HATASI ({type(exc).__name__}).")
+
     if failures:
         raise RuntimeError("Mesaj gonderilemeyen botlar: " + ", ".join(failures))
-    print("Bes yardimci bot raporu tamamlandi.")
+    print("Yardimci bot raporlari tamamlandi.")
 
 
 if __name__ == "__main__":
