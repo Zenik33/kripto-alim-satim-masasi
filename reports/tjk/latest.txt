@@ -1,5 +1,5 @@
 🏇 TJK ANALİZ BOTU v3.3
-Tarih: 23.12.2026 00:56
+Tarih: 23.12.2026 00:57
 
 🏇 TJK AT YARIŞI ANALİZİ v3.3
 Hipodrom: ISTANBUL
@@ -37,6 +37,9 @@ Altılı başlangıçları: 1. koşu, 3. koşu
 3) 11 - MEBRURE | Puan: 30.7 | HP: 24 | Form: 0854 | Veri yeterliliği: %93 | FORM+HP UYGUN
 4) 8 - SERT KOŞU | Puan: 26.5 | HP: 27 | Form: 347389 | Veri yeterliliği: %100 | FORM+HP UYGUN
 5) 5 - MAVİ KENT | Puan: 23.0 | HP: 27 | Form: 607398 | Veri yeterliliği: %100 | FORM+HP UYGUN
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 3 - BAYZAFER | HP: Veri yok | Form: 5 | Ana seçim dışı
+- 1 - AHİADAM | HP: Veri yok | Form: 67 | Ana seçim dışı
 
 🏁 5. KOŞU | 16:30
 1500 m | Sentetik
@@ -60,7 +63,10 @@ Altılı başlangıçları: 1. koşu, 3. koşu
 2) 4 - SEVDE RAIDERS | Puan: 54.4 | HP: 42 | Form: 12 | Veri yeterliliği: %79 | FORM+HP UYGUN
 3) 3 - DOUBLE RUNNER | Puan: 50.1 | HP: 41 | Form: 3514 | Veri yeterliliği: %93 | FORM+HP UYGUN
 4) 2 - ANGEL FASTWING | Puan: 47.7 | HP: 41 | Form: 55461 | Veri yeterliliği: %97 | FORM+HP UYGUN
-5) 5 - AL TAYLAR | Puan: 49.0 | HP: Veri yok | Form: 5 | Veri yeterliliği: %50 | EKSİK VERİ - ANA SEÇİM DIŞI
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 5 - AL TAYLAR | HP: Veri yok | Form: 5 | Ana seçim dışı
+- 7 - VOOLEZAR | HP: Veri yok | Form: 6 | Ana seçim dışı
+- 6 - STAR BLAZE | HP: Veri yok | Form: 90 | Ana seçim dışı
 
 🏁 8. KOŞU | 18:00
 1200 m | Sentetik
@@ -69,6 +75,9 @@ Altılı başlangıçları: 1. koşu, 3. koşu
 3) 2 - BAŞKATAY | Puan: 32.5 | HP: 29 | Form: 866872 | Veri yeterliliği: %100 | FORM+HP UYGUN
 4) 8 - YEDİKAPILI | Puan: 22.3 | HP: 20 | Form: 985948 | Veri yeterliliği: %100 | FORM+HP UYGUN
 5) 4 - KARANLIK | Puan: 17.5 | HP: 30 | Form: 258000 | Veri yeterliliği: %100 | FORM+HP UYGUN
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 9 - BOZMAVİ | HP: Veri yok | Form: 97 | Ana seçim dışı
+- 1 - ALATON | HP: Veri yok | Form: 08 | Ana seçim dışı
 
 🎟️ 1. ALTILI GANYAN
 Başlangıç: 1. koşu
