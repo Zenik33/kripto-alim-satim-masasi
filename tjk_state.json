@@ -1,10 +1,10 @@
 {
-  "version": "2.4",
-  "date": "2026-12-22T21:17:51.447013+03:00",
+  "version": "2.5",
+  "date": "2026-12-22T22:34:20.182803+03:00",
   "status": {
-    "ADANA": "8 koşu, 96 at okundu. 3 Altılı başlangıcı, 2 kupon oluşturuldu.",
+    "ADANA": "8 koşu, 96 at okundu. 2 Altılı başlangıcı, 2 kupon oluşturuldu.",
     "ANKARA": "Bugün okunabilir yarış tablosu yok.",
-    "ANTALYA": "8 koşu, 96 at okundu. 3 Altılı başlangıcı, 2 kupon oluşturuldu.",
+    "ANTALYA": "8 koşu, 96 at okundu. 2 Altılı başlangıcı, 2 kupon oluşturuldu.",
     "BURSA": "Bugün okunabilir yarış tablosu yok.",
     "ISTANBUL": "Bugün okunabilir yarış tablosu yok.",
     "IZMIR": "Bugün okunabilir yarış tablosu yok.",
@@ -18,8 +18,7 @@
       "horse_count": 96,
       "sixfold_starts": [
         1,
-        3,
-        8
+        3
       ],
       "coupon_count": 2,
       "coupons": [
@@ -44,8 +43,7 @@
       "horse_count": 96,
       "sixfold_starts": [
         1,
-        3,
-        8
+        3
       ],
       "coupon_count": 2,
       "coupons": [
@@ -58,9 +56,9 @@
         },
         {
           "start_number": 3,
-          "combinations": 80,
-          "cost": 100.0,
-          "remaining": 0.0,
+          "combinations": 75,
+          "cost": 93.75,
+          "remaining": 6.25,
           "budget": 100.0
         }
       ]
