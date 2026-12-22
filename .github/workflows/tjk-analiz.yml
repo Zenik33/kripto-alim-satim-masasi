@@ -6,6 +6,7 @@ on:
     paths:
       - 'tjk_analiz.py'
       - 'tjk_auxiliary_bots.py'
+      - 'tests/**'
       - '.github/workflows/tjk-analiz.yml'
   workflow_dispatch:
   schedule:
@@ -39,6 +40,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install requests beautifulsoup4
+
+      - name: TJK analiz birim testleri
+        run: python -m unittest discover -s tests -v
 
       - name: TJK analizini calistir
         env:
