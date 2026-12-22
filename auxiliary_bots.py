@@ -229,7 +229,7 @@ def main():
          lambda t: report_haberci(t, chat_id),
          "haberci_bucket", news_bucket),
         ("GUNLUKCU_BOT_TOKEN", "Masa Gunlukcu",
-         lambda t: report_gunlukcu(t, chat_id),
+         lambda t: report_gunlukcu(t, chat_id, data),
          "gunlukcu_date", today_key),
     ]
 
