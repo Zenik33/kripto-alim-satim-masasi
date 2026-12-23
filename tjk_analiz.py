@@ -257,8 +257,12 @@ def parse_race_results(html):
             number_match = re.search(r"\((\d{1,2})\)", horse_text)
 
             # Kosmayan/elenen atlar sayisal bitiris sirasi tasimayabilir.
-            if position_value is None or not number_match:
+            # Ancak sayisal bir derece var ve at numarasi okunamiyorsa
+            # tabloyu kismi kabul et; eksik siralamayi performansa yazma.
+            if position_value is None:
                 continue
+            if not number_match:
+                return None
 
             position = int(position_value)
             number = int(number_match.group(1))
