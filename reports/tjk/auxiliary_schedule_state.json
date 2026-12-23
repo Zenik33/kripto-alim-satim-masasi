@@ -1,7 +1,9 @@
 {
-  "haberci_bucket": "2026-12-22-20",
-  "gunlukcu_date": "2026-12-22",
+  "haberci_bucket": "2026-12-23-00",
+  "gunlukcu_date": "2026-12-23",
   "message_hash_GIRISCIKIS_BOT_TOKEN": "fc72757cfbaaa255bd7e2de9d7f1c52c175dba16b6bda32d5b7fdfeb1dd8d32a",
   "message_hash_SUPHECI_BOT_TOKEN": "97d7f5a450ab3303e2ca83a1a8fe252608bcc9cf33e38189b7c2931755d62d46",
-  "message_hash_RISK_BOT_TOKEN": "bf7417bfa5c3f26b4e03d274386a0c13b1bc45045304ea5f7452c119cd876700"
+  "message_hash_RISK_BOT_TOKEN": "bf7417bfa5c3f26b4e03d274386a0c13b1bc45045304ea5f7452c119cd876700",
+  "message_hash_HABERCI_BOT_TOKEN": "5f672a83e484e4b3e5e953753b43da6f3922b5a84b1def1999ef0ea19d72bf9a",
+  "message_hash_GUNLUKCU_BOT_TOKEN": "0673cd1080e7ccb678e70efbc8d5408c49114e8ce80f02b98e7bffc3f6416c89"
 }
