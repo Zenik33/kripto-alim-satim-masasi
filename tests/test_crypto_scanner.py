@@ -85,6 +85,21 @@ class CryptoScannerTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         scanner.get_klines("TESTUSDT", "1h")
 
+    def test_get_klines_rejects_boolean_and_fractional_timestamps(self):
+        invalid_rows = [
+            [True, "10", "12", "9", "11", "100", 1999],
+            [1000, "10", "12", "9", "11", "100", False],
+            [1000.5, "10", "12", "9", "11", "100", 1999],
+            [1000, "10", "12", "9", "11", "100", "1999.5"],
+        ]
+        for row in invalid_rows:
+            with self.subTest(row=row):
+                with patch("scanner.api_get", return_value=[row]), patch(
+                    "scanner.time.time", return_value=10.0
+                ):
+                    with self.assertRaises(ValueError):
+                        scanner.get_klines("TESTUSDT", "1h")
+
     def test_get_klines_rejects_duplicate_or_out_of_order_timestamps(self):
         rows = [
             [2000, "10", "12", "9", "11", "100", 2999],
