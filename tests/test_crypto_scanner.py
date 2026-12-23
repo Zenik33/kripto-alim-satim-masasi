@@ -5,6 +5,37 @@ import scanner
 
 
 class CryptoScannerTests(unittest.TestCase):
+    def test_open_position_rejects_invalid_numeric_inputs_without_mutation(self):
+        invalid_cases = [
+            {"price": float("nan"), "stop": 90.0, "target": 120.0, "score": 80},
+            {"price": 100.0, "stop": float("inf"), "target": 120.0, "score": 80},
+            {"price": 100.0, "stop": 90.0, "target": float("inf"), "score": 80},
+            {"price": 100.0, "stop": 90.0, "target": 120.0, "score": True},
+        ]
+        for signal in invalid_cases:
+            with self.subTest(signal=signal):
+                state = scanner.default_state()
+                before = repr(state)
+                self.assertFalse(scanner.open_position(
+                    state,
+                    {"symbol": "TESTUSDT", **signal},
+                    50.0,
+                    100.0,
+                ))
+                self.assertEqual(repr(state), before)
+
+        for rate, equity in [(float("nan"), 100.0), (50.0, float("inf"))]:
+            state = scanner.default_state()
+            before = repr(state)
+            self.assertFalse(scanner.open_position(
+                state,
+                {"symbol": "TESTUSDT", "price": 100.0, "stop": 90.0,
+                 "target": 120.0, "score": 80},
+                rate,
+                equity,
+            ))
+            self.assertEqual(repr(state), before)
+
     def test_close_position_rejects_non_finite_or_boolean_inputs_without_mutation(self):
         invalid_cases = [
             (float("nan"), 50.0, 0.004, 20.0),
