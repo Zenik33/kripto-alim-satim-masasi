@@ -1162,12 +1162,24 @@ def open_position(state, signal, usdttry, equity):
 def close_position(state, symbol, price, reason, usdttry):
     position = state["positions"].get(symbol)
 
-    if not position or price <= 0 or usdttry <= 0:
+    if not isinstance(position, dict):
         return False
 
-    quantity = position["quantity"]
+    # Kapatma fonksiyonu dogrudan da cagrilabilir: NaN/inf veya bool
+    # girdilerin portfoy ve muhasebe kaydini bozmasina izin verme.
+    try:
+        price = strict_float(price, "exit_price")
+        usdttry = strict_float(usdttry, "usdttry")
+        quantity = strict_float(position.get("quantity"), "position.quantity")
+        cost = strict_float(position.get("cost"), "position.cost")
+        cash = strict_float(state.get("cash"), "cash")
+        realized_pnl = strict_float(
+            state.get("realized_pnl_total"), "realized_pnl_total"
+        )
+    except ValueError:
+        return False
 
-    if quantity <= 0:
+    if price <= 0 or usdttry <= 0 or quantity <= 0 or cost <= 0:
         return False
 
     execution_price = price * (1 - SLIPPAGE_RATE)
@@ -1175,11 +1187,12 @@ def close_position(state, symbol, price, reason, usdttry):
     gross_tl = quantity * execution_price * usdttry
     fee_tl = gross_tl * FEE_RATE
     proceeds = gross_tl - fee_tl
-
-    cost = position["cost"]
     pnl = proceeds - cost
 
-    state["cash"] += proceeds
+    if not all(math.isfinite(value) for value in (execution_price, proceeds, pnl)):
+        return False
+
+    state["cash"] = cash + proceeds
 
     record = {
         "symbol": symbol,
