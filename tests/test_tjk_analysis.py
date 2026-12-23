@@ -100,6 +100,88 @@ class TJKAnalysisTests(unittest.TestCase):
         }
         self.assertIsNone(strongest_ordered_pair([race]))
 
+
+    def test_result_parser_reads_official_finish_positions_and_horse_numbers(self):
+        from tjk_analiz import parse_race_results
+
+        html = """
+        <table>
+          <tr><th>S</th><th>At</th><th>Drce</th></tr>
+          <tr><td>1</td><td>SPIC AND SPAN(8)</td><td>1.21.58</td></tr>
+          <tr><td>2</td><td>GENERAL SHERMAN(1)</td><td>1.21.69</td></tr>
+          <tr><td>3</td><td>LEVERO(4)</td><td>1.22.04</td></tr>
+        </table>
+        """
+        rows = parse_race_results(html)
+        self.assertEqual(
+            [(row["position"], row["number"]) for row in rows],
+            [(1, 8), (2, 1), (3, 4)],
+        )
+
+    def test_result_parser_rejects_duplicate_or_incomplete_rows(self):
+        from tjk_analiz import parse_race_results
+
+        duplicate = """
+        <table><tr><th>S</th><th>At</th></tr>
+        <tr><td>1</td><td>HORSE A(1)</td></tr>
+        <tr><td>1</td><td>HORSE B(2)</td></tr></table>
+        """
+        incomplete = """
+        <table><tr><th>S</th><th>At</th></tr>
+        <tr><td>K</td><td>HORSE A(1)</td></tr></table>
+        """
+        self.assertIsNone(parse_race_results(duplicate))
+        self.assertIsNone(parse_race_results(incomplete))
+
+    def test_prediction_evaluation_scores_winner_pair_and_coupon_legs(self):
+        from tjk_analiz import evaluate_prediction_snapshot
+
+        snapshot = {
+            "horses": [
+                {"number": 3},
+                {"number": 8},
+                {"number": 1},
+                {"number": 4},
+            ],
+            "ordered_pair": {
+                "first": 3,
+                "second": 8,
+                "alternative": 1,
+            },
+            "sixfold_legs": [
+                {"coupon_number": 1, "race_number": 1,
+                 "selected_numbers": [3, 8]},
+                {"coupon_number": 1, "race_number": 2,
+                 "selected_numbers": [4, 5]},
+            ],
+        }
+        results = [
+            {"position": 1, "number": 3},
+            {"position": 2, "number": 8},
+            {"position": 3, "number": 1},
+            {"position": 4, "number": 4},
+        ]
+        evaluation = evaluate_prediction_snapshot(snapshot, results)
+        self.assertEqual(evaluation["winner_number"], 3)
+        self.assertEqual(evaluation["winner_prediction_rank"], 1)
+        self.assertTrue(evaluation["winner_in_top3"])
+        self.assertTrue(evaluation["ordered_pair"]["exact_ordered_pair"])
+        self.assertEqual(evaluation["sixfold_coupons"][0]["hit_legs"], 2)
+        self.assertFalse(evaluation["sixfold_coupons"][0]["all_legs_hit"])
+
+    def test_prediction_evaluation_rejects_invalid_result_data(self):
+        from tjk_analiz import evaluate_prediction_snapshot
+
+        self.assertIsNone(evaluate_prediction_snapshot(
+            {"horses": [{"number": 1}]},
+            [{"position": 1, "number": 1}],
+        ))
+        self.assertIsNone(evaluate_prediction_snapshot(
+            {"horses": [{"number": 1}]},
+            [{"position": 1, "number": 1},
+             {"position": 1, "number": 2}],
+        ))
+
     def test_pre_race_snapshot_is_archived_once_and_not_overwritten(self):
         import json
         import os
