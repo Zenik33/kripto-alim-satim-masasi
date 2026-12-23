@@ -38,6 +38,12 @@ def archive_pre_race_predictions(
     Sonradan gelen bulten degisiklikleri onceki tahmin kaydini ezmez.
     """
     archived = 0
+    # Beklenmeyen API/parser tipleri rapor arşivleme adımını düşürmesin.
+    if not isinstance(races, (list, tuple)):
+        races = []
+    if not isinstance(coupons, (list, tuple)):
+        coupons = []
+
     pair_race_number = (
         pair.get("race", {}).get("number")
         if isinstance(pair, dict) and isinstance(pair.get("race"), dict)
@@ -107,7 +113,9 @@ def archive_pre_race_predictions(
                 "selected_numbers": selected_numbers,
             })
 
-    for race in races or []:
+    for race in races:
+        if not isinstance(race, dict):
+            continue
         if race.get("data_warning"):
             continue
 
