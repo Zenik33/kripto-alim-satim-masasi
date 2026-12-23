@@ -444,6 +444,43 @@ class TJKAnalysisTests(unittest.TestCase):
                 saved = json.load(file)
             self.assertEqual(saved["coupons"][0]["missed_legs"], 2)
 
+    def test_historical_performance_excludes_malformed_coupon_pick_lists(self):
+        import json
+        import os
+        import tempfile
+        from tjk_analiz import aggregate_prediction_performance
+
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            snapshot = {
+                "race_number": 1,
+                "sixfold_legs": [{
+                    "start_number": 1,
+                    "coupon_number": 1,
+                    "race_number": 1,
+                    "selected_numbers": [4, "invalid"],
+                }],
+                "published_result": {
+                    "evaluation": {
+                        "winner_number": 4,
+                        "winner_prediction_rank": 1,
+                        "ordered_pair": None,
+                    }
+                },
+            }
+            with open(
+                os.path.join(directory, "01.json"),
+                "w",
+                encoding="utf-8",
+            ) as file:
+                json.dump(snapshot, file)
+
+            metrics = aggregate_prediction_performance(root)
+            self.assertEqual(metrics["overall"]["evaluated_races"], 1)
+            self.assertEqual(metrics["overall"]["sixfold_leg_sample"], 0)
+            self.assertEqual(metrics["overall"]["complete_coupons"], 0)
+
     def test_historical_performance_aggregates_only_evaluated_archives(self):
         import json
         import os
