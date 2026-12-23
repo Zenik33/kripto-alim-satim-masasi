@@ -392,7 +392,7 @@ def archive_race_result(
 
     existing = snapshot.get("published_result")
     if isinstance(existing, dict):
-        # Daha once kaydedilen resmi sonuc sessizce degistirilmez.
+        # Daha once kaydedilen yayinlanmis sonuc sessizce degistirilmez.
         return False
 
     snapshot["published_result"] = {
