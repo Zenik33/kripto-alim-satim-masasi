@@ -1739,6 +1739,35 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertEqual(malformed_horse["reliability"], 30.0)
         self.assertEqual(malformed_horse["score"], 65.0)
 
+    def test_malformed_entries_in_form_sequence_zero_form_reliability(self):
+        from tjk_analiz import (
+            form_reliability, has_complete_data, score_race,
+        )
+
+        malformed_forms = (
+            [1, "2", 3],
+            [1, True, 3],
+            [1, 10, 3],
+            [1, -1, 3],
+        )
+        for form in malformed_forms:
+            with self.subTest(form=form):
+                self.assertEqual(form_reliability(form), 0.0)
+                self.assertFalse(has_complete_data({
+                    "form": form,
+                    "hp": 100,
+                }))
+
+        horses = [
+            {"number": 1, "form": [1, "2", 3], "hp": 100},
+            {"number": 2, "hp": 100},
+        ]
+        scored = score_race(horses)
+        by_number = {horse["number"]: horse for horse in scored}
+        # Bozuk form, HP-only kayıttan daha yüksek güven üretmemeli.
+        self.assertEqual(by_number[1]["data_confidence"], 30.0)
+        self.assertEqual(by_number[1]["score"], by_number[2]["score"])
+
     def test_form_score_does_not_treat_boolean_as_first_place(self):
         from tjk_analiz import form_score
 
