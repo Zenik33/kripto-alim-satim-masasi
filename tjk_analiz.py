@@ -325,12 +325,20 @@ def evaluate_prediction_snapshot(snapshot, result_rows):
 
     coupon_results = []
     grouped_coupons = {}
-    for leg in snapshot.get("sixfold_legs", []):
+    snapshot_legs = snapshot.get("sixfold_legs", [])
+    if not isinstance(snapshot_legs, list):
+        snapshot_legs = []
+    for leg in snapshot_legs:
         if not isinstance(leg, dict):
             continue
         coupon_number = leg.get("coupon_number")
+        start_number = leg.get("start_number", 0)
         selected = leg.get("selected_numbers")
-        if not _is_plain_int(coupon_number) or not isinstance(selected, list):
+        if (
+            not _is_plain_int(coupon_number)
+            or not _is_plain_int(start_number)
+            or not isinstance(selected, list)
+        ):
             continue
         selected = [
             number for number in selected
@@ -342,14 +350,17 @@ def evaluate_prediction_snapshot(snapshot, result_rows):
             (number for number, position in positions.items() if position == 1),
             None,
         )
-        grouped_coupons.setdefault(coupon_number, []).append({
+        coupon_key = (start_number, coupon_number)
+        grouped_coupons.setdefault(coupon_key, []).append({
+            "start_number": start_number,
             "race_number": leg.get("race_number"),
             "winner": leg_winner,
             "hit": leg_winner in selected if leg_winner is not None else False,
         })
 
-    for coupon_number, legs in sorted(grouped_coupons.items()):
+    for (start_number, coupon_number), legs in sorted(grouped_coupons.items()):
         coupon_results.append({
+            "start_number": start_number,
             "coupon_number": coupon_number,
             "evaluated_legs": len(legs),
             "hit_legs": sum(1 for leg in legs if leg["hit"]),
@@ -508,13 +519,17 @@ def aggregate_sixfold_coupon_results(
                 continue
             selected = [
                 number for number in selected
-                if isinstance(number, int) and number > 0
+                if _is_plain_int(number) and number > 0
             ]
             if not selected:
                 continue
 
-            key = coupon_number
+            start_number = leg.get("start_number", 0)
+            if not _is_plain_int(start_number):
+                continue
+            key = (start_number, coupon_number)
             grouped.setdefault(key, {})
+            # Farkli baslangicli kuponlar, kupon numaralari ayni olsa da ayridir.
             # Aynı koşunun mükerrer kaydı yeni bir ayak oluşturamaz.
             grouped[key][race_number] = {
                 "race_number": race_number,
@@ -524,7 +539,7 @@ def aggregate_sixfold_coupon_results(
             }
 
     summaries = []
-    for coupon_number, legs_by_race in sorted(grouped.items()):
+    for (start_number, coupon_number), legs_by_race in sorted(grouped.items()):
         legs = [
             legs_by_race[number]
             for number in sorted(legs_by_race)
@@ -533,6 +548,7 @@ def aggregate_sixfold_coupon_results(
         hit_count = sum(1 for leg in legs if leg["hit"])
         complete = evaluated == 6
         summaries.append({
+            "start_number": start_number,
             "coupon_number": coupon_number,
             "evaluated_legs": evaluated,
             "hit_legs": hit_count,
