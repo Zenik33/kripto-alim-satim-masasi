@@ -798,10 +798,13 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
             if coupon_key in bucket["conflicted_coupon_groups"]:
                 continue
             race_numbers = sorted(legs)
-            if (
-                len(race_numbers) == 6
-                and race_numbers == list(range(race_numbers[0], race_numbers[0] + 6))
-            ):
+            start_number = coupon_key[2]
+            expected_start = (
+                start_number if start_number > 0
+                else race_numbers[0] if race_numbers else 0
+            )
+            expected_races = list(range(expected_start, expected_start + 6))
+            if len(race_numbers) == 6 and race_numbers == expected_races:
                 coupons.append(legs)
         coupon_hits = sum(1 for legs in coupons if all(legs.values()))
         result = {
