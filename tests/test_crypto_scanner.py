@@ -585,6 +585,56 @@ class CryptoScannerTests(unittest.TestCase):
         self.assertEqual(stats["4h"]["win_rate"], 0)
         self.assertAlmostEqual(stats["4h"]["average"], -0.2)
 
+    def test_shadow_statistics_rejects_boolean_impossible_and_incomplete_returns(self):
+        state = {
+            "shadow": [
+                {"measurements": {"4h": {"net_change_percent": True}}},
+                {"measurements": {"4h": {"net_change_percent": -100.0}}},
+                {"measurements": {"4h": {
+                    "status": "measured",
+                    "change_percent": 8.0,
+                }}},
+                {"measurements": {"4h": {
+                    "status": "failed",
+                    "net_change_percent": 9.0,
+                }}},
+                {"measurements": {"4h": {
+                    "net_change_percent": 2.0,
+                }}},
+            ]
+        }
+        stats = scanner.shadow_statistics(state)["4h"]
+        self.assertEqual(stats["count"], 1)
+        self.assertEqual(stats["pending"], 4)
+        self.assertAlmostEqual(stats["average"], 2.0)
+
+    def test_shadow_statistics_does_not_assign_unknown_kind_to_approved(self):
+        state = {
+            "shadow": [{
+                "kind": "unexpected",
+                "measurements": {
+                    "4h": {"status": "measured", "net_change_percent": 1.5}
+                },
+            }]
+        }
+        stats = scanner.shadow_statistics(state)["4h"]
+        self.assertEqual(stats["count"], 1)
+        self.assertEqual(stats["invalid_kind_records"], 1)
+        self.assertEqual(stats["cohorts"]["approved"]["count"], 0)
+        self.assertEqual(stats["cohorts"]["rejected_near_miss"]["count"], 0)
+
+    def test_shadow_statistics_average_remains_finite_for_large_returns(self):
+        state = {
+            "shadow": [
+                {"measurements": {"4h": {"net_change_percent": 1.7e308}}},
+                {"measurements": {"4h": {"net_change_percent": 1.7e308}}},
+            ]
+        }
+        stats = scanner.shadow_statistics(state)["4h"]
+        self.assertEqual(stats["count"], 2)
+        self.assertTrue(math.isfinite(stats["average"]))
+        self.assertAlmostEqual(stats["average"], 1.7e308)
+
     def test_shadow_statistics_ignores_malformed_measurement_records(self):
         state = {
             "shadow": [
