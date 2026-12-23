@@ -297,8 +297,15 @@ def get_klines(symbol, interval, limit=100):
             raise ValueError(f"Mum kaydi bozuk: satir {index}")
 
         try:
-            open_time = int(row[0])
-            close_time = int(row[6])
+            raw_open_time = strict_float(row[0], "kline.open_time")
+            raw_close_time = strict_float(row[6], "kline.close_time")
+            if (
+                not raw_open_time.is_integer()
+                or not raw_close_time.is_integer()
+            ):
+                raise ValueError("Mum zaman damgalari tam sayi olmali.")
+            open_time = int(raw_open_time)
+            close_time = int(raw_close_time)
             candle = {
                 "time": open_time,
                 "open": strict_float(row[1], "kline.open"),
