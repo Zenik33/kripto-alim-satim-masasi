@@ -2328,8 +2328,9 @@ def process_pending_archived_results(
                 make_date_slug(prediction_date),
                 race_number,
             )
+            was_archived = False
             if result_rows:
-                archived += int(archive_race_result(
+                was_archived = archive_race_result(
                     track_slug,
                     make_date_slug(prediction_date),
                     race_number,
@@ -2337,8 +2338,9 @@ def process_pending_archived_results(
                     now,
                     root=root,
                     prediction_date=prediction_date,
-                ))
-            if not result_rows or not archived:
+                )
+                archived += int(was_archived)
+            if not was_archived:
                 try:
                     with open(path, "r", encoding="utf-8") as file:
                         checked_snapshot = json.load(file)
