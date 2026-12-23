@@ -1546,9 +1546,39 @@ def update_shadow(state):
 
 
 def shadow_statistics(state):
-    items = state.get("shadow", [])
+    items = state.get("shadow", []) if isinstance(state, dict) else []
     if not isinstance(items, list):
         items = []
+
+    def measurement_return(measurement):
+        if not isinstance(measurement, dict):
+            return None
+        status = measurement.get("status")
+        if status == "measured":
+            # Yeni kayitlarda yalnizca komisyon/kayma sonrasi net getiri
+            # performans ornegidir; brut degisimle sessizce doldurma yapma.
+            if "net_change_percent" not in measurement:
+                return None
+            raw_value = measurement.get("net_change_percent")
+        elif status is None:
+            # Eski kayitlarda net alan varsa onu, yoksa tarihsel brut
+            # degisimi kullan; bool ve sonlu olmayan degerleri reddet.
+            raw_value = measurement.get(
+                "net_change_percent",
+                measurement.get("change_percent")
+            )
+        else:
+            return None
+
+        if isinstance(raw_value, bool):
+            return None
+        try:
+            value = float(raw_value)
+        except (TypeError, ValueError, OverflowError):
+            return None
+        if not math.isfinite(value) or value <= -100.0:
+            return None
+        return value
 
     def summarize(values, pending, missed):
         ordered = sorted(values)
@@ -1562,7 +1592,7 @@ def shadow_statistics(state):
             median = (
                 ordered[middle]
                 if count % 2
-                else (ordered[middle - 1] + ordered[middle]) / 2
+                else ordered[middle - 1] / 2 + ordered[middle] / 2
             )
         win_rate = wins / count if count else None
         if count:
@@ -1589,6 +1619,21 @@ def shadow_statistics(state):
             else "sinirli" if count < 100
             else "daha genis, yine de kesin degil"
         )
+
+        # Degerleri once orneklem sayisina bolmek, sonlu ama cok buyuk
+        # girdilerde ortalama toplaminin tasmasini engeller.
+        average = math.fsum(value / count for value in ordered) if count else None
+
+        profit_factor = None
+        if losses and gains:
+            gain_scale = max(gains)
+            loss_scale = max(abs(value) for value in losses)
+            scaled_gains = math.fsum(value / gain_scale for value in gains)
+            scaled_losses = math.fsum(abs(value) / loss_scale for value in losses)
+            candidate = (gain_scale / loss_scale) * (scaled_gains / scaled_losses)
+            if math.isfinite(candidate):
+                profit_factor = candidate
+
         return {
             "count": count,
             "pending": pending,
@@ -1598,11 +1643,9 @@ def shadow_statistics(state):
             "win_rate": win_rate * 100 if win_rate is not None else None,
             "win_rate_ci_95": win_rate_ci_95,
             "sample_strength": sample_strength,
-            "average": sum(ordered) / count if count else None,
+            "average": average,
             "median": median,
-            "profit_factor": (
-                sum(gains) / abs(sum(losses)) if losses else None
-            ),
+            "profit_factor": profit_factor,
             "best": max(ordered) if count else None,
             "worst": min(ordered) if count else None,
         }
@@ -1618,14 +1661,17 @@ def shadow_statistics(state):
         rejection_reasons = {}
         total_pending = 0
         total_missed = 0
+        invalid_kind_records = 0
 
         for item in items:
             if not isinstance(item, dict):
                 continue
 
             kind = item.get("kind", "approved")
-            if kind not in cohorts:
-                kind = "approved"
+            known_kind = kind in cohorts
+            if not known_kind:
+                invalid_kind_records += 1
+                kind = None
 
             band = str(item.get("score_band") or "Bilinmeyen")
             reason = str(item.get("rejection_reason") or (
@@ -1639,27 +1685,25 @@ def shadow_statistics(state):
             )
             if isinstance(measurement, dict) and measurement.get("status") == "missed":
                 total_missed += 1
-                cohorts[kind]["missed"] += 1
+                if known_kind:
+                    cohorts[kind]["missed"] += 1
                 continue
 
-            if isinstance(measurement, dict):
-                status = measurement.get("status")
-                raw_value = measurement.get(
-                    "net_change_percent",
-                    measurement.get("change_percent")
-                )
-                value = safe_float(raw_value, float("nan"))
-                if math.isfinite(value) and status in (None, "measured"):
-                    values.append(value)
+            value = measurement_return(measurement)
+            if value is not None:
+                values.append(value)
+                if known_kind:
                     cohorts[kind]["values"].append(value)
-                    score_bands.setdefault(band, []).append(value)
-                    rejection_reasons.setdefault(reason, []).append(value)
-                    continue
+                score_bands.setdefault(band, []).append(value)
+                rejection_reasons.setdefault(reason, []).append(value)
+                continue
 
             total_pending += 1
-            cohorts[kind]["pending"] += 1
+            if known_kind:
+                cohorts[kind]["pending"] += 1
 
         result[horizon] = summarize(values, total_pending, total_missed)
+        result[horizon]["invalid_kind_records"] = invalid_kind_records
         result[horizon]["cohorts"] = {
             kind: summarize(
                 cohort["values"], cohort["pending"], cohort["missed"]
