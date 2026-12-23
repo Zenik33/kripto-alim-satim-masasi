@@ -45,22 +45,62 @@ def archive_pre_race_predictions(
 
     coupon_legs = {}
     for coupon in coupons or []:
-        for race, picks in zip(
-            coupon.get("races", []),
-            coupon.get("picks", []),
+        if not isinstance(coupon, dict):
+            continue
+
+        coupon_number = coupon.get("coupon_number")
+        start_number = coupon.get("start_number")
+        coupon_races = coupon.get("races")
+        coupon_picks = coupon.get("picks")
+        if (
+            not _is_plain_int(coupon_number)
+            or coupon_number < 1
+            or not _is_plain_int(start_number)
+            or start_number < 1
+            or not isinstance(coupon_races, list)
+            or not isinstance(coupon_picks, list)
+            or len(coupon_races) != 6
+            or len(coupon_picks) != 6
         ):
+            continue
+
+        validated_legs = []
+        valid_coupon = True
+        for race, picks in zip(coupon_races, coupon_picks):
+            if not isinstance(race, dict) or not isinstance(picks, list):
+                valid_coupon = False
+                break
             number = race.get("number")
-            if not _is_plain_int(number) or number < 1:
-                continue
+            selected_numbers = [
+                horse.get("number")
+                for horse in picks
+                if isinstance(horse, dict)
+            ]
+            if (
+                not _is_plain_int(number)
+                or number < 1
+                or not selected_numbers
+                or any(
+                    not _is_plain_int(value) or value < 1
+                    for value in selected_numbers
+                )
+                or len(selected_numbers) != len(set(selected_numbers))
+            ):
+                valid_coupon = False
+                break
+            validated_legs.append((number, selected_numbers))
+
+        expected_races = list(range(start_number, start_number + 6))
+        actual_races = [number for number, _ in validated_legs]
+        if not valid_coupon or actual_races != expected_races:
+            continue
+
+        for number, selected_numbers in validated_legs:
             coupon_legs.setdefault(number, []).append({
-                "coupon_number": coupon.get("coupon_number"),
-                "start_number": coupon.get("start_number"),
+                "coupon_number": coupon_number,
+                "start_number": start_number,
                 "race_number": number,
-                "selected_numbers": [
-                    horse.get("number")
-                    for horse in picks
-                    if isinstance(horse, dict)
-                ],
+                "selected_numbers": selected_numbers,
             })
 
     for race in races or []:
