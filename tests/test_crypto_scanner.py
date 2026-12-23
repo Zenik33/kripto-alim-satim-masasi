@@ -206,6 +206,57 @@ class CryptoScannerTests(unittest.TestCase):
         self.assertEqual(stats["4h"]["win_rate"], 0)
         self.assertAlmostEqual(stats["4h"]["average"], -0.2)
 
+    def test_shadow_statistics_separates_approved_and_rejected_cohorts(self):
+        state = {
+            "shadow": [
+                {
+                    "kind": "approved",
+                    "measurements": {
+                        "4h": {"net_change_percent": 1.0}
+                    },
+                },
+                {
+                    "kind": "rejected_near_miss",
+                    "measurements": {
+                        "4h": {"net_change_percent": -0.5}
+                    },
+                },
+                {
+                    "kind": "rejected_near_miss",
+                    "measurements": {},
+                },
+            ]
+        }
+
+        stats = scanner.shadow_statistics(state)["4h"]
+        self.assertEqual(stats["count"], 2)
+        self.assertEqual(stats["pending"], 1)
+        self.assertAlmostEqual(stats["average"], 0.25)
+        self.assertEqual(stats["cohorts"]["approved"]["count"], 1)
+        self.assertEqual(
+            stats["cohorts"]["rejected_near_miss"]["count"], 1
+        )
+        self.assertEqual(
+            stats["cohorts"]["rejected_near_miss"]["pending"], 1
+        )
+        self.assertAlmostEqual(
+            stats["cohorts"]["rejected_near_miss"]["average"], -0.5
+        )
+
+    def test_shadow_signal_rejects_missing_symbol_or_nonpositive_price(self):
+        state = {"shadow": []}
+        self.assertFalse(
+            scanner.add_shadow_signal(
+                state, {"symbol": "BTCUSDT", "price": 0, "score": 70}
+            )
+        )
+        self.assertFalse(
+            scanner.add_shadow_signal(
+                state, {"symbol": "", "price": 100, "score": 70}
+            )
+        )
+        self.assertEqual(state["shadow"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
