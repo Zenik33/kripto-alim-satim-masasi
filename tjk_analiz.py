@@ -228,7 +228,15 @@ def parse_race_results(html):
                 recursive=False
             )
         ]
-        position_col = find_column(headers, ["S", "Sira", "Sıra"])
+        position_col = find_column(headers, ["Sira", "Sıra"])
+        if position_col is None:
+            position_col = next(
+                (
+                    index for index, header in enumerate(headers)
+                    if normalize_header(header) == "s"
+                ),
+                None,
+            )
         horse_col = find_column(headers, ["At", "At İsmi", "At Adı"])
 
         if position_col is None or horse_col is None:
