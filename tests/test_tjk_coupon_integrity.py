@@ -128,7 +128,7 @@ class SixfoldArchiveIntegrityTests(unittest.TestCase):
             self.assertEqual(overall["sixfold_leg_sample"], 5)
             self.assertEqual(overall["complete_coupons"], 0)
 
-    def test_conflicting_duplicate_leg_invalidates_coupon(self):
+    def test_conflicting_duplicate_leg_invalidates_coupon_and_clears_stale_summary(self):
         with tempfile.TemporaryDirectory() as root:
             directory = os.path.join(root, "2026-12-23", "bursa")
             os.makedirs(directory)
@@ -136,11 +136,17 @@ class SixfoldArchiveIntegrityTests(unittest.TestCase):
                 self.write_snapshot(directory, f"{race:02d}.json", race)
             # Duplicate race 3 with contradictory selected horses.
             self.write_snapshot(directory, "99.json", 3, selected=[2], winner=1)
+            stale_path = os.path.join(directory, "coupons.json")
+            with open(stale_path, "w", encoding="utf-8") as f:
+                json.dump({"coupons": [{"complete": True}]}, f)
             result = aggregate_sixfold_coupon_results(
                 "bursa", datetime(2026, 12, 23, tzinfo=timezone.utc),
                 root=root, prediction_date="2026-12-23"
             )
             self.assertEqual(result, [])
+            with open(stale_path, encoding="utf-8") as f:
+                saved = json.load(f)
+            self.assertEqual(saved["coupons"], [])
 
 
 if __name__ == "__main__":
