@@ -807,6 +807,13 @@ def normalize_state(state):
                 f"{symbol}.{field}"
             )
 
+        if min(
+            position["stop"],
+            position["target"],
+            position["highest_price"],
+        ) <= 0:
+            raise ValueError(f"{symbol}: stop, hedef ve zirve fiyatı pozitif olmalı.")
+
     if "daily" not in state:
         state["daily"] = {}
 
