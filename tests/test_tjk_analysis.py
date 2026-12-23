@@ -682,10 +682,6 @@ class TJKAnalysisTests(unittest.TestCase):
             self.assertEqual(count, 0)
             fetch.assert_not_called()
 
-if __name__ == "__main__":
-    unittest.main()
-
-
     def test_pending_result_polling_obeys_thirty_minute_cooldown(self):
         import json
         import os
@@ -831,3 +827,6 @@ if __name__ == "__main__":
             {"position": 3, "number": 3},
         ]
         self.assertIsNone(evaluate_prediction_snapshot(snapshot, results))
+
+if __name__ == "__main__":
+    unittest.main()
