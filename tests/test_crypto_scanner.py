@@ -165,6 +165,36 @@ class CryptoScannerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 scanner.portfolio_snapshot(state, 50.0)
 
+    def test_reconcile_portfolio_rejects_non_finite_and_overflow_inputs(self):
+        state = scanner.default_state()
+        snapshot = {
+            "cash": 100.0,
+            "cost_basis": 0.0,
+            "unrealized": 0.0,
+            "equity": 100.0,
+        }
+        invalid_states = [
+            {**state, "realized_pnl_total": float("nan")},
+            {**state, "legacy_accounting_adjustment": float("inf")},
+            {**state, "initial_balance": 1.7e308,
+             "realized_pnl_total": 1.7e308},
+        ]
+        for invalid_state in invalid_states:
+            with self.subTest(invalid_state=invalid_state):
+                with self.assertRaises(ValueError):
+                    scanner.reconcile_portfolio(invalid_state, snapshot)
+
+        invalid_snapshots = [
+            {**snapshot, "unrealized": float("nan")},
+            {**snapshot, "equity": float("inf")},
+            {**snapshot, "cash": True},
+            {**snapshot, "cost_basis": 1.7e308},
+        ]
+        for invalid_snapshot in invalid_snapshots:
+            with self.subTest(invalid_snapshot=invalid_snapshot):
+                with self.assertRaises(ValueError):
+                    scanner.reconcile_portfolio(state, invalid_snapshot)
+
     def test_open_close_cycle_reconciles_fees_slippage_and_equity(self):
         state = scanner.default_state()
         signal = {
