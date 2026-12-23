@@ -57,6 +57,16 @@ class ArchivedOrderedPairTests(unittest.TestCase):
         self.assertEqual(pair["second"]["name"], "BEST_RACE_SECOND")
         self.assertEqual(pair["alternative"]["name"], "BEST_RACE_ALT")
 
+    def test_archive_skips_malformed_race_entries_and_invalid_collections(self):
+        now = datetime(2026, 12, 23, 12, 0, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as root:
+            archived = archive_pre_race_predictions(
+                "test", [None, "broken", {"number": True}], 17, None,
+                now, root=root,
+            )
+            self.assertEqual(archived, 0)
+            self.assertFalse(os.path.exists(os.path.join(root, "2026-12-23")))
+
     def test_archived_snapshot_persists_the_same_global_pair(self):
         races = self.build_races()
         pair = select_archived_ordered_pair(races)
