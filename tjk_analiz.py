@@ -160,6 +160,11 @@ def archive_pre_race_predictions(
 
 
 
+def _is_plain_int(value):
+    """bool degerlerini sayisal at/sira kimligi olarak kabul etme."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
 def parse_race_results(html):
     """
     Sonuc tablosundan yayinlanan bitiris sirasini ve at numaralarini okur.
@@ -253,8 +258,8 @@ def evaluate_prediction_snapshot(snapshot, result_rows):
         number = item.get("number")
         position = item.get("position")
         if (
-            not isinstance(number, int)
-            or not isinstance(position, int)
+            not _is_plain_int(number)
+            or not _is_plain_int(position)
             or number < 1
             or position < 1
             or number in positions
@@ -279,7 +284,7 @@ def evaluate_prediction_snapshot(snapshot, result_rows):
         horse.get("number")
         for horse in horses
         if isinstance(horse, dict)
-        and isinstance(horse.get("number"), int)
+        and _is_plain_int(horse.get("number"))
     ]
     if not ranked_numbers:
         return None
@@ -303,7 +308,7 @@ def evaluate_prediction_snapshot(snapshot, result_rows):
         first = pair.get("first")
         second = pair.get("second")
         alternative = pair.get("alternative")
-        if isinstance(first, int) and isinstance(second, int):
+        if _is_plain_int(first) and _is_plain_int(second):
             pair_result = {
                 "first_finished_first": positions.get(first) == 1,
                 "exact_ordered_pair": (
@@ -313,7 +318,7 @@ def evaluate_prediction_snapshot(snapshot, result_rows):
                 "alternative_finished_second": (
                     positions.get(first) == 1
                     and positions.get(alternative) == 2
-                    if isinstance(alternative, int)
+                    if _is_plain_int(alternative)
                     else None
                 ),
             }
@@ -325,11 +330,11 @@ def evaluate_prediction_snapshot(snapshot, result_rows):
             continue
         coupon_number = leg.get("coupon_number")
         selected = leg.get("selected_numbers")
-        if not isinstance(coupon_number, int) or not isinstance(selected, list):
+        if not _is_plain_int(coupon_number) or not isinstance(selected, list):
             continue
         selected = [
             number for number in selected
-            if isinstance(number, int)
+            if _is_plain_int(number)
         ]
         if not selected:
             continue
@@ -486,7 +491,7 @@ def aggregate_sixfold_coupon_results(
             if isinstance(evaluation, dict)
             else None
         )
-        if not isinstance(winner, int) or winner < 1:
+        if not _is_plain_int(winner) or winner < 1:
             continue
 
         for leg in snapshot.get("sixfold_legs", []):
@@ -496,8 +501,8 @@ def aggregate_sixfold_coupon_results(
             race_number = leg.get("race_number", snapshot.get("race_number"))
             selected = leg.get("selected_numbers")
             if (
-                not isinstance(coupon_number, int)
-                or not isinstance(race_number, int)
+                not _is_plain_int(coupon_number)
+                or not _is_plain_int(race_number)
                 or not isinstance(selected, list)
             ):
                 continue
@@ -613,7 +618,7 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                 for target in (overall, bucket):
                     target["evaluated_races"] += 1
                     rank = evaluation.get("winner_prediction_rank")
-                    if isinstance(rank, int) and rank > 0:
+                    if _is_plain_int(rank) and rank > 0:
                         if rank <= 3:
                             target["top3_hits"] += 1
                         if rank <= 5:
@@ -646,14 +651,14 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                     leg_race = leg.get("race_number", race_number)
                     selected = leg.get("selected_numbers")
                     if (
-                        not isinstance(coupon_number, int)
-                        or not isinstance(leg_race, int)
+                        not _is_plain_int(coupon_number)
+                        or not _is_plain_int(leg_race)
                         or not isinstance(selected, list)
                     ):
                         continue
                     selected = [
                         number for number in selected
-                        if isinstance(number, int) and not isinstance(number, bool) and number > 0
+                        if _is_plain_int(number) and number > 0
                     ]
                     if not selected:
                         continue
@@ -663,7 +668,7 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                     seen_snapshot_legs.add(leg_identity)
                     hit = winner in selected
                     start_number = leg.get("start_number", 0)
-                    if not isinstance(start_number, int):
+                    if not _is_plain_int(start_number):
                         start_number = 0
                     for target in (overall, bucket):
                         target["sixfold_leg_sample"] += 1
