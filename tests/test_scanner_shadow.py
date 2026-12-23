@@ -5,6 +5,47 @@ import scanner
 
 
 class ShadowMeasurementTests(unittest.TestCase):
+    def test_rejected_candidate_can_later_become_approved_within_four_hours(self):
+        now = 2_000_000.0
+        state = {"shadow": [{
+            "symbol": "BTCUSDT",
+            "kind": "rejected_near_miss",
+            "created_epoch": now - 900,
+            "entry_price": 100.0,
+            "measurements": {},
+        }]}
+        signal = {
+            "symbol": "BTCUSDT",
+            "price": 101.0,
+            "score": 74.0,
+            "approved": True,
+        }
+        with patch("scanner.time.time", return_value=now):
+            added = scanner.add_shadow_signal(state, signal)
+        self.assertTrue(added)
+        self.assertEqual(len(state["shadow"]), 2)
+        self.assertEqual(state["shadow"][-1]["kind"], "approved")
+
+    def test_same_signal_class_is_deduplicated_within_four_hours(self):
+        now = 2_000_000.0
+        state = {"shadow": [{
+            "symbol": "BTCUSDT",
+            "kind": "approved",
+            "created_epoch": now - 900,
+            "entry_price": 100.0,
+            "measurements": {},
+        }]}
+        signal = {
+            "symbol": "BTCUSDT",
+            "price": 101.0,
+            "score": 74.0,
+            "approved": True,
+        }
+        with patch("scanner.time.time", return_value=now):
+            added = scanner.add_shadow_signal(state, signal)
+        self.assertFalse(added)
+        self.assertEqual(len(state["shadow"]), 1)
+
     def test_invalid_measurement_status_is_not_counted_as_return(self):
         state = {
             "shadow": [{
