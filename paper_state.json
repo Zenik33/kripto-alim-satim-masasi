@@ -3,31 +3,8 @@
   "status": "running",
   "started": "2026-11-19T09:57:17.108801+00:00",
   "deadline": null,
-  "cash": 51.22977045219582,
+  "cash": 70.96726423347054,
   "positions": {
-    "币安人生USDT": {
-      "symbol": "币安人生USDT",
-      "entry": 0.5088543,
-      "entry_price": 0.5088543,
-      "quantity": 0.7646689010307248,
-      "cost": 20.02,
-      "cost_tl": 20.02,
-      "entry_fee": 0.02,
-      "stop": 0.51646,
-      "target": 0.5424971571428571,
-      "peak_price": 0.5088543,
-      "last_price": 0.4999,
-      "opened": "2026-12-22T09:40:13.852883+00:00",
-      "entry_score": 92.79,
-      "quote_asset": "USDT",
-      "highest_price": 0.527,
-      "currency": "TRY",
-      "entry_quote": "USDT",
-      "quantity_unit": "BASE_ASSET",
-      "quantity_repaired_9_3": true,
-      "quantity_repair_time": "2026-12-22T11:04:16.588431+00:00",
-      "quantity_repair_rate": 51.39
-    },
     "GOOGLBUSDT": {
       "symbol": "GOOGLBUSDT",
       "entry": 289.254555,
@@ -4876,6 +4853,20 @@
       "net_pnl": -0.40809163404114024,
       "proceeds": 14.700010386361566,
       "currency": "TRY"
+    },
+    {
+      "symbol": "币安人生USDT",
+      "entry_price": 0.5088543,
+      "exit_price": 0.50424775,
+      "quantity": 0.7646689010307248,
+      "cost": 20.02,
+      "proceeds": 19.737493781274726,
+      "net_pnl": -0.28250621872527404,
+      "reason": "STOP",
+      "opened": "2026-12-22T09:40:13.852883+00:00",
+      "closed": "2026-12-23T03:14:57.215121+00:00",
+      "currency": "TRY",
+      "usdttry_at_close": 51.24
     }
   ],
   "shadow": [],
@@ -4899,14 +4890,23 @@
       "currency": "BASE_ASSET",
       "time": "2026-12-22T11:04:16.588459+00:00",
       "note": "Eski miktarin kura bolunmus oldugu tespit edildi."
+    },
+    {
+      "type": "CLOSE",
+      "symbol": "币安人生USDT",
+      "amount": 19.737493781274726,
+      "pnl": -0.28250621872527404,
+      "quantity": 0.7646689010307248,
+      "currency": "TRY",
+      "time": "2026-12-23T03:14:57.215142+00:00"
     }
   ],
-  "last_scan": "2026-12-22T22:57:48.137468+00:00",
-  "realized_pnl_total": -3.710116342537514,
+  "last_scan": "2026-12-23T03:15:55.452706+00:00",
+  "realized_pnl_total": -3.992622561262788,
   "daily": {
-    "date": "2026-12-22",
-    "start_equity": 91.26977045219581,
-    "locked": true
+    "date": "2026-12-23",
+    "start_equity": 90.99912484175047,
+    "locked": false
   },
   "currency": "TRY",
   "legacy_migrated": true,

@@ -1,37 +1,14 @@
 {
-  "generated_at": "2026-12-22T22:57:47.615000+00:00",
+  "generated_at": "2026-12-23T03:15:55.024107+00:00",
   "version": "9.5",
-  "usdttry": 51.29,
+  "usdttry": 51.24,
   "approved_candidates": [],
   "analysis_count": 150,
   "error_count": 0,
   "portfolio": {
     "initial_balance": 100.0,
-    "cash": 51.22977045219582,
+    "cash": 70.96726423347054,
     "positions": {
-      "币安人生USDT": {
-        "symbol": "币安人生USDT",
-        "entry": 0.5088543,
-        "entry_price": 0.5088543,
-        "quantity": 0.7646689010307248,
-        "cost": 20.02,
-        "cost_tl": 20.02,
-        "entry_fee": 0.02,
-        "stop": 0.51646,
-        "target": 0.5424971571428571,
-        "peak_price": 0.5088543,
-        "last_price": 0.4999,
-        "opened": "2026-12-22T09:40:13.852883+00:00",
-        "entry_score": 92.79,
-        "quote_asset": "USDT",
-        "highest_price": 0.527,
-        "currency": "TRY",
-        "entry_quote": "USDT",
-        "quantity_unit": "BASE_ASSET",
-        "quantity_repaired_9_3": true,
-        "quantity_repair_time": "2026-12-22T11:04:16.588431+00:00",
-        "quantity_repair_rate": 51.39
-      },
       "GOOGLBUSDT": {
         "symbol": "GOOGLBUSDT",
         "entry": 289.254555,
@@ -658,40 +635,43 @@
         "net_pnl": -0.40809163404114024,
         "proceeds": 14.700010386361566,
         "currency": "TRY"
+      },
+      {
+        "symbol": "币安人生USDT",
+        "entry_price": 0.5088543,
+        "exit_price": 0.50424775,
+        "quantity": 0.7646689010307248,
+        "cost": 20.02,
+        "proceeds": 19.737493781274726,
+        "net_pnl": -0.28250621872527404,
+        "reason": "STOP",
+        "opened": "2026-12-22T09:40:13.852883+00:00",
+        "closed": "2026-12-23T03:14:57.215121+00:00",
+        "currency": "TRY",
+        "usdttry_at_close": 51.24
       }
     ],
-    "realized_pnl_total": -3.710116342537514,
+    "realized_pnl_total": -3.992622561262788,
     "daily": {
-      "date": "2026-12-22",
-      "start_equity": 91.26977045219581,
-      "locked": true
+      "date": "2026-12-23",
+      "start_equity": 90.99912484175047,
+      "locked": false
     },
     "accounting_frozen": false,
     "snapshot": {
-      "cash": 51.22977045219582,
-      "market_value": 40.79087101561502,
-      "cost_basis": 40.04,
-      "unrealized": 0.7508710156150187,
-      "equity": 92.02064146781083,
+      "cash": 70.96726423347054,
+      "market_value": 20.035307009182873,
+      "cost_basis": 20.02,
+      "unrealized": 0.015307009182873088,
+      "equity": 91.00257124265342,
       "details": [
         {
-          "symbol": "币安人生USDT",
-          "price": 0.5269,
-          "quantity": 0.7646689010307248,
-          "cost": 20.02,
-          "value": 20.66494841435393,
-          "unrealized": 0.6449484143539301,
-          "entry_price": 0.5088543,
-          "price_safe": true,
-          "price_warning": ""
-        },
-        {
           "symbol": "GOOGLBUSDT",
-          "price": 291.7,
+          "price": 290.67,
           "quantity": 0.0013451994156695607,
           "cost": 20.02,
-          "value": 20.125922601261088,
-          "unrealized": 0.10592260126108854,
+          "value": 20.035307009182873,
+          "unrealized": 0.015307009182873088,
           "entry_price": 289.254555,
           "price_safe": true,
           "price_warning": ""
@@ -699,20 +679,20 @@
       ],
       "anomalies": []
     },
-    "daily_change_percent": 0.8226940989276409,
+    "daily_change_percent": 0.0037872901623375727,
     "performance": {
-      "total": 29,
+      "total": 30,
       "wins": 11,
-      "losses": 18,
+      "losses": 19,
       "breakeven": 0,
-      "win_rate": 37.93103448275862,
-      "profit_factor": 0.5094797809804197,
-      "net": -3.710116342537514,
-      "average": -0.12793504629439703
+      "win_rate": 36.666666666666664,
+      "profit_factor": 0.49113558021224785,
+      "net": -3.992622561262788,
+      "average": -0.1330874187087596
     },
     "reconciliation": {
-      "expected": 92.02064146781083,
-      "actual": 92.02064146781083,
+      "expected": 91.00257124265342,
+      "actual": 91.00257124265342,
       "difference": 0.0,
       "accounting_difference": 0.0,
       "legacy_accounting_adjustment": -5.0201132052666715,
