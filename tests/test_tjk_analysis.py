@@ -496,6 +496,9 @@ class TJKAnalysisTests(unittest.TestCase):
             ],
             "ordered_pair": {"first": 8, "second": 1, "alternative": None},
             "sixfold_legs": [],
+            "result_status": "pending",
+            "result_last_error": "old temporary error",
+            "result_expired_at": "stale-expiry-marker",
         }
         results = [
             {"position": 1, "number": 8, "name": "TOP(8)"},
@@ -520,6 +523,10 @@ class TJKAnalysisTests(unittest.TestCase):
             with open(path, encoding="utf-8") as file:
                 saved = json.load(file)
             self.assertIn("published_result", saved)
+            self.assertEqual(saved["result_status"], "matched")
+            self.assertNotIn("result_last_error", saved)
+            self.assertNotIn("result_expired_at", saved)
+            self.assertIn("result_matched_at", saved)
             self.assertTrue(
                 saved["published_result"]["evaluation"]["ordered_pair"][
                     "exact_ordered_pair"
