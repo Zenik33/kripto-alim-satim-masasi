@@ -1434,6 +1434,37 @@ class TJKAnalysisTests(unittest.TestCase):
             self.assertEqual(metrics["complete_coupons"], 0)
             self.assertEqual(metrics["successful_complete_coupons"], 0)
 
+    def test_performance_aggregation_rejects_snapshot_identity_mismatch(self):
+        import json
+        import os
+        import tempfile
+        from tjk_analiz import aggregate_prediction_performance
+
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            snapshots = [
+                {
+                    "race_number": 2, "date": "2026-12-23", "track": "ankara",
+                    "published_result": {"evaluation": {"winner_number": 1}},
+                },
+                {
+                    "race_number": 1, "date": "2026-12-22", "track": "ankara",
+                    "published_result": {"evaluation": {"winner_number": 1}},
+                },
+                {
+                    "race_number": 1, "date": "2026-12-23", "track": "bursa",
+                    "published_result": {"evaluation": {"winner_number": 1}},
+                },
+            ]
+            for index, snapshot in enumerate(snapshots, start=1):
+                with open(os.path.join(directory, f"{index:02d}.json"), "w", encoding="utf-8") as file:
+                    json.dump(snapshot, file)
+
+            metrics = aggregate_prediction_performance(root)
+            self.assertEqual(metrics["overall"]["evaluated_races"], 0)
+            self.assertEqual(metrics["tracks"]["ankara"]["evaluated_races"], 0)
+
     def test_historical_performance_ignores_boolean_winner_values(self):
         import json
         import os
