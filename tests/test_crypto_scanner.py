@@ -5,6 +5,31 @@ import scanner
 
 
 class CryptoScannerTests(unittest.TestCase):
+    def test_legacy_accounting_audit_reconstructs_historical_adjustment(self):
+        state = {
+            "initial_balance": 100.0,
+            "legacy_accounting_adjustment": -5.0201132052666715,
+            "accounting_baseline": {
+                "created": "2026-12-22T08:56:08+00:00",
+                "cash": 91.26977045219581,
+                "closed_trade_count": 29,
+                "closed_trade_result": -3.7101163425375145,
+            },
+        }
+
+        audit = scanner.legacy_accounting_audit(state)
+        self.assertTrue(audit["available"])
+        self.assertEqual(audit["closed_trade_count"], 29)
+        self.assertAlmostEqual(audit["derived_adjustment"], -5.0201132052667)
+        self.assertAlmostEqual(audit["difference"], 0.0, places=8)
+
+    def test_legacy_accounting_audit_handles_missing_baseline(self):
+        audit = scanner.legacy_accounting_audit({
+            "legacy_accounting_adjustment": -5.02
+        })
+        self.assertFalse(audit["available"])
+        self.assertAlmostEqual(audit["stored_adjustment"], -5.02)
+
     def test_real_orders_remain_disabled(self):
         self.assertFalse(scanner.REAL_ORDERS_ENABLED)
 
