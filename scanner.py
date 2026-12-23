@@ -1,7 +1,7 @@
 
 # -*- coding: utf-8 -*-
 # ============================================================
-# MASA TARAYICI 9.7
+# MASA TARAYICI 9.8
 # BINANCE SPOT | TL BAZLI SANAL ISLEM
 # GUVENLI PORTFOY MUHASEBESI
 # STATE YEDEKLEME VE ATOMIK KAYIT
