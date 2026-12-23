@@ -1254,6 +1254,12 @@ def score_race(horses):
         form = horse["form"]
         fs = form_score(form)
         hp = horse["hp"]
+        valid_hp = (
+            isinstance(hp, (int, float))
+            and not isinstance(hp, bool)
+            and math.isfinite(hp)
+            and hp > 0
+        )
 
         components = []
         reliability = form_reliability(form)
@@ -1264,7 +1270,7 @@ def score_race(horses):
             adjusted_form = 50.0 + (fs - 50.0) * reliability
             components.append((adjusted_form, 0.55))
 
-        if hp is not None and hp > 0:
+        if valid_hp:
             # TJK genel hukumlerinde HP 1-140 araligindadir.
             # Yaristaki en yuksek HP'ye gore normalize edilmez.
             hp_score = max(0.0, min(100.0, (hp / 140.0) * 100.0))
@@ -1282,7 +1288,7 @@ def score_race(horses):
         # Tek veri kaynagi varsa puani notr 50'ye yaklastir.
         # Boylece yalnizca tek form sonucu veya yalnizca HP,
         # tam verili atlarla ayni kesinlikte siralanmaz.
-        if fs is not None and hp is not None and hp > 0:
+        if fs is not None and valid_hp:
             coverage_factor = 1.0
             confidence = 45.0 + 55.0 * reliability
         elif fs is not None:
