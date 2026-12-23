@@ -1693,6 +1693,23 @@ class TJKAnalysisTests(unittest.TestCase):
             [1, 2, 3],
         )
 
+    def test_form_helpers_reject_non_sequence_form_values(self):
+        from tjk_analiz import form_reliability, form_score, score_race
+
+        for malformed in ("123456", 123456, {"recent": 1}, True):
+            with self.subTest(form=malformed):
+                self.assertIsNone(form_score(malformed))
+                self.assertEqual(form_reliability(malformed), 0.0)
+
+        horses = [
+            {"number": 1, "form": "111111", "hp": 100},
+            {"number": 2, "form": [1, 2, 3], "hp": 80},
+        ]
+        scored = score_race(horses)
+        malformed_horse = next(h for h in scored if h["number"] == 1)
+        self.assertEqual(malformed_horse["reliability"], 30.0)
+        self.assertEqual(malformed_horse["score"], 50.0)
+
     def test_form_score_does_not_treat_boolean_as_first_place(self):
         from tjk_analiz import form_score
 
