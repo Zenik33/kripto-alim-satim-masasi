@@ -127,6 +127,75 @@ class CryptoScannerTests(unittest.TestCase):
         self.assertLess(measurement["net_change_percent"], 2.0)
         self.assertGreater(measurement["net_change_percent"], 1.0)
 
+    def test_shadow_late_run_does_not_reuse_current_price_for_old_horizons(self):
+        now = 2_000_000
+        state = {
+            "shadow": [{
+                "symbol": "BTCUSDT",
+                "entry_price": 100.0,
+                "created_epoch": now - 25 * 3600,
+                "measurements": {},
+            }]
+        }
+
+        with patch("scanner.time.time", return_value=now), patch(
+            "scanner.api_get",
+            return_value=[{"symbol": "BTCUSDT", "price": "102.0"}],
+        ), patch("scanner.timestamp", return_value="2026-12-23T00:00:00+00:00"):
+            scanner.update_shadow(state)
+
+        measurements = state["shadow"][0]["measurements"]
+        self.assertEqual(measurements["4h"]["status"], "missed")
+        self.assertEqual(measurements["12h"]["status"], "missed")
+        self.assertEqual(measurements["24h"]["status"], "measured")
+        self.assertAlmostEqual(measurements["24h"]["actual_elapsed_hours"], 25.0)
+        self.assertAlmostEqual(measurements["24h"]["change_percent"], 2.0)
+        expected_net = (
+            102.0 * (1 - scanner.FEE_RATE - scanner.SLIPPAGE_RATE)
+            / (100.0 * (1 + scanner.FEE_RATE + scanner.SLIPPAGE_RATE)) - 1
+        ) * 100
+        self.assertAlmostEqual(
+            measurements["24h"]["net_change_percent"], expected_net
+        )
+
+    def test_shadow_expired_horizon_is_marked_missed_without_price_request(self):
+        now = 3_000_000
+        state = {
+            "shadow": [{
+                "symbol": "ETHUSDT",
+                "entry_price": 100.0,
+                "created_epoch": now - 6 * 3600,
+                "measurements": {},
+            }]
+        }
+        with patch("scanner.time.time", return_value=now), patch(
+            "scanner.api_get"
+        ) as api, patch(
+            "scanner.timestamp", return_value="2026-12-23T00:00:00+00:00"
+        ):
+            scanner.update_shadow(state)
+
+        api.assert_not_called()
+        self.assertEqual(
+            state["shadow"][0]["measurements"]["4h"]["status"], "missed"
+        )
+        self.assertNotIn("12h", state["shadow"][0]["measurements"])
+
+    def test_shadow_statistics_reports_no_sample_and_missed_separately(self):
+        stats = scanner.shadow_statistics({"shadow": [{
+            "kind": "rejected_near_miss",
+            "measurements": {
+                "4h": {"status": "missed"},
+                "12h": {},
+            },
+        }]})
+        self.assertEqual(stats["4h"]["count"], 0)
+        self.assertEqual(stats["4h"]["missed"], 1)
+        self.assertIsNone(stats["4h"]["win_rate"])
+        self.assertIsNone(stats["4h"]["average"])
+        self.assertEqual(stats["12h"]["pending"], 1)
+        self.assertEqual(stats["12h"]["missed"], 0)
+
     def test_symbol_universe_prioritizes_liquid_spot_pairs(self):
         exchange = {
             "symbols": [
