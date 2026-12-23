@@ -470,6 +470,10 @@ def archive_race_result(
         # Daha once kaydedilen yayinlanmis sonuc sessizce degistirilmez.
         return False
 
+    snapshot["result_status"] = "matched"
+    snapshot["result_matched_at"] = now.isoformat()
+    snapshot.pop("result_last_error", None)
+    snapshot.pop("result_expired_at", None)
     snapshot["published_result"] = {
         "source": (
             f"{BASE_URL}/sonuclar/{date_slug}/{track_slug}/"
@@ -2829,7 +2833,13 @@ def main():
             now,
         )
 
-    result_archive_count = process_pending_archived_results(now)
+    result_archive_stats = process_pending_archived_results(
+        now,
+        lookback_days=7,
+        retention_days=7,
+        return_stats=True,
+    )
+    result_archive_count = result_archive_stats["archived"]
 
     coupon_evaluation_count = 0
     complete_coupon_count = 0
@@ -2855,6 +2865,10 @@ def main():
     )
     report_parts.append(
         f"🏁 Yarış sonuç sayfasıyla eşleştirilen yeni tahmin: {result_archive_count} koşu."
+    )
+    report_parts.append(
+        f"⏳ Sonuç bekleyen: {result_archive_stats['pending']} | "
+        f"Süresi dolan, başarı hesabına alınmayan: {result_archive_stats['expired']}."
     )
 
     historical_performance = aggregate_prediction_performance()
