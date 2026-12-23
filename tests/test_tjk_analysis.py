@@ -251,6 +251,18 @@ class TJKAnalysisTests(unittest.TestCase):
             [(1, 1), (2, 2)],
         )
 
+    def test_result_parser_rejects_ambiguous_finish_position_text(self):
+        from tjk_analiz import parse_race_results
+
+        html = """
+        <table>
+          <tr><th>Sıra</th><th>At</th></tr>
+          <tr><td>1/2</td><td>Winner (3)</td></tr>
+          <tr><td>2</td><td>Runner Up (8)</td></tr>
+        </table>
+        """
+        self.assertIsNone(parse_race_results(html))
+
     def test_result_parser_rejects_duplicate_or_incomplete_rows(self):
         from tjk_analiz import parse_race_results
 
