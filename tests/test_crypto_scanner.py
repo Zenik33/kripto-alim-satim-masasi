@@ -1041,6 +1041,21 @@ class CryptoScannerTests(unittest.TestCase):
             self.assertFalse(scanner.telegram_send("test message"))
 
 
+    def test_analyze_timeframe_rejects_nonfinite_derived_indicators(self):
+        candles = [
+            {
+                "open": 1e308,
+                "high": 1e308,
+                "low": 1e308,
+                "close": 1e308,
+                "volume": 1.0,
+            }
+            for _ in range(60)
+        ]
+        result = scanner.analyze_timeframe(candles)
+        self.assertFalse(result["valid"])
+        self.assertIn("sayisal tasma", result["reason"])
+
     def test_rsi_is_neutral_for_flat_prices(self):
         self.assertEqual(scanner.calculate_rsi([100.0] * 15), 50.0)
 
