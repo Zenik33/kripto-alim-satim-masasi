@@ -6,6 +6,22 @@ import scanner
 
 
 class CryptoScannerTests(unittest.TestCase):
+    def test_normalize_state_rejects_non_positive_position_management_prices(self):
+        for field in ("stop", "target", "highest_price"):
+            with self.subTest(field=field):
+                state = scanner.default_state()
+                state["positions"]["TESTUSDT"] = {
+                    "quantity": 0.1,
+                    "cost": 10.0,
+                    "entry_price": 100.0,
+                    "stop": 90.0,
+                    "target": 120.0,
+                    "highest_price": 100.0,
+                }
+                state["positions"]["TESTUSDT"][field] = 0.0
+                with self.assertRaises(ValueError):
+                    scanner.normalize_state(state)
+
     def test_position_price_guard_rejects_boolean_and_non_finite_values(self):
         position = {"entry_price": 100.0}
         for bad_price in (True, False, "NaN", "Infinity", "0", "-1"):
