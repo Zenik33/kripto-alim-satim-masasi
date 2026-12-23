@@ -509,6 +509,12 @@ def aggregate_sixfold_coupon_results(
         snapshot_legs = snapshot.get("sixfold_legs", [])
         if not isinstance(snapshot_legs, list):
             continue
+        # Sonucun ait oldugu kosu, arsiv kimligiyle ayni olmali.
+        # Eski arsivlerde snapshot race_number yoksa dosya adi kullanilir.
+        snapshot_race = snapshot.get("race_number")
+        if not _is_plain_int(snapshot_race):
+            filename_race = os.path.splitext(filename)[0]
+            snapshot_race = int(filename_race) if filename_race.isdigit() else None
         for leg in snapshot_legs:
             if not isinstance(leg, dict):
                 continue
@@ -521,6 +527,10 @@ def aggregate_sixfold_coupon_results(
                 or not _is_plain_int(race_number)
                 or race_number < 1
                 or not isinstance(selected, list)
+                or (
+                    _is_plain_int(snapshot_race)
+                    and race_number != snapshot_race
+                )
             ):
                 continue
             selected = [
@@ -677,6 +687,11 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                 if not isinstance(legs, list):
                     continue
                 race_number = snapshot.get("race_number")
+                if not _is_plain_int(race_number):
+                    filename_race = os.path.splitext(filename)[0]
+                    race_number = int(filename_race) if filename_race.isdigit() else None
+                if not _is_plain_int(race_number) or race_number < 1:
+                    continue
                 seen_snapshot_legs = set()
                 for leg in legs:
                     if not isinstance(leg, dict):
@@ -686,7 +701,9 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                     selected = leg.get("selected_numbers")
                     if (
                         not _is_plain_int(coupon_number)
+                        or coupon_number < 1
                         or not _is_plain_int(leg_race)
+                        or leg_race != race_number
                         or not isinstance(selected, list)
                     ):
                         continue
@@ -696,14 +713,14 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                     ]
                     if not selected:
                         continue
-                    leg_identity = (coupon_number, leg_race)
+                    start_number = leg.get("start_number", 0)
+                    if not _is_plain_int(start_number) or start_number < 0:
+                        continue
+                    leg_identity = (start_number, coupon_number, leg_race)
                     if leg_identity in seen_snapshot_legs:
                         continue
                     seen_snapshot_legs.add(leg_identity)
                     hit = winner in selected
-                    start_number = leg.get("start_number", 0)
-                    if not _is_plain_int(start_number):
-                        start_number = 0
                     for target in (overall, bucket):
                         target["sixfold_leg_sample"] += 1
                         target["sixfold_leg_hits"] += int(hit)
@@ -713,10 +730,14 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                         coupon[leg_race] = hit
 
     def summarize(bucket):
-        coupons = [
-            legs for legs in bucket["coupon_groups"].values()
-            if len(legs) == 6
-        ]
+        coupons = []
+        for legs in bucket["coupon_groups"].values():
+            race_numbers = sorted(legs)
+            if (
+                len(race_numbers) == 6
+                and race_numbers == list(range(race_numbers[0], race_numbers[0] + 6))
+            ):
+                coupons.append(legs)
         coupon_hits = sum(1 for legs in coupons if all(legs.values()))
         result = {
             key: value for key, value in bucket.items()
