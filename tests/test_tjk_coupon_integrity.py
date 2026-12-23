@@ -55,6 +55,28 @@ class SixfoldArchiveIntegrityTests(unittest.TestCase):
             self.assertFalse(result[0]["complete"])
             self.assertIsNone(result[0]["all_legs_hit"])
 
+    def test_leg_cannot_borrow_winner_from_a_different_race_snapshot(self):
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "bursa")
+            os.makedirs(directory)
+            snapshot = {
+                "race_number": 3,
+                "published_result": {"evaluation": {"winner_number": 1}},
+                "sixfold_legs": [{
+                    "coupon_number": 1,
+                    "start_number": 3,
+                    "race_number": 4,
+                    "selected_numbers": [1],
+                }],
+            }
+            with open(os.path.join(directory, "03.json"), "w", encoding="utf-8") as f:
+                json.dump(snapshot, f)
+            result = aggregate_sixfold_coupon_results(
+                "bursa", datetime(2026, 12, 23, tzinfo=timezone.utc),
+                root=root, prediction_date="2026-12-23"
+            )
+            self.assertEqual(result, [])
+
     def test_conflicting_duplicate_leg_invalidates_coupon(self):
         with tempfile.TemporaryDirectory() as root:
             directory = os.path.join(root, "2026-12-23", "bursa")
