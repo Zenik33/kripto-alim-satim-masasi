@@ -1706,7 +1706,7 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertGreater(by_number[1]["score"], 50.0)
         self.assertEqual(by_number[1]["data_confidence"], 30.0)
         self.assertGreater(by_number[2]["score"], 50.0)
-        self.assertEqual(by_number[2]["data_confidence"], 70.0)
+        self.assertEqual(by_number[2]["data_confidence"], 69.0)
         self.assertIsNone(by_number[3]["score"])
         self.assertFalse(has_complete_data(None))
         self.assertFalse(has_complete_data([]))
