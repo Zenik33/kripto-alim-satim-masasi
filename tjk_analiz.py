@@ -1214,6 +1214,10 @@ def has_complete_data(horse):
     return (
         isinstance(form, (list, tuple))
         and len(form) >= 2
+        and all(
+            _is_plain_int(result) and 0 <= result <= 9
+            for result in form
+        )
         and isinstance(hp, (int, float))
         and not isinstance(hp, bool)
         and math.isfinite(hp)
