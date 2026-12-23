@@ -587,6 +587,7 @@ def analyze_symbol(symbol):
 
         if risk <= 0 or reward <= 0 or rr < MIN_NET_REWARD_RISK:
             result["reason"] = "Net odul/risk yetersiz"
+            result["shadow_reason"] = result["reason"]
             return result
 
         result.update({
