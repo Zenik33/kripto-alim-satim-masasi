@@ -564,7 +564,7 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
 
     for date_name in sorted(os.listdir(root)):
         date_path = os.path.join(root, date_name)
-        if not os.path.isdir(date_path) or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", date_name):
+        if not os.path.isdir(date_path) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_name):
             continue
         for track_slug in sorted(os.listdir(date_path)):
             track_path = os.path.join(date_path, track_slug)
@@ -572,7 +572,7 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                 continue
             bucket = tracks.setdefault(track_slug, new_bucket())
             for filename in sorted(os.listdir(track_path)):
-                if not re.fullmatch(r"\\d{2}\\.json", filename):
+                if not re.fullmatch(r"\d{2}\.json", filename):
                     continue
                 try:
                     with open(os.path.join(track_path, filename), "r", encoding="utf-8") as file:
@@ -615,6 +615,7 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                 if not isinstance(legs, list):
                     continue
                 race_number = snapshot.get("race_number")
+                seen_snapshot_legs = set()
                 for leg in legs:
                     if not isinstance(leg, dict):
                         continue
@@ -633,11 +634,18 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                     ]
                     if not selected:
                         continue
+                    leg_identity = (coupon_number, leg_race)
+                    if leg_identity in seen_snapshot_legs:
+                        continue
+                    seen_snapshot_legs.add(leg_identity)
                     hit = winner in selected
+                    start_number = leg.get("start_number", 0)
+                    if not isinstance(start_number, int):
+                        start_number = 0
                     for target in (overall, bucket):
                         target["sixfold_leg_sample"] += 1
                         target["sixfold_leg_hits"] += int(hit)
-                        key = (date_name, track_slug, coupon_number)
+                        key = (date_name, track_slug, start_number, coupon_number)
                         coupon = target["coupon_groups"].setdefault(key, {})
                         # Bir koşu/kupon ayağı yalnızca bir kez sayılır.
                         coupon[leg_race] = hit
