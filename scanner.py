@@ -1291,12 +1291,31 @@ def add_shadow_signal(state, signal):
         if created > 0 and 0 <= now_epoch - created < 4 * 3600:
             return False
 
+    kind = "approved" if signal.get("approved") else "rejected_near_miss"
+    rejection_reason = (
+        "Onayli AL adayi" if kind == "approved"
+        else str(signal.get("shadow_reason") or signal.get("reason") or "Bilinmeyen red nedeni")[:100]
+    )
+    if score < 60:
+        score_band = "55-59"
+    elif score < 65:
+        score_band = "60-64"
+    elif score < 70:
+        score_band = "65-69"
+    elif score < 75:
+        score_band = "70-74"
+    elif score < 80:
+        score_band = "75-79"
+    else:
+        score_band = "80+"
+
     state["shadow"].append({
         "symbol": symbol,
         "entry_price": price,
         "score": score,
-        "kind": "approved" if signal.get("approved") else "rejected_near_miss",
-        "rejection_reason": signal.get("shadow_reason") or signal.get("reason", ""),
+        "score_band": score_band,
+        "kind": kind,
+        "rejection_reason": rejection_reason,
         "created": timestamp(),
         "created_epoch": now_epoch,
         "measurements": {},
@@ -1456,6 +1475,8 @@ def shadow_statistics(state):
             "approved": {"values": [], "pending": 0, "missed": 0},
             "rejected_near_miss": {"values": [], "pending": 0, "missed": 0},
         }
+        score_bands = {}
+        rejection_reasons = {}
         total_pending = 0
         total_missed = 0
 
@@ -1467,6 +1488,10 @@ def shadow_statistics(state):
             if kind not in cohorts:
                 kind = "approved"
 
+            band = str(item.get("score_band") or "Bilinmeyen")
+            reason = str(item.get("rejection_reason") or (
+                "Onayli AL adayi" if kind == "approved" else "Bilinmeyen red nedeni"
+            ))[:100]
             measurements = item.get("measurements")
             measurement = (
                 measurements.get(horizon)
@@ -1487,6 +1512,8 @@ def shadow_statistics(state):
                 if math.isfinite(value):
                     values.append(value)
                     cohorts[kind]["values"].append(value)
+                    score_bands.setdefault(band, []).append(value)
+                    rejection_reasons.setdefault(reason, []).append(value)
                     continue
 
             total_pending += 1
@@ -1498,6 +1525,17 @@ def shadow_statistics(state):
                 cohort["values"], cohort["pending"], cohort["missed"]
             )
             for kind, cohort in cohorts.items()
+        }
+        result[horizon]["score_bands"] = {
+            band: summarize(group_values, 0, 0)
+            for band, group_values in sorted(score_bands.items())
+        }
+        result[horizon]["rejection_reasons"] = {
+            reason: summarize(group_values, 0, 0)
+            for reason, group_values in sorted(
+                rejection_reasons.items(),
+                key=lambda pair: (-len(pair[1]), pair[0])
+            )
         }
 
     return result
@@ -1780,9 +1818,25 @@ def build_report(
                 f"Olcum penceresi kacirilan: {stats['missed']} | "
                 f"Net basari {shadow_percent(stats['win_rate'])} | "
                 f"Net ortalama {shadow_average(stats['average'])} | "
-                f"Medyan {shadow_average(stats['median'])} | Kar faktoru veri yok"
+                f"Medyan {shadow_average(stats['median'])} | Kar faktoru "\n                f"{'zarar ornegi yok' if stats['count'] and stats['wins'] == stats['count'] else 'veri yok'}"
             )
         )
+        if stats["score_bands"]:
+            lines.append("  PUAN ARALIGI (net ortalama / ornek):")
+            for band, group in stats["score_bands"].items():
+                lines.append(
+                    f"    {band}: {shadow_average(group['average'])} / {group['count']}"
+                )
+        reason_rows = [
+            (reason, group) for reason, group in stats["rejection_reasons"].items()
+            if reason != "Onayli AL adayi"
+        ][:3]
+        if reason_rows:
+            lines.append("  RED NEDENI (net ortalama / ornek):")
+            for reason, group in reason_rows:
+                lines.append(
+                    f"    {reason[:32]}: {shadow_average(group['average'])} / {group['count']}"
+                )
         for label, kind in (
             ("Onayli", "approved"),
             ("Reddedilen yakin aday", "rejected_near_miss"),
