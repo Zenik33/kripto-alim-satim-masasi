@@ -1355,18 +1355,22 @@ def manage_positions(state, usdttry):
 # ============================================================
 
 def add_shadow_signal(state, signal):
+    if not isinstance(state, dict) or not isinstance(signal, dict):
+        return False
     if not isinstance(state.get("shadow"), list):
         state["shadow"] = []
 
     symbol = str(signal.get("symbol") or "").strip().upper()
-    price = safe_float(signal.get("price"))
-    score = safe_float(signal.get("score"))
-
-    # Bozuk/eksik adaylar performans orneklemine alinmaz.
-    if not symbol or price <= 0:
+    try:
+        price = strict_float(signal.get("price"), "shadow.price")
+        score = strict_float(signal.get("score"), "shadow.score")
+        now_epoch = strict_float(time.time(), "shadow.created_epoch")
+    except ValueError:
         return False
 
-    now_epoch = time.time()
+    # Bozuk/eksik adaylar performans orneklemine alinmaz.
+    if not symbol or price <= 0 or not 0 <= score <= 100 or now_epoch <= 0:
+        return False
 
     kind = "approved" if signal.get("approved") else "rejected_near_miss"
 
@@ -1382,7 +1386,12 @@ def add_shadow_signal(state, signal):
         existing_kind = existing.get("kind", "approved")
         if existing_kind != kind:
             continue
-        created = safe_float(existing.get("created_epoch"))
+        try:
+            created = strict_float(
+                existing.get("created_epoch"), "shadow.existing.created_epoch"
+            )
+        except ValueError:
+            continue
         if created > 0 and 0 <= now_epoch - created < 4 * 3600:
             return False
 
@@ -1438,8 +1447,11 @@ def update_shadow(state):
         if not isinstance(item, dict):
             continue
 
-        entry = safe_float(item.get("entry_price"))
-        created = safe_float(item.get("created_epoch"))
+        try:
+            entry = strict_float(item.get("entry_price"), "shadow.entry_price")
+            created = strict_float(item.get("created_epoch"), "shadow.created_epoch")
+        except ValueError:
+            continue
         if entry <= 0 or created <= 0:
             continue
 
@@ -1454,19 +1466,28 @@ def update_shadow(state):
             existing_measurement = measurements.get(horizon)
             if isinstance(existing_measurement, dict):
                 status = existing_measurement.get("status")
-                raw_existing = existing_measurement.get(
-                    "net_change_percent",
-                    existing_measurement.get("change_percent")
-                )
-                existing_value = safe_float(raw_existing, float("nan"))
+                if status == "measured":
+                    raw_existing = existing_measurement.get("net_change_percent")
+                elif status is None:
+                    raw_existing = existing_measurement.get(
+                        "net_change_percent",
+                        existing_measurement.get("change_percent")
+                    )
+                else:
+                    raw_existing = None
+                existing_value = None
+                if not isinstance(raw_existing, bool):
+                    try:
+                        candidate_value = float(raw_existing)
+                        if math.isfinite(candidate_value) and candidate_value > -100.0:
+                            existing_value = candidate_value
+                    except (TypeError, ValueError, OverflowError):
+                        pass
                 # Gecerli olcumler ve kacirilmis ufuklar terminaldir.
                 # Bozuk/yarim kalmis kayitlar tekrar olculebilir.
                 if status == "missed":
                     continue
-                if (
-                    math.isfinite(existing_value)
-                    and status in (None, "measured")
-                ):
+                if existing_value is not None and status in (None, "measured"):
                     continue
             measurements.pop(horizon, None)
             target_seconds = hours * 3600
@@ -1494,11 +1515,16 @@ def update_shadow(state):
         if not isinstance(ticker_data, list):
             raise ValueError("Toplu fiyat cevabi liste degil.")
 
-        prices = {
-            str(row.get("symbol", "")).upper(): safe_float(row.get("price"))
-            for row in ticker_data
-            if isinstance(row, dict) and row.get("symbol")
-        }
+        prices = {}
+        for row in ticker_data:
+            if not isinstance(row, dict) or not row.get("symbol"):
+                continue
+            try:
+                price = strict_float(row.get("price"), "shadow.ticker.price")
+            except ValueError:
+                continue
+            if price > 0:
+                prices[str(row["symbol"]).upper()] = price
     except Exception as error:
         log(f"Golge toplu fiyat sorgusu basarisiz: {error}")
         return
@@ -1515,7 +1541,11 @@ def update_shadow(state):
     for item, due_horizons, elapsed_hours in due_items:
         symbol = str(item.get("symbol") or "").upper()
         price = prices.get(symbol, 0.0)
-        entry = safe_float(item.get("entry_price"))
+        try:
+            entry = strict_float(item.get("entry_price"), "shadow.entry_price")
+        except ValueError:
+            log(f"Golge olcum icin giris fiyati gecersiz: {symbol}")
+            continue
 
         if price <= 0 or entry <= 0:
             log(f"Golge olcum icin fiyat bulunamadi: {symbol}")
