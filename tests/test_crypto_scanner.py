@@ -5,6 +5,32 @@ import scanner
 
 
 class CryptoScannerTests(unittest.TestCase):
+    def test_close_position_rejects_non_finite_or_boolean_inputs_without_mutation(self):
+        invalid_cases = [
+            (float("nan"), 50.0, 0.004, 20.0),
+            (100.0, float("inf"), 0.004, 20.0),
+            (100.0, 50.0, float("nan"), 20.0),
+            (100.0, 50.0, 0.004, float("inf")),
+            (True, 50.0, 0.004, 20.0),
+        ]
+
+        for price, usdttry, quantity, cost in invalid_cases:
+            with self.subTest(price=price, usdttry=usdttry, quantity=quantity, cost=cost):
+                state = scanner.default_state()
+                state["cash"] = 80.0
+                state["positions"]["TESTUSDT"] = {
+                    "symbol": "TESTUSDT",
+                    "entry_price": 100.0,
+                    "quantity": quantity,
+                    "cost": cost,
+                    "opened": "2026-12-23T12:00:00+00:00",
+                }
+                before = repr(state)
+                self.assertFalse(
+                    scanner.close_position(state, "TESTUSDT", price, "test", usdttry)
+                )
+                self.assertEqual(repr(state), before)
+
     def test_legacy_accounting_audit_reconstructs_historical_adjustment(self):
         state = {
             "initial_balance": 100.0,
