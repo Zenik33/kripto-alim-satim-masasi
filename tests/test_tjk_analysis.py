@@ -6,6 +6,7 @@ from tjk_analiz import (
     UNIT_PRICE,
     form_score,
     build_coupon,
+    build_all_coupons,
     find_sixfold_starts,
     has_complete_data,
     parse_form,
@@ -30,6 +31,31 @@ class TJKAnalysisTests(unittest.TestCase):
     def test_coupon_budget_is_exactly_eighty_combinations(self):
         self.assertEqual(MAX_COMBINATIONS, 80)
         self.assertAlmostEqual(MAX_COMBINATIONS * UNIT_PRICE, BUDGET_PER_COUPON)
+
+    def test_each_alt-six_coupon_keeps_its_own_100_tl_budget(self):
+        races = []
+        for number in range(1, 13):
+            races.append({
+                "number": number,
+                "data_warning": "",
+                "horses": [
+                    {"number": 1, "name": f"TOP {number}", "score": 80.0,
+                     "hp": 90, "form": [1, 2]},
+                    {"number": 2, "name": f"NEXT {number}", "score": 79.0,
+                     "hp": 89, "form": [2, 1]},
+                ],
+            })
+
+        coupons = build_all_coupons(races, [1, 7])
+        self.assertEqual(len(coupons), 2)
+        self.assertEqual([coupon["start_number"] for coupon in coupons], [1, 7])
+        for coupon in coupons:
+            self.assertEqual(coupon["budget"], BUDGET_PER_COUPON)
+            self.assertLessEqual(coupon["cost"], BUDGET_PER_COUPON)
+        self.assertGreater(
+            sum(coupon["cost"] for coupon in coupons),
+            BUDGET_PER_COUPON,
+        )
 
     def test_complete_data_requires_two_form_results_and_positive_hp(self):
         self.assertTrue(has_complete_data({"form": [3, 2], "hp": 45}))
