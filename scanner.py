@@ -205,6 +205,9 @@ def get_usdttry_rate():
         {"symbol": "USDTTRY"}
     )
 
+    if not isinstance(data, dict):
+        raise ValueError("USDT/TRY API cevabi nesne degil.")
+
     rate = strict_float(data.get("price"), "USDTTRY.price")
 
     if rate <= 0:
@@ -216,9 +219,14 @@ def get_usdttry_rate():
 def get_exchange_symbols():
     """Spot USDT evrenini 24 saatlik gercek kotasyon hacmine gore siralar."""
     data = api_get("/api/v3/exchangeInfo")
+    if not isinstance(data, dict) or not isinstance(data.get("symbols"), list):
+        raise ValueError("Borsa sembol bilgisi gecersiz.")
+
     eligible = set()
 
-    for item in data.get("symbols", []):
+    for item in data["symbols"]:
+        if not isinstance(item, dict):
+            continue
         if item.get("status") != "TRADING":
             continue
 
@@ -340,6 +348,9 @@ def get_current_price(symbol):
         "/api/v3/ticker/price",
         {"symbol": symbol}
     )
+
+    if not isinstance(data, dict):
+        raise ValueError(f"{symbol} fiyat API cevabi nesne degil.")
 
     price = strict_float(data.get("price"), f"{symbol}.price")
 
