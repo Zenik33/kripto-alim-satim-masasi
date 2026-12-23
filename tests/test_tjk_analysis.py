@@ -1484,5 +1484,20 @@ class TJKAnalysisTests(unittest.TestCase):
             self.assertNotIn("result_last_error", checked)
             self.assertEqual(checked["result_status"], "pending")
 
+
+    def test_result_parser_rejects_dead_heat_instead_of_inventing_unique_order(self):
+        from tjk_analiz import parse_race_results
+
+        html = """
+        <table>
+          <tr><th>Sıra</th><th>At</th></tr>
+          <tr><td>1</td><td>Birinci At (1)</td></tr>
+          <tr><td>1</td><td>Diğer Birinci (2)</td></tr>
+          <tr><td>3</td><td>Üçüncü At (3)</td></tr>
+        </table>
+        """
+        self.assertIsNone(parse_race_results(html))
+
+
 if __name__ == "__main__":
     unittest.main()
