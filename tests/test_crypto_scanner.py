@@ -188,7 +188,7 @@ class CryptoScannerTests(unittest.TestCase):
             {**snapshot, "unrealized": float("nan")},
             {**snapshot, "equity": float("inf")},
             {**snapshot, "cash": True},
-            {**snapshot, "cost_basis": 1.7e308},
+            {**snapshot, "cash": 1.7e308, "cost_basis": 1.7e308},
         ]
         for invalid_snapshot in invalid_snapshots:
             with self.subTest(invalid_snapshot=invalid_snapshot):
