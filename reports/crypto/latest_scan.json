@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T08:27:23.933379+00:00",
+  "generated_at": "2026-12-23T08:28:38.906640+00:00",
   "version": "9.5",
   "usdttry": 51.38,
   "approved_candidates": [],
@@ -24,7 +24,7 @@
         "opened": "2026-12-22T09:40:14.801538+00:00",
         "entry_score": 76.92,
         "quote_asset": "USDT",
-        "highest_price": 291.8,
+        "highest_price": 291.81,
         "currency": "TRY",
         "entry_quote": "USDT",
         "quantity_unit": "BASE_ASSET",
@@ -660,18 +660,18 @@
     "accounting_frozen": false,
     "snapshot": {
       "cash": 70.96726423347054,
-      "market_value": 20.168840919578145,
+      "market_value": 20.16123812152066,
       "cost_basis": 20.02,
-      "unrealized": 0.14884091957814505,
-      "equity": 91.13610515304869,
+      "unrealized": 0.1412381215206615,
+      "equity": 91.12850235499121,
       "details": [
         {
           "symbol": "GOOGLBUSDT",
-          "price": 291.81,
+          "price": 291.7,
           "quantity": 0.0013451994156695607,
           "cost": 20.02,
-          "value": 20.168840919578145,
-          "unrealized": 0.14884091957814505,
+          "value": 20.16123812152066,
+          "unrealized": 0.1412381215206615,
           "entry_price": 289.254555,
           "price_safe": true,
           "price_warning": ""
@@ -679,7 +679,7 @@
       ],
       "anomalies": []
     },
-    "daily_change_percent": 0.150529262271949,
+    "daily_change_percent": 0.14217445878268703,
     "performance": {
       "total": 30,
       "wins": 11,
@@ -691,9 +691,9 @@
       "average": -0.1330874187087596
     },
     "reconciliation": {
-      "expected": 91.13610515304869,
-      "actual": 91.13610515304869,
-      "difference": 0.0,
+      "expected": 91.1285023549912,
+      "actual": 91.12850235499121,
+      "difference": 1.4210854715202004e-14,
       "accounting_difference": 0.0,
       "legacy_accounting_adjustment": -5.0201132052666715,
       "ok": true
