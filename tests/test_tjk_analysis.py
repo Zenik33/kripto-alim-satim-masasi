@@ -575,6 +575,38 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertIn("Ana seçim dışı", report)
 
 
+    def test_historical_sixfold_aggregation_uses_prediction_date(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime, date
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import aggregate_sixfold_coupon_results
+
+        now = datetime(2026, 12, 24, 1, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            snapshot = {
+                "race_number": 1,
+                "sixfold_legs": [{
+                    "coupon_number": 1,
+                    "race_number": 1,
+                    "selected_numbers": [8, 1],
+                }],
+                "published_result": {"evaluation": {"winner_number": 8}},
+            }
+            with open(os.path.join(directory, "01.json"), "w", encoding="utf-8") as file:
+                json.dump(snapshot, file)
+
+            summaries = aggregate_sixfold_coupon_results(
+                "ankara", now, root=root, prediction_date=date(2026, 12, 23)
+            )
+            self.assertEqual(summaries[0]["evaluated_legs"], 1)
+            with open(os.path.join(directory, "coupons.json"), encoding="utf-8") as file:
+                payload = json.load(file)
+            self.assertEqual(payload["date"], "2026-12-23")
+
     def test_pending_archived_results_are_matched_after_midnight(self):
         import json
         import os
