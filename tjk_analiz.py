@@ -261,7 +261,11 @@ def parse_race_results(html):
             # tabloyu kismi kabul et; eksik siralamayi performansa yazma.
             if position_value is None:
                 continue
-            if not number_match:
+            if (
+                not math.isfinite(position_value)
+                or not float(position_value).is_integer()
+                or not number_match
+            ):
                 return None
 
             position = int(position_value)
