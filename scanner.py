@@ -399,8 +399,15 @@ def calculate_rsi(values, period=14):
     average_gain = sum(gains[-period:]) / period
     average_loss = sum(losses[-period:]) / period
 
+    # Tamamen yatay fiyatlarda RSI 100 degil, notr 50 olmalidir.
+    if average_gain == 0 and average_loss == 0:
+        return 50.0
+
     if average_loss == 0:
         return 100.0
+
+    if average_gain == 0:
+        return 0.0
 
     rs = average_gain / average_loss
     return 100 - 100 / (1 + rs)
