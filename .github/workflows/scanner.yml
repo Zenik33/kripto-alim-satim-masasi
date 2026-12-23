@@ -3,6 +3,8 @@ name: Kripto Tarayıcı
 
 on:
   push:
+    branches:
+      - main
     paths:
       - 'scanner.py'
       - 'auxiliary_bots.py'
