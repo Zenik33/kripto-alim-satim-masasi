@@ -5,6 +5,8 @@ from tjk_analiz import (
     MAX_COMBINATIONS,
     UNIT_PRICE,
     form_score,
+    build_coupon,
+    find_sixfold_starts,
     has_complete_data,
     parse_form,
     format_report,
@@ -34,6 +36,53 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertFalse(has_complete_data({"form": [3], "hp": 45}))
         self.assertFalse(has_complete_data({"form": [3, 2], "hp": 0}))
         self.assertFalse(has_complete_data({"form": [3, 2], "hp": None}))
+
+    def test_coupon_is_rejected_when_a_race_number_is_missing(self):
+        races = []
+        for number in (1, 2, 4, 5, 6, 7):
+            races.append({
+                "number": number,
+                "data_warning": "",
+                "horses": [{
+                    "number": 1,
+                    "name": f"HORSE {number}",
+                    "score": 75.0,
+                    "hp": 80,
+                    "form": [1, 2],
+                }],
+            })
+
+        self.assertIsNone(build_coupon(races, 1))
+
+    def test_sixfold_start_requires_six_consecutive_parsed_races(self):
+        races = [
+            {"number": number, "sixfold_start": number == 1}
+            for number in (1, 2, 4, 5, 6, 7)
+        ]
+
+        self.assertEqual(find_sixfold_starts("", races), [])
+
+    def test_coupon_keeps_real_race_numbers_instead_of_shifting_legs(self):
+        races = []
+        for number in range(1, 7):
+            races.append({
+                "number": number,
+                "data_warning": "",
+                "horses": [{
+                    "number": 1,
+                    "name": f"HORSE {number}",
+                    "score": 75.0,
+                    "hp": 80,
+                    "form": [1, 2],
+                }],
+            })
+
+        coupon = build_coupon(races, 1)
+        self.assertIsNotNone(coupon)
+        self.assertEqual(
+            [race["number"] for race in coupon["races"]],
+            [1, 2, 3, 4, 5, 6],
+        )
 
     def test_ordered_pair_preserves_first_and_second_order(self):
         horses = [
