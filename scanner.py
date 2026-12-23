@@ -1081,54 +1081,62 @@ def open_position(state, signal, usdttry, equity):
     if REAL_ORDERS_ENABLED:
         raise RuntimeError("Gercek emirler kapali.")
 
-    symbol = signal["symbol"]
-
-    if symbol in state["positions"]:
+    if not isinstance(state, dict) or not isinstance(signal, dict):
+        return False
+    if not isinstance(state.get("positions"), dict) or not isinstance(state.get("ledger"), list):
         return False
 
+    symbol = signal.get("symbol")
+    if not isinstance(symbol, str) or not symbol.strip():
+        return False
+    if symbol in state["positions"]:
+        return False
     if len(state["positions"]) >= MAX_OPEN_POSITIONS:
         return False
 
-    price = safe_float(signal["price"])
-    stop = safe_float(signal["stop"])
-    target = safe_float(signal["target"])
+    try:
+        price = strict_float(signal.get("price"), "signal.price")
+        stop = strict_float(signal.get("stop"), "signal.stop")
+        target = strict_float(signal.get("target"), "signal.target")
+        score = strict_float(signal.get("score"), "signal.score")
+        cash = strict_float(state.get("cash"), "cash")
+        usdttry = strict_float(usdttry, "usdttry")
+        equity = strict_float(equity, "equity")
+    except ValueError:
+        return False
 
     if price <= 0 or stop <= 0 or stop >= price or target <= price:
         return False
-
-    cash = state["cash"]
-
-    if cash <= 0 or usdttry <= 0:
+    if cash <= 0 or usdttry <= 0 or equity <= 0:
         return False
 
     stop_percent = (price - stop) / price
-
-    if stop_percent <= 0:
+    if not math.isfinite(stop_percent) or stop_percent <= 0:
         return False
 
     risk_budget = equity * RISK_PER_TRADE
     risk_amount = risk_budget / stop_percent
-
-    amount_tl = min(
-        MAX_TRADE_AMOUNT,
-        cash,
-        risk_amount
-    )
-
+    amount_tl = min(MAX_TRADE_AMOUNT, cash, risk_amount)
+    if not all(math.isfinite(value) for value in (risk_budget, risk_amount, amount_tl)):
+        return False
     if amount_tl <= 0:
         return False
 
     amount_usdt = amount_tl / usdttry
     execution_price = price * (1 + SLIPPAGE_RATE)
-
     quantity_before_fee = amount_usdt / execution_price
     quantity = quantity_before_fee * (1 - FEE_RATE)
-
-    if quantity <= 0:
+    if not all(math.isfinite(value) and value > 0 for value in (
+        amount_usdt, execution_price, quantity_before_fee, quantity
+    )):
         return False
 
-    state["cash"] -= amount_tl
+    new_cash = cash - amount_tl
+    if not math.isfinite(new_cash) or new_cash < 0:
+        return False
 
+    opened_at = timestamp()
+    state["cash"] = new_cash
     state["positions"][symbol] = {
         "symbol": symbol,
         "entry_price": execution_price,
@@ -1136,8 +1144,8 @@ def open_position(state, signal, usdttry, equity):
         "cost": amount_tl,
         "stop": stop,
         "target": target,
-        "opened": timestamp(),
-        "entry_score": signal["score"],
+        "opened": opened_at,
+        "entry_score": score,
         "highest_price": execution_price,
         "currency": "TRY",
         "quantity_unit": "BASE_ASSET",
@@ -1151,11 +1159,9 @@ def open_position(state, signal, usdttry, equity):
         "quantity": quantity,
         "execution_price": execution_price,
         "currency": "TRY",
-        "time": timestamp(),
+        "time": opened_at,
     })
-
     state["ledger"] = state["ledger"][-MAX_LEDGER_RECORDS:]
-
     return True
 
 
