@@ -242,6 +242,7 @@ def evaluate_prediction_snapshot(snapshot, result_rows):
         return None
 
     positions = {}
+    seen_positions = set()
     for item in result_rows:
         if not isinstance(item, dict):
             return None
@@ -253,9 +254,12 @@ def evaluate_prediction_snapshot(snapshot, result_rows):
             or number < 1
             or position < 1
             or number in positions
+            or position in seen_positions
         ):
+            # Berabere bitis / celiskili siralama otomatik puanlanmaz.
             return None
         positions[number] = position
+        seen_positions.add(position)
 
     if len(positions) < 2:
         return None
