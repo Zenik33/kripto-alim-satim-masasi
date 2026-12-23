@@ -1500,6 +1500,40 @@ def performance_statistics(state):
     }
 
 
+def legacy_accounting_audit(state):
+    """Eski donem farkinin ilk kayitli mutabakat noktasini aciklar."""
+    baseline = state.get("accounting_baseline")
+    stored_adjustment = safe_float(
+        state.get("legacy_accounting_adjustment")
+    )
+
+    if not isinstance(baseline, dict):
+        return {
+            "available": False,
+            "stored_adjustment": stored_adjustment,
+        }
+
+    baseline_cash = safe_float(baseline.get("cash"))
+    baseline_realized = safe_float(
+        baseline.get("closed_trade_result")
+    )
+    initial = safe_float(state.get("initial_balance"))
+    derived_adjustment = baseline_cash - initial - baseline_realized
+
+    return {
+        "available": True,
+        "created": baseline.get("created"),
+        "closed_trade_count": int(
+            safe_float(baseline.get("closed_trade_count"))
+        ),
+        "cash": baseline_cash,
+        "closed_trade_result": baseline_realized,
+        "derived_adjustment": derived_adjustment,
+        "stored_adjustment": stored_adjustment,
+        "difference": stored_adjustment - derived_adjustment,
+    }
+
+
 def count_rejections(results):
     counts = {}
 
@@ -1583,6 +1617,10 @@ def build_report(
             f"{safe_float(state.get('legacy_accounting_adjustment')):+.4f} TL"
         ),
         (
+            "Not: Toplam sonuc eski donem farkini da icerir; "
+            "islem performansindan ayri degerlendirilmelidir."
+        ),
+        (
             "Acik pozisyon gerceklesmemis sonucu: "
             f"{snapshot['unrealized']:+.2f} TL"
         ),
@@ -1643,6 +1681,31 @@ def build_report(
             f"deger {item['value']:.2f} TL"
             f"{warning}"
         )
+
+    legacy_audit = legacy_accounting_audit(state)
+    if legacy_audit.get("available"):
+        lines.extend([
+            "ESKI DONEM FARKININ ILK KAYITLI DENETIMI",
+            f"Denetim tarihi: {legacy_audit.get('created') or 'bilinmiyor'}",
+            f"O tarihteki nakit: {legacy_audit['cash']:.4f} TL",
+            (
+                "O tarihe kadar kapanan eski islem sonucu: "
+                f"{legacy_audit['closed_trade_result']:+.4f} TL "
+                f"({legacy_audit['closed_trade_count']} kayit)"
+            ),
+            (
+                "Hesaplanan eski donem farki: "
+                f"{legacy_audit['derived_adjustment']:+.4f} TL"
+            ),
+            (
+                "Kayitli fark ile hesap arasindaki fark: "
+                f"{legacy_audit['difference']:+.6f} TL"
+            ),
+            (
+                "Bu denetim noktasi farkin nerede gorundugunu gosterir; "
+                "onceki hareketlerin nedenini tek basina kanitlamaz."
+            ),
+        ])
 
     lines.extend([
         "-" * 40,
