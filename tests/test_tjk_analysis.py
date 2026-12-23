@@ -805,3 +805,29 @@ if __name__ == "__main__":
                 saved = json.load(file)
             self.assertEqual(saved["result_check_attempts"], 1)
             self.assertEqual(saved["result_last_checked_at"], now.isoformat())
+
+
+    def test_result_parser_rejects_gaps_in_finish_positions(self):
+        from tjk_analiz import parse_race_results
+
+        html = """
+        <table><tr><th>S</th><th>At</th></tr>
+        <tr><td>1</td><td>HORSE A(1)</td></tr>
+        <tr><td>3</td><td>HORSE C(3)</td></tr>
+        </table>
+        """
+        self.assertIsNone(parse_race_results(html))
+
+    def test_prediction_evaluation_rejects_gaps_in_finish_positions(self):
+        from tjk_analiz import evaluate_prediction_snapshot
+
+        snapshot = {
+            "horses": [{"number": 1}, {"number": 2}, {"number": 3}],
+            "ordered_pair": {"first": 1, "second": 2, "alternative": 3},
+            "sixfold_legs": [],
+        }
+        results = [
+            {"position": 1, "number": 1},
+            {"position": 3, "number": 3},
+        ]
+        self.assertIsNone(evaluate_prediction_snapshot(snapshot, results))
