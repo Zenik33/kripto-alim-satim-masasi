@@ -1265,6 +1265,17 @@ def manage_positions(state, usdttry):
 # ============================================================
 
 def add_shadow_signal(state, signal):
+    if not isinstance(state.get("shadow"), list):
+        state["shadow"] = []
+
+    symbol = str(signal.get("symbol") or "").strip()
+    price = safe_float(signal.get("price"))
+    score = safe_float(signal.get("score"))
+
+    # Bozuk/eksik adaylar performans orneklemine alinmaz.
+    if not symbol or price <= 0:
+        return False
+
     now_epoch = time.time()
 
     # Ayni 4 saatlik mum doneminde ayni sembol icin tekrarlanan
@@ -1277,9 +1288,9 @@ def add_shadow_signal(state, signal):
             return False
 
     state["shadow"].append({
-        "symbol": signal["symbol"],
-        "entry_price": signal["price"],
-        "score": signal["score"],
+        "symbol": symbol,
+        "entry_price": price,
+        "score": score,
         "kind": "approved" if signal.get("approved") else "rejected_near_miss",
         "rejection_reason": signal.get("shadow_reason") or signal.get("reason", ""),
         "created": timestamp(),
@@ -1362,36 +1373,65 @@ def update_shadow(state):
 
 def shadow_statistics(state):
     result = {}
+    items = state.get("shadow", [])
+    if not isinstance(items, list):
+        items = []
 
     for horizon in SHADOW_HORIZONS:
         values = []
+        cohorts = {
+            "approved": [],
+            "rejected_near_miss": [],
+        }
+        cohort_pending = {
+            "approved": 0,
+            "rejected_near_miss": 0,
+        }
 
-        for item in state["shadow"]:
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+
+            kind = item.get("kind", "approved")
+            if kind not in cohorts:
+                kind = "approved"
+
             measurement = item.get("measurements", {}).get(horizon)
-
             if measurement:
-                values.append(
-                    safe_float(
-                        measurement.get(
-                            "net_change_percent",
-                            measurement.get("change_percent")
-                        )
+                value = safe_float(
+                    measurement.get(
+                        "net_change_percent",
+                        measurement.get("change_percent")
                     )
                 )
+                values.append(value)
+                cohorts[kind].append(value)
+            else:
+                cohort_pending[kind] += 1
 
-        pending = sum(
-            1 for item in state["shadow"]
-            if horizon not in item.get("measurements", {})
-        )
-
-        wins = sum(1 for x in values if x > 0)
-
+        wins = sum(1 for value in values if value > 0)
         result[horizon] = {
             "count": len(values),
-            "pending": pending,
+            "pending": sum(cohort_pending.values()),
             "win_rate": wins / len(values) * 100 if values else 0,
             "average": sum(values) / len(values) if values else 0,
+            "cohorts": {},
         }
+
+        for kind, cohort_values in cohorts.items():
+            cohort_wins = sum(1 for value in cohort_values if value > 0)
+            result[horizon]["cohorts"][kind] = {
+                "count": len(cohort_values),
+                "pending": cohort_pending[kind],
+                "win_rate": (
+                    cohort_wins / len(cohort_values) * 100
+                    if cohort_values else 0
+                ),
+                "average": (
+                    sum(cohort_values) / len(cohort_values)
+                    if cohort_values else 0
+                ),
+            }
 
     return result
 
@@ -1594,6 +1634,18 @@ def build_report(
             f"Bekleyen: {stats['pending']} | "
             f"Net basari %{stats['win_rate']:.1f} | "
             f"Net ortalama {stats['average']:+.2f}%"
+        )
+        approved_stats = stats["cohorts"]["approved"]
+        rejected_stats = stats["cohorts"]["rejected_near_miss"]
+        lines.append(
+            f"  Onayli: {approved_stats['count']} olcum / "
+            f"{approved_stats['pending']} bekleyen | "
+            f"Ortalama {approved_stats['average']:+.2f}%"
+        )
+        lines.append(
+            f"  Reddedilen yakin aday: {rejected_stats['count']} olcum / "
+            f"{rejected_stats['pending']} bekleyen | "
+            f"Ortalama {rejected_stats['average']:+.2f}%"
         )
 
     lines.extend([
@@ -1824,6 +1876,9 @@ def run_scan():
     for signal in results:
         if signal.get("shadow_candidate") and safe_float(signal.get("price")) > 0:
             add_shadow_signal(state, signal)
+
+    # Bu taramada eklenen adaylarin bekleyen sayilari da ayni raporda gorunsun.
+    shadow_stats = shadow_statistics(state)
 
     # Yeni islem icin mutabakat ve fiyat kontrolu zorunlu.
     entry_block_reason = new_entry_block_reason(
