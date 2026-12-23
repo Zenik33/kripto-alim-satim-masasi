@@ -1557,6 +1557,38 @@ class TJKAnalysisTests(unittest.TestCase):
         )
 
 
+    def test_ordered_pair_ignores_boolean_nonfinite_and_text_scores(self):
+        from tjk_analiz import strongest_ordered_pair
+
+        def horse(number, score):
+            return {
+                "number": number,
+                "name": f"HORSE_{number}",
+                "score": score,
+                "hp": 80,
+                "form": [1, 2, 3],
+                "reliability": 90.0,
+                "data_confidence": 90.0,
+            }
+
+        race = {
+            "number": 1,
+            "horses": [
+                horse(1, 90.0),
+                horse(2, 88.0),
+                horse(3, 85.0),
+                horse(4, True),
+                horse(5, float("inf")),
+                horse(6, "99.0"),
+            ],
+        }
+        pair = strongest_ordered_pair([race])
+        self.assertIsNotNone(pair)
+        self.assertEqual(
+            [pair["first"]["number"], pair["second"]["number"], pair["alternative"]["number"]],
+            [1, 2, 3],
+        )
+
     def test_form_score_does_not_treat_boolean_as_first_place(self):
         from tjk_analiz import form_score
 
