@@ -25,6 +25,11 @@ class TJKAnalysisTests(unittest.TestCase):
     def test_explicit_tenth_or_worse_is_zero(self):
         self.assertEqual(parse_form("10-1-2"), [0, 1, 2])
 
+    def test_single_two_digit_finish_is_not_split_into_two_results(self):
+        self.assertEqual(parse_form("10"), [0])
+        self.assertEqual(parse_form("11"), [0])
+        self.assertEqual(parse_form("12"), [0])
+
     def test_rightmost_form_result_has_highest_weight(self):
         self.assertGreater(form_score([5, 1]), form_score([1, 5]))
 
