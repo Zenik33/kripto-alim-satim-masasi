@@ -684,3 +684,124 @@ class TJKAnalysisTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_pending_result_polling_obeys_thirty_minute_cooldown(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime, timedelta
+        from unittest.mock import patch
+        from zoneinfo import ZoneInfo
+        import tjk_analiz
+
+        now = datetime(2026, 12, 24, 1, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            recent = {
+                "race_number": 1,
+                "scheduled_start": "2026-12-23T14:30:00+03:00",
+                "result_last_checked_at": (now - timedelta(minutes=10)).isoformat(),
+                "result_check_attempts": 2,
+                "horses": [{"number": 1}, {"number": 2}],
+            }
+            due = {
+                "race_number": 2,
+                "scheduled_start": "2026-12-23T15:00:00+03:00",
+                "result_last_checked_at": (now - timedelta(minutes=31)).isoformat(),
+                "result_check_attempts": 1,
+                "horses": [{"number": 1}, {"number": 2}],
+            }
+            for number, snapshot in ((1, recent), (2, due)):
+                with open(os.path.join(directory, f"{number:02d}.json"), "w", encoding="utf-8") as file:
+                    json.dump(snapshot, file)
+
+            with patch.object(tjk_analiz, "fetch_race_results", return_value=None) as fetch, patch.object(
+                tjk_analiz.time, "sleep"
+            ):
+                checked = tjk_analiz.process_pending_archived_results(
+                    now, root=root, lookback_days=1, max_checks=10
+                )
+
+            self.assertEqual(checked, 0)
+            fetch.assert_called_once_with("ankara", "23-aralik-2026", 2)
+            with open(os.path.join(directory, "01.json"), encoding="utf-8") as file:
+                unchanged = json.load(file)
+            with open(os.path.join(directory, "02.json"), encoding="utf-8") as file:
+                retried = json.load(file)
+            self.assertEqual(unchanged["result_check_attempts"], 2)
+            self.assertEqual(retried["result_check_attempts"], 2)
+            self.assertEqual(retried["result_last_checked_at"], now.isoformat())
+
+    def test_pending_result_polling_respects_maximum_checks_per_run(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from unittest.mock import patch
+        from zoneinfo import ZoneInfo
+        import tjk_analiz
+
+        now = datetime(2026, 12, 24, 1, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            for number in range(1, 4):
+                snapshot = {
+                    "race_number": number,
+                    "scheduled_start": "2026-12-23T14:30:00+03:00",
+                    "horses": [{"number": 1}, {"number": 2}],
+                }
+                with open(os.path.join(directory, f"{number:02d}.json"), "w", encoding="utf-8") as file:
+                    json.dump(snapshot, file)
+
+            with patch.object(tjk_analiz, "fetch_race_results", return_value=None) as fetch, patch.object(
+                tjk_analiz.time, "sleep"
+            ):
+                tjk_analiz.process_pending_archived_results(
+                    now, root=root, lookback_days=1, max_checks=1
+                )
+
+            self.assertEqual(fetch.call_count, 1)
+            fetch.assert_called_once_with("ankara", "23-aralik-2026", 1)
+            with open(os.path.join(directory, "01.json"), encoding="utf-8") as file:
+                checked = json.load(file)
+            with open(os.path.join(directory, "02.json"), encoding="utf-8") as file:
+                waiting = json.load(file)
+            self.assertEqual(checked["result_check_attempts"], 1)
+            self.assertNotIn("result_check_attempts", waiting)
+
+    def test_pending_result_polling_records_retry_after_fetch_error(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from unittest.mock import patch
+        from zoneinfo import ZoneInfo
+        import tjk_analiz
+
+        now = datetime(2026, 12, 24, 1, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            path = os.path.join(directory, "01.json")
+            with open(path, "w", encoding="utf-8") as file:
+                json.dump({
+                    "race_number": 1,
+                    "scheduled_start": "2026-12-23T14:30:00+03:00",
+                    "horses": [{"number": 1}, {"number": 2}],
+                }, file)
+
+            with patch.object(
+                tjk_analiz, "fetch_race_results", side_effect=RuntimeError("temporary network error")
+            ), patch.object(tjk_analiz.time, "sleep"):
+                count = tjk_analiz.process_pending_archived_results(
+                    now, root=root, lookback_days=1, max_checks=1
+                )
+
+            self.assertEqual(count, 0)
+            with open(path, encoding="utf-8") as file:
+                saved = json.load(file)
+            self.assertEqual(saved["result_check_attempts"], 1)
+            self.assertEqual(saved["result_last_checked_at"], now.isoformat())
