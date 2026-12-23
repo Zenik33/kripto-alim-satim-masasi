@@ -100,6 +100,66 @@ class TJKAnalysisTests(unittest.TestCase):
         }
         self.assertIsNone(strongest_ordered_pair([race]))
 
+    def test_pre_race_snapshot_is_archived_once_and_not_overwritten(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import archive_pre_race_predictions
+
+        race = {
+            "number": 1,
+            "time": "14:30",
+            "source": "https://example.test/race",
+            "data_warning": "",
+            "horses": [
+                {"number": 2, "name": "TOP", "score": 80.0,
+                 "hp": 90, "form": [1, 2], "data_confidence": 90.0},
+                {"number": 3, "name": "NEXT", "score": 75.0,
+                 "hp": 80, "form": [2, 1], "data_confidence": 85.0},
+            ],
+        }
+        now = datetime(2026, 12, 23, 10, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        with tempfile.TemporaryDirectory() as root:
+            count = archive_pre_race_predictions(
+                "istanbul", [race], [], None, now, root=root
+            )
+            self.assertEqual(count, 1)
+            path = os.path.join(root, "2026-12-23", "istanbul", "01.json")
+            with open(path, encoding="utf-8") as file:
+                first = json.load(file)
+
+            race["horses"][0]["score"] = 99.0
+            second_count = archive_pre_race_predictions(
+                "istanbul", [race], [], None, now, root=root
+            )
+            self.assertEqual(second_count, 0)
+            with open(path, encoding="utf-8") as file:
+                second = json.load(file)
+            self.assertEqual(second["horses"][0]["score"], first["horses"][0]["score"])
+
+    def test_pre_race_snapshot_skips_started_and_unreliable_races(self):
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import archive_pre_race_predictions
+
+        now = datetime(2026, 12, 23, 15, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        races = [
+            {"number": 1, "time": "14:30", "data_warning": "",
+             "horses": []},
+            {"number": 2, "time": "16:00", "data_warning": "Eksik at verisi",
+             "horses": []},
+            {"number": 3, "time": "16:30", "data_warning": "",
+             "horses": []},
+        ]
+        with tempfile.TemporaryDirectory() as root:
+            count = archive_pre_race_predictions(
+                "istanbul", races, [], None, now, root=root
+            )
+            self.assertEqual(count, 1)
+
     def test_ordered_pair_preserves_first_and_second_order(self):
         horses = [
             {"number": 3, "name": "FIRST", "score": 80.0,
