@@ -370,11 +370,18 @@ def archive_race_result(
     result_rows,
     now,
     root="reports/tjk/predictions",
+    prediction_date=None,
 ):
     """Yalnizca mevcut start-oncesi tahmin kaydini yayinlanan sonuc ile eslestirir."""
     path = os.path.join(
         root,
-        now.strftime("%Y-%m-%d"),
+        (
+            prediction_date.strftime("%Y-%m-%d")
+            if hasattr(prediction_date, "strftime")
+            else str(prediction_date)
+            if prediction_date
+            else now.strftime("%Y-%m-%d")
+        ),
         track_slug,
         f"{race_number:02d}.json",
     )
@@ -746,7 +753,7 @@ def save_report_archive(report):
     print(f"TJK raporu arsivlendi: {path}", flush=True)
 
 
-VERSION = "3.6"
+VERSION = "3.7"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
@@ -2238,6 +2245,95 @@ def make_date_slug(date_obj):
     )
 
 
+def process_pending_archived_results(
+    now,
+    root="reports/tjk/predictions",
+    lookback_days=2,
+    max_checks=25,
+):
+    """
+    Bugun ve onceki gunlerde arsivlenmis, start saati gecmis tahminlerin
+    yayinlanmis sonucunu arar. Eslesen kayitlar kendi tarih klasorune yazilir.
+    """
+    if not os.path.isdir(root):
+        return 0
+
+    checked = 0
+    archived = 0
+    first_date = now.date() - timedelta(days=max(0, int(lookback_days)))
+    date_names = []
+    for offset in range((now.date() - first_date).days + 1):
+        day = first_date + timedelta(days=offset)
+        date_names.append(day)
+
+    pending = []
+    for prediction_date in date_names:
+        date_dir = os.path.join(root, prediction_date.strftime("%Y-%m-%d"))
+        if not os.path.isdir(date_dir):
+            continue
+        for track_slug in TRACKS.values():
+            track_dir = os.path.join(date_dir, track_slug)
+            if not os.path.isdir(track_dir):
+                continue
+            for filename in sorted(os.listdir(track_dir)):
+                if not re.fullmatch(r"\d{2}\.json", filename):
+                    continue
+                path = os.path.join(track_dir, filename)
+                try:
+                    with open(path, "r", encoding="utf-8") as file:
+                        snapshot = json.load(file)
+                except (OSError, ValueError):
+                    continue
+                if not isinstance(snapshot, dict) or isinstance(snapshot.get("published_result"), dict):
+                    continue
+                scheduled_raw = snapshot.get("scheduled_start")
+                try:
+                    scheduled = datetime.fromisoformat(str(scheduled_raw))
+                    if scheduled.tzinfo is None:
+                        scheduled = scheduled.replace(tzinfo=now.tzinfo)
+                    scheduled = scheduled.astimezone(now.tzinfo)
+                except (TypeError, ValueError):
+                    continue
+                if scheduled > now:
+                    continue
+                race_number = snapshot.get("race_number")
+                if not isinstance(race_number, int) or race_number < 1:
+                    continue
+                pending.append((scheduled, prediction_date, track_slug, race_number))
+
+    pending.sort(key=lambda item: (item[0], item[1], item[2], item[3]))
+    for scheduled, prediction_date, track_slug, race_number in pending[:max(0, int(max_checks))]:
+        checked += 1
+        try:
+            result_rows = fetch_race_results(
+                track_slug,
+                make_date_slug(prediction_date),
+                race_number,
+            )
+            if result_rows:
+                archived += int(archive_race_result(
+                    track_slug,
+                    make_date_slug(prediction_date),
+                    race_number,
+                    result_rows,
+                    now,
+                    root=root,
+                    prediction_date=prediction_date,
+                ))
+            time.sleep(0.2)
+        except Exception as exc:
+            print(
+                f"{track_slug} {race_number}. kosu arsiv sonucu kontrol hatasi: {exc}",
+                flush=True,
+            )
+
+    print(
+        f"Gecmis arsiv sonucu: {checked} kontrol, {archived} yeni eslesme.",
+        flush=True,
+    )
+    return archived
+
+
 # ============================================================
 # ANA ISLEM
 # ============================================================
@@ -2465,49 +2561,7 @@ def main():
             now,
         )
 
-    result_archive_count = 0
-    for track_name, track_slug in TRACKS.items():
-        track_races = [
-            race for race in all_races
-            if race.get("track") == track_name
-        ]
-        for race in track_races:
-            race_number = race.get("number")
-            race_time = str(race.get("time") or "").strip()
-            if not isinstance(race_number, int) or not re.fullmatch(
-                r"\d{1,2}:\d{2}", race_time
-            ):
-                continue
-            try:
-                scheduled_start = datetime.combine(
-                    now.date(),
-                    datetime.strptime(race_time, "%H:%M").time(),
-                    tzinfo=now.tzinfo,
-                )
-                if scheduled_start > now:
-                    continue
-
-                result_rows = fetch_race_results(
-                    track_slug,
-                    date_slug,
-                    race_number,
-                )
-                if result_rows:
-                    result_archive_count += int(
-                        archive_race_result(
-                            track_slug,
-                            date_slug,
-                            race_number,
-                            result_rows,
-                            now,
-                        )
-                    )
-                time.sleep(0.3)
-            except Exception as exc:
-                print(
-                    f"{track_name} {race_number}. kosu sonuc kontrolu: {exc}",
-                    flush=True,
-                )
+    result_archive_count = process_pending_archived_results(now)
 
     coupon_evaluation_count = 0
     complete_coupon_count = 0
