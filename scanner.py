@@ -140,6 +140,9 @@ def safe_float(value, default=0.0):
 
 
 def strict_float(value, field):
+    if isinstance(value, bool):
+        raise ValueError(f"Gecersiz sayisal alan: {field}")
+
     try:
         result = float(value)
     except (TypeError, ValueError, OverflowError):
