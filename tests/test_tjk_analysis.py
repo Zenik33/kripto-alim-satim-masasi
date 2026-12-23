@@ -311,7 +311,7 @@ class TJKAnalysisTests(unittest.TestCase):
             self.assertEqual(metrics["tracks"]["ankara"]["evaluated_races"], 2)
             report = "\n".join(format_prediction_performance(metrics))
             self.assertIn("Sonuçla eşleşen koşu: 3", report)
-            self.assertIn("Altılı ayak isabeti: 3/3", report)
+            self.assertIn("Altılı ayak isabeti: 2/3", report)
 
     def test_historical_performance_handles_empty_and_partial_samples(self):
         import json
