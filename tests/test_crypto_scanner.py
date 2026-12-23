@@ -29,6 +29,42 @@ class CryptoScannerTests(unittest.TestCase):
             )
         )
 
+    def test_istanbul_date_migration_preserves_existing_daily_lock(self):
+        state = {
+            "daily": {
+                "date": "2026-12-22",
+                "start_equity": 100.0,
+                "locked": True,
+            }
+        }
+
+        with patch("scanner.local_date", return_value="2026-12-23"):
+            change = scanner.update_daily_state(state, 90.0)
+
+        self.assertEqual(state["daily"]["date"], "2026-12-23")
+        self.assertTrue(state["daily"]["istanbul_date_migrated"])
+        self.assertTrue(state["daily"]["locked"])
+        self.assertEqual(state["daily"]["start_equity"], 100.0)
+        self.assertAlmostEqual(change, -10.0)
+
+    def test_daily_lock_resets_only_on_next_istanbul_calendar_day(self):
+        state = {
+            "daily": {
+                "date": "2026-12-23",
+                "start_equity": 100.0,
+                "locked": True,
+                "istanbul_date_migrated": True,
+            }
+        }
+
+        with patch("scanner.local_date", return_value="2026-12-24"):
+            change = scanner.update_daily_state(state, 95.0)
+
+        self.assertEqual(state["daily"]["date"], "2026-12-24")
+        self.assertFalse(state["daily"]["locked"])
+        self.assertEqual(state["daily"]["start_equity"], 95.0)
+        self.assertAlmostEqual(change, 0.0)
+
     def test_shadow_signal_deduplicates_symbol_within_four_hours(self):
         state = {"shadow": []}
         signal = {"symbol": "BTCUSDT", "price": 100.0, "score": 75.0}
