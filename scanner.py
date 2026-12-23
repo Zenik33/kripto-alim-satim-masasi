@@ -907,7 +907,14 @@ def save_state(state):
 # ============================================================
 
 def check_position_price(position, price):
-    entry = safe_float(position.get("entry_price"))
+    if not isinstance(position, dict):
+        return False, "Pozisyon kaydi gecersiz"
+
+    try:
+        entry = strict_float(position.get("entry_price"), "position.entry_price")
+        price = strict_float(price, "current_price")
+    except ValueError:
+        return False, "Gecersiz giris veya guncel fiyat"
 
     if entry <= 0 or price <= 0:
         return False, "Gecersiz giris veya guncel fiyat"
