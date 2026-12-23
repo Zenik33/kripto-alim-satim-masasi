@@ -268,6 +268,36 @@ class CryptoScannerTests(unittest.TestCase):
             )
         )
 
+    def test_daily_state_rejects_invalid_equity_without_mutation(self):
+        invalid_equities = [float("nan"), float("inf"), True, 0, -1]
+        for equity in invalid_equities:
+            with self.subTest(equity=equity):
+                state = {
+                    "daily": {
+                        "date": "2026-12-23",
+                        "start_equity": 100.0,
+                        "locked": True,
+                        "istanbul_date_migrated": True,
+                    }
+                }
+                before = repr(state)
+                with self.assertRaises(ValueError):
+                    scanner.update_daily_state(state, equity)
+                self.assertEqual(repr(state), before)
+
+        state = {
+            "daily": {
+                "date": "2026-12-23",
+                "start_equity": 1e-308,
+                "locked": True,
+                "istanbul_date_migrated": True,
+            }
+        }
+        before = repr(state)
+        with self.assertRaises(ValueError):
+            scanner.update_daily_state(state, 1.7e308)
+        self.assertEqual(repr(state), before)
+
     def test_istanbul_date_migration_preserves_existing_daily_lock(self):
         state = {
             "daily": {
