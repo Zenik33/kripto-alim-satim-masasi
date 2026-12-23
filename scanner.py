@@ -493,6 +493,17 @@ def analyze_timeframe(candles):
     atr_percent = atr / price * 100
     extension = (price - ema20) / ema20 * 100
 
+    # Sonlu girdilerde bile ara hesaplar tasabilir (ornegin cok buyuk
+    # fiyat/hacim degerleri). Gecersiz gostergeler sinyale donusmesin.
+    derived_values = (
+        price, ema20, ema50, rsi, atr, vol, atr_percent, extension,
+    )
+    if any(not math.isfinite(value) for value in derived_values):
+        return {
+            "valid": False,
+            "reason": "Teknik gostergelerde sayisal tasma",
+        }
+
     score = 50.0
 
     score += 12 if price > ema20 else -10
