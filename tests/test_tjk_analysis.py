@@ -30,6 +30,17 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertEqual(parse_form("11"), [0])
         self.assertEqual(parse_form("12"), [0])
 
+    def test_complete_data_rejects_boolean_and_out_of_range_form_results(self):
+        base = {"hp": 80}
+        for form in ([True, 2], [-1, 2], [1, 10], [1.0, 2], ["1", 2]):
+            with self.subTest(form=form):
+                self.assertFalse(
+                    has_complete_data({**base, "form": form})
+                )
+        self.assertTrue(
+            has_complete_data({"form": [0, 9], "hp": 80})
+        )
+
     def test_rightmost_form_result_has_highest_weight(self):
         self.assertGreater(form_score([5, 1]), form_score([1, 5]))
 
