@@ -1470,13 +1470,40 @@ def shadow_statistics(state):
                 if count % 2
                 else (ordered[middle - 1] + ordered[middle]) / 2
             )
+        win_rate = wins / count if count else None
+        if count:
+            # Wilson %95 araligi: kucuk orneklemlerde basari oraninin
+            # belirsizligini gorunur kil; bu karlilik garantisi degildir.
+            z = 1.96
+            denominator = 1 + z * z / count
+            center = (win_rate + z * z / (2 * count)) / denominator
+            margin = (
+                z * math.sqrt(
+                    win_rate * (1 - win_rate) / count
+                    + z * z / (4 * count * count)
+                ) / denominator
+            )
+            win_rate_ci_95 = [
+                max(0.0, (center - margin) * 100),
+                min(100.0, (center + margin) * 100),
+            ]
+        else:
+            win_rate_ci_95 = None
+
+        sample_strength = (
+            "kesifsel" if count < 30
+            else "sinirli" if count < 100
+            else "daha genis, yine de kesin degil"
+        )
         return {
             "count": count,
             "pending": pending,
             "missed": missed,
             "wins": wins,
             "losses": len(losses),
-            "win_rate": wins / count * 100 if count else None,
+            "win_rate": win_rate * 100 if win_rate is not None else None,
+            "win_rate_ci_95": win_rate_ci_95,
+            "sample_strength": sample_strength,
             "average": sum(ordered) / count if count else None,
             "median": median,
             "profit_factor": (
@@ -1822,8 +1849,15 @@ def build_report(
         return f"{value:+.2f}%" if value is not None else "veri yok"
 
     for horizon, stats in shadow_stats.items():
+        ci = stats.get("win_rate_ci_95")
+        ci_text = (
+            f"%{ci[0]:.1f}-%{ci[1]:.1f}"
+            if isinstance(ci, list) and len(ci) == 2
+            else "hesaplanamadi"
+        )
         lines.append(
-            f"{horizon}: {stats['count']} olcum | "
+            f"{horizon}: {stats['count']} olcum ({stats['sample_strength']}) | "
+            f"Net basari %95 aralik: {ci_text} | "
             f"Bekleyen: {stats['pending']} | "
             f"Olcum penceresi kacirilan: {stats['missed']} | "
             f"Net basari {shadow_percent(stats['win_rate'])} | "
