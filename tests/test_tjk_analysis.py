@@ -32,7 +32,7 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertEqual(MAX_COMBINATIONS, 80)
         self.assertAlmostEqual(MAX_COMBINATIONS * UNIT_PRICE, BUDGET_PER_COUPON)
 
-    def test_each_alt-six_coupon_keeps_its_own_100_tl_budget(self):
+    def test_each_sixfold_coupon_keeps_its_own_100_tl_budget(self):
         races = []
         for number in range(1, 13):
             races.append({
