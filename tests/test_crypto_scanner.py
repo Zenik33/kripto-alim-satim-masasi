@@ -471,8 +471,11 @@ class CryptoScannerTests(unittest.TestCase):
             }
         }
         before = repr(state)
-        with self.assertRaises(ValueError):
-            scanner.update_daily_state(state, 1.7e308)
+        # Keep this overflow case on the same logical day; otherwise a
+        # real midnight rollover correctly resets the daily baseline.
+        with patch.object(scanner, "local_date", return_value="2026-12-23"):
+            with self.assertRaises(ValueError):
+                scanner.update_daily_state(state, 1.7e308)
         self.assertEqual(repr(state), before)
 
     def test_istanbul_date_migration_preserves_existing_daily_lock(self):
