@@ -205,7 +205,7 @@ def get_usdttry_rate():
         {"symbol": "USDTTRY"}
     )
 
-    rate = safe_float(data.get("price"))
+    rate = strict_float(data.get("price"), "USDTTRY.price")
 
     if rate <= 0:
         raise RuntimeError("USDT/TRY kuru gecersiz.")
@@ -321,7 +321,7 @@ def get_current_price(symbol):
         {"symbol": symbol}
     )
 
-    price = safe_float(data.get("price"))
+    price = strict_float(data.get("price"), f"{symbol}.price")
 
     if price <= 0:
         raise ValueError(f"{symbol} fiyat gecersiz.")
