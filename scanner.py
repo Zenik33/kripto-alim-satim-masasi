@@ -1008,32 +1008,38 @@ def portfolio_snapshot(state, usdttry):
 
 
 def reconcile_portfolio(state, snapshot):
-    initial = state["initial_balance"]
-    realized = state["realized_pnl_total"]
+    if not isinstance(state, dict) or not isinstance(snapshot, dict):
+        raise ValueError("Portfoy mutabakat girdileri bozuk.")
 
-    legacy_adjustment = safe_float(
-        state.get("legacy_accounting_adjustment")
-    )
+    try:
+        initial = strict_float(state.get("initial_balance"), "initial_balance")
+        realized = strict_float(
+            state.get("realized_pnl_total"), "realized_pnl_total"
+        )
+        legacy_adjustment = strict_float(
+            state.get("legacy_accounting_adjustment", 0.0),
+            "legacy_accounting_adjustment",
+        )
+        unrealized = strict_float(snapshot.get("unrealized"), "snapshot.unrealized")
+        actual = strict_float(snapshot.get("equity"), "snapshot.equity")
+        cash = strict_float(snapshot.get("cash"), "snapshot.cash")
+        cost_basis = strict_float(snapshot.get("cost_basis"), "snapshot.cost_basis")
+    except ValueError:
+        raise ValueError("Portfoy mutabakatinda gecersiz sayisal veri.")
 
-    expected = (
-        initial
-        + realized
-        + legacy_adjustment
-        + snapshot["unrealized"]
-    )
-    actual = snapshot["equity"]
-
+    expected = initial + realized + legacy_adjustment + unrealized
     difference = actual - expected
 
     # Eski donem farki ayri ve gorunur bir muhasebe kalemidir.
     # Acilis/kapanis kontrolu bu kalem dahil yapilir.
     accounting_difference = (
-        snapshot["cash"]
-        + snapshot["cost_basis"]
-        - initial
-        - realized
-        - legacy_adjustment
+        cash + cost_basis - initial - realized - legacy_adjustment
     )
+
+    if not all(math.isfinite(value) for value in (
+        expected, actual, difference, accounting_difference
+    )):
+        raise ValueError("Portfoy mutabakatinda sayisal tasma.")
 
     ok = (
         abs(difference) <= RECONCILIATION_TOLERANCE
