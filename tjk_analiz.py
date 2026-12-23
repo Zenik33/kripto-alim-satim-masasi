@@ -158,6 +158,272 @@ def archive_pre_race_predictions(
     return archived
 
 
+
+def parse_race_results(html):
+    """
+    Sonuc tablosundan resmi bitiris sirasini ve at numaralarini okur.
+    Eksik, tekrarlanan veya tanimlanamayan tabloyu kabul etmez.
+    """
+    soup = BeautifulSoup(html, "html.parser")
+
+    for table in soup.find_all("table"):
+        header_row = table.find("tr")
+        if not header_row:
+            continue
+
+        headers = [
+            clean_text(cell.get_text(" ", strip=True))
+            for cell in header_row.find_all(
+                ["th", "td"],
+                recursive=False
+            )
+        ]
+        position_col = find_column(headers, ["S", "Sira", "Sıra"])
+        horse_col = find_column(headers, ["At", "At İsmi", "At Adı"])
+
+        if position_col is None or horse_col is None:
+            continue
+
+        rows = []
+        seen_numbers = set()
+        seen_positions = set()
+
+        for row in table.find_all("tr")[1:]:
+            cells = row.find_all(
+                ["td", "th"],
+                recursive=False
+            )
+            if max(position_col, horse_col) >= len(cells):
+                continue
+
+            position_text = clean_text(
+                cells[position_col].get_text(" ", strip=True)
+            )
+            horse_text = clean_text(
+                cells[horse_col].get_text(" ", strip=True)
+            )
+
+            position_value = parse_number(position_text)
+            number_match = re.search(r"\((\d{1,2})\)", horse_text)
+
+            # Kosmayan/elenen atlar sayisal bitiris sirasi tasimayabilir.
+            if position_value is None or not number_match:
+                continue
+
+            position = int(position_value)
+            number = int(number_match.group(1))
+
+            if position < 1 or number < 1 or number > 30:
+                return None
+            if position in seen_positions or number in seen_numbers:
+                return None
+
+            seen_positions.add(position)
+            seen_numbers.add(number)
+            rows.append({
+                "position": position,
+                "number": number,
+                "name": re.sub(r"\s+", " ", horse_text),
+            })
+
+        if len(rows) < 2:
+            return None
+
+        rows.sort(key=lambda item: item["position"])
+        return rows
+
+    return None
+
+
+def evaluate_prediction_snapshot(snapshot, result_rows):
+    """Tahminleri resmi bitiris sirasi ile karsilastirir; olasilik iddiasi uretmez."""
+    if not isinstance(snapshot, dict) or not isinstance(result_rows, list):
+        return None
+
+    positions = {}
+    for item in result_rows:
+        if not isinstance(item, dict):
+            return None
+        number = item.get("number")
+        position = item.get("position")
+        if (
+            not isinstance(number, int)
+            or not isinstance(position, int)
+            or number < 1
+            or position < 1
+            or number in positions
+        ):
+            return None
+        positions[number] = position
+
+    if len(positions) < 2:
+        return None
+
+    horses = snapshot.get("horses")
+    if not isinstance(horses, list) or not horses:
+        return None
+
+    ranked_numbers = [
+        horse.get("number")
+        for horse in horses
+        if isinstance(horse, dict)
+        and isinstance(horse.get("number"), int)
+    ]
+    if not ranked_numbers:
+        return None
+
+    winner_number = next(
+        (number for number, position in positions.items() if position == 1),
+        None,
+    )
+    if winner_number is None:
+        return None
+
+    winner_prediction_rank = (
+        ranked_numbers.index(winner_number) + 1
+        if winner_number in ranked_numbers
+        else None
+    )
+
+    pair = snapshot.get("ordered_pair")
+    pair_result = None
+    if isinstance(pair, dict):
+        first = pair.get("first")
+        second = pair.get("second")
+        alternative = pair.get("alternative")
+        if isinstance(first, int) and isinstance(second, int):
+            pair_result = {
+                "first_finished_first": positions.get(first) == 1,
+                "exact_ordered_pair": (
+                    positions.get(first) == 1
+                    and positions.get(second) == 2
+                ),
+                "alternative_finished_second": (
+                    isinstance(alternative, int)
+                    and positions.get(first) == 1
+                    and positions.get(alternative) == 2
+                ),
+            }
+
+    coupon_results = []
+    grouped_coupons = {}
+    for leg in snapshot.get("sixfold_legs", []):
+        if not isinstance(leg, dict):
+            continue
+        coupon_number = leg.get("coupon_number")
+        selected = leg.get("selected_numbers")
+        if not isinstance(coupon_number, int) or not isinstance(selected, list):
+            continue
+        selected = [
+            number for number in selected
+            if isinstance(number, int)
+        ]
+        if not selected:
+            continue
+        leg_winner = next(
+            (number for number, position in positions.items() if position == 1),
+            None,
+        )
+        grouped_coupons.setdefault(coupon_number, []).append({
+            "race_number": leg.get("race_number"),
+            "winner": leg_winner,
+            "hit": leg_winner in selected if leg_winner is not None else False,
+        })
+
+    for coupon_number, legs in sorted(grouped_coupons.items()):
+        coupon_results.append({
+            "coupon_number": coupon_number,
+            "evaluated_legs": len(legs),
+            "hit_legs": sum(1 for leg in legs if leg["hit"]),
+            "all_legs_hit": len(legs) == 6 and all(
+                leg["hit"] for leg in legs
+            ),
+            "legs": legs,
+        })
+
+    return {
+        "schema_version": 1,
+        "winner_number": winner_number,
+        "winner_prediction_rank": winner_prediction_rank,
+        "winner_in_top3": winner_prediction_rank is not None
+            and winner_prediction_rank <= 3,
+        "winner_in_top5": winner_prediction_rank is not None
+            and winner_prediction_rank <= 5,
+        "ordered_pair": pair_result,
+        "sixfold_coupons": coupon_results,
+        "resulting_horses": len(positions),
+    }
+
+
+def archive_race_result(
+    track_slug,
+    date_slug,
+    race_number,
+    result_rows,
+    now,
+    root="reports/tjk/predictions",
+):
+    """Yalnizca mevcut start-oncesi tahmin kaydini resmi sonuc ile eslestirir."""
+    path = os.path.join(
+        root,
+        now.strftime("%Y-%m-%d"),
+        track_slug,
+        f"{race_number:02d}.json",
+    )
+    if not os.path.exists(path):
+        return False
+
+    with open(path, "r", encoding="utf-8") as file:
+        snapshot = json.load(file)
+
+    if not isinstance(snapshot, dict):
+        return False
+
+    evaluation = evaluate_prediction_snapshot(snapshot, result_rows)
+    if evaluation is None:
+        return False
+
+    existing = snapshot.get("official_result")
+    if isinstance(existing, dict):
+        # Daha once kaydedilen resmi sonuc sessizce degistirilmez.
+        return False
+
+    snapshot["official_result"] = {
+        "source": (
+            f"{BASE_URL}/sonuclar/{date_slug}/{track_slug}/"
+            f"{race_number}-kosu"
+        ),
+        "captured_at": now.isoformat(),
+        "finish_order": result_rows,
+        "evaluation": evaluation,
+    }
+
+    temporary_path = path + ".tmp"
+    try:
+        with open(temporary_path, "w", encoding="utf-8") as file:
+            json.dump(
+                snapshot,
+                file,
+                ensure_ascii=False,
+                indent=2,
+            )
+        os.replace(temporary_path, path)
+        return True
+    finally:
+        if os.path.exists(temporary_path):
+            os.remove(temporary_path)
+
+
+def fetch_race_results(track_slug, date_slug, race_number):
+    """TJK Bulten sonuc sayfasini okur; sonuc kesin degilse None dondurur."""
+    url = (
+        f"{BASE_URL}/sonuclar/{date_slug}/"
+        f"{track_slug}/{race_number}-kosu"
+    )
+    response = session.get(url, timeout=25)
+    response.raise_for_status()
+    return parse_race_results(response.text)
+
 def save_report_archive(report):
     """Telegram'a gonderilen raporun aynisini GitHub arsivine kaydeder."""
     os.makedirs("reports/tjk", exist_ok=True)
@@ -1890,8 +2156,55 @@ def main():
             now,
         )
 
+    result_archive_count = 0
+    for track_name, track_slug in TRACKS.items():
+        track_races = [
+            race for race in all_races
+            if race.get("track") == track_name
+        ]
+        for race in track_races:
+            race_number = race.get("number")
+            race_time = str(race.get("time") or "").strip()
+            if not isinstance(race_number, int) or not re.fullmatch(
+                r"\d{1,2}:\d{2}", race_time
+            ):
+                continue
+            try:
+                scheduled_start = datetime.combine(
+                    now.date(),
+                    datetime.strptime(race_time, "%H:%M").time(),
+                    tzinfo=now.tzinfo,
+                )
+                if scheduled_start > now:
+                    continue
+
+                result_rows = fetch_race_results(
+                    track_slug,
+                    date_slug,
+                    race_number,
+                )
+                if result_rows:
+                    result_archive_count += int(
+                        archive_race_result(
+                            track_slug,
+                            date_slug,
+                            race_number,
+                            result_rows,
+                            now,
+                        )
+                    )
+                time.sleep(0.3)
+            except Exception as exc:
+                print(
+                    f"{track_name} {race_number}. kosu sonuc kontrolu: {exc}",
+                    flush=True,
+                )
+
     report_parts.append(
         f"📚 Start öncesi değiştirilemez tahmin kaydı: {prediction_archive_count} yeni koşu."
+    )
+    report_parts.append(
+        f"🏁 Resmi sonuçla eşleştirilen yeni tahmin: {result_archive_count} koşu."
     )
     report_parts.append("")
     report_parts.append("📋 HİPODROM DURUMU")
