@@ -6,6 +6,23 @@ import scanner
 
 
 class CryptoScannerTests(unittest.TestCase):
+    def test_position_price_guard_rejects_boolean_and_non_finite_values(self):
+        position = {"entry_price": 100.0}
+        for bad_price in (True, False, "NaN", "Infinity", "0", "-1"):
+            with self.subTest(price=bad_price):
+                safe, _ = scanner.check_position_price(position, bad_price)
+                self.assertFalse(safe)
+
+        for bad_entry in (True, False, "NaN", "Infinity", "0", "-1"):
+            with self.subTest(entry=bad_entry):
+                safe, _ = scanner.check_position_price({"entry_price": bad_entry}, 100.0)
+                self.assertFalse(safe)
+
+    def test_position_price_guard_accepts_normal_market_price(self):
+        safe, warning = scanner.check_position_price({"entry_price": 100.0}, 104.0)
+        self.assertTrue(safe)
+        self.assertEqual(warning, "")
+
     def test_current_price_rejects_boolean_non_finite_and_non_positive_values(self):
         for raw_price in (True, False, "NaN", "Infinity", "0", "-1"):
             with self.subTest(price=raw_price):
