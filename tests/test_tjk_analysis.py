@@ -206,6 +206,18 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertIsNone(strongest_ordered_pair([race]))
 
 
+    def test_horse_row_parser_rejects_fractional_horse_numbers(self):
+        from bs4 import BeautifulSoup
+        from tjk_analiz import parse_horse_row
+
+        row = BeautifulSoup(
+            "<tr><td>1.5</td><td>HORSE A(1)</td><td>80</td><td>1-2</td></tr>",
+            "html.parser",
+        ).find("tr")
+        self.assertIsNone(
+            parse_horse_row(row, ["No", "At İsmi", "HP", "Form"])
+        )
+
     def test_result_parser_reads_official_finish_positions_and_horse_numbers(self):
         from tjk_analiz import parse_race_results
 
