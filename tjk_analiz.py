@@ -399,14 +399,18 @@ def evaluate_prediction_snapshot(snapshot, result_rows):
     if not isinstance(horses, list) or not horses:
         return None
 
-    ranked_numbers = [
-        horse.get("number")
+    # Sıralama listesindeki tek bir bozuk satırı filtreleyip kalan
+    # atların derecesini olduğundan iyi göstermeyelim. Tahmin arşivi
+    # bütün olarak doğrulanmıyorsa bu yarış performans hesabına girmez.
+    if any(
+        not isinstance(horse, dict)
+        or not _is_plain_int(horse.get("number"))
+        or horse.get("number") < 1
         for horse in horses
-        if isinstance(horse, dict)
-        and _is_plain_int(horse.get("number"))
-        and horse.get("number") > 0
-    ]
-    if not ranked_numbers or len(set(ranked_numbers)) != len(ranked_numbers):
+    ):
+        return None
+    ranked_numbers = [horse["number"] for horse in horses]
+    if len(set(ranked_numbers)) != len(ranked_numbers):
         return None
 
     winner_number = next(
