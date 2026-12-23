@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ============================================================
-# TJK ANALIZ BOTU v3.3
+# TJK ANALIZ BOTU v3.4
 # v2.4 VERI CEKME VE TELEGRAM YAPISI KORUNDU
 # DUZELTILENLER:
 # - HP yapay min-max normalizasyonu kaldirildi
@@ -37,7 +37,7 @@ def save_report_archive(report):
     print(f"TJK raporu arsivlendi: {path}", flush=True)
 
 
-VERSION = "3.3"
+VERSION = "3.4"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
@@ -788,12 +788,17 @@ def parse_races(html, track_name, source_url):
     )
 
     races = []
+    race_table_number = 0
 
     tables = soup.find_all("table")
 
     for table in tables:
         if not is_horse_table(table):
             continue
+
+        # Bos/bozuk bir kosu tablosu atlansa bile sonraki kosularin
+        # numarasi kaydirilmaz; tablo sirasi korunur.
+        race_table_number += 1
 
         header_row = table.find("tr")
 
@@ -805,7 +810,7 @@ def parse_races(html, track_name, source_url):
             )
         ]
 
-        race_number = len(races) + 1
+        race_number = race_table_number
 
         info = get_race_info(
             table,
@@ -864,9 +869,6 @@ def parse_races(html, track_name, source_url):
 
         races.append(info)
 
-    for index, race in enumerate(races, start=1):
-        race["number"] = index
-
     return races
 
 
@@ -876,12 +878,18 @@ def parse_races(html, track_name, source_url):
 
 def find_sixfold_starts(html, races):
     marked_races = []
+    available_numbers = {
+        race.get("number")
+        for race in races
+        if isinstance(race.get("number"), int)
+    }
 
     for race in races:
         start = race["number"]
 
-        # Altılı icin baslangictan itibaren en az 6 kosu gerekir.
-        if start + 5 > len(races):
+        # Altılı icin altı kosunun tamamı gerçekten okunmuş olmalı.
+        required_numbers = set(range(start, start + 6))
+        if not required_numbers.issubset(available_numbers):
             continue
 
         if race.get("sixfold_start"):
@@ -898,13 +906,20 @@ def build_coupon(races, start_number):
     if start_number is None:
         return None
 
-    selected_races = [
-        race
+    races_by_number = {
+        race.get("number"): race
         for race in races
-        if race["number"] >= start_number
-    ][:6]
+        if isinstance(race.get("number"), int)
+    }
+    required_numbers = range(start_number, start_number + 6)
+    selected_races = [
+        races_by_number.get(number)
+        for number in required_numbers
+    ]
 
-    if len(selected_races) != 6:
+    # Eksik kosuyu sonraki kosuyla kaydirarak doldurmak yasak:
+    # boylece kupon ayaklari gercek kosu numaralariyla eslesir.
+    if any(race is None for race in selected_races):
         return None
 
     if any(
