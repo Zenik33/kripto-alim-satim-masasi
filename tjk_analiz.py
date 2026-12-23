@@ -333,8 +333,9 @@ def evaluate_prediction_snapshot(snapshot, result_rows):
         for horse in horses
         if isinstance(horse, dict)
         and _is_plain_int(horse.get("number"))
+        and horse.get("number") > 0
     ]
-    if not ranked_numbers:
+    if not ranked_numbers or len(set(ranked_numbers)) != len(ranked_numbers):
         return None
 
     winner_number = next(
@@ -356,7 +357,24 @@ def evaluate_prediction_snapshot(snapshot, result_rows):
         first = pair.get("first")
         second = pair.get("second")
         alternative = pair.get("alternative")
-        if _is_plain_int(first) and _is_plain_int(second):
+        if (
+            _is_plain_int(first)
+            and _is_plain_int(second)
+            and first > 0
+            and second > 0
+            and first != second
+            and first in ranked_numbers
+            and second in ranked_numbers
+            and (
+                alternative is None
+                or (
+                    _is_plain_int(alternative)
+                    and alternative > 0
+                    and alternative not in (first, second)
+                    and alternative in ranked_numbers
+                )
+            )
+        ):
             pair_result = {
                 "first_finished_first": positions.get(first) == 1,
                 "exact_ordered_pair": (
