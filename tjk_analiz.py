@@ -1955,6 +1955,11 @@ def build_all_coupons(races, sixfold_starts):
 # EN GUCLU SIRALI IKILI
 # ============================================================
 
+def select_archived_ordered_pair(races):
+    """Raporla aynı ölçüte göre tüm hipodromdaki en güçlü ikiliyi arşivle."""
+    return strongest_ordered_pair(races)
+
+
 def strongest_ordered_pair(races):
     candidates = []
 
@@ -2766,12 +2771,10 @@ def main():
         ]
         # Kupon ve sirali ikili secimleri, ayni raporda olusturulan
         # kosu verileriyle birebir eslestirilir.
-        track_pair = None
-        for race in track_races:
-            candidate = strongest_ordered_pair([race])
-            if candidate:
-                track_pair = candidate
-                break
+        # Raporla arşiv aynı sıralı ikiliyi kullanmalı.
+        # Tek tek koşularda ilk uygun adayı almak, rapordaki en güçlü
+        # ikiliden farklı bir tahmini geçmiş performansa yazabiliyordu.
+        track_pair = select_archived_ordered_pair(track_races)
         track_coupons = track_coupons_by_name.get(track_name, [])
         prediction_archive_count += archive_pre_race_predictions(
             track_slug,
