@@ -112,7 +112,7 @@ def archive_pre_race_predictions(
 
         snapshot = {
             "schema_version": 1,
-            "date": now.strftime("%Y-%m-%d"),
+            "date": target_date,
             "track": track_slug,
             "race_number": race_number,
             "scheduled_start": scheduled_start.isoformat(),
@@ -434,14 +434,22 @@ def aggregate_sixfold_coupon_results(
     track_slug,
     now,
     root="reports/tjk/predictions",
+    prediction_date=None,
 ):
     """
     Alti ayri kosunun arsivlenmis sonucunu birlestirerek kuponu puanlar.
     Eksik ayaklari kayip saymaz; tum alti sonuc olmadan tamamlandi demez.
     """
+    target_date = (
+        prediction_date.strftime("%Y-%m-%d")
+        if hasattr(prediction_date, "strftime")
+        else str(prediction_date)
+        if prediction_date
+        else now.strftime("%Y-%m-%d")
+    )
     directory = os.path.join(
         root,
-        now.strftime("%Y-%m-%d"),
+        target_date,
         track_slug,
     )
     if not os.path.isdir(directory):
@@ -2296,13 +2304,23 @@ def process_pending_archived_results(
                     continue
                 if scheduled > now:
                     continue
+                last_checked_raw = snapshot.get("result_last_checked_at")
+                if last_checked_raw:
+                    try:
+                        last_checked = datetime.fromisoformat(str(last_checked_raw))
+                        if last_checked.tzinfo is None:
+                            last_checked = last_checked.replace(tzinfo=now.tzinfo)
+                        if now - last_checked.astimezone(now.tzinfo) < timedelta(minutes=30):
+                            continue
+                    except (TypeError, ValueError):
+                        pass
                 race_number = snapshot.get("race_number")
                 if not isinstance(race_number, int) or race_number < 1:
                     continue
-                pending.append((scheduled, prediction_date, track_slug, race_number))
+                pending.append((scheduled, prediction_date, track_slug, race_number, path))
 
     pending.sort(key=lambda item: (item[0], item[1], item[2], item[3]))
-    for scheduled, prediction_date, track_slug, race_number in pending[:max(0, int(max_checks))]:
+    for scheduled, prediction_date, track_slug, race_number, path in pending[:max(0, int(max_checks))]:
         checked += 1
         try:
             result_rows = fetch_race_results(
@@ -2320,8 +2338,41 @@ def process_pending_archived_results(
                     root=root,
                     prediction_date=prediction_date,
                 ))
+            if not result_rows or not archived:
+                try:
+                    with open(path, "r", encoding="utf-8") as file:
+                        checked_snapshot = json.load(file)
+                    if isinstance(checked_snapshot, dict) and not isinstance(checked_snapshot.get("published_result"), dict):
+                        checked_snapshot["result_last_checked_at"] = now.isoformat()
+                        checked_snapshot["result_check_attempts"] = int(checked_snapshot.get("result_check_attempts", 0) or 0) + 1
+                        temporary_path = path + ".tmp"
+                        try:
+                            with open(temporary_path, "w", encoding="utf-8") as file:
+                                json.dump(checked_snapshot, file, ensure_ascii=False, indent=2)
+                            os.replace(temporary_path, path)
+                        finally:
+                            if os.path.exists(temporary_path):
+                                os.remove(temporary_path)
+                except (OSError, ValueError, TypeError):
+                    pass
             time.sleep(0.2)
         except Exception as exc:
+            try:
+                with open(path, "r", encoding="utf-8") as file:
+                    checked_snapshot = json.load(file)
+                if isinstance(checked_snapshot, dict) and not isinstance(checked_snapshot.get("published_result"), dict):
+                    checked_snapshot["result_last_checked_at"] = now.isoformat()
+                    checked_snapshot["result_check_attempts"] = int(checked_snapshot.get("result_check_attempts", 0) or 0) + 1
+                    temporary_path = path + ".tmp"
+                    try:
+                        with open(temporary_path, "w", encoding="utf-8") as file:
+                            json.dump(checked_snapshot, file, ensure_ascii=False, indent=2)
+                        os.replace(temporary_path, path)
+                    finally:
+                        if os.path.exists(temporary_path):
+                            os.remove(temporary_path)
+            except (OSError, ValueError, TypeError):
+                pass
             print(
                 f"{track_slug} {race_number}. kosu arsiv sonucu kontrol hatasi: {exc}",
                 flush=True,
@@ -2565,15 +2616,18 @@ def main():
 
     coupon_evaluation_count = 0
     complete_coupon_count = 0
-    for track_slug in TRACKS.values():
-        summaries = aggregate_sixfold_coupon_results(
-            track_slug,
-            now,
-        )
-        coupon_evaluation_count += len(summaries)
-        complete_coupon_count += sum(
-            1 for item in summaries if item["complete"]
-        )
+    for day_offset in range(3):
+        coupon_date = now.date() - timedelta(days=day_offset)
+        for track_slug in TRACKS.values():
+            summaries = aggregate_sixfold_coupon_results(
+                track_slug,
+                now,
+                prediction_date=coupon_date,
+            )
+            coupon_evaluation_count += len(summaries)
+            complete_coupon_count += sum(
+                1 for item in summaries if item["complete"]
+            )
 
     report_parts.append(
         f"📚 Start öncesi değiştirilemez tahmin kaydı: {prediction_archive_count} yeni koşu."
