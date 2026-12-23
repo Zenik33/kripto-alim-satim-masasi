@@ -1775,7 +1775,9 @@ def shadow_statistics(state):
                 continue
 
             kind = item.get("kind", "approved")
-            known_kind = kind in cohorts
+            # Bozuk state'te kind list/dict gibi hashlenemeyen bir tip
+            # olabilir; rapor uretimi bu kayit yuzunden durmamali.
+            known_kind = isinstance(kind, str) and kind in cohorts
             if not known_kind:
                 invalid_kind_records += 1
                 kind = None
