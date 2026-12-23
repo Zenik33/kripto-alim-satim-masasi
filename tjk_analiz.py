@@ -304,9 +304,10 @@ def evaluate_prediction_snapshot(snapshot, result_rows):
                     and positions.get(second) == 2
                 ),
                 "alternative_finished_second": (
-                    isinstance(alternative, int)
-                    and positions.get(first) == 1
+                    positions.get(first) == 1
                     and positions.get(alternative) == 2
+                    if isinstance(alternative, int)
+                    else None
                 ),
             }
 
