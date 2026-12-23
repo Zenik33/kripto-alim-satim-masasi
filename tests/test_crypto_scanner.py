@@ -30,6 +30,61 @@ class CryptoScannerTests(unittest.TestCase):
         self.assertFalse(audit["available"])
         self.assertAlmostEqual(audit["stored_adjustment"], -5.02)
 
+    def test_strict_float_rejects_boolean_values(self):
+        with self.assertRaises(ValueError):
+            scanner.strict_float(True, "cash")
+        with self.assertRaises(ValueError):
+            scanner.strict_float(False, "quantity")
+
+    def test_open_close_cycle_reconciles_fees_slippage_and_equity(self):
+        state = scanner.default_state()
+        signal = {
+            "symbol": "TESTUSDT",
+            "price": 100.0,
+            "stop": 95.0,
+            "target": 110.0,
+            "score": 80.0,
+        }
+
+        with patch("scanner.timestamp", return_value="2026-12-23T12:00:00+00:00"):
+            self.assertTrue(scanner.open_position(state, signal, 50.0, 100.0))
+
+        self.assertAlmostEqual(state["cash"], 80.0)
+        self.assertEqual(state["positions"]["TESTUSDT"]["cost"], 20.0)
+        self.assertLess(state["positions"]["TESTUSDT"]["quantity"], 0.004)
+
+        with patch("scanner.get_current_price", return_value=100.0):
+            open_snapshot = scanner.portfolio_snapshot(state, 50.0)
+        open_reconciliation = scanner.reconcile_portfolio(state, open_snapshot)
+        self.assertTrue(open_reconciliation["ok"])
+        self.assertAlmostEqual(open_reconciliation["difference"], 0.0, places=8)
+        self.assertAlmostEqual(
+            open_reconciliation["accounting_difference"], 0.0, places=8
+        )
+
+        with patch("scanner.timestamp", return_value="2026-12-23T13:00:00+00:00"):
+            self.assertTrue(
+                scanner.close_position(state, "TESTUSDT", 101.0, "test", 50.0)
+            )
+
+        self.assertNotIn("TESTUSDT", state["positions"])
+        self.assertEqual(len(state["closed_trades"]), 1)
+        trade = state["closed_trades"][0]
+        self.assertAlmostEqual(
+            trade["net_pnl"], trade["proceeds"] - trade["cost"], places=10
+        )
+        self.assertAlmostEqual(state["realized_pnl_total"], trade["net_pnl"])
+        self.assertAlmostEqual(state["cash"], 80.0 + trade["proceeds"])
+
+        closed_snapshot = scanner.portfolio_snapshot(state, 50.0)
+        closed_reconciliation = scanner.reconcile_portfolio(state, closed_snapshot)
+        self.assertTrue(closed_reconciliation["ok"])
+        self.assertAlmostEqual(
+            closed_snapshot["equity"],
+            100.0 + state["realized_pnl_total"],
+            places=8,
+        )
+
     def test_real_orders_remain_disabled(self):
         self.assertFalse(scanner.REAL_ORDERS_ENABLED)
 
