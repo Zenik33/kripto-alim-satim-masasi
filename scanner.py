@@ -2029,6 +2029,10 @@ def build_report(
                 lines.append(
                     f"    {reason[:32]}: {shadow_average(group['average'])} / {group['count']}"
                 )
+        if stats.get("invalid_kind_records"):
+            lines.append(
+                f"  Gecersiz sinyal sinifi: {stats['invalid_kind_records']} kayit (kohort disi)"
+            )
         for label, kind in (
             ("Onayli", "approved"),
             ("Reddedilen yakin aday", "rejected_near_miss"),
