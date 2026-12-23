@@ -84,6 +84,22 @@ class TJKAnalysisTests(unittest.TestCase):
             [1, 2, 3, 4, 5, 6],
         )
 
+    def test_ordered_pair_skips_race_with_data_integrity_warning(self):
+        horses = [
+            {"number": 3, "name": "FIRST", "score": 80.0,
+             "hp": 90, "form": [1, 2, 1], "reliability": 90.0},
+            {"number": 5, "name": "SECOND", "score": 76.0,
+             "hp": 85, "form": [2, 1, 2], "reliability": 90.0},
+            {"number": 7, "name": "ALTERNATIVE", "score": 70.0,
+             "hp": 80, "form": [3, 2, 3], "reliability": 90.0},
+        ]
+        race = {
+            "number": 4,
+            "data_warning": "Tekrarlanan at numarasi: 3",
+            "horses": horses,
+        }
+        self.assertIsNone(strongest_ordered_pair([race]))
+
     def test_ordered_pair_preserves_first_and_second_order(self):
         horses = [
             {"number": 3, "name": "FIRST", "score": 80.0,
