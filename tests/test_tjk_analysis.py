@@ -329,6 +329,34 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertTrue(evaluation["ordered_pair"]["exact_ordered_pair"])
         self.assertIsNone(evaluation["ordered_pair"]["alternative_finished_second"])
 
+    def test_prediction_evaluation_rejects_duplicate_ranked_horse_numbers(self):
+        from tjk_analiz import evaluate_prediction_snapshot
+
+        snapshot = {
+            "horses": [{"number": 3}, {"number": 3}],
+            "sixfold_legs": [],
+        }
+        results = [
+            {"position": 1, "number": 3},
+            {"position": 2, "number": 8},
+        ]
+        self.assertIsNone(evaluate_prediction_snapshot(snapshot, results))
+
+    def test_prediction_evaluation_does_not_score_invalid_ordered_pair(self):
+        from tjk_analiz import evaluate_prediction_snapshot
+
+        snapshot = {
+            "horses": [{"number": 3}, {"number": 8}],
+            "ordered_pair": {"first": 3, "second": 3, "alternative": 8},
+            "sixfold_legs": [],
+        }
+        results = [
+            {"position": 1, "number": 3},
+            {"position": 2, "number": 8},
+        ]
+        evaluation = evaluate_prediction_snapshot(snapshot, results)
+        self.assertIsNone(evaluation["ordered_pair"])
+
     def test_prediction_evaluation_rejects_invalid_result_data(self):
         from tjk_analiz import evaluate_prediction_snapshot
 
