@@ -269,7 +269,7 @@ def evaluate_prediction_snapshot(snapshot, result_rows):
         return None
     # Sira numaralarinda bosluk varsa tablo eksik/ambiguous kabul edilir.
     if sorted(seen_positions) != list(range(1, len(seen_positions) + 1)):
-        return None
+        return None  # incomplete finish order is not scored
 
     horses = snapshot.get("horses")
     if not isinstance(horses, list) or not horses:
