@@ -1112,6 +1112,17 @@ class TJKAnalysisTests(unittest.TestCase):
             self.assertEqual(saved["result_last_checked_at"], now.isoformat())
 
 
+    def test_result_parser_rejects_fractional_finish_positions(self):
+        from tjk_analiz import parse_race_results
+
+        html = """
+        <table><tr><th>S</th><th>At</th></tr>
+        <tr><td>1.5</td><td>HORSE A(1)</td></tr>
+        <tr><td>2</td><td>HORSE B(2)</td></tr>
+        </table>
+        """
+        self.assertIsNone(parse_race_results(html))
+
     def test_result_parser_rejects_numeric_finish_row_without_horse_number(self):
         from tjk_analiz import parse_race_results
 
