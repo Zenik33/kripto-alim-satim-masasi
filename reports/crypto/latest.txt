@@ -1,5 +1,5 @@
 MASA TARAYICI 9.5
-Saat: 2026-12-23 10:27 UTC
+Saat: 2026-12-23 17:31 UTC
 Piyasa: Binance Spot USDT pariteleri
 USDT/TRY kuru: 51.3800
 Portfoy para birimi: TL
@@ -20,19 +20,19 @@ SANAL PORTFOY - TL
 Baslangic: 100.00 TL
 Nakit: 70.97 TL
 Acik pozisyon maliyeti: 20.02 TL
-Acik pozisyon piyasa degeri: 20.15 TL
-Toplam deger: 91.12 TL
-Toplam sonuc: -8.88 TL
-Gunluk degisim: %+0.13
+Acik pozisyon piyasa degeri: 19.93 TL
+Toplam deger: 90.89 TL
+Toplam sonuc: -9.11 TL
+Gunluk degisim: %-0.12
 Gunluk zarar kilidi: PASIF
 Pozisyon yonetimi: ACIK
 ----------------------------------------
 PORTFOY MUTABAKATI
 Kapanan islemler net sonucu: -3.99 TL
 Eski donem aciklanamayan fark: -5.0201 TL
-Acik pozisyon gerceklesmemis sonucu: +0.13 TL
-Beklenen portfoy degeri: 91.12 TL
-Gercek portfoy degeri: 91.12 TL
+Acik pozisyon gerceklesmemis sonucu: -0.09 TL
+Beklenen portfoy degeri: 90.89 TL
+Gercek portfoy degeri: 90.89 TL
 Aciklanamayan fark: +0.0000 TL
 Nakit + maliyet mutabakat farki: +0.0000 TL
 Mutabakat: BASARILI
@@ -50,7 +50,7 @@ Islem basina sonuc: -0.1331 TL
 Toplam gerceklesmis sonuc: -3.99 TL
 ----------------------------------------
 ACIK POZISYONLAR
-GOOGLBUSDT: giris 289.25455500 USDT | son 291.60000000 USDT | degisim %+0.81 | maliyet 20.02 TL | deger 20.15 TL
+GOOGLBUSDT: giris 289.25455500 USDT | son 288.31000000 USDT | degisim %-0.33 | maliyet 20.02 TL | deger 19.93 TL
 ----------------------------------------
 GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)
 4h: 0 olcum | Bekleyen: 0 | Net basari %0.0 | Net ortalama +0.00%
@@ -58,14 +58,15 @@ GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)
 24h: 0 olcum | Bekleyen: 0 | Net basari %0.0 | Net ortalama +0.00%
 ----------------------------------------
 EN COK RED NEDENLERI
-Gunluk puan yetersiz: 91
-4 saatlik puan yetersiz: 28
-Gunluk hacim filtresi: 13
-4 saatlik hacim filtresi: 10
-Gunluk oynaklik siniri: 4
+Gunluk puan yetersiz: 90
+4 saatlik puan yetersiz: 35
+Gunluk hacim filtresi: 12
+4 saatlik hacim filtresi: 4
+Gunluk oynaklik siniri: 3
 Gunluk: Yetersiz kapanmis mum: 34/50: 1
-Net odul/risk yetersiz: 1
 Gunluk: Yetersiz kapanmis mum: 21/50: 1
+Haftalik puan yetersiz: 1
+EMA20 uzama siniri: 1
 Gunluk: Yetersiz kapanmis mum: 22/50: 1
 ----------------------------------------
 GERCEK EMIR: KAPALI
