@@ -4,7 +4,10 @@ import tempfile
 import unittest
 from datetime import datetime, timezone
 
-from tjk_analiz import aggregate_sixfold_coupon_results
+from tjk_analiz import (
+    aggregate_sixfold_coupon_results,
+    aggregate_prediction_performance,
+)
 
 
 class SixfoldArchiveIntegrityTests(unittest.TestCase):
@@ -76,6 +79,54 @@ class SixfoldArchiveIntegrityTests(unittest.TestCase):
                 root=root, prediction_date="2026-12-23"
             )
             self.assertEqual(result, [])
+
+    def test_historical_performance_rejects_six_nonconsecutive_races_as_complete(self):
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "bursa")
+            os.makedirs(directory)
+            for race in (3, 4, 5, 7, 8, 9):
+                snapshot = {
+                    "race_number": race,
+                    "published_result": {
+                        "evaluation": {"winner_number": 1}
+                    },
+                    "sixfold_legs": [{
+                        "coupon_number": 1,
+                        "start_number": 3,
+                        "race_number": race,
+                        "selected_numbers": [1],
+                    }],
+                }
+                with open(os.path.join(directory, f"{race:02d}.json"), "w", encoding="utf-8") as f:
+                    json.dump(snapshot, f)
+            overall = aggregate_prediction_performance(root)["overall"]
+            self.assertEqual(overall["sixfold_leg_sample"], 6)
+            self.assertEqual(overall["complete_coupons"], 0)
+            self.assertEqual(overall["successful_complete_coupons"], 0)
+
+    def test_historical_performance_ignores_leg_from_another_race(self):
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "bursa")
+            os.makedirs(directory)
+            for race in range(3, 9):
+                leg_race = race + 1 if race == 5 else race
+                snapshot = {
+                    "race_number": race,
+                    "published_result": {
+                        "evaluation": {"winner_number": 1}
+                    },
+                    "sixfold_legs": [{
+                        "coupon_number": 1,
+                        "start_number": 3,
+                        "race_number": leg_race,
+                        "selected_numbers": [1],
+                    }],
+                }
+                with open(os.path.join(directory, f"{race:02d}.json"), "w", encoding="utf-8") as f:
+                    json.dump(snapshot, f)
+            overall = aggregate_prediction_performance(root)["overall"]
+            self.assertEqual(overall["sixfold_leg_sample"], 5)
+            self.assertEqual(overall["complete_coupons"], 0)
 
     def test_conflicting_duplicate_leg_invalidates_coupon(self):
         with tempfile.TemporaryDirectory() as root:
