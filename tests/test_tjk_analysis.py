@@ -181,6 +181,53 @@ class TJKAnalysisTests(unittest.TestCase):
              {"position": 1, "number": 2}],
         ))
 
+
+    def test_published_result_is_attached_to_prediction_once(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import archive_race_result
+
+        now = datetime(2026, 12, 23, 16, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        snapshot = {
+            "horses": [
+                {"number": 8, "name": "TOP"},
+                {"number": 1, "name": "SECOND"},
+            ],
+            "ordered_pair": {"first": 8, "second": 1, "alternative": None},
+            "sixfold_legs": [],
+        }
+        results = [
+            {"position": 1, "number": 8, "name": "TOP(8)"},
+            {"position": 2, "number": 1, "name": "SECOND(1)"},
+        ]
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            path = os.path.join(directory, "01.json")
+            with open(path, "w", encoding="utf-8") as file:
+                json.dump(snapshot, file)
+
+            first = archive_race_result(
+                "ankara", "23-aralik-2026", 1, results, now, root=root
+            )
+            second = archive_race_result(
+                "ankara", "23-aralik-2026", 1, results, now, root=root
+            )
+            self.assertTrue(first)
+            self.assertFalse(second)
+
+            with open(path, encoding="utf-8") as file:
+                saved = json.load(file)
+            self.assertIn("published_result", saved)
+            self.assertTrue(
+                saved["published_result"]["evaluation"]["ordered_pair"][
+                    "exact_ordered_pair"
+                ]
+            )
+
     def test_pre_race_snapshot_is_archived_once_and_not_overwritten(self):
         import json
         import os
