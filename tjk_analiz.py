@@ -862,9 +862,15 @@ def parse_races(html, track_name, source_url):
 
         if info["expected_horses"] is not None:
             if info["expected_horses"] != len(horses):
-                info["data_warning"] = (
+                count_warning = (
                     f"Beklenen {info['expected_horses']} at, "
                     f"okunan {len(horses)} at"
+                )
+                existing_warning = info.get("data_warning")
+                info["data_warning"] = (
+                    f"{existing_warning}; {count_warning}"
+                    if existing_warning
+                    else count_warning
                 )
 
         races.append(info)
@@ -1062,6 +1068,10 @@ def strongest_ordered_pair(races):
     candidates = []
 
     for race in races:
+        # Veri butunlugu uyarisi olan kosudan sirali ikili de uretme.
+        if race.get("data_warning"):
+            continue
+
         valid = [
             horse for horse in race["horses"]
             if (
