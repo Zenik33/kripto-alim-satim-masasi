@@ -1,7 +1,7 @@
 
 # -*- coding: utf-8 -*-
 # ============================================================
-# MASA TARAYICI 9.6
+# MASA TARAYICI 9.7
 # BINANCE SPOT | TL BAZLI SANAL ISLEM
 # GUVENLI PORTFOY MUHASEBESI
 # STATE YEDEKLEME VE ATOMIK KAYIT
@@ -40,7 +40,7 @@ def save_report_archive(report):
 
 
 
-VERSION = "9.6"
+VERSION = "9.7"
 ISTANBUL_TZ = ZoneInfo("Europe/Istanbul")
 
 BASE_URL = "https://data-api.binance.vision"
@@ -66,6 +66,9 @@ MIN_DAILY_SCORE = 50
 MIN_4H_SCORE = 58
 MIN_WEEKLY_SCORE = 50
 MIN_COMBINED_SCORE = 72
+
+# Gölge izleme eşiği işlem filtresi değildir; yalnızca ölçüm adayı seçer.
+SHADOW_MIN_COMBINED_SCORE = 55
 
 RSI_MIN = 44
 RSI_MAX = 68
@@ -103,7 +106,7 @@ EXCLUDED_BASES = {
 EXCLUDED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR")
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 MASA-Scanner/9.6",
+    "User-Agent": "Mozilla/5.0 MASA-Scanner/9.7",
     "Accept": "application/json",
 }
 
@@ -491,43 +494,9 @@ def analyze_symbol(symbol):
         weekly = analyze_timeframe(get_klines(symbol, "1w", 100))
         weekly_ok = weekly["valid"]
 
-        if daily["score"] < MIN_DAILY_SCORE:
-            result["reason"] = "Gunluk puan yetersiz"
-            return result
-
-        if four["score"] < MIN_4H_SCORE:
-            result["reason"] = "4 saatlik puan yetersiz"
-            return result
-
-        if daily["volume_ratio"] < MIN_VOLUME_RATIO:
-            result["reason"] = "Gunluk hacim filtresi"
-            return result
-
-        if four["volume_ratio"] < MIN_VOLUME_RATIO:
-            result["reason"] = "4 saatlik hacim filtresi"
-            return result
-
-        if daily["atr_percent"] > MAX_DAILY_ATR:
-            result["reason"] = "Gunluk oynaklik siniri"
-            return result
-
-        if four["atr_percent"] > MAX_4H_ATR:
-            result["reason"] = "4 saatlik oynaklik siniri"
-            return result
-
-        if daily["extension"] > MAX_EMA_EXTENSION:
-            result["reason"] = "EMA20 uzama siniri"
-            return result
-
-        if not RSI_MIN <= four["rsi"] <= RSI_MAX:
-            result["reason"] = "RSI filtresi"
-            return result
-
+        # Birleşik puanı filtrelerden önce hesapla ki reddedilen ama
+        # ölçmeye değer adaylar da işlem açmadan gölge takibe alınabilsin.
         if weekly_ok:
-            if weekly["score"] < MIN_WEEKLY_SCORE:
-                result["reason"] = "Haftalik puan yetersiz"
-                return result
-
             combined = (
                 daily["score"] * DAILY_WEIGHT
                 + four["score"] * FOUR_HOUR_WEIGHT
@@ -535,14 +504,69 @@ def analyze_symbol(symbol):
             )
         else:
             weight = DAILY_WEIGHT + FOUR_HOUR_WEIGHT
-
             combined = (
                 daily["score"] * DAILY_WEIGHT
                 + four["score"] * FOUR_HOUR_WEIGHT
             ) / weight
 
+        result.update({
+            "score": round(combined, 2),
+            "price": four["price"],
+            "daily_score": daily["score"],
+            "four_hour_score": four["score"],
+            "weekly_score": weekly["score"] if weekly_ok else None,
+            "shadow_candidate": combined >= SHADOW_MIN_COMBINED_SCORE,
+            "shadow_reason": "",
+        })
+
+        if daily["score"] < MIN_DAILY_SCORE:
+            result["reason"] = "Gunluk puan yetersiz"
+            result["shadow_reason"] = result["reason"]
+            return result
+
+        if four["score"] < MIN_4H_SCORE:
+            result["reason"] = "4 saatlik puan yetersiz"
+            result["shadow_reason"] = result["reason"]
+            return result
+
+        if daily["volume_ratio"] < MIN_VOLUME_RATIO:
+            result["reason"] = "Gunluk hacim filtresi"
+            result["shadow_reason"] = result["reason"]
+            return result
+
+        if four["volume_ratio"] < MIN_VOLUME_RATIO:
+            result["reason"] = "4 saatlik hacim filtresi"
+            result["shadow_reason"] = result["reason"]
+            return result
+
+        if daily["atr_percent"] > MAX_DAILY_ATR:
+            result["reason"] = "Gunluk oynaklik siniri"
+            result["shadow_reason"] = result["reason"]
+            return result
+
+        if four["atr_percent"] > MAX_4H_ATR:
+            result["reason"] = "4 saatlik oynaklik siniri"
+            result["shadow_reason"] = result["reason"]
+            return result
+
+        if daily["extension"] > MAX_EMA_EXTENSION:
+            result["reason"] = "EMA20 uzama siniri"
+            result["shadow_reason"] = result["reason"]
+            return result
+
+        if not RSI_MIN <= four["rsi"] <= RSI_MAX:
+            result["reason"] = "RSI filtresi"
+            result["shadow_reason"] = result["reason"]
+            return result
+
+        if weekly_ok and weekly["score"] < MIN_WEEKLY_SCORE:
+            result["reason"] = "Haftalik puan yetersiz"
+            result["shadow_reason"] = result["reason"]
+            return result
+
         if combined < MIN_COMBINED_SCORE:
             result["reason"] = "Birlesik puan yetersiz"
+            result["shadow_reason"] = result["reason"]
             return result
 
         price = four["price"]
@@ -573,9 +597,8 @@ def analyze_symbol(symbol):
             "stop": stop,
             "target": target,
             "reward_risk": rr,
-            "daily_score": daily["score"],
-            "four_hour_score": four["score"],
-            "weekly_score": weekly["score"] if weekly_ok else None,
+            "shadow_candidate": True,
+            "shadow_reason": "Onayli AL adayi",
         })
 
         return result
@@ -1256,6 +1279,8 @@ def add_shadow_signal(state, signal):
         "symbol": signal["symbol"],
         "entry_price": signal["price"],
         "score": signal["score"],
+        "kind": "approved" if signal.get("approved") else "rejected_near_miss",
+        "rejection_reason": signal.get("shadow_reason") or signal.get("reason", ""),
         "created": timestamp(),
         "created_epoch": now_epoch,
         "measurements": {},
@@ -1792,10 +1817,12 @@ def run_scan():
 
     opened = 0
 
-    # Tum onayli adaylar, sanal pozisyon acilamasa bile bagimsiz
-    # golge takibine girer. Bu kayit portfoy bakiyesini etkilemez.
-    for signal in approved:
-        add_shadow_signal(state, signal)
+    # Onayli sinyallerin yanında, yeterli veri taşıyan ve birleşik puanı
+    # gölge eşiğini geçen reddedilmiş adaylar da izlenir. Bu katman hiçbir
+    # koşulda sanal/gerçek pozisyon açmaz ve işlem filtrelerini gevşetmez.
+    for signal in results:
+        if signal.get("shadow_candidate") and safe_float(signal.get("price")) > 0:
+            add_shadow_signal(state, signal)
 
     # Yeni islem icin mutabakat ve fiyat kontrolu zorunlu.
     entry_block_reason = new_entry_block_reason(
