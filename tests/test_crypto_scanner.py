@@ -1019,5 +1019,13 @@ class CryptoScannerTests(unittest.TestCase):
             self.assertFalse(scanner.telegram_send("test message"))
 
 
+    def test_rsi_is_neutral_for_flat_prices(self):
+        self.assertEqual(scanner.calculate_rsi([100.0] * 15), 50.0)
+
+    def test_rsi_is_zero_for_only_losses_and_100_for_only_gains(self):
+        self.assertEqual(scanner.calculate_rsi(list(range(115, 100, -1))), 0.0)
+        self.assertEqual(scanner.calculate_rsi(list(range(100, 115))), 100.0)
+
+
 if __name__ == "__main__":
     unittest.main()
