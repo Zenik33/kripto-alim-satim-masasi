@@ -444,6 +444,61 @@ class TJKAnalysisTests(unittest.TestCase):
                 ]
             )
 
+    def test_pre_race_archive_validates_sixfold_coupon_integrity(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import archive_pre_race_predictions
+
+        now = datetime(2026, 12, 23, 10, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        races = [
+            {"number": number, "time": "14:30", "data_warning": "", "horses": []}
+            for number in range(2, 8)
+        ]
+        valid_coupon = {
+            "coupon_number": 1,
+            "start_number": 2,
+            "races": races,
+            "picks": [[{"number": number + 10}] for number in range(2, 8)],
+        }
+        with tempfile.TemporaryDirectory() as root:
+            archived = archive_pre_race_predictions(
+                "ankara", races, [valid_coupon], None, now, root=root
+            )
+            self.assertEqual(archived, 6)
+            for number in range(2, 8):
+                path = os.path.join(
+                    root, "2026-12-23", "ankara", f"{number:02d}.json"
+                )
+                with open(path, encoding="utf-8") as file:
+                    snapshot = json.load(file)
+                self.assertEqual(len(snapshot["sixfold_legs"]), 1)
+                leg = snapshot["sixfold_legs"][0]
+                self.assertEqual(leg["coupon_number"], 1)
+                self.assertEqual(leg["start_number"], 2)
+                self.assertEqual(leg["race_number"], number)
+                self.assertEqual(leg["selected_numbers"], [number + 10])
+
+        malformed_coupon = {
+            "coupon_number": 1,
+            "start_number": 2,
+            "races": races,
+            "picks": [[{"number": number + 10}] for number in range(2, 7)],
+        }
+        with tempfile.TemporaryDirectory() as root:
+            archive_pre_race_predictions(
+                "ankara", races, [malformed_coupon], None, now, root=root
+            )
+            for number in range(2, 8):
+                path = os.path.join(
+                    root, "2026-12-23", "ankara", f"{number:02d}.json"
+                )
+                with open(path, encoding="utf-8") as file:
+                    snapshot = json.load(file)
+                self.assertEqual(snapshot["sixfold_legs"], [])
+
     def test_pre_race_snapshot_is_archived_once_and_not_overwritten(self):
         import json
         import os
