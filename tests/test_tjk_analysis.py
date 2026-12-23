@@ -1499,5 +1499,23 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertIsNone(parse_race_results(html))
 
 
+    def test_result_parser_ignores_colspan_nonfinisher_notice(self):
+        from tjk_analiz import parse_race_results
+
+        html = """
+        <table>
+          <tr><th>Sıra</th><th>At</th></tr>
+          <tr><td>1</td><td>HORSE A (1)</td></tr>
+          <tr><td>2</td><td>HORSE B (2)</td></tr>
+          <tr><td colspan="2">Koşuyu tamamlayamayan atlar</td></tr>
+        </table>
+        """
+        rows = parse_race_results(html)
+        self.assertEqual(
+            [(row["position"], row["number"]) for row in rows],
+            [(1, 1), (2, 2)],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
