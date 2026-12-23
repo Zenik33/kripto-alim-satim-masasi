@@ -678,6 +678,64 @@ class CryptoScannerTests(unittest.TestCase):
         measurement = state["shadow"][1]["measurements"]["4h"]
         self.assertAlmostEqual(measurement["change_percent"], 1.0)
 
+    def test_shadow_signal_rejects_boolean_and_out_of_range_inputs(self):
+        state = {"shadow": []}
+        invalid_signals = [
+            {"symbol": "BTCUSDT", "price": True, "score": 70},
+            {"symbol": "BTCUSDT", "price": 100, "score": True},
+            {"symbol": "BTCUSDT", "price": 100, "score": 101},
+            {"symbol": "BTCUSDT", "price": float("nan"), "score": 70},
+        ]
+        with patch("scanner.time.time", return_value=3_000_000), patch(
+            "scanner.timestamp", return_value="2026-12-23T00:00:00+00:00"
+        ):
+            for signal in invalid_signals:
+                self.assertFalse(scanner.add_shadow_signal(state, signal))
+        self.assertEqual(state["shadow"], [])
+
+    def test_update_shadow_repairs_measured_record_missing_net_return(self):
+        now = 1_000_000
+        state = {
+            "shadow": [{
+                "symbol": "BTCUSDT",
+                "entry_price": 100.0,
+                "created_epoch": now - 4 * 3600,
+                "measurements": {
+                    "4h": {
+                        "status": "measured",
+                        "change_percent": 8.0,
+                    }
+                },
+            }]
+        }
+        with patch("scanner.time.time", return_value=now), patch(
+            "scanner.api_get",
+            return_value=[{"symbol": "BTCUSDT", "price": "101.0"}],
+        ):
+            scanner.update_shadow(state)
+
+        measurement = state["shadow"][0]["measurements"]["4h"]
+        self.assertEqual(measurement["status"], "measured")
+        self.assertIn("net_change_percent", measurement)
+        self.assertAlmostEqual(measurement["change_percent"], 1.0)
+
+    def test_update_shadow_ignores_boolean_market_prices(self):
+        now = 1_000_000
+        state = {
+            "shadow": [{
+                "symbol": "BTCUSDT",
+                "entry_price": 100.0,
+                "created_epoch": now - 4 * 3600,
+                "measurements": {},
+            }]
+        }
+        with patch("scanner.time.time", return_value=now), patch(
+            "scanner.api_get",
+            return_value=[{"symbol": "BTCUSDT", "price": True}],
+        ):
+            scanner.update_shadow(state)
+        self.assertNotIn("4h", state["shadow"][0]["measurements"])
+
     def test_add_shadow_signal_skips_non_dictionary_legacy_records(self):
         state = {"shadow": [None, "legacy-corrupt-record"]}
         with patch("scanner.time.time", return_value=3_000_000), patch(
