@@ -76,5 +76,42 @@ class ShadowMeasurementTests(unittest.TestCase):
         self.assertEqual(measurement["reason"], "measurement_window_expired")
 
 
+
+    def test_win_rate_confidence_interval_shows_small_sample_uncertainty(self):
+        state = {
+            "shadow": [{
+                "kind": "approved",
+                "measurements": {
+                    "4h": {"status": "measured", "net_change_percent": 1.0}
+                },
+            }]
+        }
+        stats = scanner.shadow_statistics(state)["4h"]
+        self.assertEqual(stats["count"], 1)
+        self.assertEqual(stats["sample_strength"], "kesifsel")
+        low, high = stats["win_rate_ci_95"]
+        self.assertLess(low, 100.0)
+        self.assertEqual(high, 100.0)
+
+    def test_sample_strength_labels_change_only_with_observation_count(self):
+        records = []
+        for index in range(100):
+            records.append({
+                "kind": "approved",
+                "measurements": {
+                    "4h": {"status": "measured", "net_change_percent": 0.1}
+                },
+            })
+        for count, expected in ((29, "kesifsel"), (30, "sinirli"), (100, "daha genis, yine de kesin degil")):
+            stats = scanner.shadow_statistics({"shadow": records[:count]})["4h"]
+            self.assertEqual(stats["sample_strength"], expected)
+            self.assertEqual(stats["count"], count)
+
+    def test_no_measurements_has_no_confidence_interval(self):
+        stats = scanner.shadow_statistics({"shadow": []})["4h"]
+        self.assertEqual(stats["count"], 0)
+        self.assertIsNone(stats["win_rate_ci_95"])
+        self.assertIsNone(stats["win_rate"])
+
 if __name__ == "__main__":
     unittest.main()
