@@ -672,6 +672,14 @@ class CryptoScannerTests(unittest.TestCase):
         self.assertEqual(result["shadow_reason"], result["reason"])
         self.assertEqual(result["price"], 100.0)
 
+    def test_analyze_symbol_marks_unexpected_exceptions_as_errors(self):
+        with patch("scanner.get_klines", side_effect=TypeError("unexpected payload")):
+            result = scanner.analyze_symbol("TESTUSDT")
+
+        self.assertFalse(result["approved"])
+        self.assertTrue(result["error"])
+        self.assertTrue(result["reason"].startswith("TypeError:"))
+
     def test_rejected_shadow_record_is_tagged_and_does_not_open_position(self):
         state = {"shadow": []}
         signal = {
