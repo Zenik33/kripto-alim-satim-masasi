@@ -584,6 +584,22 @@ def archive_race_result(
     if not isinstance(snapshot, dict):
         return False
 
+    # Dosya yolu ile snapshot kimliği uyuşmuyorsa başka yarışın sonucu
+    # bu tahmine bağlanmamalı. Eski kayıtlarda bulunmayan alanlar serbesttir.
+    expected_date = (
+        prediction_date.strftime("%Y-%m-%d")
+        if hasattr(prediction_date, "strftime")
+        else str(prediction_date)
+        if prediction_date
+        else now.strftime("%Y-%m-%d")
+    )
+    if (
+        ("race_number" in snapshot and snapshot.get("race_number") != race_number)
+        or ("track" in snapshot and snapshot.get("track") != track_slug)
+        or ("date" in snapshot and snapshot.get("date") != expected_date)
+    ):
+        return False
+
     evaluation = evaluate_prediction_snapshot(snapshot, result_rows)
     if evaluation is None:
         return False
@@ -661,6 +677,13 @@ def aggregate_sixfold_coupon_results(
         except (OSError, ValueError):
             continue
         if not isinstance(snapshot, dict):
+            continue
+        filename_race = int(os.path.splitext(filename)[0])
+        if (
+            ("race_number" in snapshot and snapshot.get("race_number") != filename_race)
+            or ("track" in snapshot and snapshot.get("track") != track_slug)
+            or ("date" in snapshot and snapshot.get("date") != target_date)
+        ):
             continue
 
         published = snapshot.get("published_result")
@@ -831,6 +854,13 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                 except (OSError, ValueError):
                     continue
                 if not isinstance(snapshot, dict):
+                    continue
+                filename_race = int(os.path.splitext(filename)[0])
+                if (
+                    ("race_number" in snapshot and snapshot.get("race_number") != filename_race)
+                    or ("track" in snapshot and snapshot.get("track") != track_slug)
+                    or ("date" in snapshot and snapshot.get("date") != date_name)
+                ):
                     continue
                 published = snapshot.get("published_result")
                 evaluation = published.get("evaluation") if isinstance(published, dict) else None
