@@ -236,7 +236,17 @@ def get_exchange_symbols():
         if item.get("isSpotTradingAllowed") is False:
             continue
 
-        base = item.get("baseAsset", "")
+        base = item.get("baseAsset")
+        symbol = item.get("symbol")
+
+        # API yanitindaki tip/kimlik bozukluklari tum taramayi dusurmesin.
+        if not isinstance(base, str) or not isinstance(symbol, str):
+            continue
+
+        base = base.strip().upper()
+        symbol = symbol.strip().upper()
+        if not base or not symbol or not symbol.endswith("USDT"):
+            continue
 
         if base in EXCLUDED_BASES:
             continue
@@ -244,9 +254,7 @@ def get_exchange_symbols():
         if any(base.endswith(x) for x in EXCLUDED_SUFFIXES):
             continue
 
-        symbol = item.get("symbol")
-        if symbol:
-            eligible.add(symbol)
+        eligible.add(symbol)
 
     # Dusuk likiditeli ciftler yerine en likit 150 USDT Spot ciftini
     # analiz ederek tarama suresini ve spread kaynakli riski azalt.
@@ -260,9 +268,17 @@ def get_exchange_symbols():
         if not isinstance(ticker, dict):
             continue
         symbol = ticker.get("symbol")
+        if not isinstance(symbol, str):
+            continue
+        symbol = symbol.strip().upper()
         if symbol not in eligible:
             continue
-        quote_volume = safe_float(ticker.get("quoteVolume"))
+        try:
+            quote_volume = strict_float(
+                ticker.get("quoteVolume"), "ticker.quoteVolume"
+            )
+        except ValueError:
+            continue
         if quote_volume > 0:
             ranked.append((quote_volume, symbol))
 
