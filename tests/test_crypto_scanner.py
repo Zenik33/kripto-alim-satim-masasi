@@ -5,6 +5,31 @@ import scanner
 
 
 class CryptoScannerTests(unittest.TestCase):
+    def test_legacy_accounting_audit_reconstructs_historical_adjustment(self):
+        state = {
+            "initial_balance": 100.0,
+            "legacy_accounting_adjustment": -5.0201132052666715,
+            "accounting_baseline": {
+                "created": "2026-12-22T08:56:08+00:00",
+                "cash": 91.26977045219581,
+                "closed_trade_count": 29,
+                "closed_trade_result": -3.7101163425375145,
+            },
+        }
+
+        audit = scanner.legacy_accounting_audit(state)
+        self.assertTrue(audit["available"])
+        self.assertEqual(audit["closed_trade_count"], 29)
+        self.assertAlmostEqual(audit["derived_adjustment"], -5.0201132052667)
+        self.assertAlmostEqual(audit["difference"], 0.0, places=8)
+
+    def test_legacy_accounting_audit_handles_missing_baseline(self):
+        audit = scanner.legacy_accounting_audit({
+            "legacy_accounting_adjustment": -5.02
+        })
+        self.assertFalse(audit["available"])
+        self.assertAlmostEqual(audit["stored_adjustment"], -5.02)
+
     def test_real_orders_remain_disabled(self):
         self.assertFalse(scanner.REAL_ORDERS_ENABLED)
 
@@ -28,6 +53,42 @@ class CryptoScannerTests(unittest.TestCase):
                 state, reconciliation, snapshot, True
             )
         )
+
+    def test_istanbul_date_migration_preserves_existing_daily_lock(self):
+        state = {
+            "daily": {
+                "date": "2026-12-22",
+                "start_equity": 100.0,
+                "locked": True,
+            }
+        }
+
+        with patch("scanner.local_date", return_value="2026-12-23"):
+            change = scanner.update_daily_state(state, 90.0)
+
+        self.assertEqual(state["daily"]["date"], "2026-12-23")
+        self.assertTrue(state["daily"]["istanbul_date_migrated"])
+        self.assertTrue(state["daily"]["locked"])
+        self.assertEqual(state["daily"]["start_equity"], 100.0)
+        self.assertAlmostEqual(change, -10.0)
+
+    def test_daily_lock_resets_only_on_next_istanbul_calendar_day(self):
+        state = {
+            "daily": {
+                "date": "2026-12-23",
+                "start_equity": 100.0,
+                "locked": True,
+                "istanbul_date_migrated": True,
+            }
+        }
+
+        with patch("scanner.local_date", return_value="2026-12-24"):
+            change = scanner.update_daily_state(state, 95.0)
+
+        self.assertEqual(state["daily"]["date"], "2026-12-24")
+        self.assertFalse(state["daily"]["locked"])
+        self.assertEqual(state["daily"]["start_equity"], 95.0)
+        self.assertAlmostEqual(change, 0.0)
 
     def test_shadow_signal_deduplicates_symbol_within_four_hours(self):
         state = {"shadow": []}
@@ -65,6 +126,75 @@ class CryptoScannerTests(unittest.TestCase):
         self.assertAlmostEqual(measurement["change_percent"], 2.0)
         self.assertLess(measurement["net_change_percent"], 2.0)
         self.assertGreater(measurement["net_change_percent"], 1.0)
+
+    def test_shadow_late_run_does_not_reuse_current_price_for_old_horizons(self):
+        now = 2_000_000
+        state = {
+            "shadow": [{
+                "symbol": "BTCUSDT",
+                "entry_price": 100.0,
+                "created_epoch": now - 25 * 3600,
+                "measurements": {},
+            }]
+        }
+
+        with patch("scanner.time.time", return_value=now), patch(
+            "scanner.api_get",
+            return_value=[{"symbol": "BTCUSDT", "price": "102.0"}],
+        ), patch("scanner.timestamp", return_value="2026-12-23T00:00:00+00:00"):
+            scanner.update_shadow(state)
+
+        measurements = state["shadow"][0]["measurements"]
+        self.assertEqual(measurements["4h"]["status"], "missed")
+        self.assertEqual(measurements["12h"]["status"], "missed")
+        self.assertEqual(measurements["24h"]["status"], "measured")
+        self.assertAlmostEqual(measurements["24h"]["actual_elapsed_hours"], 25.0)
+        self.assertAlmostEqual(measurements["24h"]["change_percent"], 2.0)
+        expected_net = (
+            102.0 * (1 - scanner.FEE_RATE - scanner.SLIPPAGE_RATE)
+            / (100.0 * (1 + scanner.FEE_RATE + scanner.SLIPPAGE_RATE)) - 1
+        ) * 100
+        self.assertAlmostEqual(
+            measurements["24h"]["net_change_percent"], expected_net
+        )
+
+    def test_shadow_expired_horizon_is_marked_missed_without_price_request(self):
+        now = 3_000_000
+        state = {
+            "shadow": [{
+                "symbol": "ETHUSDT",
+                "entry_price": 100.0,
+                "created_epoch": now - 6 * 3600,
+                "measurements": {},
+            }]
+        }
+        with patch("scanner.time.time", return_value=now), patch(
+            "scanner.api_get"
+        ) as api, patch(
+            "scanner.timestamp", return_value="2026-12-23T00:00:00+00:00"
+        ):
+            scanner.update_shadow(state)
+
+        api.assert_not_called()
+        self.assertEqual(
+            state["shadow"][0]["measurements"]["4h"]["status"], "missed"
+        )
+        self.assertNotIn("12h", state["shadow"][0]["measurements"])
+
+    def test_shadow_statistics_reports_no_sample_and_missed_separately(self):
+        stats = scanner.shadow_statistics({"shadow": [{
+            "kind": "rejected_near_miss",
+            "measurements": {
+                "4h": {"status": "missed"},
+                "12h": {},
+            },
+        }]})
+        self.assertEqual(stats["4h"]["count"], 0)
+        self.assertEqual(stats["4h"]["missed"], 1)
+        self.assertIsNone(stats["4h"]["win_rate"])
+        self.assertIsNone(stats["4h"]["average"])
+        self.assertEqual(stats["12h"]["pending"], 1)
+        self.assertEqual(stats["12h"]["missed"], 0)
 
     def test_symbol_universe_prioritizes_liquid_spot_pairs(self):
         exchange = {
@@ -108,6 +238,93 @@ class CryptoScannerTests(unittest.TestCase):
         finally:
             scanner.MAX_SYMBOLS_TO_ANALYZE = old_limit
 
+
+    def test_near_miss_rejected_candidate_is_marked_for_shadow_tracking(self):
+        daily = {
+            "valid": True, "score": 49.0, "price": 100.0,
+            "volume_ratio": 1.2, "atr_percent": 2.0,
+            "extension": 1.0, "rsi": 55.0, "atr": 2.0,
+        }
+        four = {
+            "valid": True, "score": 70.0, "price": 100.0,
+            "volume_ratio": 1.2, "atr_percent": 2.0,
+            "extension": 1.0, "rsi": 55.0, "atr": 2.0,
+        }
+        weekly = {"valid": True, "score": 80.0}
+
+        with patch("scanner.get_klines", side_effect=[[], [], []]), patch(
+            "scanner.analyze_timeframe", side_effect=[daily, four, weekly]
+        ):
+            result = scanner.analyze_symbol("TESTUSDT")
+
+        self.assertFalse(result["approved"])
+        self.assertEqual(result["reason"], "Gunluk puan yetersiz")
+        self.assertTrue(result["shadow_candidate"])
+        self.assertGreaterEqual(
+            result["score"], scanner.SHADOW_MIN_COMBINED_SCORE
+        )
+        self.assertEqual(result["shadow_reason"], result["reason"])
+        self.assertEqual(result["price"], 100.0)
+
+    def test_rejected_shadow_record_is_tagged_and_does_not_open_position(self):
+        state = {"shadow": []}
+        signal = {
+            "symbol": "ETHUSDT", "price": 100.0, "score": 64.7,
+            "approved": False, "reason": "Gunluk puan yetersiz",
+            "shadow_reason": "Gunluk puan yetersiz",
+        }
+
+        with patch("scanner.time.time", return_value=2_000_000), patch(
+            "scanner.timestamp", return_value="2026-12-23T00:00:00+00:00"
+        ):
+            self.assertTrue(scanner.add_shadow_signal(state, signal))
+
+        record = state["shadow"][0]
+        self.assertEqual(record["kind"], "rejected_near_miss")
+        self.assertEqual(record["rejection_reason"], "Gunluk puan yetersiz")
+        self.assertEqual(record["entry_price"], 100.0)
+
+    def test_shadow_statistics_breaks_down_score_bands_and_rejection_reasons(self):
+        state = {"shadow": [
+            {
+                "score_band": "70-74",
+                "kind": "rejected_near_miss",
+                "rejection_reason": "Gunluk puan yetersiz",
+                "measurements": {"4h": {"net_change_percent": 1.5}},
+            },
+            {
+                "score_band": "70-74",
+                "kind": "rejected_near_miss",
+                "rejection_reason": "Gunluk puan yetersiz",
+                "measurements": {"4h": {"net_change_percent": -0.5}},
+            },
+            {
+                "score_band": "75-79",
+                "kind": "approved",
+                "rejection_reason": "Onayli AL adayi",
+                "measurements": {"4h": {"net_change_percent": 2.0}},
+            },
+        ]}
+        stats = scanner.shadow_statistics(state)["4h"]
+        self.assertEqual(stats["score_bands"]["70-74"]["count"], 2)
+        self.assertAlmostEqual(stats["score_bands"]["70-74"]["average"], 0.5)
+        self.assertEqual(stats["rejection_reasons"]["Gunluk puan yetersiz"]["count"], 2)
+        self.assertAlmostEqual(stats["rejection_reasons"]["Gunluk puan yetersiz"]["win_rate"], 50.0)
+        self.assertEqual(stats["score_bands"]["75-79"]["count"], 1)
+
+    def test_shadow_signal_stores_score_band_and_normalized_reason(self):
+        state = {"shadow": []}
+        with patch("scanner.time.time", return_value=3_000_000), patch(
+            "scanner.timestamp", return_value="2026-12-23T00:00:00+00:00"
+        ):
+            self.assertTrue(scanner.add_shadow_signal(state, {
+                "symbol": "ADAUSDT", "price": 1.0, "score": 73.2,
+                "approved": False, "reason": "Gunluk puan yetersiz",
+            }))
+        record = state["shadow"][0]
+        self.assertEqual(record["score_band"], "70-74")
+        self.assertEqual(record["rejection_reason"], "Gunluk puan yetersiz")
+
     def test_shadow_statistics_prefers_net_return(self):
         state = {
             "shadow": [{
@@ -123,6 +340,111 @@ class CryptoScannerTests(unittest.TestCase):
         self.assertEqual(stats["4h"]["count"], 1)
         self.assertEqual(stats["4h"]["win_rate"], 0)
         self.assertAlmostEqual(stats["4h"]["average"], -0.2)
+
+    def test_shadow_statistics_ignores_malformed_measurement_records(self):
+        state = {
+            "shadow": [
+                {"kind": "approved", "measurements": None},
+                {"kind": "rejected_near_miss", "measurements": {"4h": None}},
+                {"kind": "approved", "measurements": {
+                    "4h": {"net_change_percent": "not-a-number"}
+                }},
+                {"kind": "approved", "measurements": {
+                    "4h": {"net_change_percent": 1.25}
+                }},
+            ]
+        }
+
+        stats = scanner.shadow_statistics(state)["4h"]
+        self.assertEqual(stats["count"], 1)
+        self.assertEqual(stats["pending"], 3)
+        self.assertAlmostEqual(stats["average"], 1.25)
+
+    def test_update_shadow_repairs_malformed_measurements_and_skips_bad_items(self):
+        now = 1_000_000
+        state = {
+            "shadow": [
+                None,
+                {
+                    "symbol": "BTCUSDT",
+                    "entry_price": 100.0,
+                    "created_epoch": now - 4 * 3600,
+                    "measurements": None,
+                },
+            ]
+        }
+
+        with patch("scanner.time.time", return_value=now), patch(
+            "scanner.api_get",
+            return_value=[{"symbol": "BTCUSDT", "price": "101.0"}],
+        ):
+            scanner.update_shadow(state)
+
+        measurement = state["shadow"][1]["measurements"]["4h"]
+        self.assertAlmostEqual(measurement["change_percent"], 1.0)
+
+    def test_add_shadow_signal_skips_non_dictionary_legacy_records(self):
+        state = {"shadow": [None, "legacy-corrupt-record"]}
+        with patch("scanner.time.time", return_value=3_000_000), patch(
+            "scanner.timestamp", return_value="2026-12-23T00:00:00+00:00"
+        ):
+            self.assertTrue(scanner.add_shadow_signal(
+                state,
+                {"symbol": "btcusdt", "price": 100, "score": 70}
+            ))
+
+        self.assertEqual(state["shadow"][-1]["symbol"], "BTCUSDT")
+
+    def test_shadow_statistics_separates_approved_and_rejected_cohorts(self):
+        state = {
+            "shadow": [
+                {
+                    "kind": "approved",
+                    "measurements": {
+                        "4h": {"net_change_percent": 1.0}
+                    },
+                },
+                {
+                    "kind": "rejected_near_miss",
+                    "measurements": {
+                        "4h": {"net_change_percent": -0.5}
+                    },
+                },
+                {
+                    "kind": "rejected_near_miss",
+                    "measurements": {},
+                },
+            ]
+        }
+
+        stats = scanner.shadow_statistics(state)["4h"]
+        self.assertEqual(stats["count"], 2)
+        self.assertEqual(stats["pending"], 1)
+        self.assertAlmostEqual(stats["average"], 0.25)
+        self.assertEqual(stats["cohorts"]["approved"]["count"], 1)
+        self.assertEqual(
+            stats["cohorts"]["rejected_near_miss"]["count"], 1
+        )
+        self.assertEqual(
+            stats["cohorts"]["rejected_near_miss"]["pending"], 1
+        )
+        self.assertAlmostEqual(
+            stats["cohorts"]["rejected_near_miss"]["average"], -0.5
+        )
+
+    def test_shadow_signal_rejects_missing_symbol_or_nonpositive_price(self):
+        state = {"shadow": []}
+        self.assertFalse(
+            scanner.add_shadow_signal(
+                state, {"symbol": "BTCUSDT", "price": 0, "score": 70}
+            )
+        )
+        self.assertFalse(
+            scanner.add_shadow_signal(
+                state, {"symbol": "", "price": 100, "score": 70}
+            )
+        )
+        self.assertEqual(state["shadow"], [])
 
 
 if __name__ == "__main__":
