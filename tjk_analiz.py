@@ -1437,7 +1437,13 @@ def parse_horse_row(row, headers, surface=""):
         if match:
             number = float(match.group(1))
 
-    if number is None or number < 1 or number > 30:
+    if (
+        number is None
+        or not math.isfinite(number)
+        or not float(number).is_integer()
+        or number < 1
+        or number > 30
+    ):
         return None
 
     weight = (
