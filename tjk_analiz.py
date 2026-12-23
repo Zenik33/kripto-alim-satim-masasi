@@ -802,22 +802,22 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                     coupon_number = leg.get("coupon_number")
                     leg_race = leg.get("race_number", race_number)
                     selected = leg.get("selected_numbers")
+                    start_number = leg.get("start_number", 0)
                     if (
                         not _is_plain_int(coupon_number)
                         or coupon_number < 1
+                        or not _is_plain_int(start_number)
+                        or start_number < 0
                         or not _is_plain_int(leg_race)
                         or leg_race != race_number
                         or not isinstance(selected, list)
+                        or not selected
+                        or any(
+                            not _is_plain_int(number) or number < 1
+                            for number in selected
+                        )
+                        or len(selected) != len(set(selected))
                     ):
-                        continue
-                    selected = [
-                        number for number in selected
-                        if _is_plain_int(number) and number > 0
-                    ]
-                    if not selected:
-                        continue
-                    start_number = leg.get("start_number", 0)
-                    if not _is_plain_int(start_number) or start_number < 0:
                         continue
                     hit = winner in selected
                     coupon_key = (date_name, track_slug, start_number, coupon_number)
