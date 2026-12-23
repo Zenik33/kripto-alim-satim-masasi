@@ -2490,7 +2490,7 @@ def process_pending_archived_results(
             if not os.path.isdir(track_dir):
                 continue
             for filename in sorted(os.listdir(track_dir)):
-                if not re.fullmatch(r"\d{2}\\.json", filename):
+                if not re.fullmatch(r"\d{2}\.json", filename):
                     continue
                 path = os.path.join(track_dir, filename)
                 try:
