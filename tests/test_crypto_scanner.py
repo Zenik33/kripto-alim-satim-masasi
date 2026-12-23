@@ -62,6 +62,38 @@ class CryptoScannerTests(unittest.TestCase):
                 )
                 self.assertEqual(repr(state), before)
 
+    def test_close_position_rejects_corrupt_accounting_state_without_mutation(self):
+        cases = [
+            ("entry_price", float("nan"), None),
+            ("closed_trades", None, None),
+            ("ledger", None, None),
+            ("realized_pnl_total", float("inf"), None),
+            ("realized_pnl_total", 1.7e308, 1e308),
+        ]
+
+        for field, value, exit_price in cases:
+            with self.subTest(field=field, value=value, exit_price=exit_price):
+                state = scanner.default_state()
+                state["cash"] = 80.0
+                state["positions"]["TESTUSDT"] = {
+                    "symbol": "TESTUSDT",
+                    "entry_price": 100.0,
+                    "quantity": 0.004,
+                    "cost": 20.0,
+                    "opened": "2026-12-23T12:00:00+00:00",
+                }
+                if field == "entry_price":
+                    state["positions"]["TESTUSDT"][field] = value
+                else:
+                    state[field] = value
+
+                before = repr(state)
+                price = exit_price if exit_price is not None else 100.0
+                self.assertFalse(
+                    scanner.close_position(state, "TESTUSDT", price, "test", 50.0)
+                )
+                self.assertEqual(repr(state), before)
+
     def test_legacy_accounting_audit_reconstructs_historical_adjustment(self):
         state = {
             "initial_balance": 100.0,
