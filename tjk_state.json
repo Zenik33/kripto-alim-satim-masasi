@@ -1,6 +1,6 @@
 {
   "version": "3.3",
-  "date": "2026-12-23T13:37:52.672424+03:00",
+  "date": "2026-12-23T20:33:30.442916+03:00",
   "status": {
     "ADANA": "Bugün yarış yok.",
     "ANKARA": "Bugün yarış yok.",
@@ -276,5 +276,5 @@
     }
   },
   "last_report_fingerprint": "7887a81710d76b42678929f4e5710f21e35c6b2db605a1c5f0c0e66cf0f9d9fe",
-  "last_report_sent_at": 1798022282.544336
+  "last_report_sent_at": 1798047221.3216763
 }

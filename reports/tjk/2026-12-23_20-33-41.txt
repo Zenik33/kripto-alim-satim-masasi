@@ -1,0 +1,140 @@
+🏇 TJK ANALİZ BOTU v3.3
+Tarih: 23.12.2026 20:33
+
+🏇 TJK AT YARIŞI ANALİZİ v3.3
+Hipodrom: ISTANBUL
+Okunan koşu: 8
+Altılı başlangıçları: 1. koşu, 3. koşu
+
+🏁 1. KOŞU | 14:30
+1200 m | Kum
+1) 6 - KOÇAKTAY | Puan: 58.9 | HP: 61 | Form: 413225 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 1 - AL SAROUT | Puan: 58.5 | HP: 73 | Form: 120361 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 3 - THIS CHARMING MAN | Puan: 57.1 | HP: 60 | Form: 216361 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 2 - MISS CALIFORNIA | Puan: 53.7 | HP: 52 | Form: 621633 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 4 - MEDITERRANEAN BOY | Puan: 47.1 | HP: 46 | Form: 15 | Veri yeterliliği: %79 | FORM+HP UYGUN
+
+🏁 2. KOŞU | 15:00
+2000 m | Kum
+1) 2 - KOCA SEYİD | Puan: 76.9 | HP: 101 | Form: 522331 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 4 - KAZE NI KATSU | Puan: 73.4 | HP: 98 | Form: 414124 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 1 - OSULLIVAN | Puan: 70.5 | HP: 91 | Form: 515232 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 3 - NOX ATRA | Puan: 45.3 | HP: 66 | Form: 806871 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 5 - REDATIVE | Puan: 45.3 | HP: 43 | Form: 821654 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 3. KOŞU | 15:30
+1400 m | Sentetik
+1) 2 - AÇAKIZ | Puan: 53.9 | HP: 63 | Form: 802461 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 4 - ZİNAMIN | Puan: 52.5 | HP: 61 | Form: 031535 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 5 - SİNSİNATEŞİ | Puan: 47.9 | HP: 72 | Form: 761002 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 3 - LUSİA | Puan: 43.7 | HP: 80 | Form: 000240 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 1 - KOŞAN NUR | Puan: 40.6 | HP: 69 | Form: 879945 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 4. KOŞU | 16:00
+1200 m | Sentetik
+1) 2 - AKREP YÜREK | Puan: 33.3 | HP: 26 | Form: 034963 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 10 - GÜNEŞÇEKER | Puan: 32.8 | HP: 31 | Form: 957826 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 11 - MEBRURE | Puan: 30.7 | HP: 24 | Form: 0854 | Veri yeterliliği: %93 | FORM+HP UYGUN
+4) 8 - SERT KOŞU | Puan: 26.5 | HP: 27 | Form: 347389 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 5 - MAVİ KENT | Puan: 23.0 | HP: 27 | Form: 607398 | Veri yeterliliği: %100 | FORM+HP UYGUN
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 3 - BAYZAFER | HP: Veri yok | Form: 5 | Ana seçim dışı
+- 1 - AHİADAM | HP: Veri yok | Form: 67 | Ana seçim dışı
+
+🏁 5. KOŞU | 16:30
+1500 m | Sentetik
+1) 3 - AMMAYAMAN | Puan: 78.6 | HP: 96 | Form: 211123 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 9 - DIVINE SON | Puan: 77.4 | HP: 82 | Form: 451111 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 6 - GIRALAMO | Puan: 70.4 | HP: 88 | Form: 723322 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 1 - JOYFUL FOREVER | Puan: 69.3 | HP: 99 | Form: 278114 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 5 - LINARES | Puan: 68.4 | HP: 91 | Form: 633116 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 6. KOŞU | 17:00
+2000 m | Sentetik
+1) 1 - MAKİNİST | Puan: 66.3 | HP: 72 | Form: 314521 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 5 - NOBLE STRENGTH | Puan: 61.9 | HP: 68 | Form: 415332 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 4 - SARUNAS | Puan: 61.3 | HP: 64 | Form: 139312 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 3 - RICHWOOD | Puan: 53.5 | HP: 66 | Form: 117435 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 2 - MY LIFE FIRE | Puan: 29.8 | HP: 44 | Form: 618607 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 7. KOŞU | 17:30
+1400 m | Kum
+1) 1 - RISING WARRIOR | Puan: 56.2 | HP: 42 | Form: 21 | Veri yeterliliği: %79 | FORM+HP UYGUN
+2) 4 - SEVDE RAIDERS | Puan: 54.4 | HP: 42 | Form: 12 | Veri yeterliliği: %79 | FORM+HP UYGUN
+3) 3 - DOUBLE RUNNER | Puan: 50.1 | HP: 41 | Form: 3514 | Veri yeterliliği: %93 | FORM+HP UYGUN
+4) 2 - ANGEL FASTWING | Puan: 47.7 | HP: 41 | Form: 55461 | Veri yeterliliği: %97 | FORM+HP UYGUN
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 5 - AL TAYLAR | HP: Veri yok | Form: 5 | Ana seçim dışı
+- 7 - VOOLEZAR | HP: Veri yok | Form: 6 | Ana seçim dışı
+- 6 - STAR BLAZE | HP: Veri yok | Form: 90 | Ana seçim dışı
+
+🏁 8. KOŞU | 18:00
+1200 m | Sentetik
+1) 3 - BİGASİ | Puan: 47.5 | HP: 34 | Form: 265224 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 5 - O BİR KARACA | Puan: 41.9 | HP: 32 | Form: 7742 | Veri yeterliliği: %93 | FORM+HP UYGUN
+3) 2 - BAŞKATAY | Puan: 32.5 | HP: 29 | Form: 866872 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 8 - YEDİKAPILI | Puan: 22.3 | HP: 20 | Form: 985948 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 4 - KARANLIK | Puan: 17.5 | HP: 30 | Form: 258000 | Veri yeterliliği: %100 | FORM+HP UYGUN
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 9 - BOZMAVİ | HP: Veri yok | Form: 97 | Ana seçim dışı
+- 1 - ALATON | HP: Veri yok | Form: 08 | Ana seçim dışı
+
+🎟️ 1. ALTILI GANYAN
+Başlangıç: 1. koşu
+Gerçek bahis değildir. Bu kuponun bağımsız bütçesi 100 TL'dir.
+1. Ayak (1. koşu): 6-KOÇAKTAY (puan 58.9, liderden 0.0 geride), 1-AL SAROUT (puan 58.5, liderden 0.4 geride), 3-THIS CHARMING MAN (puan 57.1, liderden 1.8 geride), 2-MISS CALIFORNIA (puan 53.7, liderden 5.2 geride)
+2. Ayak (2. koşu): 2-KOCA SEYİD (puan 76.9, liderden 0.0 geride)
+3. Ayak (3. koşu): 2-AÇAKIZ (puan 53.9, liderden 0.0 geride), 4-ZİNAMIN (puan 52.5, liderden 1.4 geride)
+4. Ayak (4. koşu): 2-AKREP YÜREK (puan 33.3, liderden 0.0 geride), 10-GÜNEŞÇEKER (puan 32.8, liderden 0.6 geride), 11-MEBRURE (puan 30.7, liderden 2.6 geride), 8-SERT KOŞU (puan 26.5, liderden 6.8 geride), 5-MAVİ KENT (puan 23.0, liderden 10.4 geride)
+5. Ayak (5. koşu): 3-AMMAYAMAN (puan 78.6, liderden 0.0 geride), 9-DIVINE SON (puan 77.4, liderden 1.2 geride)
+6. Ayak (6. koşu): 1-MAKİNİST (puan 66.3, liderden 0.0 geride)
+Kombinasyon: 80
+Birim fiyat: 1.25 TL
+Bu Altılının bütçesi: 100.00 TL
+Örnek tutar: 100.00 TL
+Kullanılmayan bütçe: 0.00 TL
+
+🎟️ 2. ALTILI GANYAN
+Başlangıç: 3. koşu
+Gerçek bahis değildir. Bu kuponun bağımsız bütçesi 100 TL'dir.
+1. Ayak (3. koşu): 2-AÇAKIZ (puan 53.9, liderden 0.0 geride), 4-ZİNAMIN (puan 52.5, liderden 1.4 geride)
+2. Ayak (4. koşu): 2-AKREP YÜREK (puan 33.3, liderden 0.0 geride), 10-GÜNEŞÇEKER (puan 32.8, liderden 0.6 geride), 11-MEBRURE (puan 30.7, liderden 2.6 geride), 8-SERT KOŞU (puan 26.5, liderden 6.8 geride), 5-MAVİ KENT (puan 23.0, liderden 10.4 geride)
+3. Ayak (5. koşu): 3-AMMAYAMAN (puan 78.6, liderden 0.0 geride), 9-DIVINE SON (puan 77.4, liderden 1.2 geride)
+4. Ayak (6. koşu): 1-MAKİNİST (puan 66.3, liderden 0.0 geride)
+5. Ayak (7. koşu): 1-RISING WARRIOR (puan 56.2, liderden 0.0 geride), 4-SEVDE RAIDERS (puan 54.4, liderden 1.8 geride), 3-DOUBLE RUNNER (puan 50.1, liderden 6.2 geride), 2-ANGEL FASTWING (puan 47.7, liderden 8.5 geride)
+6. Ayak (8. koşu): 3-BİGASİ (puan 47.5, liderden 0.0 geride)
+Kombinasyon: 80
+Birim fiyat: 1.25 TL
+Bu Altılının bütçesi: 100.00 TL
+Örnek tutar: 100.00 TL
+Kullanılmayan bütçe: 0.00 TL
+
+🥇 EN GÜÇLÜ SIRALI İKİLİ
+Koşu: 5. koşu
+1. At: 3 AMMAYAMAN (puan 78.6)
+2. At: 9 DIVINE SON (puan 77.4; ilk atla fark 1.2)
+Alternatif: 6 GIRALAMO (puan 70.4)
+
+📌 Puanlar kazanma olasılığı değildir.
+📌 Veri yeterliliği puanı, form geçmişi ve HP verisinin kullanılabilirliğini gösterir; kazanma olasılığı değildir.
+📌 Ana sıralama, Altılı ve Sıralı İkili için en az 2 form sonucu ve geçerli HP verisi zorunludur.
+📌 Bu şartı karşılamayan atlar eksik veri nedeniyle ana kupon seçimlerine alınmaz.
+📌 Puanlama şu an yalnızca form ve HP kullanır; jokey, kilo, mesafe ve pist uyumu puana dahil değildir.
+📌 Gerçek bahis oynanmaz; sonuç garantisi yoktur.
+📌 Tek veri kaynağı bulunan atların puanı, tam verili atlarla karşılaştırmada notr 50’ye yaklaştırılır.
+📌 Her Altılı için ayrı 100 TL örnek bütçe uygulanır.
+📌 Kaynak: tjkbulten.com; TJK ile resmi bağlantısı olmayan bağımsız bir bülten sitesidir.
+
+📋 HİPODROM DURUMU
+ADANA: Bugün yarış yok.
+ANKARA: Bugün yarış yok.
+ANTALYA: Bugün yarış yok.
+BURSA: Bugün yarış yok.
+ISTANBUL: 8 koşu, 70 at okundu. 2 Altılı başlangıcı, 2 kupon oluşturuldu.
+IZMIR: Bugün yarış yok.
+KOCAELI: Bugün yarış yok.
+
+Toplam doğrulanan koşu: 8
+Toplam okunan at: 70
+
+Bu rapor otomatik veri okumasına dayanır. Programda değişiklik veya koşmaz at bilgisi olabilir.
