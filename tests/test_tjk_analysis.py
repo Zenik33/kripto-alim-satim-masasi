@@ -5,6 +5,7 @@ from tjk_analiz import (
     MAX_COMBINATIONS,
     UNIT_PRICE,
     form_score,
+    score_race,
     build_coupon,
     build_all_coupons,
     find_sixfold_starts,
@@ -40,6 +41,21 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertTrue(
             has_complete_data({"form": [0, 9], "hp": 80})
         )
+
+    def test_score_race_rejects_boolean_nonfinite_and_nonpositive_hp(self):
+        invalid_values = [True, False, float("nan"), float("inf"), float("-inf"), 0, -1, "90", None]
+        for hp in invalid_values:
+            with self.subTest(hp=hp):
+                horse = {"form": [], "hp": hp}
+                score_race([horse])
+                self.assertIsNone(horse["score"])
+                self.assertEqual(horse["data_confidence"], 0.0)
+
+    def test_score_race_accepts_finite_positive_hp(self):
+        horse = {"form": [], "hp": 70}
+        score_race([horse])
+        self.assertIsNotNone(horse["score"])
+        self.assertGreater(horse["score"], 50.0)
 
     def test_rightmost_form_result_has_highest_weight(self):
         self.assertGreater(form_score([5, 1]), form_score([1, 5]))
