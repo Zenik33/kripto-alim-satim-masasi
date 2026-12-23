@@ -52,7 +52,7 @@ def archive_pre_race_predictions(
             number = race.get("number")
             if not _is_plain_int(number) or number < 1:
                 continue
-            coupon_legs.setdefault(number, []).append({}
+            coupon_legs.setdefault(number, []).append({
                 "coupon_number": coupon.get("coupon_number"),
                 "start_number": coupon.get("start_number"),
                 "race_number": number,
