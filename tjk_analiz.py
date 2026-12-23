@@ -234,7 +234,7 @@ def parse_race_results(html):
         # Bitis sirasi 1'den baslayip kesintisiz ilerlemeli.
         # Eksik ara derece varsa ikinci/ucuncu sirayi tahmin performansina yazma.
         if [item["position"] for item in rows] != list(range(1, len(rows) + 1)):
-            return None
+            return None  # incomplete published finish order
         return rows
 
     return None
