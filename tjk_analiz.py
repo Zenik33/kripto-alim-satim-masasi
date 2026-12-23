@@ -243,13 +243,16 @@ def parse_race_results(html):
                 ["td", "th"],
                 recursive=False
             )
-            if max(position_col, horse_col) >= len(cells):
-                # Veri satirinda beklenen sutunlardan biri eksikse, o satiri
-                # sessizce atlayip eksik bitiris tablosunu tam kabul etme.
-                if cells and not any(cell.has_attr("colspan") for cell in cells):
+            if len(cells) < len(headers):
+                # Sonuc satiri baslik satirindan daha az hucre tasiyorsa
+                # eksik tablo kabul et. Colspan ile sunulan aciklama satirlari
+                # veri satiri olmadigindan atlanabilir.
+                if not any(cell.has_attr("colspan") for cell in cells):
                     if any(clean_text(cell.get_text(" ", strip=True)) for cell in cells):
                         return None
                 continue
+            if max(position_col, horse_col) >= len(cells):
+                return None
 
             position_text = clean_text(
                 cells[position_col].get_text(" ", strip=True)
