@@ -51,6 +51,17 @@ class TJKAnalysisTests(unittest.TestCase):
                 self.assertIsNone(horse["score"])
                 self.assertEqual(horse["data_confidence"], 0.0)
 
+    def test_hp_above_official_scale_is_not_treated_as_valid_data(self):
+        for hp in (141, 1000, 10**1000):
+            with self.subTest(hp=str(hp)[:20]):
+                horse = {"form": [1, 2], "hp": hp}
+                score_race([horse])
+                self.assertFalse(has_complete_data(horse))
+                self.assertEqual(horse["data_confidence"], 80.0)
+                self.assertLess(horse["score"], 100.0)
+
+        self.assertFalse(has_complete_data({"form": [1, 2], "hp": 141}))
+
     def test_score_race_accepts_finite_positive_hp(self):
         horse = {"form": [], "hp": 100}
         score_race([horse])
