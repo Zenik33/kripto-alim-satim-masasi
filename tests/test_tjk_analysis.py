@@ -1072,5 +1072,79 @@ class TJKAnalysisTests(unittest.TestCase):
             self.assertEqual(metrics["overall"]["evaluated_races"], 0)
 
 
+
+    def test_pending_result_is_explicitly_expired_after_retention_window(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from unittest.mock import patch
+        from zoneinfo import ZoneInfo
+        import tjk_analiz
+
+        now = datetime(2026, 12, 23, 12, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-15", "ankara")
+            os.makedirs(directory)
+            path = os.path.join(directory, "01.json")
+            with open(path, "w", encoding="utf-8") as file:
+                json.dump({
+                    "race_number": 1,
+                    "scheduled_start": "2026-12-15T14:30:00+03:00",
+                    "horses": [{"number": 1}, {"number": 2}],
+                }, file)
+
+            with patch.object(tjk_analiz, "fetch_race_results") as fetch:
+                stats = tjk_analiz.process_pending_archived_results(
+                    now, root=root, lookback_days=7, retention_days=7,
+                    max_checks=10, return_stats=True,
+                )
+
+            fetch.assert_not_called()
+            self.assertEqual(stats["expired"], 1)
+            self.assertEqual(stats["archived"], 0)
+            with open(path, encoding="utf-8") as file:
+                saved = json.load(file)
+            self.assertEqual(saved["result_status"], "expired")
+            self.assertIn("result_expired_at", saved)
+            self.assertNotIn("published_result", saved)
+
+    def test_result_without_published_table_remains_pending_and_counted(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from unittest.mock import patch
+        from zoneinfo import ZoneInfo
+        import tjk_analiz
+
+        now = datetime(2026, 12, 23, 12, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-22", "ankara")
+            os.makedirs(directory)
+            path = os.path.join(directory, "01.json")
+            with open(path, "w", encoding="utf-8") as file:
+                json.dump({
+                    "race_number": 1,
+                    "scheduled_start": "2026-12-22T14:30:00+03:00",
+                    "horses": [{"number": 1}, {"number": 2}],
+                }, file)
+
+            with patch.object(tjk_analiz, "fetch_race_results", return_value=None), patch.object(
+                tjk_analiz.time, "sleep"
+            ):
+                stats = tjk_analiz.process_pending_archived_results(
+                    now, root=root, lookback_days=7, retention_days=7,
+                    max_checks=10, return_stats=True,
+                )
+
+            self.assertEqual(stats["checked"], 1)
+            self.assertEqual(stats["pending"], 1)
+            self.assertEqual(stats["expired"], 0)
+            with open(path, encoding="utf-8") as file:
+                saved = json.load(file)
+            self.assertEqual(saved["result_status"], "pending")
+            self.assertEqual(saved["result_check_attempts"], 1)
+
 if __name__ == "__main__":
     unittest.main()
