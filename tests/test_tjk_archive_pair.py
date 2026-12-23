@@ -57,6 +57,19 @@ class ArchivedOrderedPairTests(unittest.TestCase):
         self.assertEqual(pair["second"]["name"], "BEST_RACE_SECOND")
         self.assertEqual(pair["alternative"]["name"], "BEST_RACE_ALT")
 
+    def test_archive_ignores_malformed_ordered_pair(self):
+        races = self.build_races()
+        now = datetime(2026, 12, 23, 12, 0, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as root:
+            archived = archive_pre_race_predictions(
+                "test", races, [], {"race": {"number": 5}}, now, root=root
+            )
+            self.assertEqual(archived, 2)
+            path = os.path.join(root, "2026-12-23", "test", "05.json")
+            with open(path, "r", encoding="utf-8") as file:
+                snapshot = json.load(file)
+        self.assertIsNone(snapshot["ordered_pair"])
+
     def test_archive_skips_malformed_race_entries_and_invalid_collections(self):
         now = datetime(2026, 12, 23, 12, 0, tzinfo=timezone.utc)
         with tempfile.TemporaryDirectory() as root:
