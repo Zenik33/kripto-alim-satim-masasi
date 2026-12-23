@@ -898,7 +898,7 @@ def save_report_archive(report):
     print(f"TJK raporu arsivlendi: {path}", flush=True)
 
 
-VERSION = "3.7"
+VERSION = "3.8"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
@@ -1053,6 +1053,12 @@ def parse_form(value):
     # TJK'nin yil ayracli "158-477" biciminde ise bloklar rakam
     # rakam acilir: [1, 5, 8, 4, 7, 7].
     tokens = re.findall(r"\d+", value)
+
+    # Tek basamakli ayiricisiz iki haneli sonuc (10., 11., 12. vb.)
+    # iki ayri derece gibi okunmamali; 10+ derece formda 0 kabul edilir.
+    if len(tokens) == 1 and len(tokens[0]) == 2 and int(tokens[0]) >= 10:
+        return [0]
+
     if len(tokens) > 1 and any(
         len(token) == 2 and int(token) >= 10
         for token in tokens
