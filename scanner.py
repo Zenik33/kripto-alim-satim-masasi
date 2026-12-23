@@ -926,6 +926,11 @@ def check_position_price(position, price):
 def portfolio_snapshot(state, usdttry):
     state = normalize_state(state)
 
+    try:
+        usdttry = strict_float(usdttry, "usdttry")
+    except ValueError:
+        raise ValueError("USDT/TRY kuru gecersiz.")
+
     if usdttry <= 0:
         raise ValueError("USDT/TRY kuru gecersiz.")
 
@@ -938,18 +943,37 @@ def portfolio_snapshot(state, usdttry):
     anomalies = []
 
     for symbol, position in state["positions"].items():
-        price = get_current_price(symbol)
+        try:
+            price = strict_float(get_current_price(symbol), f"{symbol}.price")
+        except ValueError:
+            raise ValueError(f"{symbol}: piyasa fiyati gecersiz.")
+
+        if price <= 0:
+            raise ValueError(f"{symbol}: piyasa fiyati pozitif degil.")
+
         quantity = position["quantity"]
         cost = position["cost"]
 
         # Coin * USDT fiyati * TL kuru = TL piyasa degeri.
         value = quantity * price * usdttry
+        position_unrealized = value - cost
+
+        if not all(math.isfinite(x) for x in (value, position_unrealized)):
+            raise ValueError(f"{symbol}: piyasa degeri sonlu degil.")
 
         safe, warning = check_position_price(position, price)
 
-        market_value += value
-        cost_basis += cost
-        unrealized += value - cost
+        next_market_value = market_value + value
+        next_cost_basis = cost_basis + cost
+        next_unrealized = unrealized + position_unrealized
+        if not all(math.isfinite(x) for x in (
+            next_market_value, next_cost_basis, next_unrealized
+        )):
+            raise ValueError("Portfoy toplamlarinda sayisal tasma.")
+
+        market_value = next_market_value
+        cost_basis = next_cost_basis
+        unrealized = next_unrealized
 
         detail = {
             "symbol": symbol,
@@ -957,7 +981,7 @@ def portfolio_snapshot(state, usdttry):
             "quantity": quantity,
             "cost": cost,
             "value": value,
-            "unrealized": value - cost,
+            "unrealized": position_unrealized,
             "entry_price": position["entry_price"],
             "price_safe": safe,
             "price_warning": warning,
@@ -968,12 +992,16 @@ def portfolio_snapshot(state, usdttry):
         if not safe:
             anomalies.append(detail)
 
+    equity = cash + market_value
+    if not math.isfinite(equity):
+        raise ValueError("Portfoy toplam ozsermayesi sonlu degil.")
+
     return {
         "cash": cash,
         "market_value": market_value,
         "cost_basis": cost_basis,
         "unrealized": unrealized,
-        "equity": cash + market_value,
+        "equity": equity,
         "details": details,
         "anomalies": anomalies,
     }
