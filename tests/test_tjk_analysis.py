@@ -1541,5 +1541,13 @@ class TJKAnalysisTests(unittest.TestCase):
         )
 
 
+    def test_form_score_does_not_treat_boolean_as_first_place(self):
+        from tjk_analiz import form_score
+
+        self.assertEqual(form_score([True]), 5.0)
+        self.assertEqual(form_score([False]), 5.0)
+        self.assertEqual(form_score([1]), 100.0)
+
+
 if __name__ == "__main__":
     unittest.main()
