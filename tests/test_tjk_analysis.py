@@ -1597,5 +1597,26 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertEqual(form_score([1]), 100.0)
 
 
+    def test_huge_integer_hp_and_scores_are_rejected_without_overflow(self):
+        from tjk_analiz import (
+            _is_finite_number, has_complete_data, has_valid_score, score_race,
+        )
+
+        huge = 10 ** 1000
+        self.assertFalse(_is_finite_number(huge))
+        self.assertFalse(has_complete_data({
+            "form": [1, 2],
+            "hp": huge,
+        }))
+        self.assertFalse(has_valid_score({"score": huge}))
+
+        horses = [
+            {"number": 1, "form": [1, 2], "hp": huge},
+            {"number": 2, "form": [1, 2], "hp": 80},
+        ]
+        scored = score_race(horses)
+        self.assertEqual(len(scored), 2)
+        self.assertTrue(all(isinstance(horse["score"], float) for horse in scored))
+
 if __name__ == "__main__":
     unittest.main()
