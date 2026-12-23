@@ -1279,19 +1279,24 @@ def add_shadow_signal(state, signal):
 
     now_epoch = time.time()
 
-    # Eski/bozuk kayitlar taramayi durdurmasin; sembol adi normalize edilir.
-    # Ayni 4 saatlik donemde tekrar eden gozlemler istatistigi sisirmez.
+    kind = "approved" if signal.get("approved") else "rejected_near_miss"
+
+    # Ayni sembol ve ayni sinyal sinifi icin 4 saatlik tekrar taramalari
+    # tek gozlem say. Ancak reddedilen aday sonradan onaylanirsa bu yeni
+    # ve farkli bir strateji olayi oldugundan olcumunu bastirma.
     for existing in reversed(state["shadow"]):
         if not isinstance(existing, dict):
             continue
         existing_symbol = str(existing.get("symbol") or "").strip().upper()
         if existing_symbol != symbol:
             continue
+        existing_kind = existing.get("kind", "approved")
+        if existing_kind != kind:
+            continue
         created = safe_float(existing.get("created_epoch"))
         if created > 0 and 0 <= now_epoch - created < 4 * 3600:
             return False
 
-    kind = "approved" if signal.get("approved") else "rejected_near_miss"
     rejection_reason = (
         "Onayli AL adayi" if kind == "approved"
         else str(signal.get("shadow_reason") or signal.get("reason") or "Bilinmeyen red nedeni")[:100]
