@@ -62,6 +62,57 @@ class TJKAnalysisTests(unittest.TestCase):
 
         self.assertEqual(find_sixfold_starts("", races), [])
 
+    def test_coupon_rejects_duplicate_race_numbers(self):
+        races = []
+        for number in range(1, 7):
+            races.append({
+                "number": number,
+                "data_warning": "",
+                "horses": [{
+                    "number": 1, "name": f"HORSE {number}",
+                    "score": 75.0, "hp": 80, "form": [1, 2],
+                }],
+            })
+        duplicate = dict(races[0])
+        races.append(duplicate)
+        self.assertIsNone(build_coupon(races, 1))
+
+    def test_coupon_rejects_boolean_race_identifiers(self):
+        races = []
+        for number in range(1, 7):
+            races.append({
+                "number": number,
+                "data_warning": "",
+                "horses": [{
+                    "number": 1, "name": f"HORSE {number}",
+                    "score": 75.0, "hp": 80, "form": [1, 2],
+                }],
+            })
+        races[0]["number"] = True
+        self.assertIsNone(build_coupon(races, 1))
+        self.assertIsNone(build_coupon(races, True))
+
+    def test_coupon_rejects_duplicate_horse_numbers_in_a_leg(self):
+        races = []
+        for number in range(1, 7):
+            races.append({
+                "number": number,
+                "data_warning": "",
+                "horses": [
+                    {"number": 1, "name": "FIRST", "score": 75.0,
+                     "hp": 80, "form": [1, 2]},
+                    {"number": 1, "name": "DUPLICATE", "score": 74.0,
+                     "hp": 79, "form": [2, 1]},
+                ],
+            })
+        self.assertIsNone(build_coupon(races, 1))
+
+    def test_complete_data_rejects_boolean_or_non_finite_hp(self):
+        import math
+        self.assertFalse(has_complete_data({"form": [1, 2], "hp": True}))
+        self.assertFalse(has_complete_data({"form": [1, 2], "hp": math.inf}))
+        self.assertFalse(has_complete_data({"form": [1, 2], "hp": float("nan")}))
+
     def test_coupon_keeps_real_race_numbers_instead_of_shifting_legs(self):
         races = []
         for number in range(1, 7):
