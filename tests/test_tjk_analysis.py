@@ -255,6 +255,98 @@ class TJKAnalysisTests(unittest.TestCase):
                 saved = json.load(file)
             self.assertEqual(saved["coupons"][0]["missed_legs"], 2)
 
+    def test_historical_performance_aggregates_only_evaluated_archives(self):
+        import json
+        import os
+        import tempfile
+        from tjk_analiz import aggregate_prediction_performance, format_prediction_performance
+
+        with tempfile.TemporaryDirectory() as root:
+            fixtures = [
+                ("2026-12-22", "ankara", 1, 8, 1, True, True, [8, 2]),
+                ("2026-12-22", "ankara", 2, 4, 4, False, False, [1, 2]),
+                ("2026-12-23", "adana", 1, 7, 2, True, False, [7, 3]),
+            ]
+            for date_name, track, race, winner, rank, first_hit, exact_hit, picks in fixtures:
+                directory = os.path.join(root, date_name, track)
+                os.makedirs(directory, exist_ok=True)
+                snapshot = {
+                    "race_number": race,
+                    "sixfold_legs": [{
+                        "coupon_number": 1,
+                        "race_number": race,
+                        "selected_numbers": picks,
+                    }],
+                    "published_result": {
+                        "evaluation": {
+                            "winner_number": winner,
+                            "winner_prediction_rank": rank,
+                            "ordered_pair": {
+                                "first_finished_first": first_hit,
+                                "exact_ordered_pair": exact_hit,
+                                "alternative_finished_second": False,
+                            },
+                        }
+                    },
+                }
+                with open(os.path.join(directory, f"{race:02d}.json"), "w", encoding="utf-8") as file:
+                    json.dump(snapshot, file)
+            # Sonuçsuz arşiv örnekleme dahil edilmemeli.
+            with open(os.path.join(root, "2026-12-23", "adana", "02.json"), "w", encoding="utf-8") as file:
+                json.dump({"horses": [{"number": 1}]}, file)
+            # Bozuk JSON sessizce atlanmalı.
+            with open(os.path.join(root, "2026-12-23", "adana", "03.json"), "w", encoding="utf-8") as file:
+                file.write("{broken")
+
+            metrics = aggregate_prediction_performance(root)
+            overall = metrics["overall"]
+            self.assertEqual(overall["evaluated_races"], 3)
+            self.assertEqual(overall["top3_hits"], 2)
+            self.assertEqual(overall["top5_hits"], 3)
+            self.assertEqual(overall["pair_first_sample"], 3)
+            self.assertEqual(overall["pair_first_hits"], 2)
+            self.assertEqual(overall["pair_exact_hits"], 1)
+            self.assertEqual(overall["sixfold_leg_sample"], 3)
+            self.assertEqual(overall["sixfold_leg_hits"], 3)
+            self.assertEqual(metrics["tracks"]["ankara"]["evaluated_races"], 2)
+            report = "\\n".join(format_prediction_performance(metrics))
+            self.assertIn("Sonuçla eşleşen koşu: 3", report)
+            self.assertIn("Altılı ayak isabeti: 3/3", report)
+
+    def test_historical_performance_handles_empty_and_partial_samples(self):
+        import json
+        import os
+        import tempfile
+        from tjk_analiz import aggregate_prediction_performance, format_prediction_performance
+
+        with tempfile.TemporaryDirectory() as root:
+            empty = aggregate_prediction_performance(root)
+            report = "\\n".join(format_prediction_performance(empty))
+            self.assertIn("başarı oranı hesaplanmadı", report)
+
+            directory = os.path.join(root, "2026-12-23", "bursa")
+            os.makedirs(directory)
+            snapshot = {
+                "race_number": 1,
+                "sixfold_legs": [
+                    {"coupon_number": 5, "race_number": 1, "selected_numbers": [2]}
+                ],
+                "published_result": {
+                    "evaluation": {
+                        "winner_number": 2,
+                        "winner_prediction_rank": 1,
+                        "ordered_pair": None,
+                    }
+                },
+            }
+            with open(os.path.join(directory, "01.json"), "w", encoding="utf-8") as file:
+                json.dump(snapshot, file)
+            partial = aggregate_prediction_performance(root)["overall"]
+            self.assertEqual(partial["evaluated_races"], 1)
+            self.assertEqual(partial["complete_coupons"], 0)
+            self.assertEqual(partial["successful_complete_coupons"], 0)
+            self.assertEqual(partial["pair_exact_sample"], 0)
+
     def test_sixfold_aggregation_deduplicates_same_race_leg(self):
         import json
         import os
