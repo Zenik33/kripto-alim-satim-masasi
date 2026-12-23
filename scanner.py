@@ -1268,7 +1268,7 @@ def add_shadow_signal(state, signal):
     if not isinstance(state.get("shadow"), list):
         state["shadow"] = []
 
-    symbol = str(signal.get("symbol") or "").strip()
+    symbol = str(signal.get("symbol") or "").strip().upper()
     price = safe_float(signal.get("price"))
     score = safe_float(signal.get("score"))
 
@@ -1278,13 +1278,16 @@ def add_shadow_signal(state, signal):
 
     now_epoch = time.time()
 
-    # Ayni 4 saatlik mum doneminde ayni sembol icin tekrarlanan
-    # taramalar tek bir gozlem sayilir; istatistik sisirilmez.
+    # Eski/bozuk kayitlar taramayi durdurmasin; sembol adi normalize edilir.
+    # Ayni 4 saatlik donemde tekrar eden gozlemler istatistigi sisirmez.
     for existing in reversed(state["shadow"]):
-        if existing.get("symbol") != signal["symbol"]:
+        if not isinstance(existing, dict):
+            continue
+        existing_symbol = str(existing.get("symbol") or "").strip().upper()
+        if existing_symbol != symbol:
             continue
         created = safe_float(existing.get("created_epoch"))
-        if created > 0 and now_epoch - created < 4 * 3600:
+        if created > 0 and 0 <= now_epoch - created < 4 * 3600:
             return False
 
     state["shadow"].append({
@@ -1306,16 +1309,27 @@ def update_shadow(state):
     current = time.time()
     due_items = []
 
+    if not isinstance(state.get("shadow"), list):
+        state["shadow"] = []
+        return
+
     # Yalnizca olcum zamani gelen ve ilgili ufukta kaydi olmayan
     # semboller fiyat sorgusuna dahil edilir.
     for item in state["shadow"]:
+        if not isinstance(item, dict):
+            continue
+
         entry = safe_float(item.get("entry_price"))
         created = safe_float(item.get("created_epoch"))
 
         if entry <= 0 or created <= 0:
             continue
 
-        measurements = item.setdefault("measurements", {})
+        measurements = item.get("measurements")
+        if not isinstance(measurements, dict):
+            measurements = {}
+            item["measurements"] = measurements
+
         elapsed = current - created
         due_horizons = [
             horizon for horizon, hours in SHADOW_HORIZONS.items()
@@ -1396,16 +1410,23 @@ def shadow_statistics(state):
             if kind not in cohorts:
                 kind = "approved"
 
-            measurement = item.get("measurements", {}).get(horizon)
-            if measurement:
-                value = safe_float(
-                    measurement.get(
-                        "net_change_percent",
-                        measurement.get("change_percent")
-                    )
+            measurements = item.get("measurements")
+            measurement = (
+                measurements.get(horizon)
+                if isinstance(measurements, dict)
+                else None
+            )
+            if isinstance(measurement, dict):
+                raw_value = measurement.get(
+                    "net_change_percent",
+                    measurement.get("change_percent")
                 )
-                values.append(value)
-                cohorts[kind].append(value)
+                value = safe_float(raw_value, float("nan"))
+                if math.isfinite(value):
+                    values.append(value)
+                    cohorts[kind].append(value)
+                else:
+                    cohort_pending[kind] += 1
             else:
                 cohort_pending[kind] += 1
 
