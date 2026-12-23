@@ -1061,26 +1061,43 @@ def reconcile_portfolio(state, snapshot):
 # ============================================================
 
 def update_daily_state(state, equity):
+    if not isinstance(state, dict) or not isinstance(state.get("daily"), dict):
+        raise ValueError("Gunluk portfoy kaydi bozuk.")
+
     daily = state["daily"]
     today = local_date()
 
-    # 9.5 ve onceki surumler gunluk donemi UTC tarihine gore tutuyordu.
-    # Ilk geciste aktif zarar kilidini veya gun ici baslangic degerini
-    # sifirlamadan tarihi Istanbul takvimine tasiyoruz.
-    if not daily.get("istanbul_date_migrated", False):
+    try:
+        equity = strict_float(equity, "daily.equity")
+        start = strict_float(daily.get("start_equity"), "daily.start_equity")
+    except ValueError:
+        raise ValueError("Gunluk portfoy degerleri gecersiz.")
+
+    if equity <= 0 or start <= 0:
+        raise ValueError("Gunluk portfoy degerleri pozitif olmali.")
+
+    migrated = daily.get("istanbul_date_migrated", False)
+    if not isinstance(migrated, bool):
+        raise ValueError("Gunluk tarih gecis bayragi bozuk.")
+
+    # Yeni gunun baslangic degerini ve degisimi, state'i degistirmeden
+    # once hesapla. Gecersiz veri gunluk kilidi yanlislikla sifirlamasin.
+    new_day = migrated and daily.get("date") != today
+    effective_start = equity if new_day else start
+    change = (equity - effective_start) / effective_start * 100
+
+    if not math.isfinite(change):
+        raise ValueError("Gunluk portfoy degisimi sonlu degil.")
+
+    # 9.5 ve onceki surumler UTC tarihi kullaniyordu. Ilk geciste
+    # aktif zarar kilidi ve baslangic bakiyesi korunur.
+    if not migrated:
         daily["date"] = today
         daily["istanbul_date_migrated"] = True
-    elif daily["date"] != today:
+    elif new_day:
         daily["date"] = today
         daily["start_equity"] = equity
         daily["locked"] = False
-
-    start = safe_float(daily["start_equity"])
-
-    if start <= 0:
-        raise ValueError("Gunluk baslangic portfoyu gecersiz.")
-
-    change = (equity - start) / start * 100
 
     if change <= -(DAILY_LOSS_LIMIT * 100):
         daily["locked"] = True
