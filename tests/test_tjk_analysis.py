@@ -828,5 +828,71 @@ class TJKAnalysisTests(unittest.TestCase):
         ]
         self.assertIsNone(evaluate_prediction_snapshot(snapshot, results))
 
+
+    def test_sixfold_aggregation_keeps_independent_starts_separate(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import aggregate_sixfold_coupon_results
+
+        now = datetime(2026, 12, 23, 18, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            for race_number in range(1, 7):
+                start_number = 1 if race_number <= 3 else 4
+                snapshot = {
+                    "race_number": race_number,
+                    "sixfold_legs": [{
+                        "start_number": start_number,
+                        "coupon_number": 1,
+                        "race_number": race_number,
+                        "selected_numbers": [race_number],
+                    }],
+                    "published_result": {
+                        "evaluation": {"winner_number": race_number}
+                    },
+                }
+                with open(os.path.join(directory, f"{race_number:02d}.json"), "w", encoding="utf-8") as file:
+                    json.dump(snapshot, file)
+
+            summaries = aggregate_sixfold_coupon_results("ankara", now, root=root)
+            self.assertEqual(len(summaries), 2)
+            self.assertEqual(
+                [(item["start_number"], item["coupon_number"], item["evaluated_legs"], item["complete"])
+                 for item in summaries],
+                [(1, 1, 3, False), (4, 1, 3, False)],
+            )
+
+    def test_prediction_evaluation_rejects_boolean_result_identifiers(self):
+        from tjk_analiz import evaluate_prediction_snapshot
+
+        snapshot = {"horses": [{"number": 1}, {"number": 2}]}
+        results = [
+            {"position": 1, "number": True},
+            {"position": 2, "number": 2},
+        ]
+        self.assertIsNone(evaluate_prediction_snapshot(snapshot, results))
+
+    def test_historical_performance_ignores_boolean_winner_values(self):
+        import json
+        import os
+        import tempfile
+        from tjk_analiz import aggregate_prediction_performance
+
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            with open(os.path.join(directory, "01.json"), "w", encoding="utf-8") as file:
+                json.dump({
+                    "race_number": 1,
+                    "published_result": {"evaluation": {"winner_number": True}},
+                }, file)
+            metrics = aggregate_prediction_performance(root)
+            self.assertEqual(metrics["overall"]["evaluated_races"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
