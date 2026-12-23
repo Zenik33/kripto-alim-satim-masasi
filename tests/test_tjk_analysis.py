@@ -1693,6 +1693,24 @@ class TJKAnalysisTests(unittest.TestCase):
             [1, 2, 3],
         )
 
+    def test_score_race_handles_missing_form_or_hp_without_crashing(self):
+        from tjk_analiz import has_complete_data, score_race
+
+        horses = [
+            {"number": 1, "hp": 100},
+            {"number": 2, "form": [1, 2, 3]},
+            {"number": 3},
+        ]
+        scored = score_race(horses)
+        by_number = {horse["number"]: horse for horse in scored}
+        self.assertGreater(by_number[1]["score"], 50.0)
+        self.assertEqual(by_number[1]["data_confidence"], 30.0)
+        self.assertGreater(by_number[2]["score"], 50.0)
+        self.assertEqual(by_number[2]["data_confidence"], 70.0)
+        self.assertIsNone(by_number[3]["score"])
+        self.assertFalse(has_complete_data(None))
+        self.assertFalse(has_complete_data([]))
+
     def test_form_helpers_reject_non_sequence_form_values(self):
         from tjk_analiz import form_reliability, form_score, score_race
 
