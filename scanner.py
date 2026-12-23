@@ -1166,16 +1166,25 @@ def open_position(state, signal, usdttry, equity):
 
 
 def close_position(state, symbol, price, reason, usdttry):
-    position = state["positions"].get(symbol)
+    if not isinstance(state, dict):
+        return False
+    positions = state.get("positions")
+    closed_trades = state.get("closed_trades")
+    ledger = state.get("ledger")
+    if not isinstance(positions, dict):
+        return False
+    if not isinstance(closed_trades, list) or not isinstance(ledger, list):
+        return False
 
+    position = positions.get(symbol)
     if not isinstance(position, dict):
         return False
 
-    # Kapatma fonksiyonu dogrudan da cagrilabilir: NaN/inf veya bool
-    # girdilerin portfoy ve muhasebe kaydini bozmasina izin verme.
+    # Tum girdileri ve sonraki bakiyeleri mutasyondan once dogrula.
     try:
         price = strict_float(price, "exit_price")
         usdttry = strict_float(usdttry, "usdttry")
+        entry_price = strict_float(position.get("entry_price"), "position.entry_price")
         quantity = strict_float(position.get("quantity"), "position.quantity")
         cost = strict_float(position.get("cost"), "position.cost")
         cash = strict_float(state.get("cash"), "cash")
@@ -1185,24 +1194,32 @@ def close_position(state, symbol, price, reason, usdttry):
     except ValueError:
         return False
 
-    if price <= 0 or usdttry <= 0 or quantity <= 0 or cost <= 0:
+    if (
+        price <= 0 or usdttry <= 0 or entry_price <= 0
+        or quantity <= 0 or cost <= 0
+    ):
         return False
 
     execution_price = price * (1 - SLIPPAGE_RATE)
-
     gross_tl = quantity * execution_price * usdttry
     fee_tl = gross_tl * FEE_RATE
     proceeds = gross_tl - fee_tl
     pnl = proceeds - cost
+    new_cash = cash + proceeds
+    new_realized_pnl = realized_pnl + pnl
 
-    if not all(math.isfinite(value) for value in (execution_price, proceeds, pnl)):
+    if not all(math.isfinite(value) for value in (
+        execution_price, gross_tl, fee_tl, proceeds, pnl,
+        new_cash, new_realized_pnl,
+    )):
+        return False
+    if execution_price <= 0 or proceeds < 0:
         return False
 
-    state["cash"] = cash + proceeds
-
+    closed_at = timestamp()
     record = {
         "symbol": symbol,
-        "entry_price": position["entry_price"],
+        "entry_price": entry_price,
         "exit_price": execution_price,
         "quantity": quantity,
         "cost": cost,
@@ -1210,29 +1227,28 @@ def close_position(state, symbol, price, reason, usdttry):
         "net_pnl": pnl,
         "reason": reason,
         "opened": position.get("opened"),
-        "closed": timestamp(),
+        "closed": closed_at,
         "currency": "TRY",
         "usdttry_at_close": usdttry,
     }
-
-    state["closed_trades"].append(record)
-    state["realized_pnl_total"] += pnl
-
-    state["ledger"].append({
+    ledger_record = {
         "type": "CLOSE",
         "symbol": symbol,
         "amount": proceeds,
         "pnl": pnl,
         "quantity": quantity,
         "currency": "TRY",
-        "time": timestamp(),
-    })
+        "time": closed_at,
+    }
 
-    state["closed_trades"] = state["closed_trades"][-MAX_CLOSED_TRADES:]
-    state["ledger"] = state["ledger"][-MAX_LEDGER_RECORDS:]
-
-    del state["positions"][symbol]
-
+    # Butun hesaplamalar tamamlandi; artik atomik sekilde durumu guncelle.
+    state["cash"] = new_cash
+    closed_trades.append(record)
+    state["realized_pnl_total"] = new_realized_pnl
+    ledger.append(ledger_record)
+    state["closed_trades"] = closed_trades[-MAX_CLOSED_TRADES:]
+    state["ledger"] = ledger[-MAX_LEDGER_RECORDS:]
+    del positions[symbol]
     return True
 
 
