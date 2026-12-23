@@ -3,6 +3,8 @@ name: TJK Analiz Bot
 
 on:
   push:
+    branches:
+      - main
     paths:
       - 'tjk_analiz.py'
       - 'tjk_auxiliary_bots.py'
