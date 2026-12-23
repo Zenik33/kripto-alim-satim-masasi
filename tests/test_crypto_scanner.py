@@ -638,6 +638,28 @@ class CryptoScannerTests(unittest.TestCase):
         with patch("scanner.api_get", side_effect=[exchange, tickers]):
             self.assertEqual(scanner.get_exchange_symbols(), ["BTCUSDT", "LOWUSDT"])
 
+    def test_symbol_universe_skips_malformed_metadata_and_tickers(self):
+        exchange = {
+            "symbols": [
+                {"symbol": ["BAD"], "baseAsset": "BAD", "quoteAsset": "USDT",
+                 "status": "TRADING", "isSpotTradingAllowed": True},
+                {"symbol": "BADUSDT", "baseAsset": ["BAD"], "quoteAsset": "USDT",
+                 "status": "TRADING", "isSpotTradingAllowed": True},
+                {"symbol": "GOODUSDT", "baseAsset": "GOOD", "quoteAsset": "USDT",
+                 "status": "TRADING", "isSpotTradingAllowed": True},
+                {"symbol": "BOOLUSDT", "baseAsset": "BOOL", "quoteAsset": "USDT",
+                 "status": "TRADING", "isSpotTradingAllowed": True},
+            ]
+        }
+        tickers = [
+            {"symbol": ["GOODUSDT"], "quoteVolume": "999999"},
+            {"symbol": "GOODUSDT", "quoteVolume": True},
+            {"symbol": "GOODUSDT", "quoteVolume": "100"},
+            {"symbol": "BOOLUSDT", "quoteVolume": "NaN"},
+        ]
+        with patch("scanner.api_get", side_effect=[exchange, tickers]):
+            self.assertEqual(scanner.get_exchange_symbols(), ["GOODUSDT"])
+
     def test_symbol_universe_respects_maximum_size(self):
         old_limit = scanner.MAX_SYMBOLS_TO_ANALYZE
         scanner.MAX_SYMBOLS_TO_ANALYZE = 1
