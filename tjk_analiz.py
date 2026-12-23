@@ -269,6 +269,12 @@ def parse_race_results(html):
                 cells[horse_col].get_text(" ", strip=True)
             )
 
+            # Bitiris derecesi yalnizca tek ve tam bir sayisal deger
+            # olmali. Genel parse_number() metin icindeki ilk sayiyi
+            # buldugu icin "1/2" veya "1 (...)" gibi belirsiz
+            # degerleri yanlislikla birinci olarak yorumlayabilirdi.
+            if not re.fullmatch(r"\d+(?:[.,]\d+)?", position_text):
+                return None
             position_value = parse_number(position_text)
             number_match = re.search(r"\((\d{1,2})\)", horse_text)
 
