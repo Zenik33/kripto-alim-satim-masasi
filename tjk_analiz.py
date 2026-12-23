@@ -44,11 +44,19 @@ def archive_pre_race_predictions(
     if not isinstance(coupons, (list, tuple)):
         coupons = []
 
-    pair_race_number = (
-        pair.get("race", {}).get("number")
-        if isinstance(pair, dict) and isinstance(pair.get("race"), dict)
-        else None
-    )
+    pair_race_number = None
+    if isinstance(pair, dict):
+        pair_race = pair.get("race")
+        pair_first = pair.get("first")
+        pair_second = pair.get("second")
+        pair_alternative = pair.get("alternative")
+        if (
+            isinstance(pair_race, dict)
+            and isinstance(pair_first, dict)
+            and isinstance(pair_second, dict)
+            and isinstance(pair_alternative, dict)
+        ):
+            pair_race_number = pair_race.get("number")
 
     coupon_legs = {}
     for coupon in coupons or []:
