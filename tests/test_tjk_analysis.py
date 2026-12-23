@@ -1009,6 +1009,46 @@ class TJKAnalysisTests(unittest.TestCase):
         ]
         self.assertIsNone(evaluate_prediction_snapshot(snapshot, results))
 
+    def test_historical_performance_requires_coupon_legs_to_match_start_number(self):
+        import json
+        import os
+        import tempfile
+        from tjk_analiz import aggregate_prediction_performance
+
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            # Six consecutive races alone are insufficient: the recorded
+            # coupon starts at race 2, so races 1..6 are the wrong six legs.
+            for race_number in range(1, 7):
+                snapshot = {
+                    "race_number": race_number,
+                    "sixfold_legs": [{
+                        "start_number": 2,
+                        "coupon_number": 7,
+                        "race_number": race_number,
+                        "selected_numbers": [race_number],
+                    }],
+                    "published_result": {
+                        "evaluation": {
+                            "winner_number": race_number,
+                            "winner_prediction_rank": 1,
+                            "ordered_pair": None,
+                        }
+                    },
+                }
+                with open(
+                    os.path.join(directory, f"{race_number:02d}.json"),
+                    "w",
+                    encoding="utf-8",
+                ) as file:
+                    json.dump(snapshot, file)
+
+            metrics = aggregate_prediction_performance(root)["overall"]
+            self.assertEqual(metrics["sixfold_leg_sample"], 6)
+            self.assertEqual(metrics["complete_coupons"], 0)
+            self.assertEqual(metrics["successful_complete_coupons"], 0)
+
     def test_historical_performance_ignores_boolean_winner_values(self):
         import json
         import os
