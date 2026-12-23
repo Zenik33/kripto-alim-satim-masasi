@@ -1445,7 +1445,7 @@ class TJKAnalysisTests(unittest.TestCase):
             os.makedirs(directory)
             snapshots = [
                 {
-                    "race_number": 2, "date": "2026-12-23", "track": "ankara",
+                    "race_number": True, "date": "2026-12-23", "track": "ankara",
                     "published_result": {"evaluation": {"winner_number": 1}},
                 },
                 {
