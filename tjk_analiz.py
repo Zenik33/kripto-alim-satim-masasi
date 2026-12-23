@@ -1825,11 +1825,17 @@ def find_sixfold_starts(html, races):
     available_numbers = {
         race.get("number")
         for race in races
-        if isinstance(race.get("number"), int)
+        if isinstance(race, dict)
+        and _is_plain_int(race.get("number"))
+        and race.get("number") > 0
     }
 
     for race in races:
-        start = race["number"]
+        if not isinstance(race, dict):
+            continue
+        start = race.get("number")
+        if not _is_plain_int(start) or start < 1:
+            continue
 
         # Altılı icin altı kosunun tamamı gerçekten okunmuş olmalı.
         required_numbers = set(range(start, start + 6))
