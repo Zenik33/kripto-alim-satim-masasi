@@ -69,7 +69,7 @@ def archive_pre_race_predictions(
         race_number = race.get("number")
         race_time = str(race.get("time") or "").strip()
         if not isinstance(race_number, int) or not re.fullmatch(
-            r"\\d{1,2}:\\d{2}", race_time
+            r"\d{1,2}:\d{2}", race_time
         ):
             continue
 
@@ -1683,6 +1683,7 @@ def main():
     all_races = []
     status = {}
     state_details = {}
+    track_coupons_by_name = {}
 
     for track_name, track_slug in TRACKS.items():
         try:
@@ -1788,11 +1789,11 @@ def main():
                 f"{len(coupons)} kupon oluşturuldu."
             )
 
+            track_coupons_by_name[track_name] = coupons
             state_details[track_name] = {
                 "race_count": len(valid_races),
                 "horse_count": horse_count,
                 "sixfold_starts": sixfold_starts,
-                "_coupon_objects": coupons,
                 "coupon_count": len(coupons),
                 "coupons": [
                     {
@@ -1880,10 +1881,7 @@ def main():
             if candidate:
                 track_pair = candidate
                 break
-        track_coupons = []
-        # state_details yalnizca ozet tuttugu icin tam kupon nesneleri
-        # asagidaki arşiv kaydina main dongusunde eklenir.
-        track_coupons = detail.get("_coupon_objects", [])
+        track_coupons = track_coupons_by_name.get(track_name, [])
         prediction_archive_count += archive_pre_race_predictions(
             track_slug,
             track_races,
