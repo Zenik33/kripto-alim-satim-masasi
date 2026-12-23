@@ -284,6 +284,47 @@ class CryptoScannerTests(unittest.TestCase):
         self.assertEqual(record["rejection_reason"], "Gunluk puan yetersiz")
         self.assertEqual(record["entry_price"], 100.0)
 
+    def test_shadow_statistics_breaks_down_score_bands_and_rejection_reasons(self):
+        state = {"shadow": [
+            {
+                "score_band": "70-74",
+                "kind": "rejected_near_miss",
+                "rejection_reason": "Gunluk puan yetersiz",
+                "measurements": {"4h": {"net_change_percent": 1.5}},
+            },
+            {
+                "score_band": "70-74",
+                "kind": "rejected_near_miss",
+                "rejection_reason": "Gunluk puan yetersiz",
+                "measurements": {"4h": {"net_change_percent": -0.5}},
+            },
+            {
+                "score_band": "75-79",
+                "kind": "approved",
+                "rejection_reason": "Onayli AL adayi",
+                "measurements": {"4h": {"net_change_percent": 2.0}},
+            },
+        ]}
+        stats = scanner.shadow_statistics(state)["4h"]
+        self.assertEqual(stats["score_bands"]["70-74"]["count"], 2)
+        self.assertAlmostEqual(stats["score_bands"]["70-74"]["average"], 0.5)
+        self.assertEqual(stats["rejection_reasons"]["Gunluk puan yetersiz"]["count"], 2)
+        self.assertAlmostEqual(stats["rejection_reasons"]["Gunluk puan yetersiz"]["win_rate"], 50.0)
+        self.assertEqual(stats["score_bands"]["75-79"]["count"], 1)
+
+    def test_shadow_signal_stores_score_band_and_normalized_reason(self):
+        state = {"shadow": []}
+        with patch("scanner.time.time", return_value=3_000_000), patch(
+            "scanner.timestamp", return_value="2026-12-23T00:00:00+00:00"
+        ):
+            self.assertTrue(scanner.add_shadow_signal(state, {
+                "symbol": "ADAUSDT", "price": 1.0, "score": 73.2,
+                "approved": False, "reason": "Gunluk puan yetersiz",
+            }))
+        record = state["shadow"][0]
+        self.assertEqual(record["score_band"], "70-74")
+        self.assertEqual(record["rejection_reason"], "Gunluk puan yetersiz")
+
     def test_shadow_statistics_prefers_net_return(self):
         state = {
             "shadow": [{
