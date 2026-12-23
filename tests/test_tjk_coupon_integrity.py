@@ -135,7 +135,7 @@ class SixfoldArchiveIntegrityTests(unittest.TestCase):
             for race in range(3, 9):
                 self.write_snapshot(directory, f"{race:02d}.json", race)
             # Duplicate race 3 with contradictory selected horses.
-            self.write_snapshot(directory, "99.json", 3, selected=[2], winner=1)
+            self.write_snapshot(directory, "99.json", 3, selected=[1, 2], winner=1)
             stale_path = os.path.join(directory, "coupons.json")
             with open(stale_path, "w", encoding="utf-8") as f:
                 json.dump({"coupons": [{"complete": True}]}, f)
@@ -147,6 +147,36 @@ class SixfoldArchiveIntegrityTests(unittest.TestCase):
             with open(stale_path, encoding="utf-8") as f:
                 saved = json.load(f)
             self.assertEqual(saved["coupons"], [])
+
+
+    def test_historical_performance_deduplicates_identical_duplicate_leg(self):
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "bursa")
+            os.makedirs(directory)
+            for race in range(3, 9):
+                self.write_snapshot(directory, f"{race:02d}.json", race)
+            # Same archived leg appears in a second file: it must count once.
+            self.write_snapshot(directory, "99.json", 3)
+            overall = aggregate_prediction_performance(root)["overall"]
+            self.assertEqual(overall["sixfold_leg_sample"], 6)
+            self.assertEqual(overall["sixfold_leg_hits"], 6)
+            self.assertEqual(overall["complete_coupons"], 1)
+            self.assertEqual(overall["successful_complete_coupons"], 1)
+
+    def test_historical_performance_rejects_conflicting_duplicate_leg_even_if_hit_matches(self):
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "bursa")
+            os.makedirs(directory)
+            for race in range(3, 9):
+                self.write_snapshot(directory, f"{race:02d}.json", race)
+            # The winner is selected in both records, but the ticket selections differ.
+            self.write_snapshot(directory, "99.json", 3, selected=[1, 2], winner=1)
+            overall = aggregate_prediction_performance(root)["overall"]
+            self.assertEqual(overall["sixfold_leg_sample"], 5)
+            self.assertEqual(overall["sixfold_leg_hits"], 5)
+            self.assertEqual(overall["complete_coupons"], 0)
+            self.assertEqual(overall["successful_complete_coupons"], 0)
+
 
 
 if __name__ == "__main__":
