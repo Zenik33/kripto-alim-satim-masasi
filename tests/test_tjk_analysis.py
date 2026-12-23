@@ -104,6 +104,18 @@ class TJKAnalysisTests(unittest.TestCase):
 
         self.assertEqual(find_sixfold_starts("", races), [])
 
+    def test_sixfold_start_ignores_boolean_and_invalid_race_ids(self):
+        races = [
+            {"number": number, "sixfold_start": number == 1}
+            for number in range(1, 7)
+        ]
+        races[0]["number"] = True
+        self.assertEqual(find_sixfold_starts("", races), [])
+        self.assertEqual(
+            find_sixfold_starts("", [None, {"number": False, "sixfold_start": True}]),
+            [],
+        )
+
     def test_coupon_rejects_duplicate_race_numbers(self):
         races = []
         for number in range(1, 7):
