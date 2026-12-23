@@ -168,6 +168,23 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertEqual(evaluation["sixfold_coupons"][0]["evaluated_legs"], 1)
         self.assertIsNone(evaluation["sixfold_coupons"][0]["all_legs_hit"])
 
+    def test_missing_ordered_pair_alternative_is_not_counted_as_a_miss(self):
+        from tjk_analiz import evaluate_prediction_snapshot
+
+        snapshot = {
+            "horses": [{"number": 3}, {"number": 8}],
+            "ordered_pair": {"first": 3, "second": 8, "alternative": None},
+            "sixfold_legs": [],
+        }
+        results = [
+            {"position": 1, "number": 3},
+            {"position": 2, "number": 8},
+        ]
+        evaluation = evaluate_prediction_snapshot(snapshot, results)
+        self.assertTrue(evaluation["ordered_pair"]["first_finished_first"])
+        self.assertTrue(evaluation["ordered_pair"]["exact_ordered_pair"])
+        self.assertIsNone(evaluation["ordered_pair"]["alternative_finished_second"])
+
     def test_prediction_evaluation_rejects_invalid_result_data(self):
         from tjk_analiz import evaluate_prediction_snapshot
 
