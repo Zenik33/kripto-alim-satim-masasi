@@ -162,7 +162,7 @@ def archive_pre_race_predictions(
 
 def parse_race_results(html):
     """
-    Sonuc tablosundan resmi bitiris sirasini ve at numaralarini okur.
+    Sonuc tablosundan yayinlanan bitiris sirasini ve at numaralarini okur.
     Eksik, tekrarlanan veya tanimlanamayan tabloyu kabul etmez.
     """
     soup = BeautifulSoup(html, "html.parser")
@@ -237,7 +237,7 @@ def parse_race_results(html):
 
 
 def evaluate_prediction_snapshot(snapshot, result_rows):
-    """Tahminleri resmi bitiris sirasi ile karsilastirir; olasilik iddiasi uretmez."""
+    """Tahminleri yayinlanan bitiris sirasi ile karsilastirir; olasilik iddiasi uretmez."""
     if not isinstance(snapshot, dict) or not isinstance(result_rows, list):
         return None
 
@@ -370,7 +370,7 @@ def archive_race_result(
     now,
     root="reports/tjk/predictions",
 ):
-    """Yalnizca mevcut start-oncesi tahmin kaydini resmi sonuc ile eslestirir."""
+    """Yalnizca mevcut start-oncesi tahmin kaydini yayinlanan sonuc ile eslestirir."""
     path = os.path.join(
         root,
         now.strftime("%Y-%m-%d"),
@@ -390,12 +390,12 @@ def archive_race_result(
     if evaluation is None:
         return False
 
-    existing = snapshot.get("official_result")
+    existing = snapshot.get("published_result")
     if isinstance(existing, dict):
         # Daha once kaydedilen resmi sonuc sessizce degistirilmez.
         return False
 
-    snapshot["official_result"] = {
+    snapshot["published_result"] = {
         "source": (
             f"{BASE_URL}/sonuclar/{date_slug}/{track_slug}/"
             f"{race_number}-kosu"
@@ -422,7 +422,7 @@ def archive_race_result(
 
 
 def fetch_race_results(track_slug, date_slug, race_number):
-    """TJK Bulten sonuc sayfasini okur; sonuc kesin degilse None dondurur."""
+    """TJK Bulten'de yayinlanan sonuc sayfasini okur; tablo eksikse None dondurur."""
     url = (
         f"{BASE_URL}/sonuclar/{date_slug}/"
         f"{track_slug}/{race_number}-kosu"
@@ -2211,7 +2211,7 @@ def main():
         f"📚 Start öncesi değiştirilemez tahmin kaydı: {prediction_archive_count} yeni koşu."
     )
     report_parts.append(
-        f"🏁 Resmi sonuçla eşleştirilen yeni tahmin: {result_archive_count} koşu."
+        f"🏁 Yarış sonuç sayfasıyla eşleştirilen yeni tahmin: {result_archive_count} koşu."
     )
     report_parts.append("")
     report_parts.append("📋 HİPODROM DURUMU")
