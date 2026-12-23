@@ -56,7 +56,24 @@ def archive_pre_race_predictions(
             and isinstance(pair_second, dict)
             and isinstance(pair_alternative, dict)
         ):
-            pair_race_number = pair_race.get("number")
+            candidate_race_number = pair_race.get("number")
+            candidate_horse_numbers = [
+                pair_first.get("number"),
+                pair_second.get("number"),
+                pair_alternative.get("number"),
+            ]
+            # Arşive yalnızca yarış ve üç at numarası açıkça geçerliyse yaz.
+            # bool, Python'da int alt sınıfı olduğu için ayrıca reddedilir.
+            if (
+                _is_plain_int(candidate_race_number)
+                and candidate_race_number > 0
+                and all(
+                    _is_plain_int(number) and number > 0
+                    for number in candidate_horse_numbers
+                )
+                and len(set(candidate_horse_numbers)) == 3
+            ):
+                pair_race_number = candidate_race_number
 
     coupon_legs = {}
     for coupon in coupons or []:
