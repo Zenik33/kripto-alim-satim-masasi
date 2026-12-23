@@ -24,6 +24,140 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
 
+def archive_pre_race_predictions(
+    track_slug,
+    races,
+    coupons,
+    pair,
+    now,
+    root="reports/tjk/predictions",
+):
+    """
+    Her kosu icin, start saatinden onceki ilk tahmini degistirilemez kaydeder.
+    Sonradan gelen bulten degisiklikleri onceki tahmin kaydini ezmez.
+    """
+    archived = 0
+    pair_race_number = (
+        pair.get("race", {}).get("number")
+        if isinstance(pair, dict) and isinstance(pair.get("race"), dict)
+        else None
+    )
+
+    coupon_legs = {}
+    for coupon in coupons or []:
+        for race, picks in zip(
+            coupon.get("races", []),
+            coupon.get("picks", []),
+        ):
+            number = race.get("number")
+            if not isinstance(number, int):
+                continue
+            coupon_legs.setdefault(number, []).append({
+                "coupon_number": coupon.get("coupon_number"),
+                "start_number": coupon.get("start_number"),
+                "selected_numbers": [
+                    horse.get("number")
+                    for horse in picks
+                    if isinstance(horse, dict)
+                ],
+            })
+
+    for race in races or []:
+        if race.get("data_warning"):
+            continue
+
+        race_number = race.get("number")
+        race_time = str(race.get("time") or "").strip()
+        if not isinstance(race_number, int) or not re.fullmatch(
+            r"\\d{1,2}:\\d{2}", race_time
+        ):
+            continue
+
+        try:
+            parsed_time = datetime.strptime(race_time, "%H:%M").time()
+        except ValueError:
+            continue
+
+        scheduled_start = datetime.combine(
+            now.date(),
+            parsed_time,
+            tzinfo=now.tzinfo,
+        )
+        if scheduled_start <= now:
+            continue
+
+        directory = os.path.join(
+            root,
+            now.strftime("%Y-%m-%d"),
+            track_slug,
+        )
+        os.makedirs(directory, exist_ok=True)
+        path = os.path.join(directory, f"{race_number:02d}.json")
+
+        # Bir kosunun ilk zamaninda kaydedilen tahmini asla ezme.
+        if os.path.exists(path):
+            continue
+
+        ranked = [
+            horse for horse in race.get("horses", [])
+            if isinstance(horse, dict)
+            and horse.get("score") is not None
+            and has_complete_data(horse)
+        ]
+        ranked.sort(
+            key=lambda horse: horse["score"],
+            reverse=True,
+        )
+
+        snapshot = {
+            "schema_version": 1,
+            "date": now.strftime("%Y-%m-%d"),
+            "track": track_slug,
+            "race_number": race_number,
+            "scheduled_start": scheduled_start.isoformat(),
+            "captured_at": now.isoformat(),
+            "source": race.get("source"),
+            "horses": [
+                {
+                    "number": horse.get("number"),
+                    "name": horse.get("name"),
+                    "score": horse.get("score"),
+                    "hp": horse.get("hp"),
+                    "form": horse.get("form"),
+                    "data_confidence": horse.get("data_confidence"),
+                }
+                for horse in ranked
+            ],
+            "ordered_pair": (
+                {
+                    "first": pair["first"].get("number"),
+                    "second": pair["second"].get("number"),
+                    "alternative": pair["alternative"].get("number"),
+                }
+                if pair_race_number == race_number
+                else None
+            ),
+            "sixfold_legs": coupon_legs.get(race_number, []),
+        }
+
+        temporary_path = path + ".tmp"
+        try:
+            with open(temporary_path, "w", encoding="utf-8") as file:
+                json.dump(
+                    snapshot,
+                    file,
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            os.replace(temporary_path, path)
+            archived += 1
+        finally:
+            if os.path.exists(temporary_path):
+                os.remove(temporary_path)
+
+    return archived
+
+
 def save_report_archive(report):
     """Telegram'a gonderilen raporun aynisini GitHub arsivine kaydeder."""
     os.makedirs("reports/tjk", exist_ok=True)
@@ -1658,6 +1792,7 @@ def main():
                 "race_count": len(valid_races),
                 "horse_count": horse_count,
                 "sixfold_starts": sixfold_starts,
+                "_coupon_objects": coupons,
                 "coupon_count": len(coupons),
                 "coupons": [
                     {
@@ -1728,6 +1863,39 @@ def main():
                 f"{track_name} HATA: {exc}"
             )
 
+    prediction_archive_count = 0
+    for track_name, track_slug in TRACKS.items():
+        detail = state_details.get(track_name)
+        if not detail:
+            continue
+        track_races = [
+            race for race in all_races
+            if race.get("track") == track_name
+        ]
+        # Kupon ve sirali ikili secimleri, ayni raporda olusturulan
+        # kosu verileriyle birebir eslestirilir.
+        track_pair = None
+        for race in track_races:
+            candidate = strongest_ordered_pair([race])
+            if candidate:
+                track_pair = candidate
+                break
+        track_coupons = []
+        # state_details yalnizca ozet tuttugu icin tam kupon nesneleri
+        # asagidaki arşiv kaydina main dongusunde eklenir.
+        track_coupons = detail.get("_coupon_objects", [])
+        prediction_archive_count += archive_pre_race_predictions(
+            track_slug,
+            track_races,
+            track_coupons,
+            track_pair,
+            now,
+        )
+
+    report_parts.append(
+        f"📚 Start öncesi değiştirilemez tahmin kaydı: {prediction_archive_count} yeni koşu."
+    )
+    report_parts.append("")
     report_parts.append("📋 HİPODROM DURUMU")
 
     for track, result in status.items():
