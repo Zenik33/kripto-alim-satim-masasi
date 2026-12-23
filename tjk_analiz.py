@@ -587,23 +587,25 @@ def aggregate_sixfold_coupon_results(
             "legs": legs,
         })
 
-    if summaries:
-        output_path = os.path.join(directory, "coupons.json")
-        payload = {
-            "schema_version": 1,
-            "date": target_date,
-            "track": track_slug,
-            "updated_at": now.isoformat(),
-            "coupons": summaries,
-        }
-        temporary_path = output_path + ".tmp"
-        try:
-            with open(temporary_path, "w", encoding="utf-8") as file:
-                json.dump(payload, file, ensure_ascii=False, indent=2)
-            os.replace(temporary_path, output_path)
-        finally:
-            if os.path.exists(temporary_path):
-                os.remove(temporary_path)
+    # Gecerli kupon kalmasa bile eski coupons.json dosyasini bosalt.
+    # Aksi halde onceki calistirmadan kalan basarili kupon, artik gecersiz
+    # arsiv verisi nedeniyle halen gecerliymis gibi gorunebilir.
+    output_path = os.path.join(directory, "coupons.json")
+    payload = {
+        "schema_version": 1,
+        "date": target_date,
+        "track": track_slug,
+        "updated_at": now.isoformat(),
+        "coupons": summaries,
+    }
+    temporary_path = output_path + ".tmp"
+    try:
+        with open(temporary_path, "w", encoding="utf-8") as file:
+            json.dump(payload, file, ensure_ascii=False, indent=2)
+        os.replace(temporary_path, output_path)
+    finally:
+        if os.path.exists(temporary_path):
+            os.remove(temporary_path)
 
     return summaries
 
