@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ============================================================
-# TJK ANALIZ BOTU v3.5
+# TJK ANALIZ BOTU v3.6
 # v2.4 VERI CEKME VE TELEGRAM YAPISI KORUNDU
 # DUZELTILENLER:
 # - HP yapay min-max normalizasyonu kaldirildi
@@ -536,6 +536,184 @@ def aggregate_sixfold_coupon_results(
     return summaries
 
 
+def aggregate_prediction_performance(root="reports/tjk/predictions"):
+    """
+    Tum tarih/hipodrom arsivlerinden yalnizca sonuc ile eslesen tahminleri olcer.
+    Orneklem sayilari her metrik icin ayri tutulur; bos orneklem %0 sayilmaz.
+    """
+    def new_bucket():
+        return {
+            "evaluated_races": 0,
+            "top3_hits": 0,
+            "top5_hits": 0,
+            "pair_first_sample": 0,
+            "pair_first_hits": 0,
+            "pair_exact_sample": 0,
+            "pair_exact_hits": 0,
+            "pair_alternative_sample": 0,
+            "pair_alternative_hits": 0,
+            "sixfold_leg_sample": 0,
+            "sixfold_leg_hits": 0,
+            "coupon_groups": {},
+        }
+
+    overall = new_bucket()
+    tracks = {}
+    if not os.path.isdir(root):
+        return {"overall": overall, "tracks": tracks}
+
+    for date_name in sorted(os.listdir(root)):
+        date_path = os.path.join(root, date_name)
+        if not os.path.isdir(date_path) or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", date_name):
+            continue
+        for track_slug in sorted(os.listdir(date_path)):
+            track_path = os.path.join(date_path, track_slug)
+            if not os.path.isdir(track_path):
+                continue
+            bucket = tracks.setdefault(track_slug, new_bucket())
+            for filename in sorted(os.listdir(track_path)):
+                if not re.fullmatch(r"\\d{2}\\.json", filename):
+                    continue
+                try:
+                    with open(os.path.join(track_path, filename), "r", encoding="utf-8") as file:
+                        snapshot = json.load(file)
+                except (OSError, ValueError):
+                    continue
+                if not isinstance(snapshot, dict):
+                    continue
+                published = snapshot.get("published_result")
+                evaluation = published.get("evaluation") if isinstance(published, dict) else None
+                winner = evaluation.get("winner_number") if isinstance(evaluation, dict) else None
+                if not isinstance(winner, int) or winner < 1:
+                    continue
+
+                for target in (overall, bucket):
+                    target["evaluated_races"] += 1
+                    rank = evaluation.get("winner_prediction_rank")
+                    if isinstance(rank, int) and rank > 0:
+                        if rank <= 3:
+                            target["top3_hits"] += 1
+                        if rank <= 5:
+                            target["top5_hits"] += 1
+
+                    pair = evaluation.get("ordered_pair")
+                    if isinstance(pair, dict):
+                        first_hit = pair.get("first_finished_first")
+                        exact_hit = pair.get("exact_ordered_pair")
+                        alternative_hit = pair.get("alternative_finished_second")
+                        if isinstance(first_hit, bool):
+                            target["pair_first_sample"] += 1
+                            target["pair_first_hits"] += int(first_hit)
+                        if isinstance(exact_hit, bool):
+                            target["pair_exact_sample"] += 1
+                            target["pair_exact_hits"] += int(exact_hit)
+                        if isinstance(alternative_hit, bool):
+                            target["pair_alternative_sample"] += 1
+                            target["pair_alternative_hits"] += int(alternative_hit)
+
+                legs = snapshot.get("sixfold_legs", [])
+                if not isinstance(legs, list):
+                    continue
+                race_number = snapshot.get("race_number")
+                for leg in legs:
+                    if not isinstance(leg, dict):
+                        continue
+                    coupon_number = leg.get("coupon_number")
+                    leg_race = leg.get("race_number", race_number)
+                    selected = leg.get("selected_numbers")
+                    if (
+                        not isinstance(coupon_number, int)
+                        or not isinstance(leg_race, int)
+                        or not isinstance(selected, list)
+                    ):
+                        continue
+                    selected = [
+                        number for number in selected
+                        if isinstance(number, int) and not isinstance(number, bool) and number > 0
+                    ]
+                    if not selected:
+                        continue
+                    hit = winner in selected
+                    for target in (overall, bucket):
+                        target["sixfold_leg_sample"] += 1
+                        target["sixfold_leg_hits"] += int(hit)
+                        key = (date_name, track_slug, coupon_number)
+                        coupon = target["coupon_groups"].setdefault(key, {})
+                        # Bir koşu/kupon ayağı yalnızca bir kez sayılır.
+                        coupon[leg_race] = hit
+
+    def summarize(bucket):
+        coupons = [
+            legs for legs in bucket["coupon_groups"].values()
+            if len(legs) == 6
+        ]
+        coupon_hits = sum(1 for legs in coupons if all(legs.values()))
+        result = {
+            key: value for key, value in bucket.items()
+            if key != "coupon_groups"
+        }
+        result["complete_coupons"] = len(coupons)
+        result["successful_complete_coupons"] = coupon_hits
+        return result
+
+    return {
+        "overall": summarize(overall),
+        "tracks": {
+            track: summarize(bucket)
+            for track, bucket in sorted(tracks.items())
+        },
+    }
+
+
+def format_prediction_performance(metrics):
+    """Orneklem sayisini her basari oraninin yaninda gosterir."""
+    overall = metrics.get("overall", {}) if isinstance(metrics, dict) else {}
+    evaluated = overall.get("evaluated_races", 0)
+    if not evaluated:
+        return [
+            "📊 GEÇMİŞ TAHMİN PERFORMANSI",
+            "Henüz sonuçla eşleşen tahmin arşivi yok; başarı oranı hesaplanmadı.",
+        ]
+
+    def ratio(hits, sample):
+        if not sample:
+            return "veri yok (n=0)"
+        return f"{hits}/{sample} (%{100.0 * hits / sample:.1f})"
+
+    lines = [
+        "📊 GEÇMİŞ TAHMİN PERFORMANSI",
+        f"Sonuçla eşleşen koşu: {evaluated}",
+        "Kazanan ilk 3 tahminde: " + ratio(overall.get("top3_hits", 0), evaluated),
+        "Kazanan ilk 5 tahminde: " + ratio(overall.get("top5_hits", 0), evaluated),
+        "Sıralı İkili ilk atı kazandı: " + ratio(
+            overall.get("pair_first_hits", 0), overall.get("pair_first_sample", 0)
+        ),
+        "Sıralı İkili tam sıra tuttu: " + ratio(
+            overall.get("pair_exact_hits", 0), overall.get("pair_exact_sample", 0)
+        ),
+        "Alternatif at ikinci oldu: " + ratio(
+            overall.get("pair_alternative_hits", 0), overall.get("pair_alternative_sample", 0)
+        ),
+        "Altılı ayak isabeti: " + ratio(
+            overall.get("sixfold_leg_hits", 0), overall.get("sixfold_leg_sample", 0)
+        ),
+        "Tamamlanan Altılı kupon başarısı: " + ratio(
+            overall.get("successful_complete_coupons", 0), overall.get("complete_coupons", 0)
+        ),
+    ]
+    if metrics.get("tracks"):
+        lines.append("Hipodrom kırılımı:")
+        for track, values in metrics["tracks"].items():
+            lines.append(
+                f"- {track.upper()}: {values.get('evaluated_races', 0)} koşu; "
+                f"ilk 3 {values.get('top3_hits', 0)}/"
+                f"{values.get('evaluated_races', 0)}; "
+                f"Altılı ayak {values.get('sixfold_leg_hits', 0)}/"
+                f"{values.get('sixfold_leg_sample', 0)}"
+            )
+    return lines
+
+
 def fetch_race_results(track_slug, date_slug, race_number):
     """TJK Bulten'de yayinlanan sonuc sayfasini okur; tablo eksikse None dondurur."""
     url = (
@@ -559,7 +737,7 @@ def save_report_archive(report):
     print(f"TJK raporu arsivlendi: {path}", flush=True)
 
 
-VERSION = "3.4"
+VERSION = "3.6"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
@@ -2344,6 +2522,9 @@ def main():
     report_parts.append(
         f"🏁 Yarış sonuç sayfasıyla eşleştirilen yeni tahmin: {result_archive_count} koşu."
     )
+
+    historical_performance = aggregate_prediction_performance()
+    report_parts.extend(format_prediction_performance(historical_performance))
     report_parts.append("")
     report_parts.append("📋 HİPODROM DURUMU")
 
