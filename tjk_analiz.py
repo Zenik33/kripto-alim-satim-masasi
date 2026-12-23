@@ -559,11 +559,12 @@ def aggregate_sixfold_coupon_results(
         ]
         evaluated = len(legs)
         hit_count = sum(1 for leg in legs if leg["hit"])
-        expected_races = set(range(start_number, start_number + 6))
         actual_races = set(legs_by_race)
-        # Eski arsivlerde baslangic numarasi yoksa kismi veri gosterilir,
-        # ancak kuponun tam ve kesintisiz oldugu iddia edilmez.
-        complete = start_number > 0 and actual_races == expected_races
+        inferred_start = start_number if start_number > 0 else (min(actual_races) if actual_races else 0)
+        expected_races = set(range(inferred_start, inferred_start + 6))
+        # Baslangic bilgisi olmayan eski kayitlarda da yalnizca alti kesintisiz
+        # ve farkli kosu numarasi varsa tamamlanmis kupon sayilir.
+        complete = len(actual_races) == 6 and actual_races == expected_races
         summaries.append({
             "start_number": start_number,
             "coupon_number": coupon_number,
