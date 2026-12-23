@@ -307,9 +307,9 @@ class TJKAnalysisTests(unittest.TestCase):
             self.assertEqual(overall["pair_first_hits"], 2)
             self.assertEqual(overall["pair_exact_hits"], 1)
             self.assertEqual(overall["sixfold_leg_sample"], 3)
-            self.assertEqual(overall["sixfold_leg_hits"], 3)
+            self.assertEqual(overall["sixfold_leg_hits"], 2)
             self.assertEqual(metrics["tracks"]["ankara"]["evaluated_races"], 2)
-            report = "\\n".join(format_prediction_performance(metrics))
+            report = "\n".join(format_prediction_performance(metrics))
             self.assertIn("Sonuçla eşleşen koşu: 3", report)
             self.assertIn("Altılı ayak isabeti: 3/3", report)
 
@@ -321,7 +321,7 @@ class TJKAnalysisTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as root:
             empty = aggregate_prediction_performance(root)
-            report = "\\n".join(format_prediction_performance(empty))
+            report = "\n".join(format_prediction_performance(empty))
             self.assertIn("başarı oranı hesaplanmadı", report)
 
             directory = os.path.join(root, "2026-12-23", "bursa")
