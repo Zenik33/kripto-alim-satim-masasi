@@ -224,6 +224,16 @@ def _is_plain_int(value):
     return isinstance(value, int) and not isinstance(value, bool)
 
 
+def _is_finite_number(value):
+    """Buyuk tamsayilarda OverflowError olusturmadan sonluluk denetle."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(float(value))
+    except (TypeError, ValueError, OverflowError):
+        return False
+
+
 def parse_race_results(html):
     """
     Sonuc tablosundan yayinlanan bitiris sirasini ve at numaralarini okur.
@@ -1254,7 +1264,7 @@ def has_complete_data(horse):
         )
         and isinstance(hp, (int, float))
         and not isinstance(hp, bool)
-        and math.isfinite(hp)
+        and _is_finite_number(hp)
         and hp > 0
     )
 
@@ -1266,7 +1276,7 @@ def has_valid_score(horse):
     return (
         isinstance(score, (int, float))
         and not isinstance(score, bool)
-        and math.isfinite(score)
+        and _is_finite_number(score)
     )
 
 
@@ -1291,7 +1301,7 @@ def score_race(horses):
         valid_hp = (
             isinstance(hp, (int, float))
             and not isinstance(hp, bool)
-            and math.isfinite(hp)
+            and _is_finite_number(hp)
             and hp > 0
         )
 
@@ -1978,9 +1988,7 @@ def build_coupon(races, start_number):
         valid_horses = [
             horse for horse in horses
             if (
-                isinstance(horse.get("score"), (int, float))
-                and not isinstance(horse.get("score"), bool)
-                and math.isfinite(horse["score"])
+                has_valid_score(horse)
                 and has_complete_data(horse)
             )
         ]
