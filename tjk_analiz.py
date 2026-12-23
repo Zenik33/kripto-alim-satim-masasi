@@ -112,7 +112,7 @@ def archive_pre_race_predictions(
 
         snapshot = {
             "schema_version": 1,
-            "date": target_date,
+            "date": now.strftime("%Y-%m-%d"),
             "track": track_slug,
             "race_number": race_number,
             "scheduled_start": scheduled_start.isoformat(),
@@ -535,7 +535,7 @@ def aggregate_sixfold_coupon_results(
         output_path = os.path.join(directory, "coupons.json")
         payload = {
             "schema_version": 1,
-            "date": now.strftime("%Y-%m-%d"),
+            "date": target_date,
             "track": track_slug,
             "updated_at": now.isoformat(),
             "coupons": summaries,
