@@ -536,6 +536,43 @@ class TJKAnalysisTests(unittest.TestCase):
             self.assertEqual(partial["successful_complete_coupons"], 0)
             self.assertEqual(partial["pair_exact_sample"], 0)
 
+    def test_sixfold_aggregation_rejects_malformed_and_duplicate_selections(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import aggregate_sixfold_coupon_results
+
+        now = datetime(2026, 12, 23, 18, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        for selected in ([4, "bad"], [4, 4], [True, 4], []):
+            with self.subTest(selected=selected), tempfile.TemporaryDirectory() as root:
+                directory = os.path.join(root, "2026-12-23", "ankara")
+                os.makedirs(directory)
+                snapshot = {
+                    "race_number": 1,
+                    "sixfold_legs": [{
+                        "coupon_number": 1,
+                        "start_number": 1,
+                        "race_number": 1,
+                        "selected_numbers": selected,
+                    }],
+                    "published_result": {
+                        "evaluation": {"winner_number": 4}
+                    },
+                }
+                with open(
+                    os.path.join(directory, "01.json"),
+                    "w",
+                    encoding="utf-8",
+                ) as file:
+                    json.dump(snapshot, file)
+
+                summaries = aggregate_sixfold_coupon_results(
+                    "ankara", now, root=root
+                )
+                self.assertEqual(summaries, [])
+
     def test_sixfold_aggregation_rejects_conflicting_same_race_leg(self):
         import json
         import os
