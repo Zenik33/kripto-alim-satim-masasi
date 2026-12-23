@@ -421,6 +421,121 @@ def archive_race_result(
             os.remove(temporary_path)
 
 
+
+def aggregate_sixfold_coupon_results(
+    track_slug,
+    now,
+    root="reports/tjk/predictions",
+):
+    """
+    Alti ayri kosunun arsivlenmis sonucunu birlestirerek kuponu puanlar.
+    Eksik ayaklari kayip saymaz; tum alti sonuc olmadan tamamlandi demez.
+    """
+    directory = os.path.join(
+        root,
+        now.strftime("%Y-%m-%d"),
+        track_slug,
+    )
+    if not os.path.isdir(directory):
+        return []
+
+    grouped = {}
+    for filename in os.listdir(directory):
+        if not re.fullmatch(r"\d{2}\.json", filename):
+            continue
+        path = os.path.join(directory, filename)
+        try:
+            with open(path, "r", encoding="utf-8") as file:
+                snapshot = json.load(file)
+        except (OSError, ValueError):
+            continue
+        if not isinstance(snapshot, dict):
+            continue
+
+        published = snapshot.get("published_result")
+        evaluation = (
+            published.get("evaluation")
+            if isinstance(published, dict)
+            else None
+        )
+        winner = (
+            evaluation.get("winner_number")
+            if isinstance(evaluation, dict)
+            else None
+        )
+        if not isinstance(winner, int) or winner < 1:
+            continue
+
+        for leg in snapshot.get("sixfold_legs", []):
+            if not isinstance(leg, dict):
+                continue
+            coupon_number = leg.get("coupon_number")
+            race_number = leg.get("race_number", snapshot.get("race_number"))
+            selected = leg.get("selected_numbers")
+            if (
+                not isinstance(coupon_number, int)
+                or not isinstance(race_number, int)
+                or not isinstance(selected, list)
+            ):
+                continue
+            selected = [
+                number for number in selected
+                if isinstance(number, int) and number > 0
+            ]
+            if not selected:
+                continue
+
+            key = coupon_number
+            grouped.setdefault(key, {})
+            # Aynı koşunun mükerrer kaydı yeni bir ayak oluşturamaz.
+            grouped[key][race_number] = {
+                "race_number": race_number,
+                "winner": winner,
+                "selected_numbers": selected,
+                "hit": winner in selected,
+            }
+
+    summaries = []
+    for coupon_number, legs_by_race in sorted(grouped.items()):
+        legs = [
+            legs_by_race[number]
+            for number in sorted(legs_by_race)
+        ]
+        evaluated = len(legs)
+        hit_count = sum(1 for leg in legs if leg["hit"])
+        complete = evaluated == 6
+        summaries.append({
+            "coupon_number": coupon_number,
+            "evaluated_legs": evaluated,
+            "hit_legs": hit_count,
+            "missed_legs": evaluated - hit_count,
+            "complete": complete,
+            "all_legs_hit": all(leg["hit"] for leg in legs)
+                if complete else None,
+            "legs": legs,
+        })
+
+    if summaries:
+        output_path = os.path.join(directory, "coupons.json")
+        payload = {
+            "schema_version": 1,
+            "date": now.strftime("%Y-%m-%d"),
+            "track": track_slug,
+            "updated_at": now.isoformat(),
+            "coupons": summaries,
+        }
+        temporary_path = output_path + ".tmp"
+        try:
+            with open(temporary_path, "w", encoding="utf-8") as file:
+                json.dump(payload, file, ensure_ascii=False, indent=2)
+            os.replace(temporary_path, output_path)
+        finally:
+            if os.path.exists(temporary_path):
+                os.remove(temporary_path)
+
+    return summaries
+
+
 def fetch_race_results(track_slug, date_slug, race_number):
     """TJK Bulten'de yayinlanan sonuc sayfasini okur; tablo eksikse None dondurur."""
     url = (
@@ -2207,8 +2322,24 @@ def main():
                     flush=True,
                 )
 
+    coupon_evaluation_count = 0
+    complete_coupon_count = 0
+    for track_slug in TRACKS.values():
+        summaries = aggregate_sixfold_coupon_results(
+            track_slug,
+            now,
+        )
+        coupon_evaluation_count += len(summaries)
+        complete_coupon_count += sum(
+            1 for item in summaries if item["complete"]
+        )
+
     report_parts.append(
         f"📚 Start öncesi değiştirilemez tahmin kaydı: {prediction_archive_count} yeni koşu."
+    )
+    report_parts.append(
+        f"🎯 Altılı kupon değerlendirmesi: {coupon_evaluation_count} kupon; "
+        f"{complete_coupon_count} kuponun 6 ayağı da sonuçlandı."
     )
     report_parts.append(
         f"🏁 Yarış sonuç sayfasıyla eşleştirilen yeni tahmin: {result_archive_count} koşu."
