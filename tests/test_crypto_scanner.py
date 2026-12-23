@@ -206,6 +206,60 @@ class CryptoScannerTests(unittest.TestCase):
         self.assertEqual(stats["4h"]["win_rate"], 0)
         self.assertAlmostEqual(stats["4h"]["average"], -0.2)
 
+    def test_shadow_statistics_ignores_malformed_measurement_records(self):
+        state = {
+            "shadow": [
+                {"kind": "approved", "measurements": None},
+                {"kind": "rejected_near_miss", "measurements": {"4h": None}},
+                {"kind": "approved", "measurements": {
+                    "4h": {"net_change_percent": "not-a-number"}
+                }},
+                {"kind": "approved", "measurements": {
+                    "4h": {"net_change_percent": 1.25}
+                }},
+            ]
+        }
+
+        stats = scanner.shadow_statistics(state)["4h"]
+        self.assertEqual(stats["count"], 1)
+        self.assertEqual(stats["pending"], 3)
+        self.assertAlmostEqual(stats["average"], 1.25)
+
+    def test_update_shadow_repairs_malformed_measurements_and_skips_bad_items(self):
+        now = 1_000_000
+        state = {
+            "shadow": [
+                None,
+                {
+                    "symbol": "BTCUSDT",
+                    "entry_price": 100.0,
+                    "created_epoch": now - 4 * 3600,
+                    "measurements": None,
+                },
+            ]
+        }
+
+        with patch("scanner.time.time", return_value=now), patch(
+            "scanner.api_get",
+            return_value=[{"symbol": "BTCUSDT", "price": "101.0"}],
+        ):
+            scanner.update_shadow(state)
+
+        measurement = state["shadow"][1]["measurements"]["4h"]
+        self.assertAlmostEqual(measurement["change_percent"], 1.0)
+
+    def test_add_shadow_signal_skips_non_dictionary_legacy_records(self):
+        state = {"shadow": [None, "legacy-corrupt-record"]}
+        with patch("scanner.time.time", return_value=3_000_000), patch(
+            "scanner.timestamp", return_value="2026-12-23T00:00:00+00:00"
+        ):
+            self.assertTrue(scanner.add_shadow_signal(
+                state,
+                {"symbol": "btcusdt", "price": 100, "score": 70}
+            ))
+
+        self.assertEqual(state["shadow"][-1]["symbol"], "BTCUSDT")
+
     def test_shadow_statistics_separates_approved_and_rejected_cohorts(self):
         state = {
             "shadow": [
