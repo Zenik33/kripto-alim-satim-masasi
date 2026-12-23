@@ -223,6 +223,22 @@ class TJKAnalysisTests(unittest.TestCase):
             [(1, 8), (2, 1), (3, 4)],
         )
 
+    def test_result_parser_does_not_match_owner_column_as_finish_position(self):
+        from tjk_analiz import parse_race_results
+
+        html = """
+        <table>
+          <tr><th>Sahip</th><th>Sıra</th><th>At</th></tr>
+          <tr><td>OWNER A</td><td>1</td><td>HORSE A(1)</td></tr>
+          <tr><td>OWNER B</td><td>2</td><td>HORSE B(2)</td></tr>
+        </table>
+        """
+        rows = parse_race_results(html)
+        self.assertEqual(
+            [(row["position"], row["number"]) for row in rows],
+            [(1, 1), (2, 2)],
+        )
+
     def test_result_parser_rejects_duplicate_or_incomplete_rows(self):
         from tjk_analiz import parse_race_results
 
