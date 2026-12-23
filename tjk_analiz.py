@@ -373,51 +373,77 @@ def evaluate_prediction_snapshot(snapshot, result_rows):
 
     coupon_results = []
     grouped_coupons = {}
+    conflicted_coupons = set()
     snapshot_legs = snapshot.get("sixfold_legs", [])
     if not isinstance(snapshot_legs, list):
         snapshot_legs = []
+    snapshot_race = snapshot.get("race_number")
     for leg in snapshot_legs:
         if not isinstance(leg, dict):
             continue
         coupon_number = leg.get("coupon_number")
         start_number = leg.get("start_number", 0)
+        race_number = leg.get("race_number", snapshot_race)
         selected = leg.get("selected_numbers")
         if (
             not _is_plain_int(coupon_number)
+            or coupon_number < 1
             or not _is_plain_int(start_number)
+            or start_number < 0
+            or not _is_plain_int(race_number)
+            or race_number < 1
+            or (
+                _is_plain_int(snapshot_race)
+                and race_number != snapshot_race
+            )
             or not isinstance(selected, list)
+            or not selected
+            or any(not _is_plain_int(number) or number < 1 for number in selected)
+            or len(set(selected)) != len(selected)
         ):
             continue
-        selected = [
-            number for number in selected
-            if _is_plain_int(number)
-        ]
-        if not selected:
-            continue
-        leg_winner = next(
-            (number for number, position in positions.items() if position == 1),
-            None,
-        )
-        coupon_key = (start_number, coupon_number)
-        grouped_coupons.setdefault(coupon_key, []).append({
-            "start_number": start_number,
-            "race_number": leg.get("race_number"),
-            "winner": leg_winner,
-            "hit": leg_winner in selected if leg_winner is not None else False,
-        })
 
-    for (start_number, coupon_number), legs in sorted(grouped_coupons.items()):
+        leg_winner = winner_number
+        coupon_key = (start_number, coupon_number)
+        record = {
+            "start_number": start_number,
+            "race_number": race_number,
+            "winner": leg_winner,
+            "selected_numbers": tuple(sorted(selected)),
+            "hit": leg_winner in selected,
+        }
+        by_race = grouped_coupons.setdefault(coupon_key, {})
+        previous = by_race.get(race_number)
+        if previous is not None:
+            if previous != record:
+                conflicted_coupons.add(coupon_key)
+        else:
+            by_race[race_number] = record
+
+    for (start_number, coupon_number), by_race in sorted(grouped_coupons.items()):
+        if (start_number, coupon_number) in conflicted_coupons:
+            continue
+        legs = [by_race[number] for number in sorted(by_race)]
+        inferred_start = start_number if start_number > 0 else min(by_race)
+        expected_races = list(range(inferred_start, inferred_start + 6))
+        complete = sorted(by_race) == expected_races
         coupon_results.append({
             "start_number": start_number,
             "coupon_number": coupon_number,
             "evaluated_legs": len(legs),
             "hit_legs": sum(1 for leg in legs if leg["hit"]),
-            "all_legs_hit": (
-                all(leg["hit"] for leg in legs)
-                if len(legs) == 6
-                else None
-            ),
-            "legs": legs,
+            "all_legs_hit": all(leg["hit"] for leg in legs)
+                if complete else None,
+            "complete": complete,
+            "legs": [
+                {
+                    "start_number": leg["start_number"],
+                    "race_number": leg["race_number"],
+                    "winner": leg["winner"],
+                    "hit": leg["hit"],
+                }
+                for leg in legs
+            ],
         })
 
     return {
