@@ -250,6 +250,68 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertEqual(evaluation["sixfold_coupons"][0]["evaluated_legs"], 1)
         self.assertIsNone(evaluation["sixfold_coupons"][0]["all_legs_hit"])
 
+    def test_prediction_evaluation_requires_six_consecutive_races_for_full_coupon(self):
+        from tjk_analiz import evaluate_prediction_snapshot
+
+        snapshot = {
+            "race_number": 3,
+            "horses": [{"number": 3}, {"number": 8}],
+            "sixfold_legs": [{
+                "coupon_number": 1,
+                "start_number": 1,
+                "race_number": 2,
+                "selected_numbers": [3],
+            }, {
+                "coupon_number": 1,
+                "start_number": 1,
+                "race_number": 3,
+                "selected_numbers": [3],
+            }],
+        }
+        results = [
+            {"position": 1, "number": 3},
+            {"position": 2, "number": 8},
+        ]
+        evaluation = evaluate_prediction_snapshot(snapshot, results)
+        self.assertEqual(evaluation["sixfold_coupons"], [{
+            "start_number": 1,
+            "coupon_number": 1,
+            "evaluated_legs": 1,
+            "hit_legs": 1,
+            "all_legs_hit": None,
+            "complete": False,
+            "legs": [{
+                "start_number": 1,
+                "race_number": 3,
+                "winner": 3,
+                "hit": True,
+            }],
+        }])
+
+    def test_prediction_evaluation_deduplicates_identical_coupon_legs_and_rejects_conflicts(self):
+        from tjk_analiz import evaluate_prediction_snapshot
+
+        base = {
+            "race_number": 1,
+            "horses": [{"number": 3}, {"number": 8}],
+            "sixfold_legs": [
+                {"coupon_number": 1, "start_number": 1, "race_number": 1,
+                 "selected_numbers": [3, 8]},
+                {"coupon_number": 1, "start_number": 1, "race_number": 1,
+                 "selected_numbers": [8, 3]},
+            ],
+        }
+        results = [
+            {"position": 1, "number": 3},
+            {"position": 2, "number": 8},
+        ]
+        evaluation = evaluate_prediction_snapshot(base, results)
+        self.assertEqual(evaluation["sixfold_coupons"][0]["evaluated_legs"], 1)
+
+        base["sixfold_legs"][1]["selected_numbers"] = [8]
+        evaluation = evaluate_prediction_snapshot(base, results)
+        self.assertEqual(evaluation["sixfold_coupons"], [])
+
     def test_missing_ordered_pair_alternative_is_not_counted_as_a_miss(self):
         from tjk_analiz import evaluate_prediction_snapshot
 
