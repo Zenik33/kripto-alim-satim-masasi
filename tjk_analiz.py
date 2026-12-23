@@ -2463,12 +2463,16 @@ def process_pending_archived_results(
             if os.path.exists(temporary_path):
                 os.remove(temporary_path)
 
-    try:
-        lookback_days = max(0, int(lookback_days))
-        retention_days = max(lookback_days, int(retention_days))
-        max_checks = max(0, int(max_checks))
-    except (TypeError, ValueError, OverflowError):
-        raise ValueError("Gecersiz sonuc kontrol sinirlari")
+    # bool, float ve sayisal metinleri sessizce int'e cevirmek
+    # yanlis saklama/polling politikasi uygulanmasina yol acabilir.
+    if any(
+        not _is_plain_int(value)
+        for value in (lookback_days, max_checks, retention_days)
+    ):
+        raise ValueError("Sonuc kontrol sinirlari pozitif/tam sayi olmali")
+    if lookback_days < 0 or max_checks < 0 or retention_days < 0:
+        raise ValueError("Sonuc kontrol sinirlari negatif olamaz")
+    retention_days = max(lookback_days, retention_days)
 
     first_scan_date = now.date() - timedelta(days=lookback_days)
     oldest_retained_date = now.date() - timedelta(days=retention_days)
@@ -2575,8 +2579,10 @@ def process_pending_archived_results(
                     checked_snapshot["result_last_checked_at"] = now.isoformat()
                     checked_snapshot["result_check_attempts"] = attempts + 1
                     checked_snapshot["result_status"] = "pending"
+                    # Istek basarili oldu fakat henuz sonuc tablosu yok:
+                    # onceki hata artik guncel degil.
+                    checked_snapshot.pop("result_last_error", None)
                     save_snapshot(path, checked_snapshot)
-                    stats["pending"] += 1
             time.sleep(0.2)
         except Exception as exc:
             try:
@@ -2591,13 +2597,16 @@ def process_pending_archived_results(
                     checked_snapshot["result_status"] = "pending"
                     checked_snapshot["result_last_error"] = str(exc)[:240]
                     save_snapshot(path, checked_snapshot)
-                    stats["pending"] += 1
             except (OSError, ValueError, TypeError):
                 pass
             print(
                 f"{track_slug} {race_number}. kosu arsiv sonucu kontrol hatasi: {exc}",
                 flush=True,
             )
+
+    # Pending sayisi, kontrol limiti nedeniyle bu calistirmada
+    # siraya alinip islenemeyen kayitlari da kapsar.
+    stats["pending"] += max(0, len(pending) - stats["archived"])
 
     print(
         f"Gecmis arsiv sonucu: {stats['checked']} kontrol, "
