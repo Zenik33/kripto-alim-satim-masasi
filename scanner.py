@@ -2224,7 +2224,23 @@ def telegram_send(message):
 
         try:
             with urllib.request.urlopen(request, timeout=25) as response:
-                response.read()
+                raw_body = response.read()
+
+            try:
+                telegram_result = json.loads(raw_body.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as error:
+                raise ValueError("Telegram API gecersiz JSON cevabi verdi.") from error
+
+            if (
+                not isinstance(telegram_result, dict)
+                or telegram_result.get("ok") is not True
+            ):
+                description = (
+                    telegram_result.get("description", "Bilinmeyen API hatasi")
+                    if isinstance(telegram_result, dict)
+                    else "API cevabi sozluk formatinda degil"
+                )
+                raise RuntimeError(f"Telegram API mesaji kabul etmedi: {description}")
 
         except Exception as error:
             success = False
