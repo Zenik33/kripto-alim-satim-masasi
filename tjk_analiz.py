@@ -273,9 +273,12 @@ def parse_race_results(html):
             # olmali. Genel parse_number() metin icindeki ilk sayiyi
             # buldugu icin "1/2" veya "1 (...)" gibi belirsiz
             # degerleri yanlislikla birinci olarak yorumlayabilirdi.
+            position_value = parse_number(position_text)
+            if position_value is None:
+                # ÇK, K, DNF gibi derece taşimayan bitiris disi durumlar.
+                continue
             if not re.fullmatch(r"\d+(?:[.,]\d+)?", position_text):
                 return None
-            position_value = parse_number(position_text)
             number_match = re.search(r"\((\d{1,2})\)", horse_text)
 
             # Kosmayan/elenen atlar sayisal bitiris sirasi tasimayabilir.
