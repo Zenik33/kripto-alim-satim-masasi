@@ -641,6 +641,7 @@ def analyze_symbol(symbol):
 
     except Exception as error:
         result["reason"] = f"{type(error).__name__}: {error}"
+        result["error"] = True
         return result
 
 
@@ -2349,7 +2350,7 @@ def run_scan():
             try:
                 result = future.result()
 
-                if result.get("reason", "").startswith((
+                if result.get("error") or result.get("reason", "").startswith((
                     "ValueError:",
                     "RuntimeError:",
                     "HTTPError:",
