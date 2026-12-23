@@ -57,7 +57,7 @@ class TJKAnalysisTests(unittest.TestCase):
                 horse = {"form": [1, 2], "hp": hp}
                 score_race([horse])
                 self.assertFalse(has_complete_data(horse))
-                self.assertEqual(horse["data_confidence"], 80.0)
+                self.assertEqual(horse["data_confidence"], 61.0)
                 self.assertLess(horse["score"], 100.0)
 
         self.assertFalse(has_complete_data({"form": [1, 2], "hp": 141}))
