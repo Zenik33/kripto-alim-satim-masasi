@@ -1399,7 +1399,9 @@ def parse_horse_row(row, headers, surface=""):
         recursive=False
     )
 
-    if not cells:
+    # Sutun indeksleri yalnizca satir hucre sayisi baslikla ayniysa
+    # guvenlidir. Eksik hucreli satiri okumak HP/form alanlarini kaydirabilir.
+    if not cells or len(cells) != len(headers):
         return None
 
     values = [
