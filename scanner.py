@@ -282,33 +282,53 @@ def get_klines(symbol, interval, limit=100):
 
     candles = []
     current_ms = int(time.time() * 1000)
+    previous_open_time = None
 
-    for row in data:
-        if len(row) < 7:
-            continue
+    for index, row in enumerate(data):
+        if not isinstance(row, (list, tuple)) or len(row) < 7:
+            raise ValueError(f"Mum kaydi bozuk: satir {index}")
 
-        close_time = int(row[6])
+        try:
+            open_time = int(row[0])
+            close_time = int(row[6])
+            candle = {
+                "time": open_time,
+                "open": strict_float(row[1], "kline.open"),
+                "high": strict_float(row[2], "kline.high"),
+                "low": strict_float(row[3], "kline.low"),
+                "close": strict_float(row[4], "kline.close"),
+                "volume": strict_float(row[5], "kline.volume"),
+            }
+        except (TypeError, ValueError, OverflowError) as error:
+            raise ValueError(f"Mum sayisal verisi gecersiz: satir {index}") from error
+
+        # Binance mumlari kronolojik ve benzersiz olmali. Sirasi bozuk
+        # veya yinelenen veri gostergeleri sessizce carpıtmasin.
+        if open_time < 0 or close_time <= open_time:
+            raise ValueError(f"Mum zaman araligi gecersiz: satir {index}")
+        if previous_open_time is not None and open_time <= previous_open_time:
+            raise ValueError("Mum zamanlari sirali ve benzersiz degil.")
+        previous_open_time = open_time
 
         # Acik mum kullanilmaz.
         if close_time >= current_ms:
             continue
 
-        candle = {
-            "time": int(row[0]),
-            "open": safe_float(row[1]),
-            "high": safe_float(row[2]),
-            "low": safe_float(row[3]),
-            "close": safe_float(row[4]),
-            "volume": safe_float(row[5]),
-        }
-
-        if min(
+        prices = (
             candle["open"],
             candle["high"],
             candle["low"],
-            candle["close"]
-        ) <= 0:
-            continue
+            candle["close"],
+        )
+        if any(value <= 0 for value in prices):
+            raise ValueError(f"Mum fiyati pozitif degil: satir {index}")
+        if candle["volume"] < 0:
+            raise ValueError(f"Mum hacmi negatif: satir {index}")
+        if (
+            candle["high"] < max(candle["open"], candle["close"], candle["low"])
+            or candle["low"] > min(candle["open"], candle["close"])
+        ):
+            raise ValueError(f"Mum OHLC tutarsiz: satir {index}")
 
         candles.append(candle)
 
