@@ -50,9 +50,9 @@ def archive_pre_race_predictions(
             coupon.get("picks", []),
         ):
             number = race.get("number")
-            if not isinstance(number, int):
+            if not _is_plain_int(number) or number < 1:
                 continue
-            coupon_legs.setdefault(number, []).append({
+            coupon_legs.setdefault(number, []).append({}
                 "coupon_number": coupon.get("coupon_number"),
                 "start_number": coupon.get("start_number"),
                 "race_number": number,
@@ -69,7 +69,7 @@ def archive_pre_race_predictions(
 
         race_number = race.get("number")
         race_time = str(race.get("time") or "").strip()
-        if not isinstance(race_number, int) or not re.fullmatch(
+        if not _is_plain_int(race_number) or race_number < 1 or not re.fullmatch(
             r"\d{1,2}:\d{2}", race_time
         ):
             continue
@@ -479,6 +479,7 @@ def aggregate_sixfold_coupon_results(
         return []
 
     grouped = {}
+    conflicted_coupons = set()
     for filename in os.listdir(directory):
         if not re.fullmatch(r"\d{2}\.json", filename):
             continue
@@ -516,7 +517,9 @@ def aggregate_sixfold_coupon_results(
             selected = leg.get("selected_numbers")
             if (
                 not _is_plain_int(coupon_number)
+                or coupon_number < 1
                 or not _is_plain_int(race_number)
+                or race_number < 1
                 or not isinstance(selected, list)
             ):
                 continue
@@ -528,28 +531,36 @@ def aggregate_sixfold_coupon_results(
                 continue
 
             start_number = leg.get("start_number", 0)
-            if not _is_plain_int(start_number):
+            if not _is_plain_int(start_number) or start_number < 1:
                 continue
             key = (start_number, coupon_number)
             grouped.setdefault(key, {})
-            # Farkli baslangicli kuponlar, kupon numaralari ayni olsa da ayridir.
-            # Aynı koşunun mükerrer kaydı yeni bir ayak oluşturamaz.
-            grouped[key][race_number] = {
+            record = {
                 "race_number": race_number,
                 "winner": winner,
                 "selected_numbers": selected,
                 "hit": winner in selected,
             }
+            previous = grouped[key].get(race_number)
+            if previous is not None and previous != record:
+                # Ayni ayak icin celiskili arsivler varsa kuponu puanlama.
+                conflicted_coupons.add(key)
+            else:
+                grouped[key][race_number] = record
 
     summaries = []
     for (start_number, coupon_number), legs_by_race in sorted(grouped.items()):
+        if (start_number, coupon_number) in conflicted_coupons:
+            continue
         legs = [
             legs_by_race[number]
             for number in sorted(legs_by_race)
         ]
         evaluated = len(legs)
         hit_count = sum(1 for leg in legs if leg["hit"])
-        complete = evaluated == 6
+        expected_races = set(range(start_number, start_number + 6))
+        actual_races = set(legs_by_race)
+        complete = actual_races == expected_races
         summaries.append({
             "start_number": start_number,
             "coupon_number": coupon_number,
@@ -2346,7 +2357,7 @@ def process_pending_archived_results(
                     except (TypeError, ValueError):
                         pass
                 race_number = snapshot.get("race_number")
-                if not isinstance(race_number, int) or race_number < 1:
+                if not _is_plain_int(race_number) or race_number < 1:
                     continue
                 pending.append((scheduled, prediction_date, track_slug, race_number, path))
 
