@@ -684,14 +684,10 @@ def aggregate_sixfold_coupon_results(
             continue
         if not isinstance(snapshot, dict):
             continue
-        filename_race = int(os.path.splitext(filename)[0])
         if (
             (
                 "race_number" in snapshot
-                and (
-                    not _is_plain_int(snapshot.get("race_number"))
-                    or snapshot.get("race_number") != filename_race
-                )
+                and not _is_plain_int(snapshot.get("race_number"))
             )
             or ("track" in snapshot and snapshot.get("track") != track_slug)
             or ("date" in snapshot and snapshot.get("date") != target_date)
@@ -867,14 +863,10 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                     continue
                 if not isinstance(snapshot, dict):
                     continue
-                filename_race = int(os.path.splitext(filename)[0])
                 if (
                     (
                         "race_number" in snapshot
-                        and (
-                            not _is_plain_int(snapshot.get("race_number"))
-                            or snapshot.get("race_number") != filename_race
-                        )
+                        and not _is_plain_int(snapshot.get("race_number"))
                     )
                     or ("track" in snapshot and snapshot.get("track") != track_slug)
                     or ("date" in snapshot and snapshot.get("date") != date_name)
