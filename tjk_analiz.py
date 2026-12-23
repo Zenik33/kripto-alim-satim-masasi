@@ -505,7 +505,10 @@ def aggregate_sixfold_coupon_results(
         if not _is_plain_int(winner) or winner < 1:
             continue
 
-        for leg in snapshot.get("sixfold_legs", []):
+        snapshot_legs = snapshot.get("sixfold_legs", [])
+        if not isinstance(snapshot_legs, list):
+            continue
+        for leg in snapshot_legs:
             if not isinstance(leg, dict):
                 continue
             coupon_number = leg.get("coupon_number")
