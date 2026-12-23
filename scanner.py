@@ -1296,7 +1296,9 @@ def add_shadow_signal(state, signal):
         "Onayli AL adayi" if kind == "approved"
         else str(signal.get("shadow_reason") or signal.get("reason") or "Bilinmeyen red nedeni")[:100]
     )
-    if score < 60:
+    if score < 55:
+        score_band = "<55"
+    elif score < 60:
         score_band = "55-59"
     elif score < 65:
         score_band = "60-64"
