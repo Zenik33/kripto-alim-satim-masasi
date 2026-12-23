@@ -631,7 +631,7 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                 published = snapshot.get("published_result")
                 evaluation = published.get("evaluation") if isinstance(published, dict) else None
                 winner = evaluation.get("winner_number") if isinstance(evaluation, dict) else None
-                if not isinstance(winner, int) or winner < 1:
+                if not _is_plain_int(winner) or winner < 1:
                     continue
 
                 for target in (overall, bucket):
