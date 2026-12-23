@@ -147,6 +147,22 @@ class CryptoScannerTests(unittest.TestCase):
                     with self.assertRaises((ValueError, RuntimeError)):
                         scanner.get_usdttry_rate()
 
+    def test_market_price_endpoints_reject_non_object_api_responses(self):
+        for response in (None, [], "bad", 123):
+            with self.subTest(response=response):
+                with patch("scanner.api_get", return_value=response):
+                    with self.assertRaises(ValueError):
+                        scanner.get_current_price("BTCUSDT")
+                    with self.assertRaises(ValueError):
+                        scanner.get_usdttry_rate()
+
+    def test_exchange_info_rejects_malformed_response_shapes(self):
+        for response in (None, [], {"symbols": None}, {"symbols": "bad"}):
+            with self.subTest(response=response):
+                with patch("scanner.api_get", return_value=response):
+                    with self.assertRaises(ValueError):
+                        scanner.get_exchange_symbols()
+
     def test_usdttry_rate_accepts_valid_numeric_string(self):
         with patch("scanner.api_get", return_value={"price": "51.38"}):
             self.assertEqual(scanner.get_usdttry_rate(), 51.38)
