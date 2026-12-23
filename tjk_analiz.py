@@ -55,6 +55,7 @@ def archive_pre_race_predictions(
             coupon_legs.setdefault(number, []).append({
                 "coupon_number": coupon.get("coupon_number"),
                 "start_number": coupon.get("start_number"),
+                "race_number": number,
                 "selected_numbers": [
                     horse.get("number")
                     for horse in picks
@@ -335,8 +336,10 @@ def evaluate_prediction_snapshot(snapshot, result_rows):
             "coupon_number": coupon_number,
             "evaluated_legs": len(legs),
             "hit_legs": sum(1 for leg in legs if leg["hit"]),
-            "all_legs_hit": len(legs) == 6 and all(
-                leg["hit"] for leg in legs
+            "all_legs_hit": (
+                all(leg["hit"] for leg in legs)
+                if len(legs) == 6
+                else None
             ),
             "legs": legs,
         })
