@@ -548,13 +548,17 @@ def aggregate_sixfold_coupon_results(
             record = {
                 "race_number": race_number,
                 "winner": winner,
-                "selected_numbers": selected,
+                "selected_numbers": sorted(set(selected)),
                 "hit": winner in selected,
             }
             previous = grouped[key].get(race_number)
             if previous is not None:
-                # Ayni sonuc/hit tekrarini tek ayak say; celiski varsa kuponu disla.
-                if previous["winner"] != record["winner"] or previous["hit"] != record["hit"]:
+                # Ayni ayak yalnizca secim ve sonuc birebir ayniysa tekrar sayilmaz.
+                if (
+                    previous["winner"] != record["winner"]
+                    or previous["selected_numbers"] != record["selected_numbers"]
+                    or previous["hit"] != record["hit"]
+                ):
                     conflicted_coupons.add(key)
             else:
                 grouped[key][race_number] = record
@@ -628,7 +632,8 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
             "pair_alternative_hits": 0,
             "sixfold_leg_sample": 0,
             "sixfold_leg_hits": 0,
-            "coupon_groups": {},
+            "coupon_leg_records": {},
+            "conflicted_coupon_groups": set(),
         }
 
     overall = new_bucket()
@@ -723,17 +728,36 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                         continue
                     seen_snapshot_legs.add(leg_identity)
                     hit = winner in selected
+                    coupon_key = (date_name, track_slug, start_number, coupon_number)
+                    leg_key = coupon_key + (leg_race,)
+                    record = (winner, tuple(sorted(set(selected))), hit)
                     for target in (overall, bucket):
-                        target["sixfold_leg_sample"] += 1
-                        target["sixfold_leg_hits"] += int(hit)
-                        key = (date_name, track_slug, start_number, coupon_number)
-                        coupon = target["coupon_groups"].setdefault(key, {})
-                        # Bir koşu/kupon ayağı yalnızca bir kez sayılır.
-                        coupon[leg_race] = hit
+                        previous = target["coupon_leg_records"].get(leg_key)
+                        if previous is None and leg_key not in target["coupon_leg_records"]:
+                            target["coupon_leg_records"][leg_key] = record
+                        elif previous != record:
+                            # Aynı kupon ayağı farklı tahmin/sonuçla tekrarlandıysa belirsizdir.
+                            target["coupon_leg_records"][leg_key] = None
+                            target["conflicted_coupon_groups"].add(coupon_key)
 
     def summarize(bucket):
+        coupons_by_key = {}
+        leg_sample = 0
+        leg_hits = 0
+        for leg_key, record in bucket["coupon_leg_records"].items():
+            coupon_key = leg_key[:4]
+            if record is None:
+                bucket["conflicted_coupon_groups"].add(coupon_key)
+                continue
+            winner, selected_numbers, hit = record
+            leg_sample += 1
+            leg_hits += int(hit)
+            coupons_by_key.setdefault(coupon_key, {})[leg_key[4]] = hit
+
         coupons = []
-        for legs in bucket["coupon_groups"].values():
+        for coupon_key, legs in coupons_by_key.items():
+            if coupon_key in bucket["conflicted_coupon_groups"]:
+                continue
             race_numbers = sorted(legs)
             if (
                 len(race_numbers) == 6
@@ -743,8 +767,10 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
         coupon_hits = sum(1 for legs in coupons if all(legs.values()))
         result = {
             key: value for key, value in bucket.items()
-            if key != "coupon_groups"
+            if key not in ("coupon_leg_records", "conflicted_coupon_groups")
         }
+        result["sixfold_leg_sample"] = leg_sample
+        result["sixfold_leg_hits"] = leg_hits
         result["complete_coupons"] = len(coupons)
         result["successful_complete_coupons"] = coupon_hits
         return result
