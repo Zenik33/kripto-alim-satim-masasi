@@ -2476,7 +2476,7 @@ def process_pending_archived_results(
 
     for date_name in sorted(os.listdir(root)):
         date_dir = os.path.join(root, date_name)
-        if not os.path.isdir(date_dir) or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", date_name):
+        if not os.path.isdir(date_dir) or not re.fullmatch(r"\d{4}-\\d{2}-\\d{2}", date_name):
             continue
         try:
             prediction_date = datetime.strptime(date_name, "%Y-%m-%d").date()
@@ -2490,7 +2490,7 @@ def process_pending_archived_results(
             if not os.path.isdir(track_dir):
                 continue
             for filename in sorted(os.listdir(track_dir)):
-                if not re.fullmatch(r"\\d{2}\\.json", filename):
+                if not re.fullmatch(r"\d{2}\\.json", filename):
                     continue
                 path = os.path.join(track_dir, filename)
                 try:
