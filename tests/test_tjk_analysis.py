@@ -151,8 +151,6 @@ class TJKAnalysisTests(unittest.TestCase):
             "sixfold_legs": [
                 {"coupon_number": 1, "race_number": 1,
                  "selected_numbers": [3, 8]},
-                {"coupon_number": 1, "race_number": 2,
-                 "selected_numbers": [4, 5]},
             ],
         }
         results = [
@@ -166,7 +164,8 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertEqual(evaluation["winner_prediction_rank"], 1)
         self.assertTrue(evaluation["winner_in_top3"])
         self.assertTrue(evaluation["ordered_pair"]["exact_ordered_pair"])
-        self.assertEqual(evaluation["sixfold_coupons"][0]["hit_legs"], 2)
+        self.assertEqual(evaluation["sixfold_coupons"][0]["hit_legs"], 1)
+        self.assertEqual(evaluation["sixfold_coupons"][0]["evaluated_legs"], 1)
         self.assertIsNone(evaluation["sixfold_coupons"][0]["all_legs_hit"])
 
     def test_prediction_evaluation_rejects_invalid_result_data(self):
