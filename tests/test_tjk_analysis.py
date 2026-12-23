@@ -182,6 +182,112 @@ class TJKAnalysisTests(unittest.TestCase):
         ))
 
 
+
+    def test_sixfold_aggregation_waits_for_all_six_races(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import aggregate_sixfold_coupon_results
+
+        now = datetime(2026, 12, 23, 18, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            for race_number in range(1, 5):
+                snapshot = {
+                    "race_number": race_number,
+                    "sixfold_legs": [{
+                        "coupon_number": 1,
+                        "race_number": race_number,
+                        "selected_numbers": [race_number],
+                    }],
+                    "published_result": {
+                        "evaluation": {"winner_number": race_number}
+                    },
+                }
+                with open(
+                    os.path.join(directory, f"{race_number:02d}.json"),
+                    "w",
+                    encoding="utf-8",
+                ) as file:
+                    json.dump(snapshot, file)
+
+            partial = aggregate_sixfold_coupon_results(
+                "ankara", now, root=root
+            )
+            self.assertEqual(partial[0]["evaluated_legs"], 4)
+            self.assertFalse(partial[0]["complete"])
+            self.assertIsNone(partial[0]["all_legs_hit"])
+
+            for race_number in (5, 6):
+                snapshot = {
+                    "race_number": race_number,
+                    "sixfold_legs": [{
+                        "coupon_number": 1,
+                        "race_number": race_number,
+                        "selected_numbers": [race_number + 10],
+                    }],
+                    "published_result": {
+                        "evaluation": {"winner_number": race_number}
+                    },
+                }
+                with open(
+                    os.path.join(directory, f"{race_number:02d}.json"),
+                    "w",
+                    encoding="utf-8",
+                ) as file:
+                    json.dump(snapshot, file)
+
+            complete = aggregate_sixfold_coupon_results(
+                "ankara", now, root=root
+            )
+            self.assertEqual(complete[0]["evaluated_legs"], 6)
+            self.assertTrue(complete[0]["complete"])
+            self.assertEqual(complete[0]["hit_legs"], 4)
+            self.assertFalse(complete[0]["all_legs_hit"])
+
+            with open(
+                os.path.join(directory, "coupons.json"),
+                encoding="utf-8",
+            ) as file:
+                saved = json.load(file)
+            self.assertEqual(saved["coupons"][0]["missed_legs"], 2)
+
+    def test_sixfold_aggregation_deduplicates_same_race_leg(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import aggregate_sixfold_coupon_results
+
+        now = datetime(2026, 12, 23, 18, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            snapshot = {
+                "race_number": 1,
+                "sixfold_legs": [
+                    {"coupon_number": 2, "race_number": 1,
+                     "selected_numbers": [4]},
+                    {"coupon_number": 2, "race_number": 1,
+                     "selected_numbers": [4, 5]},
+                ],
+                "published_result": {
+                    "evaluation": {"winner_number": 4}
+                },
+            }
+            with open(os.path.join(directory, "01.json"), "w", encoding="utf-8") as file:
+                json.dump(snapshot, file)
+
+            summary = aggregate_sixfold_coupon_results(
+                "ankara", now, root=root
+            )
+            self.assertEqual(summary[0]["evaluated_legs"], 1)
+            self.assertEqual(summary[0]["hit_legs"], 1)
+
     def test_published_result_is_attached_to_prediction_once(self):
         import json
         import os
