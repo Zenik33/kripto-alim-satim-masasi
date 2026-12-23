@@ -364,7 +364,7 @@ class TJKAnalysisTests(unittest.TestCase):
             self.assertEqual(partial["successful_complete_coupons"], 0)
             self.assertEqual(partial["pair_exact_sample"], 0)
 
-    def test_sixfold_aggregation_deduplicates_same_race_leg(self):
+    def test_sixfold_aggregation_rejects_conflicting_same_race_leg(self):
         import json
         import os
         import tempfile
@@ -394,8 +394,9 @@ class TJKAnalysisTests(unittest.TestCase):
             summary = aggregate_sixfold_coupon_results(
                 "ankara", now, root=root
             )
-            self.assertEqual(summary[0]["evaluated_legs"], 1)
-            self.assertEqual(summary[0]["hit_legs"], 1)
+            # Different selections are not an identical duplicate, even if
+            # both include the eventual winner; the coupon is ambiguous.
+            self.assertEqual(summary, [])
 
     def test_published_result_is_attached_to_prediction_once(self):
         import json
