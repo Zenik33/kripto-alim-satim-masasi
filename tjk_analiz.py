@@ -1330,7 +1330,7 @@ def has_complete_data(horse):
         and isinstance(hp, (int, float))
         and not isinstance(hp, bool)
         and _is_finite_number(hp)
-        and hp > 0
+        and 0 < hp <= 140
     )
 
 
@@ -1371,7 +1371,7 @@ def score_race(horses):
             isinstance(hp, (int, float))
             and not isinstance(hp, bool)
             and _is_finite_number(hp)
-            and hp > 0
+            and 0 < hp <= 140
         )
 
         components = []
