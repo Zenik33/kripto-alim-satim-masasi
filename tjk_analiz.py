@@ -1256,7 +1256,7 @@ def form_score(form):
     En sagdaki son yaris en yuksek agirligi alir.
     """
 
-    if not form:
+    if not isinstance(form, (list, tuple)) or not form:
         return None
 
     points_map = {
@@ -1295,6 +1295,8 @@ def form_reliability(form):
     Form gecmisi azsa form bilgisinin puana etkisini azaltir.
     Bu katsayi kazanma olasiligi degildir.
     """
+    if not isinstance(form, (list, tuple)):
+        return 0.0
     count = len(form)
 
     if count >= 6:
