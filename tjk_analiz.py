@@ -18,6 +18,7 @@ import re
 import json
 import time
 import hashlib
+import math
 import requests
 
 from datetime import datetime, timedelta
@@ -1140,6 +1141,8 @@ def has_complete_data(horse):
         isinstance(form, (list, tuple))
         and len(form) >= 2
         and isinstance(hp, (int, float))
+        and not isinstance(hp, bool)
+        and math.isfinite(hp)
         and hp > 0
     )
 
@@ -1766,14 +1769,26 @@ def find_sixfold_starts(html, races):
 # ============================================================
 
 def build_coupon(races, start_number):
-    if start_number is None:
+    # Disaridan gelen kupon girdisini de dogrula; bool, tekrarlanan
+    # kosu numarasi veya belirsiz at numarasi kupona giremez.
+    if (
+        not _is_plain_int(start_number)
+        or start_number < 1
+        or not isinstance(races, (list, tuple))
+    ):
         return None
 
-    races_by_number = {
-        race.get("number"): race
-        for race in races
-        if isinstance(race.get("number"), int)
-    }
+    races_by_number = {}
+    for race in races:
+        if not isinstance(race, dict):
+            return None
+        race_number = race.get("number")
+        if not _is_plain_int(race_number) or race_number < 1:
+            return None
+        if race_number in races_by_number:
+            return None
+        races_by_number[race_number] = race
+
     required_numbers = range(start_number, start_number + 6)
     selected_races = [
         races_by_number.get(number)
@@ -1794,11 +1809,27 @@ def build_coupon(races, start_number):
     usable_horses = []
 
     for race in selected_races:
+        horses = race.get("horses")
+        if not isinstance(horses, list) or not horses:
+            return None
+
+        seen_horse_numbers = set()
+        for horse in horses:
+            if not isinstance(horse, dict):
+                return None
+            horse_number = horse.get("number")
+            if not _is_plain_int(horse_number) or horse_number < 1:
+                return None
+            if horse_number in seen_horse_numbers:
+                return None
+            seen_horse_numbers.add(horse_number)
+
         valid_horses = [
-            horse for horse in race["horses"]
+            horse for horse in horses
             if (
-                horse.get("score") is not None
-                and isinstance(horse.get("score"), (int, float))
+                isinstance(horse.get("score"), (int, float))
+                and not isinstance(horse.get("score"), bool)
+                and math.isfinite(horse["score"])
                 and has_complete_data(horse)
             )
         ]
