@@ -6,6 +6,54 @@ import scanner
 
 
 class CryptoScannerTests(unittest.TestCase):
+    def test_get_klines_uses_only_closed_and_valid_candles(self):
+        rows = [
+            [1000, "10", "12", "9", "11", "100", 1999],
+            [2000, "11", "13", "10", "12", "120", 2999],
+            [9000, "12", "14", "11", "13", "80", 11000],
+        ]
+        with patch("scanner.api_get", return_value=rows), patch(
+            "scanner.time.time", return_value=10.0
+        ):
+            candles = scanner.get_klines("TESTUSDT", "1h")
+
+        self.assertEqual(len(candles), 2)
+        self.assertEqual([item["time"] for item in candles], [1000, 2000])
+        self.assertEqual(candles[-1]["close"], 12.0)
+
+    def test_get_klines_rejects_inconsistent_ohlc(self):
+        rows = [[1000, "10", "9", "8", "11", "100", 1999]]
+        with patch("scanner.api_get", return_value=rows), patch(
+            "scanner.time.time", return_value=10.0
+        ):
+            with self.assertRaisesRegex(ValueError, "OHLC tutarsiz"):
+                scanner.get_klines("TESTUSDT", "1h")
+
+    def test_get_klines_rejects_negative_volume_and_non_finite_prices(self):
+        invalid_rows = [
+            [1000, "10", "12", "9", "11", "-1", 1999],
+            [1000, "10", "Infinity", "9", "11", "100", 1999],
+            [1000, "10", "12", "9", "NaN", "100", 1999],
+        ]
+        for row in invalid_rows:
+            with self.subTest(row=row):
+                with patch("scanner.api_get", return_value=[row]), patch(
+                    "scanner.time.time", return_value=10.0
+                ):
+                    with self.assertRaises(ValueError):
+                        scanner.get_klines("TESTUSDT", "1h")
+
+    def test_get_klines_rejects_duplicate_or_out_of_order_timestamps(self):
+        rows = [
+            [2000, "10", "12", "9", "11", "100", 2999],
+            [1000, "11", "13", "10", "12", "120", 1999],
+        ]
+        with patch("scanner.api_get", return_value=rows), patch(
+            "scanner.time.time", return_value=10.0
+        ):
+            with self.assertRaisesRegex(ValueError, "sirali ve benzersiz"):
+                scanner.get_klines("TESTUSDT", "1h")
+
     def test_normalize_state_rejects_non_positive_position_management_prices(self):
         for field in ("stop", "target", "highest_price"):
             with self.subTest(field=field):
