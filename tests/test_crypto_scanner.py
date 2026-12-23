@@ -1,6 +1,6 @@
 import math
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import scanner
 
@@ -959,6 +959,41 @@ class CryptoScannerTests(unittest.TestCase):
             )
         )
         self.assertEqual(state["shadow"], [])
+
+
+    def _telegram_response(self, body):
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.read.return_value = body
+        return response
+
+    def test_telegram_send_requires_api_acknowledgement(self):
+        response = self._telegram_response(
+            b'{"ok": true, "result": {"message_id": 123}}'
+        )
+        with patch.dict(
+            scanner.os.environ,
+            {"TELEGRAM_BOT_TOKEN": "test-token", "TELEGRAM_CHAT_ID": "123"},
+        ), patch("scanner.urllib.request.urlopen", return_value=response):
+            self.assertTrue(scanner.telegram_send("test message"))
+
+    def test_telegram_send_rejects_api_level_failure_with_http_success(self):
+        response = self._telegram_response(
+            b'{"ok": false, "error_code": 400, "description": "chat not found"}'
+        )
+        with patch.dict(
+            scanner.os.environ,
+            {"TELEGRAM_BOT_TOKEN": "test-token", "TELEGRAM_CHAT_ID": "123"},
+        ), patch("scanner.urllib.request.urlopen", return_value=response):
+            self.assertFalse(scanner.telegram_send("test message"))
+
+    def test_telegram_send_rejects_malformed_api_response(self):
+        response = self._telegram_response(b"not-json")
+        with patch.dict(
+            scanner.os.environ,
+            {"TELEGRAM_BOT_TOKEN": "test-token", "TELEGRAM_CHAT_ID": "123"},
+        ), patch("scanner.urllib.request.urlopen", return_value=response):
+            self.assertFalse(scanner.telegram_send("test message"))
 
 
 if __name__ == "__main__":
