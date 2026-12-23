@@ -6,6 +6,48 @@ import scanner
 
 
 class CryptoScannerTests(unittest.TestCase):
+    def test_manage_positions_does_not_mutate_position_when_close_is_rejected(self):
+        state = scanner.default_state()
+        state["positions"]["TESTUSDT"] = {
+            "symbol": "TESTUSDT",
+            "entry_price": 100.0,
+            "quantity": 0.004,
+            "cost": 20.0,
+            "stop": 99.0,
+            "target": 120.0,
+            "highest_price": 105.0,
+            "opened": "2026-12-23T12:00:00+00:00",
+        }
+        before = repr(state)
+        with patch.object(scanner, "get_current_price", return_value=98.0), patch.object(
+            scanner, "close_position", return_value=False
+        ), patch.object(scanner, "save_state"):
+            changed = scanner.manage_positions(state, 50.0)
+
+        self.assertFalse(changed)
+        self.assertEqual(repr(state), before)
+
+    def test_manage_positions_updates_trailing_stop_only_after_valid_price(self):
+        state = scanner.default_state()
+        state["positions"]["TESTUSDT"] = {
+            "symbol": "TESTUSDT",
+            "entry_price": 100.0,
+            "quantity": 0.004,
+            "cost": 20.0,
+            "stop": 95.0,
+            "target": 120.0,
+            "highest_price": 100.0,
+            "opened": "2026-12-23T12:00:00+00:00",
+        }
+        with patch.object(scanner, "get_current_price", return_value=104.0), patch.object(
+            scanner, "save_state"
+        ):
+            changed = scanner.manage_positions(state, 50.0)
+
+        self.assertTrue(changed)
+        self.assertEqual(state["positions"]["TESTUSDT"]["highest_price"], 104.0)
+        self.assertAlmostEqual(state["positions"]["TESTUSDT"]["stop"], 101.92)
+
     def test_get_klines_uses_only_closed_and_valid_candles(self):
         rows = [
             [1000, "10", "12", "9", "11", "100", 1999],
