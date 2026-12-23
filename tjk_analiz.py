@@ -699,7 +699,6 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                     race_number = int(filename_race) if filename_race.isdigit() else None
                 if not _is_plain_int(race_number) or race_number < 1:
                     continue
-                seen_snapshot_legs = set()
                 for leg in legs:
                     if not isinstance(leg, dict):
                         continue
@@ -723,10 +722,6 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                     start_number = leg.get("start_number", 0)
                     if not _is_plain_int(start_number) or start_number < 0:
                         continue
-                    leg_identity = (start_number, coupon_number, leg_race)
-                    if leg_identity in seen_snapshot_legs:
-                        continue
-                    seen_snapshot_legs.add(leg_identity)
                     hit = winner in selected
                     coupon_key = (date_name, track_slug, start_number, coupon_number)
                     leg_key = coupon_key + (leg_race,)
