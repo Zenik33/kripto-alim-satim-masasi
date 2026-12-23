@@ -898,7 +898,7 @@ def save_report_archive(report):
     print(f"TJK raporu arsivlendi: {path}", flush=True)
 
 
-VERSION = "3.8"
+VERSION = "3.9"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
@@ -2434,35 +2434,59 @@ def make_date_slug(date_obj):
 def process_pending_archived_results(
     now,
     root="reports/tjk/predictions",
-    lookback_days=2,
+    lookback_days=7,
     max_checks=25,
+    retention_days=7,
+    return_stats=False,
 ):
     """
-    Bugun ve onceki gunlerde arsivlenmis, start saati gecmis tahminlerin
-    yayinlanmis sonucunu arar. Eslesen kayitlar kendi tarih klasorune yazilir.
+    Starti gecmis tahminlerin sonucunu sinirli siklikta arar.
+    Sonuc bulunamazsa kaydi pending tutar; retention_days sonrasi
+    sonucu bulunamayan kaydi expired olarak isaretler. Expired kayit
+    basarisiz tahmin sayilmaz ve performans hesabina girmez.
     """
+    stats = {"checked": 0, "archived": 0, "pending": 0, "expired": 0}
     if not os.path.isdir(root):
-        return 0
+        return stats if return_stats else 0
 
-    checked = 0
-    archived = 0
-    first_date = now.date() - timedelta(days=max(0, int(lookback_days)))
-    date_names = []
-    for offset in range((now.date() - first_date).days + 1):
-        day = first_date + timedelta(days=offset)
-        date_names.append(day)
+    def save_snapshot(path, snapshot):
+        temporary_path = path + ".tmp"
+        try:
+            with open(temporary_path, "w", encoding="utf-8") as file:
+                json.dump(snapshot, file, ensure_ascii=False, indent=2)
+            os.replace(temporary_path, path)
+        finally:
+            if os.path.exists(temporary_path):
+                os.remove(temporary_path)
 
+    try:
+        lookback_days = max(0, int(lookback_days))
+        retention_days = max(lookback_days, int(retention_days))
+        max_checks = max(0, int(max_checks))
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError("Gecersiz sonuc kontrol sinirlari")
+
+    first_scan_date = now.date() - timedelta(days=lookback_days)
+    oldest_retained_date = now.date() - timedelta(days=retention_days)
     pending = []
-    for prediction_date in date_names:
-        date_dir = os.path.join(root, prediction_date.strftime("%Y-%m-%d"))
-        if not os.path.isdir(date_dir):
+
+    for date_name in sorted(os.listdir(root)):
+        date_dir = os.path.join(root, date_name)
+        if not os.path.isdir(date_dir) or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", date_name):
             continue
+        try:
+            prediction_date = datetime.strptime(date_name, "%Y-%m-%d").date()
+        except ValueError:
+            continue
+        if prediction_date > now.date():
+            continue
+
         for track_slug in TRACKS.values():
             track_dir = os.path.join(date_dir, track_slug)
             if not os.path.isdir(track_dir):
                 continue
             for filename in sorted(os.listdir(track_dir)):
-                if not re.fullmatch(r"\d{2}\.json", filename):
+                if not re.fullmatch(r"\\d{2}\\.json", filename):
                     continue
                 path = os.path.join(track_dir, filename)
                 try:
@@ -2472,6 +2496,9 @@ def process_pending_archived_results(
                     continue
                 if not isinstance(snapshot, dict) or isinstance(snapshot.get("published_result"), dict):
                     continue
+                if snapshot.get("result_status") == "expired":
+                    continue
+
                 scheduled_raw = snapshot.get("scheduled_start")
                 try:
                     scheduled = datetime.fromisoformat(str(scheduled_raw))
@@ -2482,6 +2509,19 @@ def process_pending_archived_results(
                     continue
                 if scheduled > now:
                     continue
+
+                if prediction_date < oldest_retained_date:
+                    snapshot["result_status"] = "expired"
+                    snapshot["result_expired_at"] = now.isoformat()
+                    snapshot["result_expiry_reason"] = "Sonuc saklama suresi icinde dogrulanamadi"
+                    save_snapshot(path, snapshot)
+                    stats["expired"] += 1
+                    continue
+
+                if prediction_date < first_scan_date:
+                    stats["pending"] += 1
+                    continue
+
                 last_checked_raw = snapshot.get("result_last_checked_at")
                 if last_checked_raw:
                     try:
@@ -2489,17 +2529,19 @@ def process_pending_archived_results(
                         if last_checked.tzinfo is None:
                             last_checked = last_checked.replace(tzinfo=now.tzinfo)
                         if now - last_checked.astimezone(now.tzinfo) < timedelta(minutes=30):
+                            stats["pending"] += 1
                             continue
                     except (TypeError, ValueError):
                         pass
+
                 race_number = snapshot.get("race_number")
                 if not _is_plain_int(race_number) or race_number < 1:
                     continue
                 pending.append((scheduled, prediction_date, track_slug, race_number, path))
 
     pending.sort(key=lambda item: (item[0], item[1], item[2], item[3]))
-    for scheduled, prediction_date, track_slug, race_number, path in pending[:max(0, int(max_checks))]:
-        checked += 1
+    for scheduled, prediction_date, track_slug, race_number, path in pending[:max_checks]:
+        stats["checked"] += 1
         try:
             result_rows = fetch_race_results(
                 track_slug,
@@ -2517,40 +2559,35 @@ def process_pending_archived_results(
                     root=root,
                     prediction_date=prediction_date,
                 )
-                archived += int(was_archived)
-            if not was_archived:
-                try:
-                    with open(path, "r", encoding="utf-8") as file:
-                        checked_snapshot = json.load(file)
-                    if isinstance(checked_snapshot, dict) and not isinstance(checked_snapshot.get("published_result"), dict):
-                        checked_snapshot["result_last_checked_at"] = now.isoformat()
-                        checked_snapshot["result_check_attempts"] = int(checked_snapshot.get("result_check_attempts", 0) or 0) + 1
-                        temporary_path = path + ".tmp"
-                        try:
-                            with open(temporary_path, "w", encoding="utf-8") as file:
-                                json.dump(checked_snapshot, file, ensure_ascii=False, indent=2)
-                            os.replace(temporary_path, path)
-                        finally:
-                            if os.path.exists(temporary_path):
-                                os.remove(temporary_path)
-                except (OSError, ValueError, TypeError):
-                    pass
+            if was_archived:
+                stats["archived"] += 1
+            else:
+                with open(path, "r", encoding="utf-8") as file:
+                    checked_snapshot = json.load(file)
+                if isinstance(checked_snapshot, dict) and not isinstance(checked_snapshot.get("published_result"), dict):
+                    attempts = checked_snapshot.get("result_check_attempts", 0)
+                    if not _is_plain_int(attempts) or attempts < 0:
+                        attempts = 0
+                    checked_snapshot["result_last_checked_at"] = now.isoformat()
+                    checked_snapshot["result_check_attempts"] = attempts + 1
+                    checked_snapshot["result_status"] = "pending"
+                    save_snapshot(path, checked_snapshot)
+                    stats["pending"] += 1
             time.sleep(0.2)
         except Exception as exc:
             try:
                 with open(path, "r", encoding="utf-8") as file:
                     checked_snapshot = json.load(file)
                 if isinstance(checked_snapshot, dict) and not isinstance(checked_snapshot.get("published_result"), dict):
+                    attempts = checked_snapshot.get("result_check_attempts", 0)
+                    if not _is_plain_int(attempts) or attempts < 0:
+                        attempts = 0
                     checked_snapshot["result_last_checked_at"] = now.isoformat()
-                    checked_snapshot["result_check_attempts"] = int(checked_snapshot.get("result_check_attempts", 0) or 0) + 1
-                    temporary_path = path + ".tmp"
-                    try:
-                        with open(temporary_path, "w", encoding="utf-8") as file:
-                            json.dump(checked_snapshot, file, ensure_ascii=False, indent=2)
-                        os.replace(temporary_path, path)
-                    finally:
-                        if os.path.exists(temporary_path):
-                            os.remove(temporary_path)
+                    checked_snapshot["result_check_attempts"] = attempts + 1
+                    checked_snapshot["result_status"] = "pending"
+                    checked_snapshot["result_last_error"] = str(exc)[:240]
+                    save_snapshot(path, checked_snapshot)
+                    stats["pending"] += 1
             except (OSError, ValueError, TypeError):
                 pass
             print(
@@ -2559,10 +2596,12 @@ def process_pending_archived_results(
             )
 
     print(
-        f"Gecmis arsiv sonucu: {checked} kontrol, {archived} yeni eslesme.",
+        f"Gecmis arsiv sonucu: {stats['checked']} kontrol, "
+        f"{stats['archived']} yeni eslesme, {stats['pending']} bekleyen, "
+        f"{stats['expired']} suresi dolan.",
         flush=True,
     )
-    return archived
+    return stats if return_stats else stats["archived"]
 
 
 # ============================================================
