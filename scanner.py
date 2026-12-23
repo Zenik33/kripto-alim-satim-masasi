@@ -1354,25 +1354,42 @@ def manage_positions(state, usdttry):
                 )
                 continue
 
-            old_highest = position["highest_price"]
-            position["highest_price"] = max(old_highest, price)
+            entry = strict_float(position.get("entry_price"), "position.entry_price")
+            old_highest = strict_float(position.get("highest_price"), "position.highest_price")
+            old_stop = strict_float(position.get("stop"), "position.stop")
+            target = strict_float(position.get("target"), "position.target")
+            if min(entry, old_highest, old_stop, target) <= 0:
+                raise ValueError("Pozisyon yonetim fiyatlari pozitif olmali")
 
-            entry = position["entry_price"]
+            new_highest = max(old_highest, price)
+            new_stop = old_stop
             change = (price - entry) / entry * 100
 
             if change >= 3.0:
-                trailing = position["highest_price"] * 0.98
-                position["stop"] = max(position["stop"], trailing)
+                trailing = new_highest * 0.98
+                new_stop = max(old_stop, trailing)
 
-            if price <= position["stop"]:
-                if close_position(state, symbol, price, "STOP", usdttry):
+            close_reason = None
+            if price <= new_stop:
+                close_reason = "STOP"
+            elif price >= target:
+                close_reason = "HEDEF"
+
+            if close_reason:
+                if close_position(state, symbol, price, close_reason, usdttry):
                     changed = True
+                else:
+                    # Kapanis muhasebesi reddedildiyse pozisyonun tepe/stop
+                    # alanlarini da degistirme; tek bir tutarli state koru.
+                    log(
+                        f"Pozisyon kapatma reddedildi: {symbol} | "
+                        "Muhasebe dogrulamasi basarisiz."
+                    )
+                continue
 
-            elif price >= position["target"]:
-                if close_position(state, symbol, price, "HEDEF", usdttry):
-                    changed = True
-
-            elif position["highest_price"] != old_highest:
+            if new_highest != old_highest or new_stop != old_stop:
+                position["highest_price"] = new_highest
+                position["stop"] = new_stop
                 changed = True
 
         except Exception as error:
