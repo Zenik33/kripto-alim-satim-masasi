@@ -903,6 +903,51 @@ class TJKAnalysisTests(unittest.TestCase):
             )
             self.assertEqual(count, 1)
 
+    def test_pre_race_archive_rejects_malformed_ordered_pair_numbers(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import archive_pre_race_predictions
+
+        now = datetime(2026, 12, 23, 10, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        race = {
+            "number": 1, "time": "14:30", "data_warning": "",
+            "horses": [],
+        }
+        malformed_pairs = [
+            {
+                "race": race,
+                "first": {"number": True},
+                "second": {"number": 2},
+                "alternative": {"number": 3},
+            },
+            {
+                "race": race,
+                "first": {"number": 1},
+                "second": {"number": 1},
+                "alternative": {"number": 3},
+            },
+            {
+                "race": {"number": True},
+                "first": {"number": 1},
+                "second": {"number": 2},
+                "alternative": {"number": 3},
+            },
+        ]
+
+        for pair in malformed_pairs:
+            with tempfile.TemporaryDirectory() as root:
+                archived = archive_pre_race_predictions(
+                    "ankara", [race], [], pair, now, root=root
+                )
+                self.assertEqual(archived, 1)
+                path = os.path.join(root, "2026-12-23", "ankara", "01.json")
+                with open(path, encoding="utf-8") as file:
+                    snapshot = json.load(file)
+                self.assertIsNone(snapshot["ordered_pair"])
+
     def test_ordered_pair_preserves_first_and_second_order(self):
         horses = [
             {"number": 3, "name": "FIRST", "score": 80.0,
