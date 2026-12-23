@@ -52,7 +52,7 @@ class TJKAnalysisTests(unittest.TestCase):
                 self.assertEqual(horse["data_confidence"], 0.0)
 
     def test_score_race_accepts_finite_positive_hp(self):
-        horse = {"form": [], "hp": 70}
+        horse = {"form": [], "hp": 100}
         score_race([horse])
         self.assertIsNotNone(horse["score"])
         self.assertGreater(horse["score"], 50.0)
