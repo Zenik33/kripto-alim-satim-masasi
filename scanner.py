@@ -1,7 +1,7 @@
 
 # -*- coding: utf-8 -*-
 # ============================================================
-# MASA TARAYICI 9.8
+# MASA TARAYICI 9.9
 # BINANCE SPOT | TL BAZLI SANAL ISLEM
 # GUVENLI PORTFOY MUHASEBESI
 # STATE YEDEKLEME VE ATOMIK KAYIT
@@ -40,7 +40,7 @@ def save_report_archive(report):
 
 
 
-VERSION = "9.8"
+VERSION = "9.9"
 ISTANBUL_TZ = ZoneInfo("Europe/Istanbul")
 
 BASE_URL = "https://data-api.binance.vision"
@@ -107,7 +107,7 @@ EXCLUDED_BASES = {
 EXCLUDED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR")
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 MASA-Scanner/9.7",
+    "User-Agent": "Mozilla/5.0 MASA-Scanner/9.9",
     "Accept": "application/json",
 }
 
@@ -1818,7 +1818,8 @@ def build_report(
                 f"Olcum penceresi kacirilan: {stats['missed']} | "
                 f"Net basari {shadow_percent(stats['win_rate'])} | "
                 f"Net ortalama {shadow_average(stats['average'])} | "
-                f"Medyan {shadow_average(stats['median'])} | Kar faktoru "\n                f"{'zarar ornegi yok' if stats['count'] and stats['wins'] == stats['count'] else 'veri yok'}"
+                f"Medyan {shadow_average(stats['median'])} | Kar faktoru "
+                f"{'zarar ornegi yok' if stats['count'] and stats['wins'] == stats['count'] else 'veri yok'}"
             )
         )
         if stats["score_bands"]:
