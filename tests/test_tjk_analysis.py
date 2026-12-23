@@ -575,5 +575,80 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertIn("Ana seçim dışı", report)
 
 
+    def test_pending_archived_results_are_matched_after_midnight(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from unittest.mock import patch
+        from zoneinfo import ZoneInfo
+        import tjk_analiz
+
+        now = datetime(2026, 12, 24, 1, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        snapshot = {
+            "schema_version": 1,
+            "date": "2026-12-23",
+            "track": "ankara",
+            "race_number": 1,
+            "scheduled_start": "2026-12-23T14:30:00+03:00",
+            "horses": [
+                {"number": 8, "name": "TOP"},
+                {"number": 1, "name": "SECOND"},
+            ],
+            "ordered_pair": {"first": 8, "second": 1, "alternative": None},
+            "sixfold_legs": [],
+        }
+        results = [
+            {"position": 1, "number": 8, "name": "TOP(8)"},
+            {"position": 2, "number": 1, "name": "SECOND(1)"},
+        ]
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            path = os.path.join(directory, "01.json")
+            with open(path, "w", encoding="utf-8") as file:
+                json.dump(snapshot, file)
+
+            with patch.object(tjk_analiz, "fetch_race_results", return_value=results) as fetch, patch.object(
+                tjk_analiz.time, "sleep"
+            ):
+                count = tjk_analiz.process_pending_archived_results(
+                    now, root=root, lookback_days=2, max_checks=10
+                )
+
+            self.assertEqual(count, 1)
+            fetch.assert_called_once_with("ankara", "23-aralik-2026", 1)
+            with open(path, encoding="utf-8") as file:
+                saved = json.load(file)
+            self.assertTrue(saved["published_result"]["evaluation"]["ordered_pair"]["exact_ordered_pair"])
+
+    def test_pending_archived_results_skips_future_and_already_matched(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from unittest.mock import patch
+        from zoneinfo import ZoneInfo
+        import tjk_analiz
+
+        now = datetime(2026, 12, 24, 1, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            snapshots = [
+                {"race_number": 1, "scheduled_start": "2026-12-24T02:00:00+03:00", "horses": []},
+                {"race_number": 2, "scheduled_start": "2026-12-23T14:30:00+03:00", "published_result": {"evaluation": {}}, "horses": []},
+            ]
+            for index, snapshot in enumerate(snapshots, start=1):
+                with open(os.path.join(directory, f"{index:02d}.json"), "w", encoding="utf-8") as file:
+                    json.dump(snapshot, file)
+
+            with patch.object(tjk_analiz, "fetch_race_results") as fetch:
+                count = tjk_analiz.process_pending_archived_results(
+                    now, root=root, lookback_days=2, max_checks=10
+                )
+            self.assertEqual(count, 0)
+            fetch.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main()
