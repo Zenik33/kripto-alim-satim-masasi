@@ -1191,7 +1191,9 @@ def form_score(form):
 
     for index, result in enumerate(form):
         weight = index + 1
-        points = points_map.get(result, 5)
+        # bool, Python'da int alt sınıfıdır; True yanlışlıkla 1. sıra
+        # gibi 100 puan almamalı. Bozuk form girdisi nötr kabul edilir.
+        points = points_map.get(result, 5) if _is_plain_int(result) else 5
 
         total += points * weight
         total_weight += weight
