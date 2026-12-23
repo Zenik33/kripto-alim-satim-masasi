@@ -67,14 +67,17 @@ def archive_pre_race_predictions(
         validated_legs = []
         valid_coupon = True
         for race, picks in zip(coupon_races, coupon_picks):
-            if not isinstance(race, dict) or not isinstance(picks, list):
+            if (
+                not isinstance(race, dict)
+                or not isinstance(picks, list)
+                or any(not isinstance(horse, dict) for horse in picks)
+            ):
                 valid_coupon = False
                 break
             number = race.get("number")
             selected_numbers = [
                 horse.get("number")
                 for horse in picks
-                if isinstance(horse, dict)
             ]
             if (
                 not _is_plain_int(number)
