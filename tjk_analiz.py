@@ -231,6 +231,10 @@ def parse_race_results(html):
             return None
 
         rows.sort(key=lambda item: item["position"])
+        # Bitis sirasi 1'den baslayip kesintisiz ilerlemeli.
+        # Eksik ara derece varsa ikinci/ucuncu sirayi tahmin performansina yazma.
+        if [item["position"] for item in rows] != list(range(1, len(rows) + 1)):
+            return None
         return rows
 
     return None
@@ -262,6 +266,9 @@ def evaluate_prediction_snapshot(snapshot, result_rows):
         seen_positions.add(position)
 
     if len(positions) < 2:
+        return None
+    # Sira numaralarinda bosluk varsa tablo eksik/ambiguous kabul edilir.
+    if sorted(seen_positions) != list(range(1, len(seen_positions) + 1)):
         return None
 
     horses = snapshot.get("horses")
