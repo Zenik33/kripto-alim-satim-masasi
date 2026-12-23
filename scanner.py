@@ -1357,8 +1357,24 @@ def update_shadow(state):
         elapsed = max(0.0, current - created)
         due_horizons = []
         for horizon, hours in SHADOW_HORIZONS.items():
-            if horizon in measurements:
-                continue
+            existing_measurement = measurements.get(horizon)
+            if isinstance(existing_measurement, dict):
+                status = existing_measurement.get("status")
+                raw_existing = existing_measurement.get(
+                    "net_change_percent",
+                    existing_measurement.get("change_percent")
+                )
+                existing_value = safe_float(raw_existing, float("nan"))
+                # Gecerli olcumler ve kacirilmis ufuklar terminaldir.
+                # Bozuk/yarim kalmis kayitlar tekrar olculebilir.
+                if status == "missed":
+                    continue
+                if (
+                    math.isfinite(existing_value)
+                    and status in (None, "measured")
+                ):
+                    continue
+            measurements.pop(horizon, None)
             target_seconds = hours * 3600
             delay_seconds = SHADOW_MEASUREMENT_DELAY_HOURS * 3600
             if target_seconds <= elapsed <= target_seconds + delay_seconds:
@@ -1506,12 +1522,13 @@ def shadow_statistics(state):
                 continue
 
             if isinstance(measurement, dict):
+                status = measurement.get("status")
                 raw_value = measurement.get(
                     "net_change_percent",
                     measurement.get("change_percent")
                 )
                 value = safe_float(raw_value, float("nan"))
-                if math.isfinite(value):
+                if math.isfinite(value) and status in (None, "measured"):
                     values.append(value)
                     cohorts[kind]["values"].append(value)
                     score_bands.setdefault(band, []).append(value)
