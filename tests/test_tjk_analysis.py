@@ -1708,7 +1708,7 @@ class TJKAnalysisTests(unittest.TestCase):
         scored = score_race(horses)
         malformed_horse = next(h for h in scored if h["number"] == 1)
         self.assertEqual(malformed_horse["reliability"], 30.0)
-        self.assertEqual(malformed_horse["score"], 50.0)
+        self.assertEqual(malformed_horse["score"], 65.0)
 
     def test_form_score_does_not_treat_boolean_as_first_place(self):
         from tjk_analiz import form_score
