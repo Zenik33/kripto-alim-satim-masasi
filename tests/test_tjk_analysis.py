@@ -5,6 +5,8 @@ from tjk_analiz import (
     MAX_COMBINATIONS,
     UNIT_PRICE,
     form_score,
+    build_coupon,
+    find_sixfold_starts,
     has_complete_data,
     parse_form,
     format_report,
@@ -34,6 +36,528 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertFalse(has_complete_data({"form": [3], "hp": 45}))
         self.assertFalse(has_complete_data({"form": [3, 2], "hp": 0}))
         self.assertFalse(has_complete_data({"form": [3, 2], "hp": None}))
+
+    def test_coupon_is_rejected_when_a_race_number_is_missing(self):
+        races = []
+        for number in (1, 2, 4, 5, 6, 7):
+            races.append({
+                "number": number,
+                "data_warning": "",
+                "horses": [{
+                    "number": 1,
+                    "name": f"HORSE {number}",
+                    "score": 75.0,
+                    "hp": 80,
+                    "form": [1, 2],
+                }],
+            })
+
+        self.assertIsNone(build_coupon(races, 1))
+
+    def test_sixfold_start_requires_six_consecutive_parsed_races(self):
+        races = [
+            {"number": number, "sixfold_start": number == 1}
+            for number in (1, 2, 4, 5, 6, 7)
+        ]
+
+        self.assertEqual(find_sixfold_starts("", races), [])
+
+    def test_coupon_keeps_real_race_numbers_instead_of_shifting_legs(self):
+        races = []
+        for number in range(1, 7):
+            races.append({
+                "number": number,
+                "data_warning": "",
+                "horses": [{
+                    "number": 1,
+                    "name": f"HORSE {number}",
+                    "score": 75.0,
+                    "hp": 80,
+                    "form": [1, 2],
+                }],
+            })
+
+        coupon = build_coupon(races, 1)
+        self.assertIsNotNone(coupon)
+        self.assertEqual(
+            [race["number"] for race in coupon["races"]],
+            [1, 2, 3, 4, 5, 6],
+        )
+
+    def test_ordered_pair_skips_race_with_data_integrity_warning(self):
+        horses = [
+            {"number": 3, "name": "FIRST", "score": 80.0,
+             "hp": 90, "form": [1, 2, 1], "reliability": 90.0},
+            {"number": 5, "name": "SECOND", "score": 76.0,
+             "hp": 85, "form": [2, 1, 2], "reliability": 90.0},
+            {"number": 7, "name": "ALTERNATIVE", "score": 70.0,
+             "hp": 80, "form": [3, 2, 3], "reliability": 90.0},
+        ]
+        race = {
+            "number": 4,
+            "data_warning": "Tekrarlanan at numarasi: 3",
+            "horses": horses,
+        }
+        self.assertIsNone(strongest_ordered_pair([race]))
+
+
+    def test_result_parser_reads_official_finish_positions_and_horse_numbers(self):
+        from tjk_analiz import parse_race_results
+
+        html = """
+        <table>
+          <tr><th>S</th><th>At</th><th>Drce</th></tr>
+          <tr><td>1</td><td>SPIC AND SPAN(8)</td><td>1.21.58</td></tr>
+          <tr><td>2</td><td>GENERAL SHERMAN(1)</td><td>1.21.69</td></tr>
+          <tr><td>3</td><td>LEVERO(4)</td><td>1.22.04</td></tr>
+        </table>
+        """
+        rows = parse_race_results(html)
+        self.assertEqual(
+            [(row["position"], row["number"]) for row in rows],
+            [(1, 8), (2, 1), (3, 4)],
+        )
+
+    def test_result_parser_rejects_duplicate_or_incomplete_rows(self):
+        from tjk_analiz import parse_race_results
+
+        duplicate = """
+        <table><tr><th>S</th><th>At</th></tr>
+        <tr><td>1</td><td>HORSE A(1)</td></tr>
+        <tr><td>1</td><td>HORSE B(2)</td></tr></table>
+        """
+        incomplete = """
+        <table><tr><th>S</th><th>At</th></tr>
+        <tr><td>K</td><td>HORSE A(1)</td></tr></table>
+        """
+        self.assertIsNone(parse_race_results(duplicate))
+        self.assertIsNone(parse_race_results(incomplete))
+
+    def test_prediction_evaluation_scores_winner_pair_and_coupon_legs(self):
+        from tjk_analiz import evaluate_prediction_snapshot
+
+        snapshot = {
+            "horses": [
+                {"number": 3},
+                {"number": 8},
+                {"number": 1},
+                {"number": 4},
+            ],
+            "ordered_pair": {
+                "first": 3,
+                "second": 8,
+                "alternative": 1,
+            },
+            "sixfold_legs": [
+                {"coupon_number": 1, "race_number": 1,
+                 "selected_numbers": [3, 8]},
+            ],
+        }
+        results = [
+            {"position": 1, "number": 3},
+            {"position": 2, "number": 8},
+            {"position": 3, "number": 1},
+            {"position": 4, "number": 4},
+        ]
+        evaluation = evaluate_prediction_snapshot(snapshot, results)
+        self.assertEqual(evaluation["winner_number"], 3)
+        self.assertEqual(evaluation["winner_prediction_rank"], 1)
+        self.assertTrue(evaluation["winner_in_top3"])
+        self.assertTrue(evaluation["ordered_pair"]["exact_ordered_pair"])
+        self.assertEqual(evaluation["sixfold_coupons"][0]["hit_legs"], 1)
+        self.assertEqual(evaluation["sixfold_coupons"][0]["evaluated_legs"], 1)
+        self.assertIsNone(evaluation["sixfold_coupons"][0]["all_legs_hit"])
+
+    def test_missing_ordered_pair_alternative_is_not_counted_as_a_miss(self):
+        from tjk_analiz import evaluate_prediction_snapshot
+
+        snapshot = {
+            "horses": [{"number": 3}, {"number": 8}],
+            "ordered_pair": {"first": 3, "second": 8, "alternative": None},
+            "sixfold_legs": [],
+        }
+        results = [
+            {"position": 1, "number": 3},
+            {"position": 2, "number": 8},
+        ]
+        evaluation = evaluate_prediction_snapshot(snapshot, results)
+        self.assertTrue(evaluation["ordered_pair"]["first_finished_first"])
+        self.assertTrue(evaluation["ordered_pair"]["exact_ordered_pair"])
+        self.assertIsNone(evaluation["ordered_pair"]["alternative_finished_second"])
+
+    def test_prediction_evaluation_rejects_invalid_result_data(self):
+        from tjk_analiz import evaluate_prediction_snapshot
+
+        self.assertIsNone(evaluate_prediction_snapshot(
+            {"horses": [{"number": 1}]},
+            [{"position": 1, "number": 1}],
+        ))
+        self.assertIsNone(evaluate_prediction_snapshot(
+            {"horses": [{"number": 1}]},
+            [{"position": 1, "number": 1},
+             {"position": 1, "number": 2}],
+        ))
+
+
+
+    def test_sixfold_aggregation_waits_for_all_six_races(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import aggregate_sixfold_coupon_results
+
+        now = datetime(2026, 12, 23, 18, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            for race_number in range(1, 5):
+                snapshot = {
+                    "race_number": race_number,
+                    "sixfold_legs": [{
+                        "coupon_number": 1,
+                        "race_number": race_number,
+                        "selected_numbers": [race_number],
+                    }],
+                    "published_result": {
+                        "evaluation": {"winner_number": race_number}
+                    },
+                }
+                with open(
+                    os.path.join(directory, f"{race_number:02d}.json"),
+                    "w",
+                    encoding="utf-8",
+                ) as file:
+                    json.dump(snapshot, file)
+
+            partial = aggregate_sixfold_coupon_results(
+                "ankara", now, root=root
+            )
+            self.assertEqual(partial[0]["evaluated_legs"], 4)
+            self.assertFalse(partial[0]["complete"])
+            self.assertIsNone(partial[0]["all_legs_hit"])
+
+            for race_number in (5, 6):
+                snapshot = {
+                    "race_number": race_number,
+                    "sixfold_legs": [{
+                        "coupon_number": 1,
+                        "race_number": race_number,
+                        "selected_numbers": [race_number + 10],
+                    }],
+                    "published_result": {
+                        "evaluation": {"winner_number": race_number}
+                    },
+                }
+                with open(
+                    os.path.join(directory, f"{race_number:02d}.json"),
+                    "w",
+                    encoding="utf-8",
+                ) as file:
+                    json.dump(snapshot, file)
+
+            complete = aggregate_sixfold_coupon_results(
+                "ankara", now, root=root
+            )
+            self.assertEqual(complete[0]["evaluated_legs"], 6)
+            self.assertTrue(complete[0]["complete"])
+            self.assertEqual(complete[0]["hit_legs"], 4)
+            self.assertFalse(complete[0]["all_legs_hit"])
+
+            with open(
+                os.path.join(directory, "coupons.json"),
+                encoding="utf-8",
+            ) as file:
+                saved = json.load(file)
+            self.assertEqual(saved["coupons"][0]["missed_legs"], 2)
+
+    def test_historical_performance_aggregates_only_evaluated_archives(self):
+        import json
+        import os
+        import tempfile
+        from tjk_analiz import aggregate_prediction_performance, format_prediction_performance
+
+        with tempfile.TemporaryDirectory() as root:
+            fixtures = [
+                ("2026-12-22", "ankara", 1, 8, 1, True, True, [8, 2]),
+                ("2026-12-22", "ankara", 2, 4, 4, False, False, [1, 2]),
+                ("2026-12-23", "adana", 1, 7, 2, True, False, [7, 3]),
+            ]
+            for date_name, track, race, winner, rank, first_hit, exact_hit, picks in fixtures:
+                directory = os.path.join(root, date_name, track)
+                os.makedirs(directory, exist_ok=True)
+                snapshot = {
+                    "race_number": race,
+                    "sixfold_legs": [{
+                        "coupon_number": 1,
+                        "race_number": race,
+                        "selected_numbers": picks,
+                    }],
+                    "published_result": {
+                        "evaluation": {
+                            "winner_number": winner,
+                            "winner_prediction_rank": rank,
+                            "ordered_pair": {
+                                "first_finished_first": first_hit,
+                                "exact_ordered_pair": exact_hit,
+                                "alternative_finished_second": False,
+                            },
+                        }
+                    },
+                }
+                with open(os.path.join(directory, f"{race:02d}.json"), "w", encoding="utf-8") as file:
+                    json.dump(snapshot, file)
+            # Sonuçsuz arşiv örnekleme dahil edilmemeli.
+            with open(os.path.join(root, "2026-12-23", "adana", "02.json"), "w", encoding="utf-8") as file:
+                json.dump({"horses": [{"number": 1}]}, file)
+            # Bozuk JSON sessizce atlanmalı.
+            with open(os.path.join(root, "2026-12-23", "adana", "03.json"), "w", encoding="utf-8") as file:
+                file.write("{broken")
+
+            metrics = aggregate_prediction_performance(root)
+            overall = metrics["overall"]
+            self.assertEqual(overall["evaluated_races"], 3)
+            self.assertEqual(overall["top3_hits"], 2)
+            self.assertEqual(overall["top5_hits"], 3)
+            self.assertEqual(overall["pair_first_sample"], 3)
+            self.assertEqual(overall["pair_first_hits"], 2)
+            self.assertEqual(overall["pair_exact_hits"], 1)
+            self.assertEqual(overall["sixfold_leg_sample"], 3)
+            self.assertEqual(overall["sixfold_leg_hits"], 2)
+            self.assertEqual(metrics["tracks"]["ankara"]["evaluated_races"], 2)
+            report = "\n".join(format_prediction_performance(metrics))
+            self.assertIn("Sonuçla eşleşen koşu: 3", report)
+            self.assertIn("Altılı ayak isabeti: 2/3", report)
+
+    def test_historical_performance_handles_empty_and_partial_samples(self):
+        import json
+        import os
+        import tempfile
+        from tjk_analiz import aggregate_prediction_performance, format_prediction_performance
+
+        with tempfile.TemporaryDirectory() as root:
+            empty = aggregate_prediction_performance(root)
+            report = "\n".join(format_prediction_performance(empty))
+            self.assertIn("başarı oranı hesaplanmadı", report)
+
+            directory = os.path.join(root, "2026-12-23", "bursa")
+            os.makedirs(directory)
+            snapshot = {
+                "race_number": 1,
+                "sixfold_legs": [
+                    {"coupon_number": 5, "race_number": 1, "selected_numbers": [2]}
+                ],
+                "published_result": {
+                    "evaluation": {
+                        "winner_number": 2,
+                        "winner_prediction_rank": 1,
+                        "ordered_pair": None,
+                    }
+                },
+            }
+            with open(os.path.join(directory, "01.json"), "w", encoding="utf-8") as file:
+                json.dump(snapshot, file)
+            partial = aggregate_prediction_performance(root)["overall"]
+            self.assertEqual(partial["evaluated_races"], 1)
+            self.assertEqual(partial["complete_coupons"], 0)
+            self.assertEqual(partial["successful_complete_coupons"], 0)
+            self.assertEqual(partial["pair_exact_sample"], 0)
+
+    def test_sixfold_aggregation_rejects_conflicting_same_race_leg(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import aggregate_sixfold_coupon_results
+
+        now = datetime(2026, 12, 23, 18, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            snapshot = {
+                "race_number": 1,
+                "sixfold_legs": [
+                    {"coupon_number": 2, "race_number": 1,
+                     "selected_numbers": [4]},
+                    {"coupon_number": 2, "race_number": 1,
+                     "selected_numbers": [4, 5]},
+                ],
+                "published_result": {
+                    "evaluation": {"winner_number": 4}
+                },
+            }
+            with open(os.path.join(directory, "01.json"), "w", encoding="utf-8") as file:
+                json.dump(snapshot, file)
+
+            summary = aggregate_sixfold_coupon_results(
+                "ankara", now, root=root
+            )
+            # Different selections are not an identical duplicate, even if
+            # both include the eventual winner; the coupon is ambiguous.
+            self.assertEqual(summary, [])
+
+    def test_published_result_is_attached_to_prediction_once(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import archive_race_result
+
+        now = datetime(2026, 12, 23, 16, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        snapshot = {
+            "horses": [
+                {"number": 8, "name": "TOP"},
+                {"number": 1, "name": "SECOND"},
+            ],
+            "ordered_pair": {"first": 8, "second": 1, "alternative": None},
+            "sixfold_legs": [],
+        }
+        results = [
+            {"position": 1, "number": 8, "name": "TOP(8)"},
+            {"position": 2, "number": 1, "name": "SECOND(1)"},
+        ]
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            path = os.path.join(directory, "01.json")
+            with open(path, "w", encoding="utf-8") as file:
+                json.dump(snapshot, file)
+
+            first = archive_race_result(
+                "ankara", "23-aralik-2026", 1, results, now, root=root
+            )
+            second = archive_race_result(
+                "ankara", "23-aralik-2026", 1, results, now, root=root
+            )
+            self.assertTrue(first)
+            self.assertFalse(second)
+
+            with open(path, encoding="utf-8") as file:
+                saved = json.load(file)
+            self.assertIn("published_result", saved)
+            self.assertTrue(
+                saved["published_result"]["evaluation"]["ordered_pair"][
+                    "exact_ordered_pair"
+                ]
+            )
+
+    def test_pre_race_archive_validates_sixfold_coupon_integrity(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import archive_pre_race_predictions
+
+        now = datetime(2026, 12, 23, 10, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        races = [
+            {"number": number, "time": "14:30", "data_warning": "", "horses": []}
+            for number in range(2, 8)
+        ]
+        valid_coupon = {
+            "coupon_number": 1,
+            "start_number": 2,
+            "races": races,
+            "picks": [[{"number": number + 10}] for number in range(2, 8)],
+        }
+        with tempfile.TemporaryDirectory() as root:
+            archived = archive_pre_race_predictions(
+                "ankara", races, [valid_coupon], None, now, root=root
+            )
+            self.assertEqual(archived, 6)
+            for number in range(2, 8):
+                path = os.path.join(
+                    root, "2026-12-23", "ankara", f"{number:02d}.json"
+                )
+                with open(path, encoding="utf-8") as file:
+                    snapshot = json.load(file)
+                self.assertEqual(len(snapshot["sixfold_legs"]), 1)
+                leg = snapshot["sixfold_legs"][0]
+                self.assertEqual(leg["coupon_number"], 1)
+                self.assertEqual(leg["start_number"], 2)
+                self.assertEqual(leg["race_number"], number)
+                self.assertEqual(leg["selected_numbers"], [number + 10])
+
+        malformed_coupon = {
+            "coupon_number": 1,
+            "start_number": 2,
+            "races": races,
+            "picks": [[{"number": number + 10}] for number in range(2, 7)],
+        }
+        with tempfile.TemporaryDirectory() as root:
+            archive_pre_race_predictions(
+                "ankara", races, [malformed_coupon], None, now, root=root
+            )
+            for number in range(2, 8):
+                path = os.path.join(
+                    root, "2026-12-23", "ankara", f"{number:02d}.json"
+                )
+                with open(path, encoding="utf-8") as file:
+                    snapshot = json.load(file)
+                self.assertEqual(snapshot["sixfold_legs"], [])
+
+    def test_pre_race_snapshot_is_archived_once_and_not_overwritten(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import archive_pre_race_predictions
+
+        race = {
+            "number": 1,
+            "time": "14:30",
+            "source": "https://example.test/race",
+            "data_warning": "",
+            "horses": [
+                {"number": 2, "name": "TOP", "score": 80.0,
+                 "hp": 90, "form": [1, 2], "data_confidence": 90.0},
+                {"number": 3, "name": "NEXT", "score": 75.0,
+                 "hp": 80, "form": [2, 1], "data_confidence": 85.0},
+            ],
+        }
+        now = datetime(2026, 12, 23, 10, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        with tempfile.TemporaryDirectory() as root:
+            count = archive_pre_race_predictions(
+                "istanbul", [race], [], None, now, root=root
+            )
+            self.assertEqual(count, 1)
+            path = os.path.join(root, "2026-12-23", "istanbul", "01.json")
+            with open(path, encoding="utf-8") as file:
+                first = json.load(file)
+
+            race["horses"][0]["score"] = 99.0
+            second_count = archive_pre_race_predictions(
+                "istanbul", [race], [], None, now, root=root
+            )
+            self.assertEqual(second_count, 0)
+            with open(path, encoding="utf-8") as file:
+                second = json.load(file)
+            self.assertEqual(second["horses"][0]["score"], first["horses"][0]["score"])
+
+    def test_pre_race_snapshot_skips_started_and_unreliable_races(self):
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import archive_pre_race_predictions
+
+        now = datetime(2026, 12, 23, 15, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        races = [
+            {"number": 1, "time": "14:30", "data_warning": "",
+             "horses": []},
+            {"number": 2, "time": "16:00", "data_warning": "Eksik at verisi",
+             "horses": []},
+            {"number": 3, "time": "16:30", "data_warning": "",
+             "horses": []},
+        ]
+        with tempfile.TemporaryDirectory() as root:
+            count = archive_pre_race_predictions(
+                "istanbul", races, [], None, now, root=root
+            )
+            self.assertEqual(count, 1)
 
     def test_ordered_pair_preserves_first_and_second_order(self):
         horses = [
@@ -105,6 +629,325 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertNotIn("MISSING HP", main_section)
         self.assertIn("MISSING HP", report)
         self.assertIn("Ana seçim dışı", report)
+
+
+    def test_historical_sixfold_aggregation_uses_prediction_date(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime, date
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import aggregate_sixfold_coupon_results
+
+        now = datetime(2026, 12, 24, 1, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            snapshot = {
+                "race_number": 1,
+                "sixfold_legs": [{
+                    "coupon_number": 1,
+                    "race_number": 1,
+                    "selected_numbers": [8, 1],
+                }],
+                "published_result": {"evaluation": {"winner_number": 8}},
+            }
+            with open(os.path.join(directory, "01.json"), "w", encoding="utf-8") as file:
+                json.dump(snapshot, file)
+
+            summaries = aggregate_sixfold_coupon_results(
+                "ankara", now, root=root, prediction_date=date(2026, 12, 23)
+            )
+            self.assertEqual(summaries[0]["evaluated_legs"], 1)
+            with open(os.path.join(directory, "coupons.json"), encoding="utf-8") as file:
+                payload = json.load(file)
+            self.assertEqual(payload["date"], "2026-12-23")
+
+    def test_pending_archived_results_are_matched_after_midnight(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from unittest.mock import patch
+        from zoneinfo import ZoneInfo
+        import tjk_analiz
+
+        now = datetime(2026, 12, 24, 1, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        snapshot = {
+            "schema_version": 1,
+            "date": "2026-12-23",
+            "track": "ankara",
+            "race_number": 1,
+            "scheduled_start": "2026-12-23T14:30:00+03:00",
+            "horses": [
+                {"number": 8, "name": "TOP"},
+                {"number": 1, "name": "SECOND"},
+            ],
+            "ordered_pair": {"first": 8, "second": 1, "alternative": None},
+            "sixfold_legs": [],
+        }
+        results = [
+            {"position": 1, "number": 8, "name": "TOP(8)"},
+            {"position": 2, "number": 1, "name": "SECOND(1)"},
+        ]
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            path = os.path.join(directory, "01.json")
+            with open(path, "w", encoding="utf-8") as file:
+                json.dump(snapshot, file)
+
+            with patch.object(tjk_analiz, "fetch_race_results", return_value=results) as fetch, patch.object(
+                tjk_analiz.time, "sleep"
+            ):
+                count = tjk_analiz.process_pending_archived_results(
+                    now, root=root, lookback_days=2, max_checks=10
+                )
+
+            self.assertEqual(count, 1)
+            fetch.assert_called_once_with("ankara", "23-aralik-2026", 1)
+            with open(path, encoding="utf-8") as file:
+                saved = json.load(file)
+            self.assertTrue(saved["published_result"]["evaluation"]["ordered_pair"]["exact_ordered_pair"])
+
+    def test_pending_archived_results_skips_future_and_already_matched(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from unittest.mock import patch
+        from zoneinfo import ZoneInfo
+        import tjk_analiz
+
+        now = datetime(2026, 12, 24, 1, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            snapshots = [
+                {"race_number": 1, "scheduled_start": "2026-12-24T02:00:00+03:00", "horses": []},
+                {"race_number": 2, "scheduled_start": "2026-12-23T14:30:00+03:00", "published_result": {"evaluation": {}}, "horses": []},
+            ]
+            for index, snapshot in enumerate(snapshots, start=1):
+                with open(os.path.join(directory, f"{index:02d}.json"), "w", encoding="utf-8") as file:
+                    json.dump(snapshot, file)
+
+            with patch.object(tjk_analiz, "fetch_race_results") as fetch:
+                count = tjk_analiz.process_pending_archived_results(
+                    now, root=root, lookback_days=2, max_checks=10
+                )
+            self.assertEqual(count, 0)
+            fetch.assert_not_called()
+
+    def test_pending_result_polling_obeys_thirty_minute_cooldown(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime, timedelta
+        from unittest.mock import patch
+        from zoneinfo import ZoneInfo
+        import tjk_analiz
+
+        now = datetime(2026, 12, 24, 1, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            recent = {
+                "race_number": 1,
+                "scheduled_start": "2026-12-23T14:30:00+03:00",
+                "result_last_checked_at": (now - timedelta(minutes=10)).isoformat(),
+                "result_check_attempts": 2,
+                "horses": [{"number": 1}, {"number": 2}],
+            }
+            due = {
+                "race_number": 2,
+                "scheduled_start": "2026-12-23T15:00:00+03:00",
+                "result_last_checked_at": (now - timedelta(minutes=31)).isoformat(),
+                "result_check_attempts": 1,
+                "horses": [{"number": 1}, {"number": 2}],
+            }
+            for number, snapshot in ((1, recent), (2, due)):
+                with open(os.path.join(directory, f"{number:02d}.json"), "w", encoding="utf-8") as file:
+                    json.dump(snapshot, file)
+
+            with patch.object(tjk_analiz, "fetch_race_results", return_value=None) as fetch, patch.object(
+                tjk_analiz.time, "sleep"
+            ):
+                checked = tjk_analiz.process_pending_archived_results(
+                    now, root=root, lookback_days=1, max_checks=10
+                )
+
+            self.assertEqual(checked, 0)
+            fetch.assert_called_once_with("ankara", "23-aralik-2026", 2)
+            with open(os.path.join(directory, "01.json"), encoding="utf-8") as file:
+                unchanged = json.load(file)
+            with open(os.path.join(directory, "02.json"), encoding="utf-8") as file:
+                retried = json.load(file)
+            self.assertEqual(unchanged["result_check_attempts"], 2)
+            self.assertEqual(retried["result_check_attempts"], 2)
+            self.assertEqual(retried["result_last_checked_at"], now.isoformat())
+
+    def test_pending_result_polling_respects_maximum_checks_per_run(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from unittest.mock import patch
+        from zoneinfo import ZoneInfo
+        import tjk_analiz
+
+        now = datetime(2026, 12, 24, 1, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            for number in range(1, 4):
+                snapshot = {
+                    "race_number": number,
+                    "scheduled_start": "2026-12-23T14:30:00+03:00",
+                    "horses": [{"number": 1}, {"number": 2}],
+                }
+                with open(os.path.join(directory, f"{number:02d}.json"), "w", encoding="utf-8") as file:
+                    json.dump(snapshot, file)
+
+            with patch.object(tjk_analiz, "fetch_race_results", return_value=None) as fetch, patch.object(
+                tjk_analiz.time, "sleep"
+            ):
+                tjk_analiz.process_pending_archived_results(
+                    now, root=root, lookback_days=1, max_checks=1
+                )
+
+            self.assertEqual(fetch.call_count, 1)
+            fetch.assert_called_once_with("ankara", "23-aralik-2026", 1)
+            with open(os.path.join(directory, "01.json"), encoding="utf-8") as file:
+                checked = json.load(file)
+            with open(os.path.join(directory, "02.json"), encoding="utf-8") as file:
+                waiting = json.load(file)
+            self.assertEqual(checked["result_check_attempts"], 1)
+            self.assertNotIn("result_check_attempts", waiting)
+
+    def test_pending_result_polling_records_retry_after_fetch_error(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from unittest.mock import patch
+        from zoneinfo import ZoneInfo
+        import tjk_analiz
+
+        now = datetime(2026, 12, 24, 1, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            path = os.path.join(directory, "01.json")
+            with open(path, "w", encoding="utf-8") as file:
+                json.dump({
+                    "race_number": 1,
+                    "scheduled_start": "2026-12-23T14:30:00+03:00",
+                    "horses": [{"number": 1}, {"number": 2}],
+                }, file)
+
+            with patch.object(
+                tjk_analiz, "fetch_race_results", side_effect=RuntimeError("temporary network error")
+            ), patch.object(tjk_analiz.time, "sleep"):
+                count = tjk_analiz.process_pending_archived_results(
+                    now, root=root, lookback_days=1, max_checks=1
+                )
+
+            self.assertEqual(count, 0)
+            with open(path, encoding="utf-8") as file:
+                saved = json.load(file)
+            self.assertEqual(saved["result_check_attempts"], 1)
+            self.assertEqual(saved["result_last_checked_at"], now.isoformat())
+
+
+    def test_result_parser_rejects_gaps_in_finish_positions(self):
+        from tjk_analiz import parse_race_results
+
+        html = """
+        <table><tr><th>S</th><th>At</th></tr>
+        <tr><td>1</td><td>HORSE A(1)</td></tr>
+        <tr><td>3</td><td>HORSE C(3)</td></tr>
+        </table>
+        """
+        self.assertIsNone(parse_race_results(html))
+
+    def test_prediction_evaluation_rejects_gaps_in_finish_positions(self):
+        from tjk_analiz import evaluate_prediction_snapshot
+
+        snapshot = {
+            "horses": [{"number": 1}, {"number": 2}, {"number": 3}],
+            "ordered_pair": {"first": 1, "second": 2, "alternative": 3},
+            "sixfold_legs": [],
+        }
+        results = [
+            {"position": 1, "number": 1},
+            {"position": 3, "number": 3},
+        ]
+        self.assertIsNone(evaluate_prediction_snapshot(snapshot, results))
+
+
+    def test_sixfold_aggregation_keeps_independent_starts_separate(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import aggregate_sixfold_coupon_results
+
+        now = datetime(2026, 12, 23, 18, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            for race_number in range(1, 7):
+                start_number = 1 if race_number <= 3 else 4
+                snapshot = {
+                    "race_number": race_number,
+                    "sixfold_legs": [{
+                        "start_number": start_number,
+                        "coupon_number": 1,
+                        "race_number": race_number,
+                        "selected_numbers": [race_number],
+                    }],
+                    "published_result": {
+                        "evaluation": {"winner_number": race_number}
+                    },
+                }
+                with open(os.path.join(directory, f"{race_number:02d}.json"), "w", encoding="utf-8") as file:
+                    json.dump(snapshot, file)
+
+            summaries = aggregate_sixfold_coupon_results("ankara", now, root=root)
+            self.assertEqual(len(summaries), 2)
+            self.assertEqual(
+                [(item["start_number"], item["coupon_number"], item["evaluated_legs"], item["complete"])
+                 for item in summaries],
+                [(1, 1, 3, False), (4, 1, 3, False)],
+            )
+
+    def test_prediction_evaluation_rejects_boolean_result_identifiers(self):
+        from tjk_analiz import evaluate_prediction_snapshot
+
+        snapshot = {"horses": [{"number": 1}, {"number": 2}]}
+        results = [
+            {"position": 1, "number": True},
+            {"position": 2, "number": 2},
+        ]
+        self.assertIsNone(evaluate_prediction_snapshot(snapshot, results))
+
+    def test_historical_performance_ignores_boolean_winner_values(self):
+        import json
+        import os
+        import tempfile
+        from tjk_analiz import aggregate_prediction_performance
+
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            with open(os.path.join(directory, "01.json"), "w", encoding="utf-8") as file:
+                json.dump({
+                    "race_number": 1,
+                    "published_result": {"evaluation": {"winner_number": True}},
+                }, file)
+            metrics = aggregate_prediction_performance(root)
+            self.assertEqual(metrics["overall"]["evaluated_races"], 0)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 
 # -*- coding: utf-8 -*-
 # ============================================================
-# MASA TARAYICI 9.5
+# MASA TARAYICI 9.9
 # BINANCE SPOT | TL BAZLI SANAL ISLEM
 # GUVENLI PORTFOY MUHASEBESI
 # STATE YEDEKLEME VE ATOMIK KAYIT
@@ -24,6 +24,7 @@ import urllib.parse
 import concurrent.futures
 
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 def save_report_archive(report):
     """Telegram'a gonderilen raporun aynisini GitHub arsivine kaydeder."""
@@ -39,7 +40,8 @@ def save_report_archive(report):
 
 
 
-VERSION = "9.5"
+VERSION = "9.9"
+ISTANBUL_TZ = ZoneInfo("Europe/Istanbul")
 
 BASE_URL = "https://data-api.binance.vision"
 BACKUP_URL = "https://api.binance.com"
@@ -65,6 +67,9 @@ MIN_4H_SCORE = 58
 MIN_WEEKLY_SCORE = 50
 MIN_COMBINED_SCORE = 72
 
+# Gölge izleme eşiği işlem filtresi değildir; yalnızca ölçüm adayı seçer.
+SHADOW_MIN_COMBINED_SCORE = 55
+
 RSI_MIN = 44
 RSI_MAX = 68
 
@@ -81,6 +86,7 @@ SHADOW_HORIZONS = {
 }
 
 MAX_SHADOW_RECORDS = 1000
+SHADOW_MEASUREMENT_DELAY_HOURS = 1.0
 MAX_CLOSED_TRADES = 1000
 MAX_LEDGER_RECORDS = 5000
 
@@ -101,7 +107,7 @@ EXCLUDED_BASES = {
 EXCLUDED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR")
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 MASA-Scanner/9.5",
+    "User-Agent": "Mozilla/5.0 MASA-Scanner/9.9",
     "Accept": "application/json",
 }
 
@@ -112,6 +118,11 @@ HEADERS = {
 
 def now_utc():
     return datetime.now(timezone.utc)
+
+
+def local_date():
+    """Gunluk risk donemini Turkiye takvim gunune gore belirler."""
+    return datetime.now(ISTANBUL_TZ).date().isoformat()
 
 
 def timestamp():
@@ -484,43 +495,9 @@ def analyze_symbol(symbol):
         weekly = analyze_timeframe(get_klines(symbol, "1w", 100))
         weekly_ok = weekly["valid"]
 
-        if daily["score"] < MIN_DAILY_SCORE:
-            result["reason"] = "Gunluk puan yetersiz"
-            return result
-
-        if four["score"] < MIN_4H_SCORE:
-            result["reason"] = "4 saatlik puan yetersiz"
-            return result
-
-        if daily["volume_ratio"] < MIN_VOLUME_RATIO:
-            result["reason"] = "Gunluk hacim filtresi"
-            return result
-
-        if four["volume_ratio"] < MIN_VOLUME_RATIO:
-            result["reason"] = "4 saatlik hacim filtresi"
-            return result
-
-        if daily["atr_percent"] > MAX_DAILY_ATR:
-            result["reason"] = "Gunluk oynaklik siniri"
-            return result
-
-        if four["atr_percent"] > MAX_4H_ATR:
-            result["reason"] = "4 saatlik oynaklik siniri"
-            return result
-
-        if daily["extension"] > MAX_EMA_EXTENSION:
-            result["reason"] = "EMA20 uzama siniri"
-            return result
-
-        if not RSI_MIN <= four["rsi"] <= RSI_MAX:
-            result["reason"] = "RSI filtresi"
-            return result
-
+        # Birleşik puanı filtrelerden önce hesapla ki reddedilen ama
+        # ölçmeye değer adaylar da işlem açmadan gölge takibe alınabilsin.
         if weekly_ok:
-            if weekly["score"] < MIN_WEEKLY_SCORE:
-                result["reason"] = "Haftalik puan yetersiz"
-                return result
-
             combined = (
                 daily["score"] * DAILY_WEIGHT
                 + four["score"] * FOUR_HOUR_WEIGHT
@@ -528,14 +505,69 @@ def analyze_symbol(symbol):
             )
         else:
             weight = DAILY_WEIGHT + FOUR_HOUR_WEIGHT
-
             combined = (
                 daily["score"] * DAILY_WEIGHT
                 + four["score"] * FOUR_HOUR_WEIGHT
             ) / weight
 
+        result.update({
+            "score": round(combined, 2),
+            "price": four["price"],
+            "daily_score": daily["score"],
+            "four_hour_score": four["score"],
+            "weekly_score": weekly["score"] if weekly_ok else None,
+            "shadow_candidate": combined >= SHADOW_MIN_COMBINED_SCORE,
+            "shadow_reason": "",
+        })
+
+        if daily["score"] < MIN_DAILY_SCORE:
+            result["reason"] = "Gunluk puan yetersiz"
+            result["shadow_reason"] = result["reason"]
+            return result
+
+        if four["score"] < MIN_4H_SCORE:
+            result["reason"] = "4 saatlik puan yetersiz"
+            result["shadow_reason"] = result["reason"]
+            return result
+
+        if daily["volume_ratio"] < MIN_VOLUME_RATIO:
+            result["reason"] = "Gunluk hacim filtresi"
+            result["shadow_reason"] = result["reason"]
+            return result
+
+        if four["volume_ratio"] < MIN_VOLUME_RATIO:
+            result["reason"] = "4 saatlik hacim filtresi"
+            result["shadow_reason"] = result["reason"]
+            return result
+
+        if daily["atr_percent"] > MAX_DAILY_ATR:
+            result["reason"] = "Gunluk oynaklik siniri"
+            result["shadow_reason"] = result["reason"]
+            return result
+
+        if four["atr_percent"] > MAX_4H_ATR:
+            result["reason"] = "4 saatlik oynaklik siniri"
+            result["shadow_reason"] = result["reason"]
+            return result
+
+        if daily["extension"] > MAX_EMA_EXTENSION:
+            result["reason"] = "EMA20 uzama siniri"
+            result["shadow_reason"] = result["reason"]
+            return result
+
+        if not RSI_MIN <= four["rsi"] <= RSI_MAX:
+            result["reason"] = "RSI filtresi"
+            result["shadow_reason"] = result["reason"]
+            return result
+
+        if weekly_ok and weekly["score"] < MIN_WEEKLY_SCORE:
+            result["reason"] = "Haftalik puan yetersiz"
+            result["shadow_reason"] = result["reason"]
+            return result
+
         if combined < MIN_COMBINED_SCORE:
             result["reason"] = "Birlesik puan yetersiz"
+            result["shadow_reason"] = result["reason"]
             return result
 
         price = four["price"]
@@ -556,6 +588,7 @@ def analyze_symbol(symbol):
 
         if risk <= 0 or reward <= 0 or rr < MIN_NET_REWARD_RISK:
             result["reason"] = "Net odul/risk yetersiz"
+            result["shadow_reason"] = result["reason"]
             return result
 
         result.update({
@@ -566,9 +599,8 @@ def analyze_symbol(symbol):
             "stop": stop,
             "target": target,
             "reward_risk": rr,
-            "daily_score": daily["score"],
-            "four_hour_score": four["score"],
-            "weekly_score": weekly["score"] if weekly_ok else None,
+            "shadow_candidate": True,
+            "shadow_reason": "Onayli AL adayi",
         })
 
         return result
@@ -593,7 +625,7 @@ def default_state():
         "realized_pnl_total": 0.0,
         "shadow": [],
         "daily": {
-            "date": now_utc().date().isoformat(),
+            "date": local_date(),
             "start_equity": STARTING_BALANCE,
             "locked": False,
         },
@@ -785,7 +817,7 @@ def normalize_state(state):
         for x in state["positions"].values()
     )
 
-    daily.setdefault("date", now_utc().date().isoformat())
+    daily.setdefault("date", local_date())
     daily.setdefault("start_equity", state["cash"] + invested)
     daily.setdefault("locked", False)
 
@@ -993,9 +1025,15 @@ def reconcile_portfolio(state, snapshot):
 
 def update_daily_state(state, equity):
     daily = state["daily"]
-    today = now_utc().date().isoformat()
+    today = local_date()
 
-    if daily["date"] != today:
+    # 9.5 ve onceki surumler gunluk donemi UTC tarihine gore tutuyordu.
+    # Ilk geciste aktif zarar kilidini veya gun ici baslangic degerini
+    # sifirlamadan tarihi Istanbul takvimine tasiyoruz.
+    if not daily.get("istanbul_date_migrated", False):
+        daily["date"] = today
+        daily["istanbul_date_migrated"] = True
+    elif daily["date"] != today:
         daily["date"] = today
         daily["start_equity"] = equity
         daily["locked"] = False
@@ -1228,21 +1266,63 @@ def manage_positions(state, usdttry):
 # ============================================================
 
 def add_shadow_signal(state, signal):
+    if not isinstance(state.get("shadow"), list):
+        state["shadow"] = []
+
+    symbol = str(signal.get("symbol") or "").strip().upper()
+    price = safe_float(signal.get("price"))
+    score = safe_float(signal.get("score"))
+
+    # Bozuk/eksik adaylar performans orneklemine alinmaz.
+    if not symbol or price <= 0:
+        return False
+
     now_epoch = time.time()
 
-    # Ayni 4 saatlik mum doneminde ayni sembol icin tekrarlanan
-    # taramalar tek bir gozlem sayilir; istatistik sisirilmez.
+    kind = "approved" if signal.get("approved") else "rejected_near_miss"
+
+    # Ayni sembol ve ayni sinyal sinifi icin 4 saatlik tekrar taramalari
+    # tek gozlem say. Ancak reddedilen aday sonradan onaylanirsa bu yeni
+    # ve farkli bir strateji olayi oldugundan olcumunu bastirma.
     for existing in reversed(state["shadow"]):
-        if existing.get("symbol") != signal["symbol"]:
+        if not isinstance(existing, dict):
+            continue
+        existing_symbol = str(existing.get("symbol") or "").strip().upper()
+        if existing_symbol != symbol:
+            continue
+        existing_kind = existing.get("kind", "approved")
+        if existing_kind != kind:
             continue
         created = safe_float(existing.get("created_epoch"))
-        if created > 0 and now_epoch - created < 4 * 3600:
+        if created > 0 and 0 <= now_epoch - created < 4 * 3600:
             return False
 
+    rejection_reason = (
+        "Onayli AL adayi" if kind == "approved"
+        else str(signal.get("shadow_reason") or signal.get("reason") or "Bilinmeyen red nedeni")[:100]
+    )
+    if score < 55:
+        score_band = "<55"
+    elif score < 60:
+        score_band = "55-59"
+    elif score < 65:
+        score_band = "60-64"
+    elif score < 70:
+        score_band = "65-69"
+    elif score < 75:
+        score_band = "70-74"
+    elif score < 80:
+        score_band = "75-79"
+    else:
+        score_band = "80+"
+
     state["shadow"].append({
-        "symbol": signal["symbol"],
-        "entry_price": signal["price"],
-        "score": signal["score"],
+        "symbol": symbol,
+        "entry_price": price,
+        "score": score,
+        "score_band": score_band,
+        "kind": kind,
+        "rejection_reason": rejection_reason,
         "created": timestamp(),
         "created_epoch": now_epoch,
         "measurements": {},
@@ -1256,37 +1336,77 @@ def update_shadow(state):
     current = time.time()
     due_items = []
 
-    # Yalnizca olcum zamani gelen ve ilgili ufukta kaydi olmayan
-    # semboller fiyat sorgusuna dahil edilir.
+    if not isinstance(state.get("shadow"), list):
+        state["shadow"] = []
+        return
+
+    if not math.isfinite(SHADOW_MEASUREMENT_DELAY_HOURS) or SHADOW_MEASUREMENT_DELAY_HOURS < 0:
+        raise ValueError("Golge olcum toleransi gecersiz.")
+
+    # Bir ufkun hedef saatinden cok gec kalindiysa, bugunku fiyati
+    # geriye donuk 4h/12h gibi etiketlemeyiz. O ufuk "missed" olur.
     for item in state["shadow"]:
+        if not isinstance(item, dict):
+            continue
+
         entry = safe_float(item.get("entry_price"))
         created = safe_float(item.get("created_epoch"))
-
         if entry <= 0 or created <= 0:
             continue
 
-        measurements = item.setdefault("measurements", {})
-        elapsed = current - created
-        due_horizons = [
-            horizon for horizon, hours in SHADOW_HORIZONS.items()
-            if horizon not in measurements and elapsed >= hours * 3600
-        ]
+        measurements = item.get("measurements")
+        if not isinstance(measurements, dict):
+            measurements = {}
+            item["measurements"] = measurements
+
+        elapsed = max(0.0, current - created)
+        due_horizons = []
+        for horizon, hours in SHADOW_HORIZONS.items():
+            existing_measurement = measurements.get(horizon)
+            if isinstance(existing_measurement, dict):
+                status = existing_measurement.get("status")
+                raw_existing = existing_measurement.get(
+                    "net_change_percent",
+                    existing_measurement.get("change_percent")
+                )
+                existing_value = safe_float(raw_existing, float("nan"))
+                # Gecerli olcumler ve kacirilmis ufuklar terminaldir.
+                # Bozuk/yarim kalmis kayitlar tekrar olculebilir.
+                if status == "missed":
+                    continue
+                if (
+                    math.isfinite(existing_value)
+                    and status in (None, "measured")
+                ):
+                    continue
+            measurements.pop(horizon, None)
+            target_seconds = hours * 3600
+            delay_seconds = SHADOW_MEASUREMENT_DELAY_HOURS * 3600
+            if target_seconds <= elapsed <= target_seconds + delay_seconds:
+                due_horizons.append(horizon)
+            elif elapsed > target_seconds + delay_seconds:
+                measurements[horizon] = {
+                    "status": "missed",
+                    "target_hours": hours,
+                    "actual_elapsed_hours": elapsed / 3600,
+                    "reason": "measurement_window_expired",
+                    "recorded": timestamp(),
+                }
 
         if due_horizons:
-            due_items.append((item, due_horizons))
+            due_items.append((item, due_horizons, elapsed / 3600))
 
     if not due_items:
         return
 
-    # Her sembol icin ayri HTTP istegi yerine Binance'in toplu fiyat
-    # ucundan tek sorgu yapilir. 15 dakikalik taramada API yukunu azaltir.
+    # Gecikmesi uygun olan tum semboller tek toplu fiyat sorgusuyla olculur.
     try:
         ticker_data = api_get("/api/v3/ticker/price")
         if not isinstance(ticker_data, list):
             raise ValueError("Toplu fiyat cevabi liste degil.")
 
         prices = {
-            row.get("symbol"): safe_float(row.get("price"))
+            str(row.get("symbol", "")).upper(): safe_float(row.get("price"))
             for row in ticker_data
             if isinstance(row, dict) and row.get("symbol")
         }
@@ -1294,12 +1414,17 @@ def update_shadow(state):
         log(f"Golge toplu fiyat sorgusu basarisiz: {error}")
         return
 
-    round_trip_cost = (
-        ((1 + FEE_RATE + SLIPPAGE_RATE) ** 2 - 1) * 100
-    )
+    entry_cost_factor = 1 + FEE_RATE + SLIPPAGE_RATE
+    exit_proceeds_factor = 1 - FEE_RATE - SLIPPAGE_RATE
+    if entry_cost_factor <= 0 or exit_proceeds_factor <= 0:
+        raise ValueError("Golge komisyon/kayma katsayisi gecersiz.")
 
-    for item, due_horizons in due_items:
-        symbol = item.get("symbol")
+    round_trip_cost = (
+        1 - exit_proceeds_factor / entry_cost_factor
+    ) * 100
+
+    for item, due_horizons, elapsed_hours in due_items:
+        symbol = str(item.get("symbol") or "").upper()
         price = prices.get(symbol, 0.0)
         entry = safe_float(item.get("entry_price"))
 
@@ -1308,50 +1433,160 @@ def update_shadow(state):
             continue
 
         gross_change = (price - entry) / entry * 100
-        net_change = gross_change - round_trip_cost
+        # Giriste alis, cikista satis komisyonu ve kayma uygulanir.
+        net_change = (
+            price * exit_proceeds_factor
+            / (entry * entry_cost_factor) - 1
+        ) * 100
         measurements = item.setdefault("measurements", {})
 
         for horizon in due_horizons:
+            target_hours = SHADOW_HORIZONS[horizon]
             measurements[horizon] = {
+                "status": "measured",
                 "price": price,
                 "change_percent": gross_change,
                 "net_change_percent": net_change,
                 "estimated_round_trip_cost_percent": round_trip_cost,
+                "target_hours": target_hours,
+                "actual_elapsed_hours": elapsed_hours,
+                "delay_minutes": max(0.0, elapsed_hours - target_hours) * 60,
                 "measured": timestamp(),
+                "measured_epoch": current,
             }
 
 
 def shadow_statistics(state):
-    result = {}
+    items = state.get("shadow", [])
+    if not isinstance(items, list):
+        items = []
 
+    def summarize(values, pending, missed):
+        ordered = sorted(values)
+        count = len(ordered)
+        wins = sum(1 for value in ordered if value > 0)
+        losses = [value for value in ordered if value < 0]
+        gains = [value for value in ordered if value > 0]
+        median = None
+        if count:
+            middle = count // 2
+            median = (
+                ordered[middle]
+                if count % 2
+                else (ordered[middle - 1] + ordered[middle]) / 2
+            )
+        win_rate = wins / count if count else None
+        if count:
+            # Wilson %95 araligi: kucuk orneklemlerde basari oraninin
+            # belirsizligini gorunur kil; bu karlilik garantisi degildir.
+            z = 1.96
+            denominator = 1 + z * z / count
+            center = (win_rate + z * z / (2 * count)) / denominator
+            margin = (
+                z * math.sqrt(
+                    win_rate * (1 - win_rate) / count
+                    + z * z / (4 * count * count)
+                ) / denominator
+            )
+            win_rate_ci_95 = [
+                max(0.0, (center - margin) * 100),
+                min(100.0, (center + margin) * 100),
+            ]
+        else:
+            win_rate_ci_95 = None
+
+        sample_strength = (
+            "kesifsel" if count < 30
+            else "sinirli" if count < 100
+            else "daha genis, yine de kesin degil"
+        )
+        return {
+            "count": count,
+            "pending": pending,
+            "missed": missed,
+            "wins": wins,
+            "losses": len(losses),
+            "win_rate": win_rate * 100 if win_rate is not None else None,
+            "win_rate_ci_95": win_rate_ci_95,
+            "sample_strength": sample_strength,
+            "average": sum(ordered) / count if count else None,
+            "median": median,
+            "profit_factor": (
+                sum(gains) / abs(sum(losses)) if losses else None
+            ),
+            "best": max(ordered) if count else None,
+            "worst": min(ordered) if count else None,
+        }
+
+    result = {}
     for horizon in SHADOW_HORIZONS:
         values = []
+        cohorts = {
+            "approved": {"values": [], "pending": 0, "missed": 0},
+            "rejected_near_miss": {"values": [], "pending": 0, "missed": 0},
+        }
+        score_bands = {}
+        rejection_reasons = {}
+        total_pending = 0
+        total_missed = 0
 
-        for item in state["shadow"]:
-            measurement = item.get("measurements", {}).get(horizon)
+        for item in items:
+            if not isinstance(item, dict):
+                continue
 
-            if measurement:
-                values.append(
-                    safe_float(
-                        measurement.get(
-                            "net_change_percent",
-                            measurement.get("change_percent")
-                        )
-                    )
+            kind = item.get("kind", "approved")
+            if kind not in cohorts:
+                kind = "approved"
+
+            band = str(item.get("score_band") or "Bilinmeyen")
+            reason = str(item.get("rejection_reason") or (
+                "Onayli AL adayi" if kind == "approved" else "Bilinmeyen red nedeni"
+            ))[:100]
+            measurements = item.get("measurements")
+            measurement = (
+                measurements.get(horizon)
+                if isinstance(measurements, dict)
+                else None
+            )
+            if isinstance(measurement, dict) and measurement.get("status") == "missed":
+                total_missed += 1
+                cohorts[kind]["missed"] += 1
+                continue
+
+            if isinstance(measurement, dict):
+                status = measurement.get("status")
+                raw_value = measurement.get(
+                    "net_change_percent",
+                    measurement.get("change_percent")
                 )
+                value = safe_float(raw_value, float("nan"))
+                if math.isfinite(value) and status in (None, "measured"):
+                    values.append(value)
+                    cohorts[kind]["values"].append(value)
+                    score_bands.setdefault(band, []).append(value)
+                    rejection_reasons.setdefault(reason, []).append(value)
+                    continue
 
-        pending = sum(
-            1 for item in state["shadow"]
-            if horizon not in item.get("measurements", {})
-        )
+            total_pending += 1
+            cohorts[kind]["pending"] += 1
 
-        wins = sum(1 for x in values if x > 0)
-
-        result[horizon] = {
-            "count": len(values),
-            "pending": pending,
-            "win_rate": wins / len(values) * 100 if values else 0,
-            "average": sum(values) / len(values) if values else 0,
+        result[horizon] = summarize(values, total_pending, total_missed)
+        result[horizon]["cohorts"] = {
+            kind: summarize(
+                cohort["values"], cohort["pending"], cohort["missed"]
+            )
+            for kind, cohort in cohorts.items()
+        }
+        result[horizon]["score_bands"] = {
+            band: summarize(group_values, 0, 0)
+            for band, group_values in sorted(score_bands.items())
+        }
+        result[horizon]["rejection_reasons"] = {
+            reason: summarize(group_values, 0, 0)
+            for reason, group_values in sorted(
+                rejection_reasons.items(),
+                key=lambda pair: (-len(pair[1]), pair[0])
+            )
         }
 
     return result
@@ -1397,6 +1632,40 @@ def performance_statistics(state):
             sum(safe_float(x.get("net_pnl")) for x in trades) / total
             if total else 0
         ),
+    }
+
+
+def legacy_accounting_audit(state):
+    """Eski donem farkinin ilk kayitli mutabakat noktasini aciklar."""
+    baseline = state.get("accounting_baseline")
+    stored_adjustment = safe_float(
+        state.get("legacy_accounting_adjustment")
+    )
+
+    if not isinstance(baseline, dict):
+        return {
+            "available": False,
+            "stored_adjustment": stored_adjustment,
+        }
+
+    baseline_cash = safe_float(baseline.get("cash"))
+    baseline_realized = safe_float(
+        baseline.get("closed_trade_result")
+    )
+    initial = safe_float(state.get("initial_balance"))
+    derived_adjustment = baseline_cash - initial - baseline_realized
+
+    return {
+        "available": True,
+        "created": baseline.get("created"),
+        "closed_trade_count": int(
+            safe_float(baseline.get("closed_trade_count"))
+        ),
+        "cash": baseline_cash,
+        "closed_trade_result": baseline_realized,
+        "derived_adjustment": derived_adjustment,
+        "stored_adjustment": stored_adjustment,
+        "difference": stored_adjustment - derived_adjustment,
     }
 
 
@@ -1483,6 +1752,10 @@ def build_report(
             f"{safe_float(state.get('legacy_accounting_adjustment')):+.4f} TL"
         ),
         (
+            "Not: Toplam sonuc eski donem farkini da icerir; "
+            "islem performansindan ayri degerlendirilmelidir."
+        ),
+        (
             "Acik pozisyon gerceklesmemis sonucu: "
             f"{snapshot['unrealized']:+.2f} TL"
         ),
@@ -1544,18 +1817,97 @@ def build_report(
             f"{warning}"
         )
 
+    legacy_audit = legacy_accounting_audit(state)
+    if legacy_audit.get("available"):
+        lines.extend([
+            "ESKI DONEM FARKININ ILK KAYITLI DENETIMI",
+            f"Denetim tarihi: {legacy_audit.get('created') or 'bilinmiyor'}",
+            f"O tarihteki nakit: {legacy_audit['cash']:.4f} TL",
+            (
+                "O tarihe kadar kapanan eski islem sonucu: "
+                f"{legacy_audit['closed_trade_result']:+.4f} TL "
+                f"({legacy_audit['closed_trade_count']} kayit)"
+            ),
+            (
+                "Hesaplanan eski donem farki: "
+                f"{legacy_audit['derived_adjustment']:+.4f} TL"
+            ),
+            (
+                "Kayitli fark ile hesap arasindaki fark: "
+                f"{legacy_audit['difference']:+.6f} TL"
+            ),
+            (
+                "Bu denetim noktasi farkin nerede gorundugunu gosterir; "
+                "onceki hareketlerin nedenini tek basina kanitlamaz."
+            ),
+        ])
+
     lines.extend([
         "-" * 40,
         "GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)",
     ])
 
+    def shadow_percent(value):
+        return f"%{value:.1f}" if value is not None else "veri yok"
+
+    def shadow_average(value):
+        return f"{value:+.2f}%" if value is not None else "veri yok"
+
     for horizon, stats in shadow_stats.items():
-        lines.append(
-            f"{horizon}: {stats['count']} olcum | "
-            f"Bekleyen: {stats['pending']} | "
-            f"Net basari %{stats['win_rate']:.1f} | "
-            f"Net ortalama {stats['average']:+.2f}%"
+        ci = stats.get("win_rate_ci_95")
+        ci_text = (
+            f"%{ci[0]:.1f}-%{ci[1]:.1f}"
+            if isinstance(ci, list) and len(ci) == 2
+            else "hesaplanamadi"
         )
+        lines.append(
+            f"{horizon}: {stats['count']} olcum ({stats['sample_strength']}) | "
+            f"Net basari %95 aralik: {ci_text} | "
+            f"Bekleyen: {stats['pending']} | "
+            f"Olcum penceresi kacirilan: {stats['missed']} | "
+            f"Net basari {shadow_percent(stats['win_rate'])} | "
+            f"Net ortalama {shadow_average(stats['average'])} | "
+            f"Medyan {shadow_average(stats['median'])} | "
+            f"Kar faktoru {stats['profit_factor']:.2f}"
+            if stats["profit_factor"] is not None
+            else (
+                f"{horizon}: {stats['count']} olcum | "
+                f"Bekleyen: {stats['pending']} | "
+                f"Olcum penceresi kacirilan: {stats['missed']} | "
+                f"Net basari {shadow_percent(stats['win_rate'])} | "
+                f"Net ortalama {shadow_average(stats['average'])} | "
+                f"Medyan {shadow_average(stats['median'])} | Kar faktoru "
+                f"{'zarar ornegi yok' if stats['count'] and stats['wins'] == stats['count'] else 'veri yok'}"
+            )
+        )
+        if stats["score_bands"]:
+            lines.append("  PUAN ARALIGI (net ortalama / ornek):")
+            for band, group in stats["score_bands"].items():
+                lines.append(
+                    f"    {band}: {shadow_average(group['average'])} / {group['count']}"
+                )
+        reason_rows = [
+            (reason, group) for reason, group in stats["rejection_reasons"].items()
+            if reason != "Onayli AL adayi"
+        ][:3]
+        if reason_rows:
+            lines.append("  RED NEDENI (net ortalama / ornek):")
+            for reason, group in reason_rows:
+                lines.append(
+                    f"    {reason[:32]}: {shadow_average(group['average'])} / {group['count']}"
+                )
+        for label, kind in (
+            ("Onayli", "approved"),
+            ("Reddedilen yakin aday", "rejected_near_miss"),
+        ):
+            cohort = stats["cohorts"][kind]
+            lines.append(
+                f"  {label}: {cohort['count']} olcum | "
+                f"Bekleyen {cohort['pending']} | "
+                f"Kacirilan {cohort['missed']} | "
+                f"Basari {shadow_percent(cohort['win_rate'])} | "
+                f"Ortalama {shadow_average(cohort['average'])}"
+            )
 
     lines.extend([
         "-" * 40,
@@ -1779,10 +2131,15 @@ def run_scan():
 
     opened = 0
 
-    # Tum onayli adaylar, sanal pozisyon acilamasa bile bagimsiz
-    # golge takibine girer. Bu kayit portfoy bakiyesini etkilemez.
-    for signal in approved:
-        add_shadow_signal(state, signal)
+    # Onayli sinyallerin yanında, yeterli veri taşıyan ve birleşik puanı
+    # gölge eşiğini geçen reddedilmiş adaylar da izlenir. Bu katman hiçbir
+    # koşulda sanal/gerçek pozisyon açmaz ve işlem filtrelerini gevşetmez.
+    for signal in results:
+        if signal.get("shadow_candidate") and safe_float(signal.get("price")) > 0:
+            add_shadow_signal(state, signal)
+
+    # Bu taramada eklenen adaylarin bekleyen sayilari da ayni raporda gorunsun.
+    shadow_stats = shadow_statistics(state)
 
     # Yeni islem icin mutabakat ve fiyat kontrolu zorunlu.
     entry_block_reason = new_entry_block_reason(

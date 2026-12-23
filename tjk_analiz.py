@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ============================================================
-# TJK ANALIZ BOTU v3.3
+# TJK ANALIZ BOTU v3.7
 # v2.4 VERI CEKME VE TELEGRAM YAPISI KORUNDU
 # DUZELTILENLER:
 # - HP yapay min-max normalizasyonu kaldirildi
@@ -20,9 +20,866 @@ import time
 import hashlib
 import requests
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
+
+def archive_pre_race_predictions(
+    track_slug,
+    races,
+    coupons,
+    pair,
+    now,
+    root="reports/tjk/predictions",
+):
+    """
+    Her kosu icin, start saatinden onceki ilk tahmini degistirilemez kaydeder.
+    Sonradan gelen bulten degisiklikleri onceki tahmin kaydini ezmez.
+    """
+    archived = 0
+    pair_race_number = (
+        pair.get("race", {}).get("number")
+        if isinstance(pair, dict) and isinstance(pair.get("race"), dict)
+        else None
+    )
+
+    coupon_legs = {}
+    for coupon in coupons or []:
+        if not isinstance(coupon, dict):
+            continue
+
+        coupon_number = coupon.get("coupon_number")
+        start_number = coupon.get("start_number")
+        coupon_races = coupon.get("races")
+        coupon_picks = coupon.get("picks")
+        if (
+            not _is_plain_int(coupon_number)
+            or coupon_number < 1
+            or not _is_plain_int(start_number)
+            or start_number < 1
+            or not isinstance(coupon_races, list)
+            or not isinstance(coupon_picks, list)
+            or len(coupon_races) != 6
+            or len(coupon_picks) != 6
+        ):
+            continue
+
+        validated_legs = []
+        valid_coupon = True
+        for race, picks in zip(coupon_races, coupon_picks):
+            if (
+                not isinstance(race, dict)
+                or not isinstance(picks, list)
+                or any(not isinstance(horse, dict) for horse in picks)
+            ):
+                valid_coupon = False
+                break
+            number = race.get("number")
+            selected_numbers = [
+                horse.get("number")
+                for horse in picks
+            ]
+            if (
+                not _is_plain_int(number)
+                or number < 1
+                or not selected_numbers
+                or any(
+                    not _is_plain_int(value) or value < 1
+                    for value in selected_numbers
+                )
+                or len(selected_numbers) != len(set(selected_numbers))
+            ):
+                valid_coupon = False
+                break
+            validated_legs.append((number, selected_numbers))
+
+        expected_races = list(range(start_number, start_number + 6))
+        actual_races = [number for number, _ in validated_legs]
+        if not valid_coupon or actual_races != expected_races:
+            continue
+
+        for number, selected_numbers in validated_legs:
+            coupon_legs.setdefault(number, []).append({
+                "coupon_number": coupon_number,
+                "start_number": start_number,
+                "race_number": number,
+                "selected_numbers": selected_numbers,
+            })
+
+    for race in races or []:
+        if race.get("data_warning"):
+            continue
+
+        race_number = race.get("number")
+        race_time = str(race.get("time") or "").strip()
+        if not _is_plain_int(race_number) or race_number < 1 or not re.fullmatch(
+            r"\d{1,2}:\d{2}", race_time
+        ):
+            continue
+
+        try:
+            parsed_time = datetime.strptime(race_time, "%H:%M").time()
+        except ValueError:
+            continue
+
+        scheduled_start = datetime.combine(
+            now.date(),
+            parsed_time,
+            tzinfo=now.tzinfo,
+        )
+        if scheduled_start <= now:
+            continue
+
+        directory = os.path.join(
+            root,
+            now.strftime("%Y-%m-%d"),
+            track_slug,
+        )
+        os.makedirs(directory, exist_ok=True)
+        path = os.path.join(directory, f"{race_number:02d}.json")
+
+        # Bir kosunun ilk zamaninda kaydedilen tahmini asla ezme.
+        if os.path.exists(path):
+            continue
+
+        ranked = [
+            horse for horse in race.get("horses", [])
+            if isinstance(horse, dict)
+            and horse.get("score") is not None
+            and has_complete_data(horse)
+        ]
+        ranked.sort(
+            key=lambda horse: horse["score"],
+            reverse=True,
+        )
+
+        snapshot = {
+            "schema_version": 1,
+            "date": now.strftime("%Y-%m-%d"),
+            "track": track_slug,
+            "race_number": race_number,
+            "scheduled_start": scheduled_start.isoformat(),
+            "captured_at": now.isoformat(),
+            "source": race.get("source"),
+            "horses": [
+                {
+                    "number": horse.get("number"),
+                    "name": horse.get("name"),
+                    "score": horse.get("score"),
+                    "hp": horse.get("hp"),
+                    "form": horse.get("form"),
+                    "data_confidence": horse.get("data_confidence"),
+                }
+                for horse in ranked
+            ],
+            "ordered_pair": (
+                {
+                    "first": pair["first"].get("number"),
+                    "second": pair["second"].get("number"),
+                    "alternative": pair["alternative"].get("number"),
+                }
+                if pair_race_number == race_number
+                else None
+            ),
+            "sixfold_legs": coupon_legs.get(race_number, []),
+        }
+
+        temporary_path = path + ".tmp"
+        try:
+            with open(temporary_path, "w", encoding="utf-8") as file:
+                json.dump(
+                    snapshot,
+                    file,
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            os.replace(temporary_path, path)
+            archived += 1
+        finally:
+            if os.path.exists(temporary_path):
+                os.remove(temporary_path)
+
+    return archived
+
+
+
+def _is_plain_int(value):
+    """bool degerlerini sayisal at/sira kimligi olarak kabul etme."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def parse_race_results(html):
+    """
+    Sonuc tablosundan yayinlanan bitiris sirasini ve at numaralarini okur.
+    Eksik, tekrarlanan veya tanimlanamayan tabloyu kabul etmez.
+    """
+    soup = BeautifulSoup(html, "html.parser")
+
+    for table in soup.find_all("table"):
+        header_row = table.find("tr")
+        if not header_row:
+            continue
+
+        headers = [
+            clean_text(cell.get_text(" ", strip=True))
+            for cell in header_row.find_all(
+                ["th", "td"],
+                recursive=False
+            )
+        ]
+        position_col = find_column(headers, ["S", "Sira", "Sıra"])
+        horse_col = find_column(headers, ["At", "At İsmi", "At Adı"])
+
+        if position_col is None or horse_col is None:
+            continue
+
+        rows = []
+        seen_numbers = set()
+        seen_positions = set()
+
+        for row in table.find_all("tr")[1:]:
+            cells = row.find_all(
+                ["td", "th"],
+                recursive=False
+            )
+            if max(position_col, horse_col) >= len(cells):
+                continue
+
+            position_text = clean_text(
+                cells[position_col].get_text(" ", strip=True)
+            )
+            horse_text = clean_text(
+                cells[horse_col].get_text(" ", strip=True)
+            )
+
+            position_value = parse_number(position_text)
+            number_match = re.search(r"\((\d{1,2})\)", horse_text)
+
+            # Kosmayan/elenen atlar sayisal bitiris sirasi tasimayabilir.
+            if position_value is None or not number_match:
+                continue
+
+            position = int(position_value)
+            number = int(number_match.group(1))
+
+            if position < 1 or number < 1 or number > 30:
+                return None
+            if position in seen_positions or number in seen_numbers:
+                return None
+
+            seen_positions.add(position)
+            seen_numbers.add(number)
+            rows.append({
+                "position": position,
+                "number": number,
+                "name": re.sub(r"\s+", " ", horse_text),
+            })
+
+        if len(rows) < 2:
+            return None
+
+        rows.sort(key=lambda item: item["position"])
+        # Bitis sirasi 1'den baslayip kesintisiz ilerlemeli.
+        # Eksik ara derece varsa ikinci/ucuncu sirayi tahmin performansina yazma.
+        if [item["position"] for item in rows] != list(range(1, len(rows) + 1)):
+            return None  # incomplete published finish order
+        return rows
+
+    return None
+
+
+def evaluate_prediction_snapshot(snapshot, result_rows):
+    """Tahminleri yayinlanan bitiris sirasi ile karsilastirir; olasilik iddiasi uretmez."""
+    if not isinstance(snapshot, dict) or not isinstance(result_rows, list):
+        return None
+
+    positions = {}
+    seen_positions = set()
+    for item in result_rows:
+        if not isinstance(item, dict):
+            return None
+        number = item.get("number")
+        position = item.get("position")
+        if (
+            not _is_plain_int(number)
+            or not _is_plain_int(position)
+            or number < 1
+            or position < 1
+            or number in positions
+            or position in seen_positions
+        ):
+            # Berabere bitis / celiskili siralama otomatik puanlanmaz.
+            return None
+        positions[number] = position
+        seen_positions.add(position)
+
+    if len(positions) < 2:
+        return None
+    # Sira numaralarinda bosluk varsa tablo eksik/ambiguous kabul edilir.
+    if sorted(seen_positions) != list(range(1, len(seen_positions) + 1)):
+        return None  # incomplete finish order is not scored
+
+    horses = snapshot.get("horses")
+    if not isinstance(horses, list) or not horses:
+        return None
+
+    ranked_numbers = [
+        horse.get("number")
+        for horse in horses
+        if isinstance(horse, dict)
+        and _is_plain_int(horse.get("number"))
+    ]
+    if not ranked_numbers:
+        return None
+
+    winner_number = next(
+        (number for number, position in positions.items() if position == 1),
+        None,
+    )
+    if winner_number is None:
+        return None
+
+    winner_prediction_rank = (
+        ranked_numbers.index(winner_number) + 1
+        if winner_number in ranked_numbers
+        else None
+    )
+
+    pair = snapshot.get("ordered_pair")
+    pair_result = None
+    if isinstance(pair, dict):
+        first = pair.get("first")
+        second = pair.get("second")
+        alternative = pair.get("alternative")
+        if _is_plain_int(first) and _is_plain_int(second):
+            pair_result = {
+                "first_finished_first": positions.get(first) == 1,
+                "exact_ordered_pair": (
+                    positions.get(first) == 1
+                    and positions.get(second) == 2
+                ),
+                "alternative_finished_second": (
+                    positions.get(first) == 1
+                    and positions.get(alternative) == 2
+                    if _is_plain_int(alternative)
+                    else None
+                ),
+            }
+
+    coupon_results = []
+    grouped_coupons = {}
+    snapshot_legs = snapshot.get("sixfold_legs", [])
+    if not isinstance(snapshot_legs, list):
+        snapshot_legs = []
+    for leg in snapshot_legs:
+        if not isinstance(leg, dict):
+            continue
+        coupon_number = leg.get("coupon_number")
+        start_number = leg.get("start_number", 0)
+        selected = leg.get("selected_numbers")
+        if (
+            not _is_plain_int(coupon_number)
+            or not _is_plain_int(start_number)
+            or not isinstance(selected, list)
+        ):
+            continue
+        selected = [
+            number for number in selected
+            if _is_plain_int(number)
+        ]
+        if not selected:
+            continue
+        leg_winner = next(
+            (number for number, position in positions.items() if position == 1),
+            None,
+        )
+        coupon_key = (start_number, coupon_number)
+        grouped_coupons.setdefault(coupon_key, []).append({
+            "start_number": start_number,
+            "race_number": leg.get("race_number"),
+            "winner": leg_winner,
+            "hit": leg_winner in selected if leg_winner is not None else False,
+        })
+
+    for (start_number, coupon_number), legs in sorted(grouped_coupons.items()):
+        coupon_results.append({
+            "start_number": start_number,
+            "coupon_number": coupon_number,
+            "evaluated_legs": len(legs),
+            "hit_legs": sum(1 for leg in legs if leg["hit"]),
+            "all_legs_hit": (
+                all(leg["hit"] for leg in legs)
+                if len(legs) == 6
+                else None
+            ),
+            "legs": legs,
+        })
+
+    return {
+        "schema_version": 1,
+        "winner_number": winner_number,
+        "winner_prediction_rank": winner_prediction_rank,
+        "winner_in_top3": winner_prediction_rank is not None
+            and winner_prediction_rank <= 3,
+        "winner_in_top5": winner_prediction_rank is not None
+            and winner_prediction_rank <= 5,
+        "ordered_pair": pair_result,
+        "sixfold_coupons": coupon_results,
+        "resulting_horses": len(positions),
+    }
+
+
+def archive_race_result(
+    track_slug,
+    date_slug,
+    race_number,
+    result_rows,
+    now,
+    root="reports/tjk/predictions",
+    prediction_date=None,
+):
+    """Yalnizca mevcut start-oncesi tahmin kaydini yayinlanan sonuc ile eslestirir."""
+    path = os.path.join(
+        root,
+        (
+            prediction_date.strftime("%Y-%m-%d")
+            if hasattr(prediction_date, "strftime")
+            else str(prediction_date)
+            if prediction_date
+            else now.strftime("%Y-%m-%d")
+        ),
+        track_slug,
+        f"{race_number:02d}.json",
+    )
+    if not os.path.exists(path):
+        return False
+
+    with open(path, "r", encoding="utf-8") as file:
+        snapshot = json.load(file)
+
+    if not isinstance(snapshot, dict):
+        return False
+
+    evaluation = evaluate_prediction_snapshot(snapshot, result_rows)
+    if evaluation is None:
+        return False
+
+    existing = snapshot.get("published_result")
+    if isinstance(existing, dict):
+        # Daha once kaydedilen yayinlanmis sonuc sessizce degistirilmez.
+        return False
+
+    snapshot["published_result"] = {
+        "source": (
+            f"{BASE_URL}/sonuclar/{date_slug}/{track_slug}/"
+            f"{race_number}-kosu"
+        ),
+        "captured_at": now.isoformat(),
+        "finish_order": result_rows,
+        "evaluation": evaluation,
+    }
+
+    temporary_path = path + ".tmp"
+    try:
+        with open(temporary_path, "w", encoding="utf-8") as file:
+            json.dump(
+                snapshot,
+                file,
+                ensure_ascii=False,
+                indent=2,
+            )
+        os.replace(temporary_path, path)
+        return True
+    finally:
+        if os.path.exists(temporary_path):
+            os.remove(temporary_path)
+
+
+
+def aggregate_sixfold_coupon_results(
+    track_slug,
+    now,
+    root="reports/tjk/predictions",
+    prediction_date=None,
+):
+    """
+    Alti ayri kosunun arsivlenmis sonucunu birlestirerek kuponu puanlar.
+    Eksik ayaklari kayip saymaz; tum alti sonuc olmadan tamamlandi demez.
+    """
+    target_date = (
+        prediction_date.strftime("%Y-%m-%d")
+        if hasattr(prediction_date, "strftime")
+        else str(prediction_date)
+        if prediction_date
+        else now.strftime("%Y-%m-%d")
+    )
+    directory = os.path.join(
+        root,
+        target_date,
+        track_slug,
+    )
+    if not os.path.isdir(directory):
+        return []
+
+    grouped = {}
+    conflicted_coupons = set()
+    for filename in os.listdir(directory):
+        if not re.fullmatch(r"\d{2}\.json", filename):
+            continue
+        path = os.path.join(directory, filename)
+        try:
+            with open(path, "r", encoding="utf-8") as file:
+                snapshot = json.load(file)
+        except (OSError, ValueError):
+            continue
+        if not isinstance(snapshot, dict):
+            continue
+
+        published = snapshot.get("published_result")
+        evaluation = (
+            published.get("evaluation")
+            if isinstance(published, dict)
+            else None
+        )
+        winner = (
+            evaluation.get("winner_number")
+            if isinstance(evaluation, dict)
+            else None
+        )
+        if not _is_plain_int(winner) or winner < 1:
+            continue
+
+        snapshot_legs = snapshot.get("sixfold_legs", [])
+        if not isinstance(snapshot_legs, list):
+            continue
+        # Sonucun ait oldugu kosu, arsiv kimligiyle ayni olmali.
+        # Eski arsivlerde snapshot race_number yoksa dosya adi kullanilir.
+        snapshot_race = snapshot.get("race_number")
+        if not _is_plain_int(snapshot_race):
+            filename_race = os.path.splitext(filename)[0]
+            snapshot_race = int(filename_race) if filename_race.isdigit() else None
+        for leg in snapshot_legs:
+            if not isinstance(leg, dict):
+                continue
+            coupon_number = leg.get("coupon_number")
+            race_number = leg.get("race_number", snapshot.get("race_number"))
+            selected = leg.get("selected_numbers")
+            if (
+                not _is_plain_int(coupon_number)
+                or coupon_number < 1
+                or not _is_plain_int(race_number)
+                or race_number < 1
+                or not isinstance(selected, list)
+                or (
+                    _is_plain_int(snapshot_race)
+                    and race_number != snapshot_race
+                )
+            ):
+                continue
+            selected = [
+                number for number in selected
+                if _is_plain_int(number) and number > 0
+            ]
+            if not selected:
+                continue
+
+            start_number = leg.get("start_number", 0)
+            if not _is_plain_int(start_number) or start_number < 0:
+                continue
+            key = (start_number, coupon_number)
+            grouped.setdefault(key, {})
+            record = {
+                "race_number": race_number,
+                "winner": winner,
+                "selected_numbers": sorted(set(selected)),
+                "hit": winner in selected,
+            }
+            previous = grouped[key].get(race_number)
+            if previous is not None:
+                # Ayni ayak yalnizca secim ve sonuc birebir ayniysa tekrar sayilmaz.
+                if (
+                    previous["winner"] != record["winner"]
+                    or previous["selected_numbers"] != record["selected_numbers"]
+                    or previous["hit"] != record["hit"]
+                ):
+                    conflicted_coupons.add(key)
+            else:
+                grouped[key][race_number] = record
+
+    summaries = []
+    for (start_number, coupon_number), legs_by_race in sorted(grouped.items()):
+        if (start_number, coupon_number) in conflicted_coupons:
+            continue
+        legs = [
+            legs_by_race[number]
+            for number in sorted(legs_by_race)
+        ]
+        evaluated = len(legs)
+        hit_count = sum(1 for leg in legs if leg["hit"])
+        actual_races = set(legs_by_race)
+        inferred_start = start_number if start_number > 0 else (min(actual_races) if actual_races else 0)
+        expected_races = set(range(inferred_start, inferred_start + 6))
+        # Baslangic bilgisi olmayan eski kayitlarda da yalnizca alti kesintisiz
+        # ve farkli kosu numarasi varsa tamamlanmis kupon sayilir.
+        complete = len(actual_races) == 6 and actual_races == expected_races
+        summaries.append({
+            "start_number": start_number,
+            "coupon_number": coupon_number,
+            "evaluated_legs": evaluated,
+            "hit_legs": hit_count,
+            "missed_legs": evaluated - hit_count,
+            "complete": complete,
+            "all_legs_hit": all(leg["hit"] for leg in legs)
+                if complete else None,
+            "legs": legs,
+        })
+
+    # Gecerli kupon kalmasa bile eski coupons.json dosyasini bosalt.
+    # Aksi halde onceki calistirmadan kalan basarili kupon, artik gecersiz
+    # arsiv verisi nedeniyle halen gecerliymis gibi gorunebilir.
+    output_path = os.path.join(directory, "coupons.json")
+    payload = {
+        "schema_version": 1,
+        "date": target_date,
+        "track": track_slug,
+        "updated_at": now.isoformat(),
+        "coupons": summaries,
+    }
+    temporary_path = output_path + ".tmp"
+    try:
+        with open(temporary_path, "w", encoding="utf-8") as file:
+            json.dump(payload, file, ensure_ascii=False, indent=2)
+        os.replace(temporary_path, output_path)
+    finally:
+        if os.path.exists(temporary_path):
+            os.remove(temporary_path)
+
+    return summaries
+
+
+def aggregate_prediction_performance(root="reports/tjk/predictions"):
+    """
+    Tum tarih/hipodrom arsivlerinden yalnizca sonuc ile eslesen tahminleri olcer.
+    Orneklem sayilari her metrik icin ayri tutulur; bos orneklem %0 sayilmaz.
+    """
+    def new_bucket():
+        return {
+            "evaluated_races": 0,
+            "top3_hits": 0,
+            "top5_hits": 0,
+            "pair_first_sample": 0,
+            "pair_first_hits": 0,
+            "pair_exact_sample": 0,
+            "pair_exact_hits": 0,
+            "pair_alternative_sample": 0,
+            "pair_alternative_hits": 0,
+            "sixfold_leg_sample": 0,
+            "sixfold_leg_hits": 0,
+            "coupon_leg_records": {},
+            "conflicted_coupon_groups": set(),
+        }
+
+    overall = new_bucket()
+    tracks = {}
+    if not os.path.isdir(root):
+        return {"overall": overall, "tracks": tracks}
+
+    for date_name in sorted(os.listdir(root)):
+        date_path = os.path.join(root, date_name)
+        if not os.path.isdir(date_path) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_name):
+            continue
+        for track_slug in sorted(os.listdir(date_path)):
+            track_path = os.path.join(date_path, track_slug)
+            if not os.path.isdir(track_path):
+                continue
+            bucket = tracks.setdefault(track_slug, new_bucket())
+            for filename in sorted(os.listdir(track_path)):
+                if not re.fullmatch(r"\d{2}\.json", filename):
+                    continue
+                try:
+                    with open(os.path.join(track_path, filename), "r", encoding="utf-8") as file:
+                        snapshot = json.load(file)
+                except (OSError, ValueError):
+                    continue
+                if not isinstance(snapshot, dict):
+                    continue
+                published = snapshot.get("published_result")
+                evaluation = published.get("evaluation") if isinstance(published, dict) else None
+                winner = evaluation.get("winner_number") if isinstance(evaluation, dict) else None
+                if not _is_plain_int(winner) or winner < 1:
+                    continue
+
+                for target in (overall, bucket):
+                    target["evaluated_races"] += 1
+                    rank = evaluation.get("winner_prediction_rank")
+                    if _is_plain_int(rank) and rank > 0:
+                        if rank <= 3:
+                            target["top3_hits"] += 1
+                        if rank <= 5:
+                            target["top5_hits"] += 1
+
+                    pair = evaluation.get("ordered_pair")
+                    if isinstance(pair, dict):
+                        first_hit = pair.get("first_finished_first")
+                        exact_hit = pair.get("exact_ordered_pair")
+                        alternative_hit = pair.get("alternative_finished_second")
+                        if isinstance(first_hit, bool):
+                            target["pair_first_sample"] += 1
+                            target["pair_first_hits"] += int(first_hit)
+                        if isinstance(exact_hit, bool):
+                            target["pair_exact_sample"] += 1
+                            target["pair_exact_hits"] += int(exact_hit)
+                        if isinstance(alternative_hit, bool):
+                            target["pair_alternative_sample"] += 1
+                            target["pair_alternative_hits"] += int(alternative_hit)
+
+                legs = snapshot.get("sixfold_legs", [])
+                if not isinstance(legs, list):
+                    continue
+                race_number = snapshot.get("race_number")
+                if not _is_plain_int(race_number):
+                    filename_race = os.path.splitext(filename)[0]
+                    race_number = int(filename_race) if filename_race.isdigit() else None
+                if not _is_plain_int(race_number) or race_number < 1:
+                    continue
+                for leg in legs:
+                    if not isinstance(leg, dict):
+                        continue
+                    coupon_number = leg.get("coupon_number")
+                    leg_race = leg.get("race_number", race_number)
+                    selected = leg.get("selected_numbers")
+                    if (
+                        not _is_plain_int(coupon_number)
+                        or coupon_number < 1
+                        or not _is_plain_int(leg_race)
+                        or leg_race != race_number
+                        or not isinstance(selected, list)
+                    ):
+                        continue
+                    selected = [
+                        number for number in selected
+                        if _is_plain_int(number) and number > 0
+                    ]
+                    if not selected:
+                        continue
+                    start_number = leg.get("start_number", 0)
+                    if not _is_plain_int(start_number) or start_number < 0:
+                        continue
+                    hit = winner in selected
+                    coupon_key = (date_name, track_slug, start_number, coupon_number)
+                    leg_key = coupon_key + (leg_race,)
+                    record = (winner, tuple(sorted(set(selected))), hit)
+                    for target in (overall, bucket):
+                        previous = target["coupon_leg_records"].get(leg_key)
+                        if previous is None and leg_key not in target["coupon_leg_records"]:
+                            target["coupon_leg_records"][leg_key] = record
+                        elif previous != record:
+                            # Aynı kupon ayağı farklı tahmin/sonuçla tekrarlandıysa belirsizdir.
+                            target["coupon_leg_records"][leg_key] = None
+                            target["conflicted_coupon_groups"].add(coupon_key)
+
+    def summarize(bucket):
+        coupons_by_key = {}
+        leg_sample = 0
+        leg_hits = 0
+        for leg_key, record in bucket["coupon_leg_records"].items():
+            coupon_key = leg_key[:4]
+            if record is None:
+                bucket["conflicted_coupon_groups"].add(coupon_key)
+                continue
+            winner, selected_numbers, hit = record
+            leg_sample += 1
+            leg_hits += int(hit)
+            coupons_by_key.setdefault(coupon_key, {})[leg_key[4]] = hit
+
+        coupons = []
+        for coupon_key, legs in coupons_by_key.items():
+            if coupon_key in bucket["conflicted_coupon_groups"]:
+                continue
+            race_numbers = sorted(legs)
+            if (
+                len(race_numbers) == 6
+                and race_numbers == list(range(race_numbers[0], race_numbers[0] + 6))
+            ):
+                coupons.append(legs)
+        coupon_hits = sum(1 for legs in coupons if all(legs.values()))
+        result = {
+            key: value for key, value in bucket.items()
+            if key not in ("coupon_leg_records", "conflicted_coupon_groups")
+        }
+        result["sixfold_leg_sample"] = leg_sample
+        result["sixfold_leg_hits"] = leg_hits
+        result["complete_coupons"] = len(coupons)
+        result["successful_complete_coupons"] = coupon_hits
+        return result
+
+    return {
+        "overall": summarize(overall),
+        "tracks": {
+            track: summarize(bucket)
+            for track, bucket in sorted(tracks.items())
+        },
+    }
+
+
+def format_prediction_performance(metrics):
+    """Orneklem sayisini her basari oraninin yaninda gosterir."""
+    overall = metrics.get("overall", {}) if isinstance(metrics, dict) else {}
+    evaluated = overall.get("evaluated_races", 0)
+    if not evaluated:
+        return [
+            "📊 GEÇMİŞ TAHMİN PERFORMANSI",
+            "Henüz sonuçla eşleşen tahmin arşivi yok; başarı oranı hesaplanmadı.",
+        ]
+
+    def ratio(hits, sample):
+        if not sample:
+            return "veri yok (n=0)"
+        return f"{hits}/{sample} (%{100.0 * hits / sample:.1f})"
+
+    lines = [
+        "📊 GEÇMİŞ TAHMİN PERFORMANSI",
+        f"Sonuçla eşleşen koşu: {evaluated}",
+        "Kazanan ilk 3 tahminde: " + ratio(overall.get("top3_hits", 0), evaluated),
+        "Kazanan ilk 5 tahminde: " + ratio(overall.get("top5_hits", 0), evaluated),
+        "Sıralı İkili ilk atı kazandı: " + ratio(
+            overall.get("pair_first_hits", 0), overall.get("pair_first_sample", 0)
+        ),
+        "Sıralı İkili tam sıra tuttu: " + ratio(
+            overall.get("pair_exact_hits", 0), overall.get("pair_exact_sample", 0)
+        ),
+        "Alternatif at ikinci oldu: " + ratio(
+            overall.get("pair_alternative_hits", 0), overall.get("pair_alternative_sample", 0)
+        ),
+        "Altılı ayak isabeti: " + ratio(
+            overall.get("sixfold_leg_hits", 0), overall.get("sixfold_leg_sample", 0)
+        ),
+        "Tamamlanan Altılı kupon başarısı: " + ratio(
+            overall.get("successful_complete_coupons", 0), overall.get("complete_coupons", 0)
+        ),
+    ]
+    if metrics.get("tracks"):
+        lines.append("Hipodrom kırılımı:")
+        for track, values in metrics["tracks"].items():
+            lines.append(
+                f"- {track.upper()}: {values.get('evaluated_races', 0)} koşu; "
+                f"ilk 3 {values.get('top3_hits', 0)}/"
+                f"{values.get('evaluated_races', 0)}; "
+                f"Altılı ayak {values.get('sixfold_leg_hits', 0)}/"
+                f"{values.get('sixfold_leg_sample', 0)}"
+            )
+    return lines
+
+
+def fetch_race_results(track_slug, date_slug, race_number):
+    """TJK Bulten'de yayinlanan sonuc sayfasini okur; tablo eksikse None dondurur."""
+    url = (
+        f"{BASE_URL}/sonuclar/{date_slug}/"
+        f"{track_slug}/{race_number}-kosu"
+    )
+    response = session.get(url, timeout=25)
+    response.raise_for_status()
+    return parse_race_results(response.text)
 
 def save_report_archive(report):
     """Telegram'a gonderilen raporun aynisini GitHub arsivine kaydeder."""
@@ -37,7 +894,7 @@ def save_report_archive(report):
     print(f"TJK raporu arsivlendi: {path}", flush=True)
 
 
-VERSION = "3.3"
+VERSION = "3.7"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
@@ -788,12 +1645,17 @@ def parse_races(html, track_name, source_url):
     )
 
     races = []
+    race_table_number = 0
 
     tables = soup.find_all("table")
 
     for table in tables:
         if not is_horse_table(table):
             continue
+
+        # Bos/bozuk bir kosu tablosu atlansa bile sonraki kosularin
+        # numarasi kaydirilmaz; tablo sirasi korunur.
+        race_table_number += 1
 
         header_row = table.find("tr")
 
@@ -805,7 +1667,7 @@ def parse_races(html, track_name, source_url):
             )
         ]
 
-        race_number = len(races) + 1
+        race_number = race_table_number
 
         info = get_race_info(
             table,
@@ -857,15 +1719,18 @@ def parse_races(html, track_name, source_url):
 
         if info["expected_horses"] is not None:
             if info["expected_horses"] != len(horses):
-                info["data_warning"] = (
+                count_warning = (
                     f"Beklenen {info['expected_horses']} at, "
                     f"okunan {len(horses)} at"
                 )
+                existing_warning = info.get("data_warning")
+                info["data_warning"] = (
+                    f"{existing_warning}; {count_warning}"
+                    if existing_warning
+                    else count_warning
+                )
 
         races.append(info)
-
-    for index, race in enumerate(races, start=1):
-        race["number"] = index
 
     return races
 
@@ -876,12 +1741,18 @@ def parse_races(html, track_name, source_url):
 
 def find_sixfold_starts(html, races):
     marked_races = []
+    available_numbers = {
+        race.get("number")
+        for race in races
+        if isinstance(race.get("number"), int)
+    }
 
     for race in races:
         start = race["number"]
 
-        # Altılı icin baslangictan itibaren en az 6 kosu gerekir.
-        if start + 5 > len(races):
+        # Altılı icin altı kosunun tamamı gerçekten okunmuş olmalı.
+        required_numbers = set(range(start, start + 6))
+        if not required_numbers.issubset(available_numbers):
             continue
 
         if race.get("sixfold_start"):
@@ -898,13 +1769,20 @@ def build_coupon(races, start_number):
     if start_number is None:
         return None
 
-    selected_races = [
-        race
+    races_by_number = {
+        race.get("number"): race
         for race in races
-        if race["number"] >= start_number
-    ][:6]
+        if isinstance(race.get("number"), int)
+    }
+    required_numbers = range(start_number, start_number + 6)
+    selected_races = [
+        races_by_number.get(number)
+        for number in required_numbers
+    ]
 
-    if len(selected_races) != 6:
+    # Eksik kosuyu sonraki kosuyla kaydirarak doldurmak yasak:
+    # boylece kupon ayaklari gercek kosu numaralariyla eslesir.
+    if any(race is None for race in selected_races):
         return None
 
     if any(
@@ -1047,6 +1925,10 @@ def strongest_ordered_pair(races):
     candidates = []
 
     for race in races:
+        # Veri butunlugu uyarisi olan kosudan sirali ikili de uretme.
+        if race.get("data_warning"):
+            continue
+
         valid = [
             horse for horse in race["horses"]
             if (
@@ -1504,6 +2386,140 @@ def make_date_slug(date_obj):
     )
 
 
+def process_pending_archived_results(
+    now,
+    root="reports/tjk/predictions",
+    lookback_days=2,
+    max_checks=25,
+):
+    """
+    Bugun ve onceki gunlerde arsivlenmis, start saati gecmis tahminlerin
+    yayinlanmis sonucunu arar. Eslesen kayitlar kendi tarih klasorune yazilir.
+    """
+    if not os.path.isdir(root):
+        return 0
+
+    checked = 0
+    archived = 0
+    first_date = now.date() - timedelta(days=max(0, int(lookback_days)))
+    date_names = []
+    for offset in range((now.date() - first_date).days + 1):
+        day = first_date + timedelta(days=offset)
+        date_names.append(day)
+
+    pending = []
+    for prediction_date in date_names:
+        date_dir = os.path.join(root, prediction_date.strftime("%Y-%m-%d"))
+        if not os.path.isdir(date_dir):
+            continue
+        for track_slug in TRACKS.values():
+            track_dir = os.path.join(date_dir, track_slug)
+            if not os.path.isdir(track_dir):
+                continue
+            for filename in sorted(os.listdir(track_dir)):
+                if not re.fullmatch(r"\d{2}\.json", filename):
+                    continue
+                path = os.path.join(track_dir, filename)
+                try:
+                    with open(path, "r", encoding="utf-8") as file:
+                        snapshot = json.load(file)
+                except (OSError, ValueError):
+                    continue
+                if not isinstance(snapshot, dict) or isinstance(snapshot.get("published_result"), dict):
+                    continue
+                scheduled_raw = snapshot.get("scheduled_start")
+                try:
+                    scheduled = datetime.fromisoformat(str(scheduled_raw))
+                    if scheduled.tzinfo is None:
+                        scheduled = scheduled.replace(tzinfo=now.tzinfo)
+                    scheduled = scheduled.astimezone(now.tzinfo)
+                except (TypeError, ValueError):
+                    continue
+                if scheduled > now:
+                    continue
+                last_checked_raw = snapshot.get("result_last_checked_at")
+                if last_checked_raw:
+                    try:
+                        last_checked = datetime.fromisoformat(str(last_checked_raw))
+                        if last_checked.tzinfo is None:
+                            last_checked = last_checked.replace(tzinfo=now.tzinfo)
+                        if now - last_checked.astimezone(now.tzinfo) < timedelta(minutes=30):
+                            continue
+                    except (TypeError, ValueError):
+                        pass
+                race_number = snapshot.get("race_number")
+                if not _is_plain_int(race_number) or race_number < 1:
+                    continue
+                pending.append((scheduled, prediction_date, track_slug, race_number, path))
+
+    pending.sort(key=lambda item: (item[0], item[1], item[2], item[3]))
+    for scheduled, prediction_date, track_slug, race_number, path in pending[:max(0, int(max_checks))]:
+        checked += 1
+        try:
+            result_rows = fetch_race_results(
+                track_slug,
+                make_date_slug(prediction_date),
+                race_number,
+            )
+            was_archived = False
+            if result_rows:
+                was_archived = archive_race_result(
+                    track_slug,
+                    make_date_slug(prediction_date),
+                    race_number,
+                    result_rows,
+                    now,
+                    root=root,
+                    prediction_date=prediction_date,
+                )
+                archived += int(was_archived)
+            if not was_archived:
+                try:
+                    with open(path, "r", encoding="utf-8") as file:
+                        checked_snapshot = json.load(file)
+                    if isinstance(checked_snapshot, dict) and not isinstance(checked_snapshot.get("published_result"), dict):
+                        checked_snapshot["result_last_checked_at"] = now.isoformat()
+                        checked_snapshot["result_check_attempts"] = int(checked_snapshot.get("result_check_attempts", 0) or 0) + 1
+                        temporary_path = path + ".tmp"
+                        try:
+                            with open(temporary_path, "w", encoding="utf-8") as file:
+                                json.dump(checked_snapshot, file, ensure_ascii=False, indent=2)
+                            os.replace(temporary_path, path)
+                        finally:
+                            if os.path.exists(temporary_path):
+                                os.remove(temporary_path)
+                except (OSError, ValueError, TypeError):
+                    pass
+            time.sleep(0.2)
+        except Exception as exc:
+            try:
+                with open(path, "r", encoding="utf-8") as file:
+                    checked_snapshot = json.load(file)
+                if isinstance(checked_snapshot, dict) and not isinstance(checked_snapshot.get("published_result"), dict):
+                    checked_snapshot["result_last_checked_at"] = now.isoformat()
+                    checked_snapshot["result_check_attempts"] = int(checked_snapshot.get("result_check_attempts", 0) or 0) + 1
+                    temporary_path = path + ".tmp"
+                    try:
+                        with open(temporary_path, "w", encoding="utf-8") as file:
+                            json.dump(checked_snapshot, file, ensure_ascii=False, indent=2)
+                        os.replace(temporary_path, path)
+                    finally:
+                        if os.path.exists(temporary_path):
+                            os.remove(temporary_path)
+            except (OSError, ValueError, TypeError):
+                pass
+            print(
+                f"{track_slug} {race_number}. kosu arsiv sonucu kontrol hatasi: {exc}",
+                flush=True,
+            )
+
+    print(
+        f"Gecmis arsiv sonucu: {checked} kontrol, {archived} yeni eslesme.",
+        flush=True,
+    )
+    return archived
+
+
 # ============================================================
 # ANA ISLEM
 # ============================================================
@@ -1524,6 +2540,7 @@ def main():
     all_races = []
     status = {}
     state_details = {}
+    track_coupons_by_name = {}
 
     for track_name, track_slug in TRACKS.items():
         try:
@@ -1629,6 +2646,7 @@ def main():
                 f"{len(coupons)} kupon oluşturuldu."
             )
 
+            track_coupons_by_name[track_name] = coupons
             state_details[track_name] = {
                 "race_count": len(valid_races),
                 "horse_count": horse_count,
@@ -1703,6 +2721,63 @@ def main():
                 f"{track_name} HATA: {exc}"
             )
 
+    prediction_archive_count = 0
+    for track_name, track_slug in TRACKS.items():
+        detail = state_details.get(track_name)
+        if not detail:
+            continue
+        track_races = [
+            race for race in all_races
+            if race.get("track") == track_name
+        ]
+        # Kupon ve sirali ikili secimleri, ayni raporda olusturulan
+        # kosu verileriyle birebir eslestirilir.
+        track_pair = None
+        for race in track_races:
+            candidate = strongest_ordered_pair([race])
+            if candidate:
+                track_pair = candidate
+                break
+        track_coupons = track_coupons_by_name.get(track_name, [])
+        prediction_archive_count += archive_pre_race_predictions(
+            track_slug,
+            track_races,
+            track_coupons,
+            track_pair,
+            now,
+        )
+
+    result_archive_count = process_pending_archived_results(now)
+
+    coupon_evaluation_count = 0
+    complete_coupon_count = 0
+    for day_offset in range(3):
+        coupon_date = now.date() - timedelta(days=day_offset)
+        for track_slug in TRACKS.values():
+            summaries = aggregate_sixfold_coupon_results(
+                track_slug,
+                now,
+                prediction_date=coupon_date,
+            )
+            coupon_evaluation_count += len(summaries)
+            complete_coupon_count += sum(
+                1 for item in summaries if item["complete"]
+            )
+
+    report_parts.append(
+        f"📚 Start öncesi değiştirilemez tahmin kaydı: {prediction_archive_count} yeni koşu."
+    )
+    report_parts.append(
+        f"🎯 Altılı kupon değerlendirmesi: {coupon_evaluation_count} kupon; "
+        f"{complete_coupon_count} kuponun 6 ayağı da sonuçlandı."
+    )
+    report_parts.append(
+        f"🏁 Yarış sonuç sayfasıyla eşleştirilen yeni tahmin: {result_archive_count} koşu."
+    )
+
+    historical_performance = aggregate_prediction_performance()
+    report_parts.extend(format_prediction_performance(historical_performance))
+    report_parts.append("")
     report_parts.append("📋 HİPODROM DURUMU")
 
     for track, result in status.items():
