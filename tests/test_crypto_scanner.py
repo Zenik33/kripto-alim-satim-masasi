@@ -144,6 +144,52 @@ class CryptoScannerTests(unittest.TestCase):
         finally:
             scanner.MAX_SYMBOLS_TO_ANALYZE = old_limit
 
+
+    def test_near_miss_rejected_candidate_is_marked_for_shadow_tracking(self):
+        daily = {
+            "valid": True, "score": 49.0, "price": 100.0,
+            "volume_ratio": 1.2, "atr_percent": 2.0,
+            "extension": 1.0, "rsi": 55.0, "atr": 2.0,
+        }
+        four = {
+            "valid": True, "score": 70.0, "price": 100.0,
+            "volume_ratio": 1.2, "atr_percent": 2.0,
+            "extension": 1.0, "rsi": 55.0, "atr": 2.0,
+        }
+        weekly = {"valid": True, "score": 80.0}
+
+        with patch("scanner.get_klines", side_effect=[[], [], []]), patch(
+            "scanner.analyze_timeframe", side_effect=[daily, four, weekly]
+        ):
+            result = scanner.analyze_symbol("TESTUSDT")
+
+        self.assertFalse(result["approved"])
+        self.assertEqual(result["reason"], "Gunluk puan yetersiz")
+        self.assertTrue(result["shadow_candidate"])
+        self.assertGreaterEqual(
+            result["score"], scanner.SHADOW_MIN_COMBINED_SCORE
+        )
+        self.assertEqual(result["shadow_reason"], result["reason"])
+        self.assertEqual(result["price"], 100.0)
+
+    def test_rejected_shadow_record_is_tagged_and_does_not_open_position(self):
+        state = {"shadow": []}
+        signal = {
+            "symbol": "ETHUSDT", "price": 100.0, "score": 64.7,
+            "approved": False, "reason": "Gunluk puan yetersiz",
+            "shadow_reason": "Gunluk puan yetersiz",
+        }
+
+        with patch("scanner.time.time", return_value=2_000_000), patch(
+            "scanner.timestamp", return_value="2026-12-23T00:00:00+00:00"
+        ):
+            self.assertTrue(scanner.add_shadow_signal(state, signal))
+
+        record = state["shadow"][0]
+        self.assertEqual(record["kind"], "rejected_near_miss")
+        self.assertEqual(record["rejection_reason"], "Gunluk puan yetersiz")
+        self.assertEqual(record["entry_price"], 100.0)
+
     def test_shadow_statistics_prefers_net_return(self):
         state = {
             "shadow": [{
