@@ -148,6 +148,20 @@ class ShadowMeasurementTests(unittest.TestCase):
             self.assertEqual(stats["sample_strength"], expected)
             self.assertEqual(stats["count"], count)
 
+    def test_malformed_unhashable_signal_kinds_do_not_crash_statistics(self):
+        state = {"shadow": [
+            {"kind": ["approved"], "measurements": {}},
+            {"kind": {"unexpected": "value"}, "measurements": {}},
+            {"kind": True, "measurements": {}},
+            {"kind": "approved", "measurements": {
+                "4h": {"status": "measured", "net_change_percent": 1.0}
+            }},
+        ]}
+        stats = scanner.shadow_statistics(state)["4h"]
+        self.assertEqual(stats["count"], 1)
+        self.assertEqual(stats["invalid_kind_records"], 3)
+        self.assertEqual(stats["cohorts"]["approved"]["count"], 1)
+
     def test_no_measurements_has_no_confidence_interval(self):
         stats = scanner.shadow_statistics({"shadow": []})["4h"]
         self.assertEqual(stats["count"], 0)
