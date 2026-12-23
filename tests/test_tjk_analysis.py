@@ -433,6 +433,30 @@ class TJKAnalysisTests(unittest.TestCase):
         ]
         self.assertIsNone(evaluate_prediction_snapshot(snapshot, results))
 
+    def test_prediction_evaluation_rejects_any_malformed_ranked_horse(self):
+        from tjk_analiz import evaluate_prediction_snapshot
+
+        results = [
+            {"position": 1, "number": 3},
+            {"position": 2, "number": 8},
+        ]
+        malformed_entries = [
+            None,
+            {},
+            {"number": True},
+            {"number": 0},
+            {"number": "8"},
+        ]
+        for malformed in malformed_entries:
+            with self.subTest(malformed=malformed):
+                snapshot = {
+                    "horses": [{"number": 3}, {"number": 8}, malformed],
+                    "sixfold_legs": [],
+                }
+                self.assertIsNone(
+                    evaluate_prediction_snapshot(snapshot, results)
+                )
+
     def test_prediction_evaluation_does_not_score_invalid_ordered_pair(self):
         from tjk_analiz import evaluate_prediction_snapshot
 
