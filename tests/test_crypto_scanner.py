@@ -6,6 +6,28 @@ import scanner
 
 
 class CryptoScannerTests(unittest.TestCase):
+    def test_current_price_rejects_boolean_non_finite_and_non_positive_values(self):
+        for raw_price in (True, False, "NaN", "Infinity", "0", "-1"):
+            with self.subTest(price=raw_price):
+                with patch("scanner.api_get", return_value={"price": raw_price}):
+                    with self.assertRaises(ValueError):
+                        scanner.get_current_price("BTCUSDT")
+
+    def test_current_price_accepts_valid_numeric_string(self):
+        with patch("scanner.api_get", return_value={"price": "123.45"}):
+            self.assertEqual(scanner.get_current_price("BTCUSDT"), 123.45)
+
+    def test_usdttry_rate_rejects_boolean_non_finite_and_non_positive_values(self):
+        for raw_rate in (True, False, "NaN", "Infinity", "0", "-1"):
+            with self.subTest(rate=raw_rate):
+                with patch("scanner.api_get", return_value={"price": raw_rate}):
+                    with self.assertRaises((ValueError, RuntimeError)):
+                        scanner.get_usdttry_rate()
+
+    def test_usdttry_rate_accepts_valid_numeric_string(self):
+        with patch("scanner.api_get", return_value={"price": "51.38"}):
+            self.assertEqual(scanner.get_usdttry_rate(), 51.38)
+
     def test_open_position_rejects_invalid_numeric_inputs_without_mutation(self):
         invalid_cases = [
             {"price": float("nan"), "stop": 90.0, "target": 120.0, "score": 80},
