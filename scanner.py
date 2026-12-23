@@ -24,6 +24,7 @@ import urllib.parse
 import concurrent.futures
 
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 def save_report_archive(report):
     """Telegram'a gonderilen raporun aynisini GitHub arsivine kaydeder."""
@@ -39,7 +40,8 @@ def save_report_archive(report):
 
 
 
-VERSION = "9.5"
+VERSION = "9.6"
+ISTANBUL_TZ = ZoneInfo("Europe/Istanbul")
 
 BASE_URL = "https://data-api.binance.vision"
 BACKUP_URL = "https://api.binance.com"
@@ -112,6 +114,11 @@ HEADERS = {
 
 def now_utc():
     return datetime.now(timezone.utc)
+
+
+def local_date():
+    """Gunluk risk donemini Turkiye takvim gunune gore belirler."""
+    return datetime.now(ISTANBUL_TZ).date().isoformat()
 
 
 def timestamp():
@@ -593,7 +600,7 @@ def default_state():
         "realized_pnl_total": 0.0,
         "shadow": [],
         "daily": {
-            "date": now_utc().date().isoformat(),
+            "date": local_date(),
             "start_equity": STARTING_BALANCE,
             "locked": False,
         },
@@ -785,7 +792,7 @@ def normalize_state(state):
         for x in state["positions"].values()
     )
 
-    daily.setdefault("date", now_utc().date().isoformat())
+    daily.setdefault("date", local_date())
     daily.setdefault("start_equity", state["cash"] + invested)
     daily.setdefault("locked", False)
 
@@ -993,9 +1000,15 @@ def reconcile_portfolio(state, snapshot):
 
 def update_daily_state(state, equity):
     daily = state["daily"]
-    today = now_utc().date().isoformat()
+    today = local_date()
 
-    if daily["date"] != today:
+    # 9.5 ve onceki surumler gunluk donemi UTC tarihine gore tutuyordu.
+    # Ilk geciste aktif zarar kilidini veya gun ici baslangic degerini
+    # sifirlamadan tarihi Istanbul takvimine tasiyoruz.
+    if not daily.get("istanbul_date_migrated", False):
+        daily["date"] = today
+        daily["istanbul_date_migrated"] = True
+    elif daily["date"] != today:
         daily["date"] = today
         daily["start_equity"] = equity
         daily["locked"] = False
