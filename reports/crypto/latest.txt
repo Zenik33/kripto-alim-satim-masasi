@@ -1,7 +1,7 @@
 MASA TARAYICI 9.5
-Saat: 2026-12-23 08:24 UTC
+Saat: 2026-12-23 08:27 UTC
 Piyasa: Binance Spot USDT pariteleri
-USDT/TRY kuru: 51.3900
+USDT/TRY kuru: 51.3800
 Portfoy para birimi: TL
 Puanlar kazanma olasiligi degildir.
 Gercek emir gonderimi kapali.
@@ -23,7 +23,7 @@ Acik pozisyon maliyeti: 20.02 TL
 Acik pozisyon piyasa degeri: 20.17 TL
 Toplam deger: 91.14 TL
 Toplam sonuc: -8.86 TL
-Gunluk degisim: %+0.16
+Gunluk degisim: %+0.15
 Gunluk zarar kilidi: PASIF
 Pozisyon yonetimi: ACIK
 ----------------------------------------
@@ -50,7 +50,7 @@ Islem basina sonuc: -0.1331 TL
 Toplam gerceklesmis sonuc: -3.99 TL
 ----------------------------------------
 ACIK POZISYONLAR
-GOOGLBUSDT: giris 289.25455500 USDT | son 291.84000000 USDT | degisim %+0.89 | maliyet 20.02 TL | deger 20.17 TL
+GOOGLBUSDT: giris 289.25455500 USDT | son 291.81000000 USDT | degisim %+0.88 | maliyet 20.02 TL | deger 20.17 TL
 ----------------------------------------
 GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)
 4h: 0 olcum | Bekleyen: 0 | Net basari %0.0 | Net ortalama +0.00%
