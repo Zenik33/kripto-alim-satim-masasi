@@ -1316,6 +1316,8 @@ def form_reliability(form):
 
 def has_complete_data(horse):
     """Ana siralama ve kupon icin en az iki form sonucu ve gecerli HP gerekir."""
+    if not isinstance(horse, dict):
+        return False
     form = horse.get("form") or []
     hp = horse.get("hp")
     return (
@@ -1358,9 +1360,13 @@ def score_race(horses):
     Form, kisa gecmiste 50 puanlik notr merkeze dogru daraltilir.
     """
     for horse in horses:
-        form = horse["form"]
+        if not isinstance(horse, dict):
+            continue
+        # Eksik alanlar bozuk kaydı düşürmek yerine yalnızca o veri
+        # bileşenini devre dışı bırakır; geçerli HP/form korunur.
+        form = horse.get("form")
         fs = form_score(form)
-        hp = horse["hp"]
+        hp = horse.get("hp")
         valid_hp = (
             isinstance(hp, (int, float))
             and not isinstance(hp, bool)
