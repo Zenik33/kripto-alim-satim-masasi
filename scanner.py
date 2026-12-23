@@ -40,7 +40,7 @@ def save_report_archive(report):
 
 
 
-VERSION = "9.7"
+VERSION = "9.8"
 ISTANBUL_TZ = ZoneInfo("Europe/Istanbul")
 
 BASE_URL = "https://data-api.binance.vision"
@@ -85,7 +85,7 @@ SHADOW_HORIZONS = {
     "24h": 24,
 }
 
-MAX_SHADOW_RECORDS = 1000
+MAX_SHADOW_RECORDS = 1000\nSHADOW_MEASUREMENT_DELAY_HOURS = 1.0
 MAX_CLOSED_TRADES = 1000
 MAX_LEDGER_RECORDS = 5000
 
@@ -1313,15 +1313,17 @@ def update_shadow(state):
         state["shadow"] = []
         return
 
-    # Yalnizca olcum zamani gelen ve ilgili ufukta kaydi olmayan
-    # semboller fiyat sorgusuna dahil edilir.
+    if not math.isfinite(SHADOW_MEASUREMENT_DELAY_HOURS) or SHADOW_MEASUREMENT_DELAY_HOURS < 0:
+        raise ValueError("Golge olcum toleransi gecersiz.")
+
+    # Bir ufkun hedef saatinden cok gec kalindiysa, bugunku fiyati
+    # geriye donuk 4h/12h gibi etiketlemeyiz. O ufuk "missed" olur.
     for item in state["shadow"]:
         if not isinstance(item, dict):
             continue
 
         entry = safe_float(item.get("entry_price"))
         created = safe_float(item.get("created_epoch"))
-
         if entry <= 0 or created <= 0:
             continue
 
@@ -1330,27 +1332,38 @@ def update_shadow(state):
             measurements = {}
             item["measurements"] = measurements
 
-        elapsed = current - created
-        due_horizons = [
-            horizon for horizon, hours in SHADOW_HORIZONS.items()
-            if horizon not in measurements and elapsed >= hours * 3600
-        ]
+        elapsed = max(0.0, current - created)
+        due_horizons = []
+        for horizon, hours in SHADOW_HORIZONS.items():
+            if horizon in measurements:
+                continue
+            target_seconds = hours * 3600
+            delay_seconds = SHADOW_MEASUREMENT_DELAY_HOURS * 3600
+            if target_seconds <= elapsed <= target_seconds + delay_seconds:
+                due_horizons.append(horizon)
+            elif elapsed > target_seconds + delay_seconds:
+                measurements[horizon] = {
+                    "status": "missed",
+                    "target_hours": hours,
+                    "actual_elapsed_hours": elapsed / 3600,
+                    "reason": "measurement_window_expired",
+                    "recorded": timestamp(),
+                }
 
         if due_horizons:
-            due_items.append((item, due_horizons))
+            due_items.append((item, due_horizons, elapsed / 3600))
 
     if not due_items:
         return
 
-    # Her sembol icin ayri HTTP istegi yerine Binance'in toplu fiyat
-    # ucundan tek sorgu yapilir. 15 dakikalik taramada API yukunu azaltir.
+    # Gecikmesi uygun olan tum semboller tek toplu fiyat sorgusuyla olculur.
     try:
         ticker_data = api_get("/api/v3/ticker/price")
         if not isinstance(ticker_data, list):
             raise ValueError("Toplu fiyat cevabi liste degil.")
 
         prices = {
-            row.get("symbol"): safe_float(row.get("price"))
+            str(row.get("symbol", "")).upper(): safe_float(row.get("price"))
             for row in ticker_data
             if isinstance(row, dict) and row.get("symbol")
         }
@@ -1358,12 +1371,17 @@ def update_shadow(state):
         log(f"Golge toplu fiyat sorgusu basarisiz: {error}")
         return
 
-    round_trip_cost = (
-        ((1 + FEE_RATE + SLIPPAGE_RATE) ** 2 - 1) * 100
-    )
+    entry_cost_factor = 1 + FEE_RATE + SLIPPAGE_RATE
+    exit_proceeds_factor = 1 - FEE_RATE - SLIPPAGE_RATE
+    if entry_cost_factor <= 0 or exit_proceeds_factor <= 0:
+        raise ValueError("Golge komisyon/kayma katsayisi gecersiz.")
 
-    for item, due_horizons in due_items:
-        symbol = item.get("symbol")
+    round_trip_cost = (
+        1 - exit_proceeds_factor / entry_cost_factor
+    ) * 100
+
+    for item, due_horizons, elapsed_hours in due_items:
+        symbol = str(item.get("symbol") or "").upper()
         price = prices.get(symbol, 0.0)
         entry = safe_float(item.get("entry_price"))
 
@@ -1372,35 +1390,73 @@ def update_shadow(state):
             continue
 
         gross_change = (price - entry) / entry * 100
-        net_change = gross_change - round_trip_cost
+        # Giriste alis, cikista satis komisyonu ve kayma uygulanir.
+        net_change = (
+            price * exit_proceeds_factor
+            / (entry * entry_cost_factor) - 1
+        ) * 100
         measurements = item.setdefault("measurements", {})
 
         for horizon in due_horizons:
+            target_hours = SHADOW_HORIZONS[horizon]
             measurements[horizon] = {
+                "status": "measured",
                 "price": price,
                 "change_percent": gross_change,
                 "net_change_percent": net_change,
                 "estimated_round_trip_cost_percent": round_trip_cost,
+                "target_hours": target_hours,
+                "actual_elapsed_hours": elapsed_hours,
+                "delay_minutes": max(0.0, elapsed_hours - target_hours) * 60,
                 "measured": timestamp(),
+                "measured_epoch": current,
             }
 
 
 def shadow_statistics(state):
-    result = {}
     items = state.get("shadow", [])
     if not isinstance(items, list):
         items = []
 
+    def summarize(values, pending, missed):
+        ordered = sorted(values)
+        count = len(ordered)
+        wins = sum(1 for value in ordered if value > 0)
+        losses = [value for value in ordered if value < 0]
+        gains = [value for value in ordered if value > 0]
+        median = None
+        if count:
+            middle = count // 2
+            median = (
+                ordered[middle]
+                if count % 2
+                else (ordered[middle - 1] + ordered[middle]) / 2
+            )
+        return {
+            "count": count,
+            "pending": pending,
+            "missed": missed,
+            "wins": wins,
+            "losses": len(losses),
+            "win_rate": wins / count * 100 if count else None,
+            "average": sum(ordered) / count if count else None,
+            "median": median,
+            "profit_factor": (
+                sum(gains) / abs(sum(losses)) if losses else None
+            ),
+            "best": max(ordered) if count else None,
+            "worst": min(ordered) if count else None,
+        }
+
+    result = {}
     for horizon in SHADOW_HORIZONS:
         values = []
         cohorts = {
-            "approved": [],
-            "rejected_near_miss": [],
+            "approved": {"values": [], "pending": 0, "missed": 0},
+            "rejected_near_miss": {"values": [], "pending": 0, "missed": 0},
         }
-        cohort_pending = {
-            "approved": 0,
-            "rejected_near_miss": 0,
-        }
+        total_pending = 0
+        total_missed = 0
 
         for item in items:
             if not isinstance(item, dict):
@@ -1416,6 +1472,11 @@ def shadow_statistics(state):
                 if isinstance(measurements, dict)
                 else None
             )
+            if isinstance(measurement, dict) and measurement.get("status") == "missed":
+                total_missed += 1
+                cohorts[kind]["missed"] += 1
+                continue
+
             if isinstance(measurement, dict):
                 raw_value = measurement.get(
                     "net_change_percent",
@@ -1424,35 +1485,19 @@ def shadow_statistics(state):
                 value = safe_float(raw_value, float("nan"))
                 if math.isfinite(value):
                     values.append(value)
-                    cohorts[kind].append(value)
-                else:
-                    cohort_pending[kind] += 1
-            else:
-                cohort_pending[kind] += 1
+                    cohorts[kind]["values"].append(value)
+                    continue
 
-        wins = sum(1 for value in values if value > 0)
-        result[horizon] = {
-            "count": len(values),
-            "pending": sum(cohort_pending.values()),
-            "win_rate": wins / len(values) * 100 if values else 0,
-            "average": sum(values) / len(values) if values else 0,
-            "cohorts": {},
+            total_pending += 1
+            cohorts[kind]["pending"] += 1
+
+        result[horizon] = summarize(values, total_pending, total_missed)
+        result[horizon]["cohorts"] = {
+            kind: summarize(
+                cohort["values"], cohort["pending"], cohort["missed"]
+            )
+            for kind, cohort in cohorts.items()
         }
-
-        for kind, cohort_values in cohorts.items():
-            cohort_wins = sum(1 for value in cohort_values if value > 0)
-            result[horizon]["cohorts"][kind] = {
-                "count": len(cohort_values),
-                "pending": cohort_pending[kind],
-                "win_rate": (
-                    cohort_wins / len(cohort_values) * 100
-                    if cohort_values else 0
-                ),
-                "average": (
-                    sum(cohort_values) / len(cohort_values)
-                    if cohort_values else 0
-                ),
-            }
 
     return result
 
@@ -1712,25 +1757,43 @@ def build_report(
         "GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)",
     ])
 
+    def shadow_percent(value):
+        return f"%{value:.1f}" if value is not None else "veri yok"
+
+    def shadow_average(value):
+        return f"{value:+.2f}%" if value is not None else "veri yok"
+
     for horizon, stats in shadow_stats.items():
         lines.append(
             f"{horizon}: {stats['count']} olcum | "
             f"Bekleyen: {stats['pending']} | "
-            f"Net basari %{stats['win_rate']:.1f} | "
-            f"Net ortalama {stats['average']:+.2f}%"
+            f"Olcum penceresi kacirilan: {stats['missed']} | "
+            f"Net basari {shadow_percent(stats['win_rate'])} | "
+            f"Net ortalama {shadow_average(stats['average'])} | "
+            f"Medyan {shadow_average(stats['median'])} | "
+            f"Kar faktoru {stats['profit_factor']:.2f}"
+            if stats["profit_factor"] is not None
+            else (
+                f"{horizon}: {stats['count']} olcum | "
+                f"Bekleyen: {stats['pending']} | "
+                f"Olcum penceresi kacirilan: {stats['missed']} | "
+                f"Net basari {shadow_percent(stats['win_rate'])} | "
+                f"Net ortalama {shadow_average(stats['average'])} | "
+                f"Medyan {shadow_average(stats['median'])} | Kar faktoru veri yok"
+            )
         )
-        approved_stats = stats["cohorts"]["approved"]
-        rejected_stats = stats["cohorts"]["rejected_near_miss"]
-        lines.append(
-            f"  Onayli: {approved_stats['count']} olcum / "
-            f"{approved_stats['pending']} bekleyen | "
-            f"Ortalama {approved_stats['average']:+.2f}%"
-        )
-        lines.append(
-            f"  Reddedilen yakin aday: {rejected_stats['count']} olcum / "
-            f"{rejected_stats['pending']} bekleyen | "
-            f"Ortalama {rejected_stats['average']:+.2f}%"
-        )
+        for label, kind in (
+            ("Onayli", "approved"),
+            ("Reddedilen yakin aday", "rejected_near_miss"),
+        ):
+            cohort = stats["cohorts"][kind]
+            lines.append(
+                f"  {label}: {cohort['count']} olcum | "
+                f"Bekleyen {cohort['pending']} | "
+                f"Kacirilan {cohort['missed']} | "
+                f"Basari {shadow_percent(cohort['win_rate'])} | "
+                f"Ortalama {shadow_average(cohort['average'])}"
+            )
 
     lines.extend([
         "-" * 40,
