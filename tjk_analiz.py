@@ -531,7 +531,7 @@ def aggregate_sixfold_coupon_results(
                 continue
 
             start_number = leg.get("start_number", 0)
-            if not _is_plain_int(start_number) or start_number < 1:
+            if not _is_plain_int(start_number) or start_number < 0:
                 continue
             key = (start_number, coupon_number)
             grouped.setdefault(key, {})
@@ -542,9 +542,10 @@ def aggregate_sixfold_coupon_results(
                 "hit": winner in selected,
             }
             previous = grouped[key].get(race_number)
-            if previous is not None and previous != record:
-                # Ayni ayak icin celiskili arsivler varsa kuponu puanlama.
-                conflicted_coupons.add(key)
+            if previous is not None:
+                # Ayni sonuc/hit tekrarini tek ayak say; celiski varsa kuponu disla.
+                if previous["winner"] != record["winner"] or previous["hit"] != record["hit"]:
+                    conflicted_coupons.add(key)
             else:
                 grouped[key][race_number] = record
 
@@ -560,7 +561,9 @@ def aggregate_sixfold_coupon_results(
         hit_count = sum(1 for leg in legs if leg["hit"])
         expected_races = set(range(start_number, start_number + 6))
         actual_races = set(legs_by_race)
-        complete = actual_races == expected_races
+        # Eski arsivlerde baslangic numarasi yoksa kismi veri gosterilir,
+        # ancak kuponun tam ve kesintisiz oldugu iddia edilmez.
+        complete = start_number > 0 and actual_races == expected_races
         summaries.append({
             "start_number": start_number,
             "coupon_number": coupon_number,
