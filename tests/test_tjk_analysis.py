@@ -167,7 +167,7 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertTrue(evaluation["winner_in_top3"])
         self.assertTrue(evaluation["ordered_pair"]["exact_ordered_pair"])
         self.assertEqual(evaluation["sixfold_coupons"][0]["hit_legs"], 2)
-        self.assertFalse(evaluation["sixfold_coupons"][0]["all_legs_hit"])
+        self.assertIsNone(evaluation["sixfold_coupons"][0]["all_legs_hit"])
 
     def test_prediction_evaluation_rejects_invalid_result_data(self):
         from tjk_analiz import evaluate_prediction_snapshot
