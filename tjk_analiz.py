@@ -617,27 +617,28 @@ def aggregate_sixfold_coupon_results(
             coupon_number = leg.get("coupon_number")
             race_number = leg.get("race_number", snapshot.get("race_number"))
             selected = leg.get("selected_numbers")
+            start_number = leg.get("start_number", 0)
             if (
                 not _is_plain_int(coupon_number)
                 or coupon_number < 1
+                or not _is_plain_int(start_number)
+                or start_number < 0
                 or not _is_plain_int(race_number)
                 or race_number < 1
                 or not isinstance(selected, list)
+                or not selected
+                or any(
+                    not _is_plain_int(number) or number < 1
+                    for number in selected
+                )
+                or len(selected) != len(set(selected))
                 or (
                     _is_plain_int(snapshot_race)
                     and race_number != snapshot_race
                 )
             ):
-                continue
-            selected = [
-                number for number in selected
-                if _is_plain_int(number) and number > 0
-            ]
-            if not selected:
-                continue
-
-            start_number = leg.get("start_number", 0)
-            if not _is_plain_int(start_number) or start_number < 0:
+                # Kismi/bozuk secim listesini sessizce duzeltip isabet
+                # yazmak yerine bu ayagi performans disinda birak.
                 continue
             key = (start_number, coupon_number)
             grouped.setdefault(key, {})
