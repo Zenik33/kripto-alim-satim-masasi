@@ -77,15 +77,17 @@ class ArchivedOrderedPairTests(unittest.TestCase):
             with open(path, "r", encoding="utf-8") as file:
                 snapshot = json.load(file)
 
+            first_race_path = os.path.join(
+                root, "2026-12-23", "test", "01.json"
+            )
+            with open(first_race_path, "r", encoding="utf-8") as file:
+                first_snapshot = json.load(file)
+
         self.assertEqual(
             snapshot["ordered_pair"],
             {"first": 4, "second": 5, "alternative": 6},
         )
-
-        first_race_path = os.path.join(
-            root, "2026-12-23", "test", "01.json"
-        )
-        self.assertFalse(os.path.exists(first_race_path))
+        self.assertIsNone(first_snapshot["ordered_pair"])
 
 
 if __name__ == "__main__":
