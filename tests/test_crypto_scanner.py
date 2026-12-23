@@ -125,6 +125,46 @@ class CryptoScannerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             scanner.strict_float(False, "quantity")
 
+    def test_portfolio_snapshot_rejects_invalid_rates_and_prices(self):
+        for rate in (float("nan"), float("inf"), True, 0):
+            with self.subTest(rate=rate):
+                state = scanner.default_state()
+                state["positions"]["TESTUSDT"] = {
+                    "symbol": "TESTUSDT",
+                    "entry_price": 100.0,
+                    "quantity": 0.004,
+                    "cost": 20.0,
+                }
+                with patch("scanner.get_current_price", return_value=100.0):
+                    with self.assertRaises(ValueError):
+                        scanner.portfolio_snapshot(state, rate)
+
+        for price in (float("nan"), float("inf"), True, 0, -1):
+            with self.subTest(price=price):
+                state = scanner.default_state()
+                state["positions"]["TESTUSDT"] = {
+                    "symbol": "TESTUSDT",
+                    "entry_price": 100.0,
+                    "quantity": 0.004,
+                    "cost": 20.0,
+                }
+                with patch("scanner.get_current_price", return_value=price):
+                    with self.assertRaises(ValueError):
+                        scanner.portfolio_snapshot(state, 50.0)
+
+    def test_portfolio_snapshot_rejects_overflow_without_returning_bad_equity(self):
+        state = scanner.default_state()
+        state["positions"]["TESTUSDT"] = {
+            "symbol": "TESTUSDT",
+            "entry_price": 100.0,
+            "quantity": 1e308,
+            "cost": 20.0,
+        }
+
+        with patch("scanner.get_current_price", return_value=100.0):
+            with self.assertRaises(ValueError):
+                scanner.portfolio_snapshot(state, 50.0)
+
     def test_open_close_cycle_reconciles_fees_slippage_and_equity(self):
         state = scanner.default_state()
         signal = {
