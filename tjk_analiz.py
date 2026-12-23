@@ -1295,7 +1295,13 @@ def form_reliability(form):
     Form gecmisi azsa form bilgisinin puana etkisini azaltir.
     Bu katsayi kazanma olasiligi degildir.
     """
-    if not isinstance(form, (list, tuple)):
+    if (
+        not isinstance(form, (list, tuple))
+        or any(
+            not _is_plain_int(result) or result < 0 or result > 9
+            for result in form
+        )
+    ):
         return 0.0
     count = len(form)
 
@@ -1376,8 +1382,11 @@ def score_race(horses):
 
         components = []
         reliability = form_reliability(form)
+        # Bir form dizisindeki tek bir bozuk sonuç, tüm form kaynağını
+        # güvenilmez yapar; HP varsa yalnızca HP bileşeni kullanılabilir.
+        valid_form = fs is not None and reliability > 0.0
 
-        if fs is not None:
+        if valid_form:
             # Az sayida form sonucu, yuksek/dusuk tek sonuca asiri
             # anlam yuklenmesini engellemek icin notr merkeze cekilir.
             adjusted_form = 50.0 + (fs - 50.0) * reliability
@@ -1401,10 +1410,10 @@ def score_race(horses):
         # Tek veri kaynagi varsa puani notr 50'ye yaklastir.
         # Boylece yalnizca tek form sonucu veya yalnizca HP,
         # tam verili atlarla ayni kesinlikte siralanmaz.
-        if fs is not None and valid_hp:
+        if valid_form and valid_hp:
             coverage_factor = 1.0
             confidence = 45.0 + 55.0 * reliability
-        elif fs is not None:
+        elif valid_form:
             coverage_factor = 0.65
             confidence = 30.0 + 50.0 * reliability
         else:
