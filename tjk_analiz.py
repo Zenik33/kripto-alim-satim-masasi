@@ -162,8 +162,7 @@ def archive_pre_race_predictions(
         ranked = [
             horse for horse in race.get("horses", [])
             if isinstance(horse, dict)
-            and horse.get("score") is not None
-            and has_complete_data(horse)
+            and has_rankable_data(horse)
         ]
         ranked.sort(
             key=lambda horse: horse["score"],
@@ -1260,6 +1259,25 @@ def has_complete_data(horse):
     )
 
 
+def has_valid_score(horse):
+    if not isinstance(horse, dict):
+        return False
+    score = horse.get("score")
+    return (
+        isinstance(score, (int, float))
+        and not isinstance(score, bool)
+        and math.isfinite(score)
+    )
+
+
+def has_rankable_data(horse):
+    return has_complete_data(horse) and has_valid_score(horse)
+
+
+def rankable_score(horse):
+    return horse["score"] if has_valid_score(horse) else -1
+
+
 def score_race(horses):
     """
     HP mutlak 0-100 olceginde kullanilir; kosudaki en yuksek HP'ye
@@ -1326,8 +1344,8 @@ def score_race(horses):
     # sahip atlar, yeterli verili atlarin ustunde gorunmesin.
     horses.sort(
         key=lambda horse: (
-            has_complete_data(horse) and horse.get("score") is not None,
-            horse["score"] if horse["score"] is not None else -1
+            has_rankable_data(horse),
+            rankable_score(horse)
         ),
         reverse=True
     )
@@ -2101,8 +2119,7 @@ def strongest_ordered_pair(races):
         valid = [
             horse for horse in race["horses"]
             if (
-                horse["score"] is not None
-                and has_complete_data(horse)
+                has_rankable_data(horse)
             )
         ]
 
@@ -2238,8 +2255,7 @@ def format_report(
             horse
             for horse in race["horses"]
             if (
-                horse.get("score") is not None
-                and has_complete_data(horse)
+                has_rankable_data(horse)
             )
         ]
         valid.sort(key=lambda horse: horse["score"], reverse=True)
@@ -2267,7 +2283,7 @@ def format_report(
             horse for horse in race["horses"]
             if (
                 horse.get("score") is not None
-                and not has_complete_data(horse)
+                and not has_rankable_data(horse)
             )
         ]
         if excluded:
@@ -2320,8 +2336,7 @@ def format_report(
                         horse["score"]
                         for horse in race["horses"]
                         if (
-                            horse.get("score") is not None
-                            and has_complete_data(horse)
+                            has_rankable_data(horse)
                         )
                     ),
                     default=None
