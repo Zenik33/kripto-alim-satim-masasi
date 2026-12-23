@@ -1456,6 +1456,10 @@ class TJKAnalysisTests(unittest.TestCase):
                     "race_number": 1, "date": "2026-12-23", "track": "bursa",
                     "published_result": {"evaluation": {"winner_number": 1}},
                 },
+                {
+                    "race_number": True, "date": "2026-12-23", "track": "ankara",
+                    "published_result": {"evaluation": {"winner_number": 1}},
+                },
             ]
             for index, snapshot in enumerate(snapshots, start=1):
                 with open(os.path.join(directory, f"{index:02d}.json"), "w", encoding="utf-8") as file:
