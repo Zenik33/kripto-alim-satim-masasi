@@ -304,6 +304,25 @@ class TJKAnalysisTests(unittest.TestCase):
             official_pdf_program_url("ISTANBUL", "24-12-2026"),
         )
 
+    def test_official_pdf_program_url_covers_all_enabled_tracks(self):
+        from tjk_analiz import official_pdf_program_url
+
+        expected = {
+            "ADANA": "24.12.2026-Adana-",
+            "ANKARA": "24.12.2026-Ankara-",
+            "ANTALYA": "24.12.2026-Antalya-",
+            "BURSA": "24.12.2026-Bursa-",
+            "ISTANBUL": "24.12.2026-%C4%B0stanbul-",
+            "IZMIR": "24.12.2026-%C4%B0zmir-",
+            "KOCAELI": "24.12.2026-Kocaeli-",
+        }
+        for track, filename_prefix in expected.items():
+            with self.subTest(track=track):
+                url = official_pdf_program_url(track, "24-12-2026")
+                self.assertIn("/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/", url)
+                self.assertIn(filename_prefix, url)
+                self.assertTrue(url.endswith("GunlukYarisProgrami-TR.pdf"))
+
     def test_get_track_program_falls_back_to_official_pdf_after_html_403(self):
         from unittest.mock import patch
         from tjk_analiz import get_track_program
