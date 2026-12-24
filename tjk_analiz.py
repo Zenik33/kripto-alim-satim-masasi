@@ -2263,7 +2263,7 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
 
                 race_header = clean_text(rows[0][0])
                 match = re.search(
-                    r"(\d{1,2})\s*\.\s*kosu\s+(\d{1,2})[.:](\d{2})",
+                    r"(\d{1,2})\s*\.\s*kosu[\s\S]*?(\d{1,2})[.:](\d{2})",
                     normalize(race_header).lower(),
                 )
                 if not match:
@@ -2275,6 +2275,8 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                 seen_race_numbers.add(race_number)
 
                 metadata = clean_text(rows[0][2] if len(rows[0]) > 2 else "")
+                if not metadata:
+                    metadata = race_header
                 normalized_metadata = normalize(metadata).lower()
                 distance_match = re.search(r"\b(\d{3,4})\s*m\b", normalized_metadata)
                 surface_match = re.search(r"(sentetik|kum|cim)", normalized_metadata)
@@ -2294,18 +2296,21 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                 for raw_row in rows[1:]:
                     if not raw_row or not any(clean_text(value) for value in raw_row):
                         continue
-                    if len(raw_row) != 12:
+                    if len(raw_row) == 12:
+                        # Standart PDFOzet: No, At, boş görsel hücresi,
+                        # Takı, Yaş, Kilo, Jokey, Sahip, HP, KGS, s20, Son Değer.
+                        mapped_values = [
+                            raw_row[0], raw_row[1], raw_row[3], raw_row[4],
+                            raw_row[5], raw_row[6], raw_row[7], raw_row[8],
+                            raw_row[9], raw_row[10], raw_row[11],
+                        ]
+                    elif len(raw_row) == 11:
+                        # Bazı hipodrom PDF'lerinde boş görsel sütunu yoktur.
+                        mapped_values = list(raw_row)
+                    else:
                         raise ValueError(
                             f"{race_number}. koşuda beklenmeyen PDF sütun sayısı: {len(raw_row)}"
                         )
-
-                    # PDFOzet fiziksel tablosu: No, At, boş görsel hücresi,
-                    # Takı, Yaş, Kilo, Jokey, Sahip, HP, KGS, s20, Son Değer.
-                    mapped_values = [
-                        raw_row[0], raw_row[1], raw_row[3], raw_row[4],
-                        raw_row[5], raw_row[6], raw_row[7], raw_row[8],
-                        raw_row[9], raw_row[10], raw_row[11],
-                    ]
                     row_soup = BeautifulSoup("<tr></tr>", "html.parser")
                     row = row_soup.find("tr")
                     for value in mapped_values:
