@@ -1914,6 +1914,40 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertEqual(horse["form"], [4, 6, 0, 0, 6, 8])
         self.assertEqual(horse["hp"], 82.0)
 
+    def test_official_tjk_pdf_summary_table_layout_is_parsed_as_race(self):
+        from tjk_analiz import parse_races
+
+        # TJK'nin resmi PDFOzet programinda gorulen tablo duzeni:
+        # No + At İsmi + Kilo + Son Değer; HP her zaman bulunmayabilir.
+        html = """
+        <h2>1. Koşu — 17.45</h2>
+        <p>Maiden, 2 Yaşlı İngilizler, 57.00 kg 1500m. Sentetik</p>
+        <table>
+          <tr>
+            <th>No</th><th>At İsmi</th><th>Takı</th><th>Yaş</th>
+            <th>Kilo</th><th>Jokey</th><th>Sahip</th><th>Antrenör</th>
+            <th>Derece/İstatistik</th><th>Son Değer</th>
+          </tr>
+          <tr><td>1(8)</td><td>TEMERARIO</td><td>KG SK</td><td>2y</td>
+              <td>60</td><td>E.ÇANKAYA</td><td>SEM KATI</td><td>30 9 15</td>
+              <td></td><td>533847</td></tr>
+          <tr><td>2(1)</td><td>AKARCA ARAS</td><td>SK</td><td>2y</td>
+              <td>57</td><td>MS.ÇELİK</td><td>TUR. AKARCA</td><td>27 20 16</td>
+              <td></td><td>3943</td></tr>
+        </table>
+        """
+
+        races = parse_races(html, "Antalya", "official-tjk-pdfozet-fixture")
+        self.assertEqual(len(races), 1)
+        self.assertEqual(races[0]["number"], 1)
+        self.assertEqual(
+            [(horse["number"], horse["name"]) for horse in races[0]["horses"]],
+            [(1, "TEMERARIO"), (2, "AKARCA ARAS")],
+        )
+        self.assertEqual(races[0]["horses"][0]["weight"], 60.0)
+        self.assertEqual(races[0]["horses"][0]["form"], [5, 3, 3, 8, 4, 7])
+        self.assertIsNone(races[0]["horses"][0]["hp"])
+
     def test_official_son_deger_column_is_parsed_as_form(self):
         from bs4 import BeautifulSoup
         from tjk_analiz import parse_horse_row
