@@ -2821,7 +2821,8 @@ def format_report(
             f"Veri kapsamı: {len(valid)}/{total_horses} at ana sıralamaya uygun; "
             f"{excluded_count} at dışarıda "
             f"(HP eksik/geçersiz: {missing_hp_count}, "
-            f"form yetersiz: {insufficient_form_count})."
+            f"form yetersiz: {insufficient_form_count}; "
+            "neden sayımları aynı at için çakışabilir)."
         )
 
         if not valid:
