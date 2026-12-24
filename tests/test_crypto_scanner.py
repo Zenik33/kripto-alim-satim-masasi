@@ -382,7 +382,9 @@ class CryptoScannerTests(unittest.TestCase):
             "score": 80.0,
         }
 
-        with patch("scanner.timestamp", return_value="2026-12-23T12:00:00+00:00"):
+        with patch("scanner.timestamp", return_value="2026-12-23T12:00:00+00:00"), patch(
+            "scanner.get_current_price", return_value=100.0
+        ):
             self.assertTrue(scanner.open_position(state, signal, 50.0, 100.0))
 
         self.assertAlmostEqual(state["cash"], 80.0)
