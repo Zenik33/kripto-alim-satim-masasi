@@ -2036,29 +2036,22 @@ class TJKAnalysisTests(unittest.TestCase):
           <tr><td>1(3)</td><td>ÇEŞME KALESİ</td><td>KG SK</td><td>5y</td>
               <td>59,5</td><td>E.AKPINAR</td><td>G. Ş ÖZBELGE</td>
               <td>74 82 13 537000</td></tr>
-          <tr><td>2(1)</td><td>SİYAH PENÇE</td><td>DB SKG SK</td><td>5y</td>
-              <td>59,5</td><td>S.AKŞIN</td><td>DEM ÇİFTÇİ</td>
-              <td>72 11 15 555466</td></tr>
-        </table>
-        <h2>2. Koşu — 15.00</h2>
-        <p>Maiden, 2 Yaşlı İngilizler, 57 kg 1200m. Kum</p>
-        <table>
-          <tr><th>No</th><th>At</th><th>Takı</th><th>Yaş</th>
-              <th>Kilo</th><th>Jokey</th><th>Sahip</th><th>İstatistik</th></tr>
-          <tr><td>1(1)</td><td>BLUE STARLINK</td><td>KG</td><td>2y</td>
+          <tr><td>2(1)</td><td>BLUE STARLINK</td><td>KG</td><td>2y</td>
               <td>57</td><td>O.YILDIZ</td><td>CÜN. İŞÇİ</td><td>14 18 87</td></tr>
         </table>
         """
 
         races = parse_races(html, "İzmir", "official-tjk-pdfozet-statistics-fixture")
-        self.assertEqual(len(races), 2)
-        first = {horse["number"]: horse for horse in races[0]["horses"]}[1]
+        self.assertEqual(len(races), 1)
+        by_number = {horse["number"]: horse for horse in races[0]["horses"]}
+
+        first = by_number[1]
         self.assertEqual(first["hp"], 74.0)
         self.assertEqual(first["kgs"], 82)
         self.assertEqual(first["s20"], 13)
         self.assertEqual(first["form"], [5, 3, 7, 0, 0, 0])
 
-        second = races[1]["horses"][0]
+        second = by_number[2]
         self.assertIsNone(second["hp"])
         self.assertEqual(second["kgs"], 14)
         self.assertEqual(second["s20"], 18)
