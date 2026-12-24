@@ -179,5 +179,54 @@ class SixfoldArchiveIntegrityTests(unittest.TestCase):
 
 
 
+    def test_historical_performance_counts_duplicate_race_snapshot_once(self):
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "bursa")
+            os.makedirs(directory)
+            snapshot = {
+                "race_number": 3,
+                "published_result": {
+                    "evaluation": {"winner_number": 1, "winner_prediction_rank": 1}
+                },
+            }
+            for filename in ("03.json", "99.json"):
+                with open(os.path.join(directory, filename), "w", encoding="utf-8") as f:
+                    json.dump(snapshot, f)
+
+            overall = aggregate_prediction_performance(root)["overall"]
+            self.assertEqual(overall["evaluated_races"], 1)
+            self.assertEqual(overall["top1_hits"], 1)
+            self.assertEqual(overall["top3_hits"], 1)
+            self.assertEqual(overall["top5_hits"], 1)
+
+    def test_historical_performance_excludes_conflicting_duplicate_race_snapshots(self):
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "bursa")
+            os.makedirs(directory)
+            snapshots = [
+                {
+                    "race_number": 3,
+                    "published_result": {
+                        "evaluation": {"winner_number": 1, "winner_prediction_rank": 1}
+                    },
+                },
+                {
+                    "race_number": 3,
+                    "published_result": {
+                        "evaluation": {"winner_number": 1, "winner_prediction_rank": 2}
+                    },
+                },
+            ]
+            for filename, snapshot in zip(("03.json", "99.json"), snapshots):
+                with open(os.path.join(directory, filename), "w", encoding="utf-8") as f:
+                    json.dump(snapshot, f)
+
+            overall = aggregate_prediction_performance(root)["overall"]
+            self.assertEqual(overall["evaluated_races"], 0)
+            self.assertEqual(overall["top1_hits"], 0)
+            self.assertEqual(overall["top3_hits"], 0)
+            self.assertEqual(overall["top5_hits"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
