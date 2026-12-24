@@ -2023,6 +2023,51 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertEqual(by_number[1]["weight"], 59.5)
         self.assertEqual(by_number[1]["jockey"], "E.AKPINAR")
 
+
+    def test_official_pdfozet_compact_statistics_are_split_without_guessing(self):
+        from tjk_analiz import parse_races, parse_compact_statistics
+
+        html = """
+        <h2>1. Koşu — 14.30</h2>
+        <p>ŞARTLI 3, 4 ve Yukarı Araplar, 59.5 kg 1600m. Kum</p>
+        <table>
+          <tr><th>No</th><th>At</th><th>Takı</th><th>Yaş</th>
+              <th>Kilo</th><th>Jokey</th><th>Sahip</th><th>İstatistik</th></tr>
+          <tr><td>1(3)</td><td>ÇEŞME KALESİ</td><td>KG SK</td><td>5y</td>
+              <td>59,5</td><td>E.AKPINAR</td><td>G. Ş ÖZBELGE</td>
+              <td>74 82 13 537000</td></tr>
+          <tr><td>2(1)</td><td>SİYAH PENÇE</td><td>DB SKG SK</td><td>5y</td>
+              <td>59,5</td><td>S.AKŞIN</td><td>DEM ÇİFTÇİ</td>
+              <td>72 11 15 555466</td></tr>
+        </table>
+        <h2>2. Koşu — 15.00</h2>
+        <p>Maiden, 2 Yaşlı İngilizler, 57 kg 1200m. Kum</p>
+        <table>
+          <tr><th>No</th><th>At</th><th>Takı</th><th>Yaş</th>
+              <th>Kilo</th><th>Jokey</th><th>Sahip</th><th>İstatistik</th></tr>
+          <tr><td>1(1)</td><td>BLUE STARLINK</td><td>KG</td><td>2y</td>
+              <td>57</td><td>O.YILDIZ</td><td>CÜN. İŞÇİ</td><td>14 18 87</td></tr>
+        </table>
+        """
+
+        races = parse_races(html, "İzmir", "official-tjk-pdfozet-statistics-fixture")
+        self.assertEqual(len(races), 2)
+        first = {horse["number"]: horse for horse in races[0]["horses"]}[1]
+        self.assertEqual(first["hp"], 74.0)
+        self.assertEqual(first["kgs"], 82)
+        self.assertEqual(first["s20"], 13)
+        self.assertEqual(first["form"], [5, 3, 7, 0, 0, 0])
+
+        second = races[1]["horses"][0]
+        self.assertIsNone(second["hp"])
+        self.assertEqual(second["kgs"], 14)
+        self.assertEqual(second["s20"], 18)
+        self.assertEqual(second["form"], [8, 7])
+
+        self.assertIsNone(parse_compact_statistics("74 82 25 537000"))
+        self.assertIsNone(parse_compact_statistics("74 82 13"))
+        self.assertIsNone(parse_compact_statistics("74 82 13 537000 EXTRA"))
+
     def test_official_son_deger_column_is_parsed_as_form(self):
         from bs4 import BeautifulSoup
         from tjk_analiz import parse_horse_row
