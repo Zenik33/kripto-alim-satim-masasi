@@ -1715,6 +1715,20 @@ def get_page(track_slug, date_slug):
                 return response.text, url
 
             except requests.RequestException as exc:
+                status_code = getattr(
+                    getattr(exc, "response", None),
+                    "status_code",
+                    None,
+                )
+
+                # 401/403 erisim/yetki hatalari gecici degildir.
+                # Ayni kaynaga tekrar istek atmak yerine hizlica dur.
+                if status_code in (401, 403):
+                    last_error = (
+                        f"HTTP {status_code}: Kaynak erisimi reddedildi"
+                    )
+                    raise RuntimeError(last_error) from exc
+
                 last_error = str(exc)
 
                 if attempt < 2:
