@@ -293,8 +293,7 @@ class SixfoldArchiveIntegrityTests(unittest.TestCase):
 
             result = aggregate_sixfold_coupon_results(
                 "bursa",
-                datetime(2026, 2, 30, tzinfo=timezone.utc)
-                if False else datetime(2026, 2, 28, tzinfo=timezone.utc),
+                datetime(2026, 2, 28, tzinfo=timezone.utc),
                 root=root,
                 prediction_date="2026-02-30",
             )
