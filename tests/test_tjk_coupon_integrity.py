@@ -272,6 +272,34 @@ class SixfoldArchiveIntegrityTests(unittest.TestCase):
             self.assertEqual(metrics["tracks"], {})
 
 
+    def test_legacy_coupon_leg_uses_archive_filename_race_number(self):
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "bursa")
+            os.makedirs(directory)
+            snapshot = {
+                "published_result": {
+                    "evaluation": {"winner_number": 1}
+                },
+                "sixfold_legs": [{
+                    "coupon_number": 1,
+                    "start_number": 3,
+                    "selected_numbers": [1],
+                }],
+            }
+            with open(os.path.join(directory, "03.json"), "w", encoding="utf-8") as f:
+                json.dump(snapshot, f)
+
+            result = aggregate_sixfold_coupon_results(
+                "bursa",
+                datetime(2026, 12, 23, tzinfo=timezone.utc),
+                root=root,
+                prediction_date="2026-12-23",
+            )
+            self.assertEqual(len(result), 1)
+            self.assertEqual(result[0]["evaluated_legs"], 1)
+            self.assertEqual(result[0]["legs"][0]["race_number"], 3)
+
+
     def test_sixfold_aggregation_ignores_impossible_date(self):
         with tempfile.TemporaryDirectory() as root:
             directory = os.path.join(root, "2026-02-30", "bursa")
