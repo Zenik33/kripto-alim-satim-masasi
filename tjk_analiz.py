@@ -367,7 +367,7 @@ def parse_race_results(html):
     return None
 
 
-def evaluate_prediction_snapshot(snapshot, result_rows):
+def evaluate_prediction_snapshot(snapshot, result_rows, archive_race_number=None):
     """Tahminleri yayinlanan bitiris sirasi ile karsilastirir; olasilik iddiasi uretmez."""
     if not isinstance(snapshot, dict) or not isinstance(result_rows, list):
         return None
@@ -474,6 +474,12 @@ def evaluate_prediction_snapshot(snapshot, result_rows):
     if not isinstance(snapshot_legs, list):
         snapshot_legs = []
     snapshot_race = snapshot.get("race_number")
+    if not _is_plain_int(snapshot_race):
+        snapshot_race = (
+            archive_race_number
+            if _is_plain_int(archive_race_number) and archive_race_number > 0
+            else None
+        )
     for leg in snapshot_legs:
         if not isinstance(leg, dict):
             continue
@@ -614,7 +620,11 @@ def archive_race_result(
     ):
         return False
 
-    evaluation = evaluate_prediction_snapshot(snapshot, result_rows)
+    evaluation = evaluate_prediction_snapshot(
+        snapshot,
+        result_rows,
+        archive_race_number=race_number,
+    )
     if evaluation is None:
         return False
 
