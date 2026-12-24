@@ -43,9 +43,13 @@ jobs:
           import urllib.request
 
           samples = {
+              "adana-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-Adana-GunlukYarisProgrami-TR.pdf",
+              "ankara-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-Ankara-GunlukYarisProgrami-TR.pdf",
               "antalya-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
+              "bursa-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-Bursa-GunlukYarisProgrami-TR.pdf",
+              "istanbul-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf",
               "izmir-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
-              "bursa-20261225-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-25/PDFOzet/GunlukYarisProgrami/25.12.2026-Bursa-GunlukYarisProgrami-TR.pdf",
+              "kocaeli-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf",
           }
           os.makedirs("tjk-pdf-probe", exist_ok=True)
           successes = 0
