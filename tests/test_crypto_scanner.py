@@ -35,7 +35,7 @@ class CryptoScannerTests(unittest.TestCase):
             "symbol": "BTCUSDT",
             "price": 100.0,
             "stop": 97.0,
-            "target": 104.0,
+            "target": 107.0,
             "score": 80.0,
         }
 
@@ -57,11 +57,11 @@ class CryptoScannerTests(unittest.TestCase):
             "symbol": "BTCUSDT",
             "price": 100.0,
             "stop": 97.0,
-            "target": 104.0,
+            "target": 107.0,
             "score": 80.0,
         }
 
-        with patch("scanner.get_current_price", return_value=105.0):
+        with patch("scanner.get_current_price", return_value=108.0):
             opened = scanner.open_position(state, signal, 50.0, 100.0)
 
         self.assertFalse(opened)
