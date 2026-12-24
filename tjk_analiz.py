@@ -1238,7 +1238,8 @@ def parse_pdf_race_results(pdf_bytes, track_name, expected_date):
                             or any(not re.fullmatch(r"\d{1,2}", token) for token in number_tokens)
                         ):
                             raise ValueError(
-                                f"{race_number}. koşu sonuç özetinde bitiriş sırası eksik"
+                                f"{race_number}. koşu sonuç özetinde bitiriş sırası eksik: "
+                                f"race={race_text!r}, result={result_text!r}, tokens={number_tokens!r}"
                             )
                         horse_numbers = [int(token) for token in number_tokens]
                         if (
