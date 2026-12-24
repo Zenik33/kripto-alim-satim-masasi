@@ -291,6 +291,73 @@ class TJKAnalysisTests(unittest.TestCase):
 
                 self.assertEqual(mocked_get.call_count, 1)
 
+    def test_official_pdf_program_url_encodes_turkish_track_names(self):
+        from tjk_analiz import official_pdf_program_url
+
+        self.assertEqual(
+            official_pdf_program_url("IZMIR", "24-12-2026"),
+            "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/"
+            "PDFOzet/GunlukYarisProgrami/24.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
+        )
+        self.assertIn(
+            "24.12.2026-%C4%B0stanbul-",
+            official_pdf_program_url("ISTANBUL", "24-12-2026"),
+        )
+
+    def test_get_track_program_falls_back_to_official_pdf_after_html_403(self):
+        from unittest.mock import patch
+        from tjk_analiz import get_track_program
+
+        expected_races = [{"number": 1, "source": "verified-pdf-url"}]
+        with patch(
+            "tjk_analiz.get_page",
+            side_effect=RuntimeError("HTTP 403: Kaynak erisimi reddedildi"),
+        ), patch(
+            "tjk_analiz.get_official_pdf_program",
+            return_value=expected_races,
+        ) as pdf_fetch:
+            races, html, source_url, source_kind = get_track_program(
+                "ADANA", "adana", "24-12-2026"
+            )
+
+        self.assertIs(races, expected_races)
+        self.assertEqual(html, "")
+        self.assertEqual(source_url, "verified-pdf-url")
+        self.assertEqual(source_kind, "PDF")
+        pdf_fetch.assert_called_once_with("ADANA", "24-12-2026")
+
+    def test_get_track_program_keeps_html_as_primary_source(self):
+        from unittest.mock import patch
+        from tjk_analiz import get_track_program
+
+        expected_races = [{"number": 1}]
+        with patch(
+            "tjk_analiz.get_page",
+            return_value=("<html>program</html>", "html-url"),
+        ), patch(
+            "tjk_analiz.parse_races",
+            return_value=expected_races,
+        ), patch(
+            "tjk_analiz.get_official_pdf_program",
+        ) as pdf_fetch:
+            races, html, source_url, source_kind = get_track_program(
+                "ADANA", "adana", "24-12-2026"
+            )
+
+        self.assertIs(races, expected_races)
+        self.assertEqual(html, "<html>program</html>")
+        self.assertEqual(source_url, "html-url")
+        self.assertEqual(source_kind, "HTML")
+        pdf_fetch.assert_not_called()
+
+    def test_official_pdf_program_url_rejects_unknown_track_and_bad_date(self):
+        from tjk_analiz import official_pdf_program_url
+
+        with self.assertRaisesRegex(ValueError, "desteklenmeyen hipodrom"):
+            official_pdf_program_url("DIYARBAKIR", "24-12-2026")
+        with self.assertRaisesRegex(ValueError, "GG-AA-YYYY"):
+            official_pdf_program_url("ADANA", "2026-12-24")
+
     def test_official_tjk_embedded_number_table_is_recognized_and_parsed(self):
         from bs4 import BeautifulSoup
         from tjk_analiz import is_horse_table, parse_horse_row
