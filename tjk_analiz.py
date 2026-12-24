@@ -862,6 +862,7 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
             for filename in sorted(os.listdir(track_path)):
                 if not re.fullmatch(r"\d{2}\.json", filename):
                     continue
+                filename_race = int(os.path.splitext(filename)[0])
                 try:
                     with open(os.path.join(track_path, filename), "r", encoding="utf-8") as file:
                         snapshot = json.load(file)
@@ -872,7 +873,10 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                 if (
                     (
                         "race_number" in snapshot
-                        and not _is_plain_int(snapshot.get("race_number"))
+                        and (
+                            not _is_plain_int(snapshot.get("race_number"))
+                            or snapshot.get("race_number") != filename_race
+                        )
                     )
                     or ("track" in snapshot and snapshot.get("track") != track_slug)
                     or ("date" in snapshot and snapshot.get("date") != date_name)
