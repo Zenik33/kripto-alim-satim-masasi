@@ -2237,7 +2237,7 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                 if len(block) < 5:
                     continue
                 block_text = normalize(block[4]).lower()
-                if re.search(r"6\\s*['’]?\\s*li\\s+ganyan\\s+bu\\s+kosudan\\s+baslar", block_text):
+                if re.search(r"6\s*['’]?\s*li\s+ganyan\s+bu\s+kosudan\s+baslar", block_text):
                     sixfold_marker_blocks.append(block[:4])
 
             for table in tables:
