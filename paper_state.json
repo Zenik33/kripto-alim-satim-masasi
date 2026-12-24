@@ -20,7 +20,7 @@
       "opened": "2026-12-22T09:40:14.801538+00:00",
       "entry_score": 76.92,
       "quote_asset": "USDT",
-      "highest_price": 291.81,
+      "highest_price": 293.09,
       "currency": "TRY",
       "entry_quote": "USDT",
       "quantity_unit": "BASE_ASSET",
@@ -4901,7 +4901,7 @@
       "time": "2026-12-23T03:14:57.215142+00:00"
     }
   ],
-  "last_scan": "2026-12-24T09:31:54.730495+00:00",
+  "last_scan": "2026-12-24T16:53:02.418381+00:00",
   "realized_pnl_total": -3.992622561262788,
   "daily": {
     "date": "2026-12-24",
