@@ -1225,7 +1225,7 @@ def parse_pdf_race_results(pdf_bytes, track_name, expected_date):
                     if len(block) < 5 or block[3] > table_y0 + 2:
                         continue
                     match = re.search(
-                        r"(\\d{1,2})\\s*\\.\\s*kosu",
+                        r"(\d{1,2})\s*\.\s*kosu",
                         normalize(block[4]).lower(),
                     )
                     if match:
