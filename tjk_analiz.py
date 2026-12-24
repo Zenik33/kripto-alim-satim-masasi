@@ -2219,7 +2219,6 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
         if not normalized_track or normalized_track not in normalized_document:
             raise ValueError("PDF hipodrom adı istenen pistle eşleşmiyor")
 
-        marker_text = normalized_document
         headers = [
             "No", "At İsmi", "Takı", "Yaş", "Kilo", "Jokey",
             "Sahip", "HP", "KGS", "s20", "Son Değer",
@@ -2232,6 +2231,14 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                 tables = page.find_tables().tables
             except Exception as exc:
                 raise ValueError(f"PDF tablo yapısı okunamadı: {type(exc).__name__}") from exc
+
+            sixfold_marker_blocks = []
+            for block in page.get_text("blocks"):
+                if len(block) < 5:
+                    continue
+                block_text = normalize(block[4]).lower()
+                if re.search(r"6\\s*['’]?\\s*li\\s+ganyan\\s+bu\\s+kosudan\\s+baslar", block_text):
+                    sixfold_marker_blocks.append(block[:4])
 
             for table in tables:
                 rows = table.extract()
@@ -2312,6 +2319,13 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                     unique_horses.append(horse)
                 horses = unique_horses
 
+                table_x0, table_y0, table_x1, table_y1 = table.bbox
+                sixfold_start = any(
+                    min(table_x1, block_x1) > max(table_x0, block_x0)
+                    and -30 <= block_y0 - table_y1 <= 30
+                    for block_x0, block_y0, block_x1, block_y1 in sixfold_marker_blocks
+                )
+
                 info = {
                     "number": race_number,
                     "time": f"{int(match.group(2)):02d}:{match.group(3)}",
@@ -2319,10 +2333,7 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                     "surface": surface,
                     "race_type": race_type,
                     "expected_horses": None,
-                    "sixfold_start": bool(re.search(
-                        rf"(?<!\d){race_number}\s*\.\s*6\s*['’]?\s*li\s+ganyan\s+bu\s+kosudan\s+baslar",
-                        marker_text,
-                    )),
+                    "sixfold_start": sixfold_start,
                     "horses": score_race(horses),
                     "source": source_url,
                     "track": track_name,
