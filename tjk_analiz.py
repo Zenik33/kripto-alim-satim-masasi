@@ -2229,7 +2229,10 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
 
         for page in document:
             try:
-                tables = page.find_tables().tables
+                finder = page.find_tables()
+                tables = finder.tables
+                print(f"TJK PDF ENGINE={getattr(fitz, 'VersionBind', 'unknown')} MODULE={getattr(fitz, '__file__', 'unknown')} TABLES={len(tables)}", flush=True)
+                print("TJK PDF TABLE HEADERS=" + repr([clean_text((table.extract() or [[None]])[0][0]) for table in tables]), flush=True)
             except Exception as exc:
                 raise ValueError(f"PDF tablo yapısı okunamadı: {type(exc).__name__}") from exc
 
