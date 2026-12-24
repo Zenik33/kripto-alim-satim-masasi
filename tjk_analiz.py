@@ -2192,6 +2192,21 @@ def parse_races(html, track_name, source_url):
     return races
 
 
+def _validate_pdf_race_sequence(races):
+    """Eksik, yinelenen veya 1'den başlamayan PDF koşu dizisini reddeder."""
+    if not isinstance(races, list) or not races:
+        raise ValueError("PDF içinde doğrulanabilir koşu tablosu bulunamadı")
+    numbers = [race.get("number") for race in races if isinstance(race, dict)]
+    if len(numbers) != len(races):
+        raise ValueError("PDF koşu listesinde bozuk kayıt var")
+    if (
+        any(not _is_plain_int(number) or number < 1 for number in numbers)
+        or numbers != list(range(1, len(numbers) + 1))
+    ):
+        raise ValueError("PDF koşu numaraları eksik, yinelenmiş veya sırasız")
+    return races
+
+
 def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
     """
     Resmî TJK PDFOzet ikili dosyasını PyMuPDF tablo koordinatlarıyla okur.
@@ -2346,11 +2361,8 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                 }
                 races.append(info)
 
-        if not races:
-            raise ValueError("PDF içinde doğrulanabilir koşu tablosu bulunamadı")
-
         races.sort(key=lambda race: race["number"])
-        return races
+        return _validate_pdf_race_sequence(races)
     finally:
         document.close()
 
