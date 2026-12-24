@@ -1917,7 +1917,11 @@ def is_horse_table(table):
         and not has_number_column
         and any("kilo" == header or "siklet" == header for header in normalized_headers)
         and any(header in ("hp", "h p", "handikap", "hnd") for header in normalized_headers)
-        and any("son 6" in header or header == "form" for header in normalized_headers)
+        and any(
+            "son 6" in header
+            or header in ("son deger", "form")
+            for header in normalized_headers
+        )
     )
 
     if has_named_horse_column and has_number_column:
