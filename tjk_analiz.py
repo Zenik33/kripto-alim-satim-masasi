@@ -1720,7 +1720,10 @@ def parse_horse_row(row, headers, surface=""):
         and statistics_col < len(values)
         and (hp is None or not form)
     ):
-        compact_stats = parse_compact_statistics(\n            values[statistics_col],\n            form_is_separate=form_col is not None,\n        )
+        compact_stats = parse_compact_statistics(
+            values[statistics_col],
+            form_is_separate=form_col is not None,
+        )
         if compact_stats:
             if hp is None:
                 hp = compact_stats["hp"]
