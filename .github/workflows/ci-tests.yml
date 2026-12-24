@@ -77,11 +77,11 @@ jobs:
                   print(f"DOWNLOAD FAILED: {filename}: {type(exc).__name__}: {exc}")
           print(f"TJK_PDF_BINARY_PROBE: {successes}/{len(samples)} valid PDF files downloaded")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"successes={successes}\\n")
+              print(f"successes={successes}", file=output)
           PY
 
       - name: Indirilen canli TJK PDF dosyalarini ayrıştır
-        if: steps.tjk-pdf-probe.outcome == 'success'
+        if: steps.tjk-pdf-probe.outputs.successes == '7'
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -146,6 +146,10 @@ jobs:
                   f"Altılı başlangıçları={sixfold_starts}"
               )
               parsed += 1
+          if parsed != len(fixtures):
+              raise SystemExit(
+                  f"LIVE_TJK_PDF_PARSE eksik: beklenen={len(fixtures)}, ayrıştırılan={parsed}"
+              )
           # Gerçek indirilen PDF'leri binary unit testlerinin beklediği fixture adlarına eşle.
           import shutil
           test_fixtures = {
