@@ -1793,6 +1793,26 @@ def get_page(track_slug, date_slug):
                     last_error = "Sayfa içeriği yetersiz"
                     break
 
+                # Tarihli adres 404 verirse pist ana sayfası yedek olarak
+                # denenebilir; ancak bu sayfanın istenen güne ait olduğu
+                # içerikten doğrulanmadan eski/başka gün programı kullanılmaz.
+                if url.endswith(f"/{track_slug}"):
+                    page_text = normalize(
+                        BeautifulSoup(
+                            response.text,
+                            "html.parser",
+                        ).get_text(" ", strip=True)
+                    )
+                    expected_date = normalize(
+                        date_slug.replace("-", " ")
+                    )
+                    if expected_date not in page_text:
+                        last_error = (
+                            "Pist ana sayfasındaki tarih istenen "
+                            "yarış günüyle eşleşmiyor"
+                        )
+                        break
+
                 return response.text, url
 
             except requests.RequestException as exc:
