@@ -1842,13 +1842,17 @@ def get_race_info(table, race_number):
 
     following_context = get_race_following_context(table)
 
+    # Resmi TJK PDF/PDFOzet ciktilarinda saat hem 17:45
+    # hem de 17.45 biciminde gorulebilir. Arsiv icin tek HH:MM
+    # bicimine normalize et.
     time_matches = re.findall(
-        r"\b(\d{1,2}:\d{2})\b",
+        r"\b(\d{1,2})[:.](\d{2})\b",
         context
     )
 
     if time_matches:
-        info["time"] = time_matches[-1]
+        hour, minute = time_matches[-1]
+        info["time"] = f"{int(hour):02d}:{minute}"
 
     distance_matches = re.findall(
         r"\b(\d{3,4})\s*m\b",
