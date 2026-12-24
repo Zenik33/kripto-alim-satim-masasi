@@ -841,6 +841,8 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
             "sixfold_leg_hits": 0,
             "coupon_leg_records": {},
             "conflicted_coupon_groups": set(),
+            "race_prediction_records": {},
+            "conflicted_race_predictions": set(),
         }
 
     overall = new_bucket()
@@ -882,31 +884,42 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                 if not _is_plain_int(winner) or winner < 1:
                     continue
 
-                for target in (overall, bucket):
-                    target["evaluated_races"] += 1
-                    rank = evaluation.get("winner_prediction_rank")
-                    if _is_plain_int(rank) and rank > 0:
-                        if rank == 1:
-                            target["top1_hits"] += 1
-                        if rank <= 3:
-                            target["top3_hits"] += 1
-                        if rank <= 5:
-                            target["top5_hits"] += 1
+                race_number = snapshot.get("race_number")
+                if not _is_plain_int(race_number):
+                    filename_race = os.path.splitext(filename)[0]
+                    race_number = int(filename_race) if filename_race.isdigit() else None
+                if not _is_plain_int(race_number) or race_number < 1:
+                    continue
 
-                    pair = evaluation.get("ordered_pair")
-                    if isinstance(pair, dict):
-                        first_hit = pair.get("first_finished_first")
-                        exact_hit = pair.get("exact_ordered_pair")
-                        alternative_hit = pair.get("alternative_finished_second")
-                        if isinstance(first_hit, bool):
-                            target["pair_first_sample"] += 1
-                            target["pair_first_hits"] += int(first_hit)
-                        if isinstance(exact_hit, bool):
-                            target["pair_exact_sample"] += 1
-                            target["pair_exact_hits"] += int(exact_hit)
-                        if isinstance(alternative_hit, bool):
-                            target["pair_alternative_sample"] += 1
-                            target["pair_alternative_hits"] += int(alternative_hit)
+                rank = evaluation.get("winner_prediction_rank")
+                if not _is_plain_int(rank) or rank < 1:
+                    rank = None
+                pair = evaluation.get("ordered_pair")
+                if isinstance(pair, dict):
+                    first_hit = pair.get("first_finished_first")
+                    exact_hit = pair.get("exact_ordered_pair")
+                    alternative_hit = pair.get("alternative_finished_second")
+                    first_hit = first_hit if isinstance(first_hit, bool) else None
+                    exact_hit = exact_hit if isinstance(exact_hit, bool) else None
+                    alternative_hit = (
+                        alternative_hit if isinstance(alternative_hit, bool) else None
+                    )
+                else:
+                    first_hit = exact_hit = alternative_hit = None
+
+                # Aynı koşunun kopya arşiv dosyaları Top-N örneklemini
+                # çoğaltmamalı. Çelişkili kopyalarda koşuyu tamamen dışarıda bırak.
+                race_key = (date_name, track_slug, race_number)
+                race_record = (
+                    winner, rank, first_hit, exact_hit, alternative_hit
+                )
+                for target in (overall, bucket):
+                    previous = target["race_prediction_records"].get(race_key)
+                    if race_key not in target["race_prediction_records"]:
+                        target["race_prediction_records"][race_key] = race_record
+                    elif previous != race_record:
+                        target["race_prediction_records"][race_key] = None
+                        target["conflicted_race_predictions"].add(race_key)
 
                 legs = snapshot.get("sixfold_legs", [])
                 if not isinstance(legs, list):
@@ -954,6 +967,28 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                             target["conflicted_coupon_groups"].add(coupon_key)
 
     def summarize(bucket):
+        for race_record in bucket["race_prediction_records"].values():
+            if race_record is None:
+                continue
+            winner, rank, first_hit, exact_hit, alternative_hit = race_record
+            bucket["evaluated_races"] += 1
+            if rank is not None:
+                if rank == 1:
+                    bucket["top1_hits"] += 1
+                if rank <= 3:
+                    bucket["top3_hits"] += 1
+                if rank <= 5:
+                    bucket["top5_hits"] += 1
+            if first_hit is not None:
+                bucket["pair_first_sample"] += 1
+                bucket["pair_first_hits"] += int(first_hit)
+            if exact_hit is not None:
+                bucket["pair_exact_sample"] += 1
+                bucket["pair_exact_hits"] += int(exact_hit)
+            if alternative_hit is not None:
+                bucket["pair_alternative_sample"] += 1
+                bucket["pair_alternative_hits"] += int(alternative_hit)
+
         coupons_by_key = {}
         leg_sample = 0
         leg_hits = 0
@@ -983,7 +1018,10 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
         coupon_hits = sum(1 for legs in coupons if all(legs.values()))
         result = {
             key: value for key, value in bucket.items()
-            if key not in ("coupon_leg_records", "conflicted_coupon_groups")
+            if key not in (
+                "coupon_leg_records", "conflicted_coupon_groups",
+                "race_prediction_records", "conflicted_race_predictions",
+            )
         }
         result["sixfold_leg_sample"] = leg_sample
         result["sixfold_leg_hits"] = leg_hits
