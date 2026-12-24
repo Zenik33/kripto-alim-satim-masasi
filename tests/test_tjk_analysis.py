@@ -260,32 +260,35 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertIsNone(strongest_ordered_pair([race]))
 
 
-    def test_get_page_does_not_retry_permanent_http_403(self):
+    def test_get_page_does_not_retry_permanent_http_401_or_403(self):
         from unittest.mock import patch
         import requests
         from tjk_analiz import get_page
 
         class ForbiddenResponse:
-            status_code = 403
-            text = ""
+            def __init__(self, status_code):
+                self.status_code = status_code
+                self.text = ""
 
             def raise_for_status(self):
                 raise requests.HTTPError(
-                    "403 Client Error: Forbidden",
+                    f"{self.status_code} Client Error",
                     response=self,
                 )
 
-        with patch(
-            "tjk_analiz.session.get",
-            return_value=ForbiddenResponse(),
-        ) as mocked_get:
-            with self.assertRaisesRegex(
-                RuntimeError,
-                "HTTP 403: Kaynak erisimi reddedildi",
-            ):
-                get_page("adana", "24-12-2026")
+        for status_code in (401, 403):
+            with self.subTest(status_code=status_code):
+                with patch(
+                    "tjk_analiz.session.get",
+                    return_value=ForbiddenResponse(status_code),
+                ) as mocked_get:
+                    with self.assertRaisesRegex(
+                        RuntimeError,
+                        f"HTTP {status_code}: Kaynak erisimi reddedildi",
+                    ):
+                        get_page("adana", "24-12-2026")
 
-        self.assertEqual(mocked_get.call_count, 1)
+                self.assertEqual(mocked_get.call_count, 1)
 
     def test_official_tjk_embedded_number_table_is_recognized_and_parsed(self):
         from bs4 import BeautifulSoup
