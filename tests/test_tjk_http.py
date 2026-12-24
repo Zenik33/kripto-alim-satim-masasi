@@ -28,7 +28,7 @@ class TJKHttpAccessTests(unittest.TestCase):
             "tjk_analiz.session.get",
             side_effect=[missing, valid],
         ) as mocked_get:
-            page, used_url = get_page("adana", "24-12-2026")
+            page, used_url = get_page("adana", "24-aralik-2026")
 
         self.assertEqual(page, valid.text)
         self.assertTrue(used_url.endswith("/adana"))
@@ -60,10 +60,10 @@ class TJKHttpAccessTests(unittest.TestCase):
             "tjk_analiz.session.get",
             side_effect=[unavailable, valid],
         ) as mocked_get, patch("tjk_analiz.time.sleep") as mocked_sleep:
-            page, used_url = get_page("adana", "24-12-2026")
+            page, used_url = get_page("adana", "24-aralik-2026")
 
         self.assertEqual(page, valid.text)
-        self.assertTrue(used_url.endswith("/24-12-2026"))
+        self.assertTrue(used_url.endswith("/24-aralik-2026"))
         self.assertEqual(mocked_get.call_count, 2)
         mocked_sleep.assert_called_once_with(1)
 
@@ -75,7 +75,7 @@ class TJKHttpAccessTests(unittest.TestCase):
             "tjk_analiz.session.get",
             side_effect=[short, valid],
         ) as mocked_get:
-            page, used_url = get_page("adana", "24-12-2026")
+            page, used_url = get_page("adana", "24-aralik-2026")
 
         self.assertEqual(page, valid.text)
         self.assertTrue(used_url.endswith("/adana"))
