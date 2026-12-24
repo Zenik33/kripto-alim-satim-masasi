@@ -1921,7 +1921,7 @@ def is_horse_table(table):
         if len(cells) != len(headers):
             continue
         value = clean_text(cells[name_index].get_text(" ", strip=True))
-        if re.match(r"^\\s*\\d{1,2}\\s+\\S", value):
+        if re.match(r"^\s*\d{1,2}\s+\S", value):
             return True
 
     return False
