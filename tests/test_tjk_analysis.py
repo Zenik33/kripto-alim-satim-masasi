@@ -1940,6 +1940,7 @@ class TJKAnalysisTests(unittest.TestCase):
         races = parse_races(html, "Antalya", "official-tjk-pdfozet-fixture")
         self.assertEqual(len(races), 1)
         self.assertEqual(races[0]["number"], 1)
+        self.assertEqual(races[0]["time"], "17:45")
         self.assertEqual(
             [(horse["number"], horse["name"]) for horse in races[0]["horses"]],
             [(1, "TEMERARIO"), (2, "AKARCA ARAS")],
