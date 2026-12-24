@@ -1053,8 +1053,18 @@ def format_prediction_performance(metrics):
             return "veri yok (n=0)"
         return f"{hits}/{sample} (%{100.0 * hits / sample:.1f})"
 
+    if evaluated < 10:
+        sample_note = "⚠️ Çok küçük örneklem: oranlar yalnızca ön gözlemdir."
+    elif evaluated < 30:
+        sample_note = "⚠️ Küçük örneklem: başarı oranları henüz güvenilir performans ölçüsü değildir."
+    elif evaluated < 100:
+        sample_note = "ℹ️ Sınırlı örneklem: oranları ihtiyatla değerlendirin."
+    else:
+        sample_note = "ℹ️ Genişleyen örneklem: geçmiş sonuçtur, gelecek yarış olasılığı değildir."
+
     lines = [
         "📊 GEÇMİŞ TAHMİN PERFORMANSI",
+        sample_note,
         f"Sonuçla eşleşen koşu: {evaluated}",
         "Kazanan ilk sıradaki tahminde: " + ratio(overall.get("top1_hits", 0), evaluated),
         "Kazanan ilk 3 tahminde: " + ratio(overall.get("top3_hits", 0), evaluated),
