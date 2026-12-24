@@ -85,6 +85,7 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
+          import re
           from tjk_analiz import parse_pdf_races
 
           fixtures = {
@@ -170,11 +171,11 @@ jobs:
                       raise SystemExit(
                           f"{filename}: {race_number}. koşuda yinelenen at numarası"
                       )
-                  if not re.fullmatch(r"\\d{2}:\\d{2}", str(race.get("time") or "")):
+                  if not re.fullmatch(r"\d{2}:\d{2}", str(race.get("time") or "")):
                       raise SystemExit(
                           f"{filename}: {race_number}. koşuda geçersiz saat"
                       )
-                  if not re.fullmatch(r"\\d{3,4} m", str(race.get("distance") or "")):
+                  if not re.fullmatch(r"\d{3,4} m", str(race.get("distance") or "")):
                       raise SystemExit(
                           f"{filename}: {race_number}. koşuda geçersiz mesafe"
                       )
