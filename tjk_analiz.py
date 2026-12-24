@@ -1153,7 +1153,7 @@ def official_pdf_result_url(track_name, date_slug):
     filename = f"{date_file}-{track_label}-GunlukYarisSonuclari-TR.pdf"
     return (
         "https://medya-cdn.tjk.org/raporftp/TJKPDF/"
-        f"{race_date.year}/{date_path}/PDF/GunlukYarisSonuclari/"
+        f"{race_date.year}/{date_path}/PDFOzetSonuc/GunlukYarisSonuclari/"
         f"{quote(filename)}"
     )
 
@@ -1200,7 +1200,66 @@ def parse_pdf_race_results(pdf_bytes, track_name, expected_date):
                 if not rows or not rows[0]:
                     continue
 
-                headers = [normalize_header(clean_text(value)) for value in rows[0]]
+                # PDFOzetSonuc: tek tabloda koşu numarası ve "Netice"
+                # sütunu bulunur. Bu, tüm bitiriş sırasını doğrudan verir.
+                normalized_rows = [
+                    [normalize_header(clean_text(value)) for value in row]
+                    for row in rows
+                ]
+                summary_header_index = next(
+                    (
+                        index for index, row in enumerate(normalized_rows)
+                        if "kosu" in row and "netice" in row
+                    ),
+                    None,
+                )
+                if summary_header_index is not None:
+                    summary_headers = normalized_rows[summary_header_index]
+                    race_col = summary_headers.index("kosu")
+                    result_col = summary_headers.index("netice")
+                    for raw_row in rows[summary_header_index + 1:]:
+                        if (
+                            not raw_row
+                            or max(race_col, result_col) >= len(raw_row)
+                        ):
+                            continue
+                        race_text = clean_text(raw_row[race_col])
+                        result_text = clean_text(raw_row[result_col])
+                        if not race_text and not result_text:
+                            continue
+                        if not re.fullmatch(r"\\d{1,2}", race_text):
+                            raise ValueError("Sonuç özetinde belirsiz koşu numarası")
+                        race_number = int(race_text)
+                        number_tokens = re.split(r"\\s*-\\s*", result_text)
+                        if (
+                            race_number < 1
+                            or not result_text
+                            or len(number_tokens) < 2
+                            or any(not re.fullmatch(r"\\d{1,2}", token) for token in number_tokens)
+                        ):
+                            raise ValueError(
+                                f"{race_number}. koşu sonuç özetinde bitiriş sırası eksik"
+                            )
+                        horse_numbers = [int(token) for token in number_tokens]
+                        if (
+                            any(number < 1 or number > 30 for number in horse_numbers)
+                            or len(horse_numbers) != len(set(horse_numbers))
+                            or race_number in results
+                        ):
+                            raise ValueError(
+                                f"{race_number}. koşu sonuç özetinde yinelenen/geçersiz at"
+                            )
+                        results[race_number] = [
+                            {
+                                "position": position,
+                                "number": number,
+                                "name": "",
+                            }
+                            for position, number in enumerate(horse_numbers, start=1)
+                        ]
+                    continue
+
+                headers = normalized_rows[0]
                 number_col = next(
                     (i for i, value in enumerate(headers) if value in ("no", "s", "forma")),
                     None,
