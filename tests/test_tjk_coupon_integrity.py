@@ -228,5 +228,28 @@ class SixfoldArchiveIntegrityTests(unittest.TestCase):
             self.assertEqual(overall["top5_hits"], 0)
 
 
+    def test_historical_performance_counts_unpredicted_winner_as_top_n_miss(self):
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "bursa")
+            os.makedirs(directory)
+            snapshot = {
+                "race_number": 2,
+                "published_result": {
+                    "evaluation": {
+                        "winner_number": 9,
+                        "winner_prediction_rank": None,
+                    }
+                },
+            }
+            with open(os.path.join(directory, "02.json"), "w", encoding="utf-8") as f:
+                json.dump(snapshot, f)
+
+            overall = aggregate_prediction_performance(root)["overall"]
+            self.assertEqual(overall["evaluated_races"], 1)
+            self.assertEqual(overall["top1_hits"], 0)
+            self.assertEqual(overall["top3_hits"], 0)
+            self.assertEqual(overall["top5_hits"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
