@@ -51,6 +51,7 @@ jobs:
               "izmir-2026-12-25-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-25/PDFOzet/GunlukYarisProgrami/25.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
               "adana-2026-12-26-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-26/PDFOzet/GunlukYarisProgrami/26.12.2026-Adana-GunlukYarisProgrami-TR.pdf",
               "istanbul-2026-12-26-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-26/PDFOzet/GunlukYarisProgrami/26.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf",
+              "ankara-2026-11-14-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-11-14/PDFOzet/GunlukYarisProgrami/14.11.2026-Ankara-GunlukYarisProgrami-TR.pdf",
           }
           os.makedirs("tjk-pdf-probe", exist_ok=True)
           successes = 0
@@ -110,6 +111,10 @@ jobs:
               "istanbul-2026-12-26-pdfozet.pdf": (
                   "ISTANBUL", "26.12.2026", [1, 4],
                   "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-26/PDFOzet/GunlukYarisProgrami/26.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf",
+              ),
+              "ankara-2026-11-14-pdfozet.pdf": (
+                  "ANKARA", "14.11.2026", [1, 4],
+                  "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-11-14/PDFOzet/GunlukYarisProgrami/14.11.2026-Ankara-GunlukYarisProgrami-TR.pdf",
               ),
           }
           root = Path("tjk-pdf-probe")
