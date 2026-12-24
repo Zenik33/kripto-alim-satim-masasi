@@ -78,6 +78,46 @@ jobs:
               output.write(f"successes={successes}\\n")
           PY
 
+      - name: Indirilen canli TJK PDF dosyalarini ayrıştır
+        if: steps.tjk-pdf-probe.outcome == 'success'
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from tjk_analiz import parse_pdf_races
+
+          fixtures = {
+              "antalya-pdfozet.pdf": ("ANTALYA", "24.12.2026"),
+              "izmir-pdfozet.pdf": ("IZMIR", "24.12.2026"),
+          }
+          root = Path("tjk-pdf-probe")
+          parsed = 0
+          for filename, (track, expected_date) in fixtures.items():
+              path = root / filename
+              if not path.exists():
+                  continue
+              source_url = (
+                  "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/"
+                  "PDFOzet/GunlukYarisProgrami/" + filename.replace(
+                      "antalya-pdfozet.pdf",
+                      "24.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
+                  ).replace(
+                      "izmir-pdfozet.pdf",
+                      "24.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
+                  )
+              )
+              races = parse_pdf_races(
+                  path.read_bytes(),
+                  track,
+                  source_url,
+                  expected_date,
+              )
+              if not races:
+                  raise SystemExit(f"PDF ayrıştırıldı ancak koşu bulunamadı: {filename}")
+              print(f"LIVE_TJK_PDF_PARSE: {filename}: {len(races)} koşu")
+              parsed += 1
+          print(f"LIVE_TJK_PDF_PARSE_TOTAL: {parsed} gerçek PDF başarıyla ayrıştırıldı")
+          PY
+
       - name: Tum birim testlerini calistir
         run: python -m unittest discover -s tests -v
 
