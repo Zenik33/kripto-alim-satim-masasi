@@ -2795,6 +2795,35 @@ def format_report(
         ]
         valid.sort(key=lambda horse: horse["score"], reverse=True)
 
+        total_horses = len(race["horses"])
+        excluded_count = total_horses - len(valid)
+        missing_hp_count = sum(
+            1 for horse in race["horses"]
+            if not (
+                isinstance(horse.get("hp"), (int, float))
+                and not isinstance(horse.get("hp"), bool)
+                and _is_finite_number(horse.get("hp"))
+                and 0 < horse.get("hp") <= 140
+            )
+        )
+        insufficient_form_count = sum(
+            1 for horse in race["horses"]
+            if not (
+                isinstance(horse.get("form"), (list, tuple))
+                and len(horse.get("form")) >= 2
+                and all(
+                    _is_plain_int(result) and 0 <= result <= 9
+                    for result in horse.get("form")
+                )
+            )
+        )
+        lines.append(
+            f"Veri kapsamı: {len(valid)}/{total_horses} at ana sıralamaya uygun; "
+            f"{excluded_count} at dışarıda "
+            f"(HP eksik/geçersiz: {missing_hp_count}, "
+            f"form yetersiz: {insufficient_form_count})."
+        )
+
         if not valid:
             lines.append(
                 "Ana sıralama için yeterli form + HP verisi bulunamadı."
