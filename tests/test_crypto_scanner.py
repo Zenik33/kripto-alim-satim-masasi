@@ -29,6 +29,63 @@ class CryptoScannerTests(unittest.TestCase):
             )
         )
 
+    def test_open_position_uses_live_price_and_rechecks_reward_risk(self):
+        state = {"cash": 100.0, "positions": {}, "ledger": []}
+        signal = {
+            "symbol": "BTCUSDT",
+            "price": 100.0,
+            "stop": 97.0,
+            "target": 104.0,
+            "score": 80.0,
+        }
+
+        with patch("scanner.get_current_price", return_value=101.0), patch(
+            "scanner.timestamp", return_value="2026-12-24T00:00:00+00:00"
+        ):
+            opened = scanner.open_position(state, signal, 50.0, 100.0)
+
+        self.assertTrue(opened)
+        position = state["positions"]["BTCUSDT"]
+        self.assertGreater(position["entry_price"], 101.0)
+        self.assertAlmostEqual(position["stop"], 97.0)
+        self.assertAlmostEqual(position["target"], 104.0)
+        self.assertAlmostEqual(state["cash"], 80.0)
+
+    def test_open_position_rejects_stale_signal_after_target_was_passed(self):
+        state = {"cash": 100.0, "positions": {}, "ledger": []}
+        signal = {
+            "symbol": "BTCUSDT",
+            "price": 100.0,
+            "stop": 97.0,
+            "target": 104.0,
+            "score": 80.0,
+        }
+
+        with patch("scanner.get_current_price", return_value=105.0):
+            opened = scanner.open_position(state, signal, 50.0, 100.0)
+
+        self.assertFalse(opened)
+        self.assertEqual(state["cash"], 100.0)
+        self.assertEqual(state["positions"], {})
+        self.assertEqual(state["ledger"], [])
+
+    def test_open_position_rejects_live_price_when_net_reward_risk_falls_below_minimum(self):
+        state = {"cash": 100.0, "positions": {}, "ledger": []}
+        signal = {
+            "symbol": "BTCUSDT",
+            "price": 100.0,
+            "stop": 97.0,
+            "target": 104.0,
+            "score": 80.0,
+        }
+
+        with patch("scanner.get_current_price", return_value=102.8):
+            opened = scanner.open_position(state, signal, 50.0, 100.0)
+
+        self.assertFalse(opened)
+        self.assertEqual(state["cash"], 100.0)
+        self.assertEqual(state["positions"], {})
+
     def test_shadow_signal_deduplicates_symbol_within_four_hours(self):
         state = {"shadow": []}
         signal = {"symbol": "BTCUSDT", "price": 100.0, "score": 75.0}
