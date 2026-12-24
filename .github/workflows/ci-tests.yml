@@ -75,6 +75,11 @@ jobs:
               output.write(f"successes={successes}\\n")
           PY
 
+      - name: Resmi PDF parser regresyon testleri
+        env:
+          TJK_PDF_FIXTURE_DIR: tjk-pdf-probe
+        run: python -m unittest discover -s tests -p 'test_tjk_pdf.py' -v
+
       - name: Indirilen resmi PDF fixture'larini artifact olarak sakla
         if: always()
         uses: actions/upload-artifact@v6

@@ -21,6 +21,7 @@ import time
 import hashlib
 import math
 import requests
+import fitz
 
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -1657,6 +1658,8 @@ def parse_horse_row(row, headers, surface=""):
     form_col = find_column(headers, ["Son 6", "Son 6 Y.", "Son Değer", "Son Deger", "Form"])
     hp_col = find_hp_column(headers, surface)
     statistics_col = find_column(headers, ["İstatistik", "Istatistik"])
+    kgs_col = find_column(headers, ["KGS"])
+    s20_col = find_column(headers, ["s20", "Son 20"])
 
     if name_col is None or name_col >= len(cells):
         return None
@@ -1715,10 +1718,19 @@ def parse_horse_row(row, headers, surface=""):
 
     kgs = None
     s20 = None
+    if kgs_col is not None and kgs_col < len(values):
+        candidate = parse_number(values[kgs_col])
+        if candidate is not None and math.isfinite(candidate) and candidate.is_integer() and 0 <= candidate <= 999:
+            kgs = int(candidate)
+    if s20_col is not None and s20_col < len(values):
+        candidate = parse_number(values[s20_col])
+        if candidate is not None and math.isfinite(candidate) and candidate.is_integer() and 0 <= candidate <= 20:
+            s20 = int(candidate)
+
     if (
         statistics_col is not None
         and statistics_col < len(values)
-        and (hp is None or not form)
+        and (hp is None or not form or kgs is None or s20 is None)
     ):
         compact_stats = parse_compact_statistics(
             values[statistics_col],
@@ -1729,8 +1741,10 @@ def parse_horse_row(row, headers, surface=""):
                 hp = compact_stats["hp"]
             if not form:
                 form = compact_stats["form"]
-            kgs = compact_stats["kgs"]
-            s20 = compact_stats["s20"]
+            if kgs is None:
+                kgs = compact_stats["kgs"]
+            if s20 is None:
+                s20 = compact_stats["s20"]
 
     jockey = (
         clean_text(values[jockey_col])
@@ -2175,6 +2189,158 @@ def parse_races(html, track_name, source_url):
         races.append(info)
 
     return races
+
+
+def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
+    """
+    Resmî TJK PDFOzet ikili dosyasını PyMuPDF tablo koordinatlarıyla okur.
+    Tarih/hipodrom doğrulanmadan ve 12 sütunlu at satırları eşleşmeden
+    tahmin üretmez; HTML ayrıştırıcısından bağımsız güvenli adaptördür.
+    """
+    if not isinstance(pdf_bytes, (bytes, bytearray)) or not bytes(pdf_bytes).startswith(b"%PDF-"):
+        raise ValueError("Kaynak geçerli bir PDF ikili dosyası değil")
+
+    expected_date = clean_text(expected_date)
+    if not expected_date:
+        raise ValueError("PDF doğrulaması için beklenen tarih zorunludur")
+
+    try:
+        document = fitz.open(stream=bytes(pdf_bytes), filetype="pdf")
+    except Exception as exc:
+        raise ValueError(f"PDF açılamadı: {type(exc).__name__}") from exc
+
+    try:
+        page_texts = [page.get_text() for page in document]
+        document_text = clean_text(" ".join(page_texts))
+        normalized_document = normalize(document_text).lower()
+        if normalize(expected_date).lower() not in normalized_document:
+            raise ValueError("PDF tarihi istenen yarış günüyle eşleşmiyor")
+        normalized_track = normalize(track_name).lower()
+        if not normalized_track or normalized_track not in normalized_document:
+            raise ValueError("PDF hipodrom adı istenen pistle eşleşmiyor")
+
+        marker_text = normalized_document
+        headers = [
+            "No", "At İsmi", "Takı", "Yaş", "Kilo", "Jokey",
+            "Sahip", "HP", "KGS", "s20", "Son Değer",
+        ]
+        races = []
+        seen_race_numbers = set()
+
+        for page in document:
+            try:
+                tables = page.find_tables().tables
+            except Exception as exc:
+                raise ValueError(f"PDF tablo yapısı okunamadı: {type(exc).__name__}") from exc
+
+            for table in tables:
+                rows = table.extract()
+                if not rows or not rows[0]:
+                    continue
+
+                race_header = clean_text(rows[0][0])
+                match = re.search(
+                    r"(\d{1,2})\s*\.\s*kosu\s+(\d{1,2})[.:](\d{2})",
+                    normalize(race_header).lower(),
+                )
+                if not match:
+                    continue
+
+                race_number = int(match.group(1))
+                if race_number in seen_race_numbers:
+                    raise ValueError(f"PDF içinde yinelenen koşu tablosu: {race_number}")
+                seen_race_numbers.add(race_number)
+
+                metadata = clean_text(rows[0][2] if len(rows[0]) > 2 else "")
+                normalized_metadata = normalize(metadata).lower()
+                distance_match = re.search(r"\b(\d{3,4})\s*m\b", normalized_metadata)
+                surface_match = re.search(r"\b(sentetik|kum|cim)\b", normalized_metadata)
+                surface = ""
+                if surface_match:
+                    surface = {
+                        "sentetik": "Sentetik",
+                        "kum": "Kum",
+                        "cim": "Çim",
+                    }[surface_match.group(1)]
+
+                race_type = metadata
+                if distance_match:
+                    race_type = metadata[:distance_match.start()].strip(" ,;-")
+
+                horses = []
+                for raw_row in rows[1:]:
+                    if not raw_row or not any(clean_text(value) for value in raw_row):
+                        continue
+                    if len(raw_row) != 12:
+                        raise ValueError(
+                            f"{race_number}. koşuda beklenmeyen PDF sütun sayısı: {len(raw_row)}"
+                        )
+
+                    # PDFOzet fiziksel tablosu: No, At, boş görsel hücresi,
+                    # Takı, Yaş, Kilo, Jokey, Sahip, HP, KGS, s20, Son Değer.
+                    mapped_values = [
+                        raw_row[0], raw_row[1], raw_row[3], raw_row[4],
+                        raw_row[5], raw_row[6], raw_row[7], raw_row[8],
+                        raw_row[9], raw_row[10], raw_row[11],
+                    ]
+                    row_soup = BeautifulSoup("<tr></tr>", "html.parser")
+                    row = row_soup.find("tr")
+                    for value in mapped_values:
+                        cell = row_soup.new_tag("td")
+                        cell.string = clean_text(value)
+                        row.append(cell)
+
+                    horse = parse_horse_row(row, headers, surface)
+                    if horse is None:
+                        raise ValueError(
+                            f"{race_number}. koşuda PDF at satırı güvenle ayrıştırılamadı"
+                        )
+                    horses.append(horse)
+
+                if len(horses) < 2:
+                    raise ValueError(f"{race_number}. koşuda yeterli at satırı bulunamadı")
+
+                seen_horses = set()
+                duplicates = set()
+                unique_horses = []
+                for horse in horses:
+                    number = horse["number"]
+                    if number in seen_horses:
+                        duplicates.add(number)
+                        continue
+                    seen_horses.add(number)
+                    unique_horses.append(horse)
+                horses = unique_horses
+
+                info = {
+                    "number": race_number,
+                    "time": f"{int(match.group(2)):02d}:{match.group(3)}",
+                    "distance": distance_match.group(1) + " m" if distance_match else "",
+                    "surface": surface,
+                    "race_type": race_type,
+                    "expected_horses": None,
+                    "sixfold_start": bool(re.search(
+                        rf"(?<!\d){race_number}\s*\.\s*6\s*['’]?\s*li\s+ganyan\s+bu\s+kosudan\s+baslar",
+                        marker_text,
+                    )),
+                    "horses": score_race(horses),
+                    "source": source_url,
+                    "track": track_name,
+                    "data_warning": (
+                        "Tekrarlanan at numarası: "
+                        + ", ".join(str(value) for value in sorted(duplicates))
+                        if duplicates else ""
+                    ),
+                }
+                races.append(info)
+
+        if not races:
+            raise ValueError("PDF içinde doğrulanabilir koşu tablosu bulunamadı")
+
+        races.sort(key=lambda race: race["number"])
+        return races
+    finally:
+        document.close()
 
 
 # ============================================================

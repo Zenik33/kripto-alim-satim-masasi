@@ -1,0 +1,76 @@
+import os
+import unittest
+from pathlib import Path
+
+from tjk_analiz import parse_pdf_races
+
+
+FIXTURE_DIR = Path(os.environ.get("TJK_PDF_FIXTURE_DIR", "tjk-pdf-probe"))
+
+
+class TJKPDFBinaryTests(unittest.TestCase):
+    def read_fixture(self, name):
+        path = FIXTURE_DIR / name
+        if not path.is_file():
+            self.skipTest(f"Resmî PDF fixture bulunamadı: {path}")
+        return path.read_bytes()
+
+    def test_antalya_pdfozet_binary_is_parsed_and_sorted(self):
+        pdf = self.read_fixture("antalya-pdfozet.pdf")
+        races = parse_pdf_races(
+            pdf, "Antalya",
+            "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
+            "24.12.2026",
+        )
+        self.assertEqual([race["number"] for race in races], list(range(1, 9)))
+        self.assertEqual(races[0]["time"], "17:45")
+        self.assertEqual(races[0]["distance"], "1500 m")
+        self.assertEqual(races[0]["surface"], "Sentetik")
+        self.assertEqual(len(races[0]["horses"]), 10)
+        first = races[0]["horses"][0]
+        self.assertEqual(first["number"], 1)
+        self.assertEqual(first["name"], "TEMERARIO")
+        self.assertEqual(first["hp"], 30.0)
+        self.assertEqual(first["kgs"], 9)
+        self.assertEqual(first["s20"], 15)
+        self.assertEqual(first["form"], [5, 3, 3, 8, 4, 7])
+        self.assertTrue(races[0]["sixfold_start"])
+        self.assertTrue(races[2]["sixfold_start"])
+
+    def test_izmir_pdfozet_binary_is_parsed_with_kgs_s20_and_form(self):
+        pdf = self.read_fixture("izmir-pdfozet.pdf")
+        races = parse_pdf_races(
+            pdf, "İzmir",
+            "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
+            "24.12.2026",
+        )
+        self.assertEqual([race["number"] for race in races], list(range(1, 9)))
+        self.assertEqual(races[0]["time"], "14:30")
+        self.assertEqual(races[0]["distance"], "1600 m")
+        self.assertEqual(races[0]["surface"], "Kum")
+        first = races[0]["horses"][0]
+        self.assertEqual(first["name"], "ÇEŞME KALESİ")
+        self.assertEqual(first["hp"], 74.0)
+        self.assertEqual(first["kgs"], 82)
+        self.assertEqual(first["s20"], 13)
+        self.assertEqual(first["form"], [5, 3, 7, 0, 0, 0])
+        self.assertTrue(races[0]["sixfold_start"])
+        self.assertTrue(races[2]["sixfold_start"])
+
+    def test_pdf_from_another_date_is_rejected(self):
+        pdf = self.read_fixture("antalya-pdfozet.pdf")
+        with self.assertRaisesRegex(ValueError, "tarihi.*eşleşmiyor"):
+            parse_pdf_races(pdf, "Antalya", "fixture.pdf", "25.12.2026")
+
+    def test_pdf_from_another_track_is_rejected(self):
+        pdf = self.read_fixture("antalya-pdfozet.pdf")
+        with self.assertRaisesRegex(ValueError, "hipodrom adı.*eşleşmiyor"):
+            parse_pdf_races(pdf, "İzmir", "fixture.pdf", "24.12.2026")
+
+    def test_non_pdf_bytes_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "geçerli bir PDF"):
+            parse_pdf_races(b"not a pdf", "Antalya", "fixture", "24.12.2026")
+
+
+if __name__ == "__main__":
+    unittest.main()
