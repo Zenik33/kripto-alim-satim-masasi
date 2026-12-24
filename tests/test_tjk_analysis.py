@@ -260,6 +260,33 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertIsNone(strongest_ordered_pair([race]))
 
 
+    def test_get_page_does_not_retry_permanent_http_403(self):
+        from unittest.mock import patch
+        import requests
+        from tjk_analiz import get_page
+
+        class ForbiddenResponse:
+            status_code = 403
+            text = ""
+
+            def raise_for_status(self):
+                raise requests.HTTPError(
+                    "403 Client Error: Forbidden",
+                    response=self,
+                )
+
+        with patch(
+            "tjk_analiz.session.get",
+            return_value=ForbiddenResponse(),
+        ) as mocked_get:
+            with self.assertRaisesRegex(
+                RuntimeError,
+                "HTTP 403: Kaynak erisimi reddedildi",
+            ):
+                get_page("adana", "24-12-2026")
+
+        self.assertEqual(mocked_get.call_count, 1)
+
     def test_official_tjk_embedded_number_table_is_recognized_and_parsed(self):
         from bs4 import BeautifulSoup
         from tjk_analiz import is_horse_table, parse_horse_row
