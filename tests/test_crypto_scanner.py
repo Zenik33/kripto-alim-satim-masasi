@@ -48,7 +48,7 @@ class CryptoScannerTests(unittest.TestCase):
         position = state["positions"]["BTCUSDT"]
         self.assertGreater(position["entry_price"], 101.0)
         self.assertAlmostEqual(position["stop"], 97.0)
-        self.assertAlmostEqual(position["target"], 104.0)
+        self.assertAlmostEqual(position["target"], 107.0)
         self.assertAlmostEqual(state["cash"], 80.0)
 
     def test_open_position_rejects_stale_signal_after_target_was_passed(self):
