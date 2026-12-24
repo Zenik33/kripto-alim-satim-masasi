@@ -666,6 +666,15 @@ def aggregate_sixfold_coupon_results(
         if prediction_date
         else now.strftime("%Y-%m-%d")
     )
+    try:
+        if (
+            datetime.strptime(target_date, "%Y-%m-%d").strftime("%Y-%m-%d")
+            != target_date
+        ):
+            return []
+    except (TypeError, ValueError):
+        return []
+
     directory = os.path.join(
         root,
         target_date,
