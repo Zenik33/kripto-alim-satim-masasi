@@ -1565,6 +1565,55 @@ def get_horse_name_from_cell(cell):
 # AT SATIRI OKUMA
 # ============================================================
 
+
+def parse_compact_statistics(value):
+    """
+    PDFOzet'teki birleşik İstatistik alanını güvenli biçimde ayırır.
+
+    Dört parça: HP, KGS, s20, form.
+    Üç parça: HP yok; KGS, s20, form.
+    Belirsiz veya eksik biçimler tahmin edilmez.
+    """
+    value = clean_text(value)
+    if not value:
+        return None
+
+    parts = value.split()
+    if len(parts) not in (3, 4):
+        return None
+
+    if not all(re.fullmatch(r"\\d{1,3}", part) for part in parts[:-1]):
+        return None
+
+    if not re.fullmatch(r"[0-9\\-–—/]+", parts[-1]):
+        return None
+
+    numeric = [int(part) for part in parts[:-1]]
+    if len(parts) == 4:
+        hp, kgs, s20 = numeric
+    else:
+        hp = None
+        kgs, s20 = numeric
+
+    # KGS gün sayısı olabilir; s20 ise son 20 yarış içindeki sayımdır.
+    # Açıkça olağandışı değerleri reddederek sütun kaymalarını önle.
+    if not 0 <= kgs <= 999 or not 0 <= s20 <= 20:
+        return None
+    if hp is not None and not 0 <= hp <= 200:
+        return None
+
+    form = parse_form(parts[-1])
+    if not form:
+        return None
+
+    return {
+        "hp": float(hp) if hp is not None else None,
+        "kgs": kgs,
+        "s20": s20,
+        "form": form,
+    }
+
+
 def parse_horse_row(row, headers, surface=""):
     cells = row.find_all(
         ["td", "th"],
@@ -1597,6 +1646,7 @@ def parse_horse_row(row, headers, surface=""):
     start_col = find_column(headers, ["St", "Start"])
     form_col = find_column(headers, ["Son 6", "Son 6 Y.", "Son Değer", "Son Deger", "Form"])
     hp_col = find_hp_column(headers, surface)
+    statistics_col = find_column(headers, ["İstatistik", "Istatistik"])
 
     if name_col is None or name_col >= len(cells):
         return None
@@ -1653,6 +1703,22 @@ def parse_horse_row(row, headers, surface=""):
         else []
     )
 
+    kgs = None
+    s20 = None
+    if (
+        statistics_col is not None
+        and statistics_col < len(values)
+        and (hp is None or not form)
+    ):
+        compact_stats = parse_compact_statistics(values[statistics_col])
+        if compact_stats:
+            if hp is None:
+                hp = compact_stats["hp"]
+            if not form:
+                form = compact_stats["form"]
+            kgs = compact_stats["kgs"]
+            s20 = compact_stats["s20"]
+
     jockey = (
         clean_text(values[jockey_col])
         if jockey_col is not None and jockey_col < len(values)
@@ -1674,6 +1740,8 @@ def parse_horse_row(row, headers, surface=""):
         "start": start,
         "hp": hp,
         "form": form,
+        "kgs": kgs,
+        "s20": s20,
         "score": None,
         "reliability": 0.0,
         "data_confidence": 0.0,
