@@ -1128,15 +1128,187 @@ def format_prediction_performance(metrics):
     return lines
 
 
+def official_pdf_result_url(track_name, date_slug):
+    """TJK resmî günlük sonuç PDF adresini doğrulanmış URL düzeniyle üretir."""
+    try:
+        race_date = datetime.strptime(date_slug, "%d-%m-%Y").date()
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Sonuç PDF tarihi GG-AA-YYYY biçiminde olmalı") from exc
+
+    track_labels = {
+        "ADANA": "Adana",
+        "ANKARA": "Ankara",
+        "ANTALYA": "Antalya",
+        "BURSA": "Bursa",
+        "ISTANBUL": "İstanbul",
+        "IZMIR": "İzmir",
+        "KOCAELI": "Kocaeli",
+    }
+    track_label = track_labels.get(normalize(track_name).upper())
+    if not track_label:
+        raise ValueError(f"Sonuç PDF için desteklenmeyen hipodrom: {track_name}")
+
+    date_path = race_date.strftime("%Y-%m-%d")
+    date_file = race_date.strftime("%d.%m.%Y")
+    filename = f"{date_file}-{track_label}-GunlukYarisSonuclari-TR.pdf"
+    return (
+        "https://medya-cdn.tjk.org/raporftp/TJKPDF/"
+        f"{race_date.year}/{date_path}/PDF/GunlukYarisSonuclari/"
+        f"{quote(filename)}"
+    )
+
+
+def parse_pdf_race_results(pdf_bytes, track_name, expected_date):
+    """
+    TJK resmî sonuç PDF tablolarını bitiriş sırasına dönüştürür.
+    Her tablo bir koşu olmalı; eksik/çelişkili satırlar kabul edilmez.
+    """
+    if (
+        not isinstance(pdf_bytes, (bytes, bytearray))
+        or not bytes(pdf_bytes).startswith(b"%PDF-")
+    ):
+        raise ValueError("Sonuç kaynağı geçerli bir PDF değil")
+
+    expected_date = clean_text(expected_date)
+    if not expected_date:
+        raise ValueError("Sonuç PDF doğrulaması için tarih zorunludur")
+
+    try:
+        document = fitz.open(stream=bytes(pdf_bytes), filetype="pdf")
+    except Exception as exc:
+        raise ValueError(f"Sonuç PDF açılamadı: {type(exc).__name__}") from exc
+
+    try:
+        document_text = clean_text(" ".join(page.get_text() for page in document))
+        normalized_document = normalize(document_text).lower()
+        if normalize(expected_date).lower() not in normalized_document:
+            raise ValueError("Sonuç PDF tarihi istenen günle eşleşmiyor")
+        if normalize(track_name).lower() not in normalized_document:
+            raise ValueError("Sonuç PDF hipodromu istenen pistle eşleşmiyor")
+
+        results = {}
+        for page in document:
+            try:
+                tables = page.find_tables().tables
+            except Exception as exc:
+                raise ValueError(
+                    f"Sonuç PDF tablo yapısı okunamadı: {type(exc).__name__}"
+                ) from exc
+
+            for table in tables:
+                rows = table.extract()
+                if not rows or not rows[0]:
+                    continue
+
+                headers = [normalize_header(clean_text(value)) for value in rows[0]]
+                number_col = next(
+                    (i for i, value in enumerate(headers) if value in ("no", "s", "forma")),
+                    None,
+                )
+                horse_col = next(
+                    (i for i, value in enumerate(headers) if value in ("at adi", "at ismi", "at")),
+                    None,
+                )
+                time_col = next(
+                    (i for i, value in enumerate(headers) if value in ("derece", "drce")),
+                    None,
+                )
+                if number_col is None or horse_col is None or time_col is None:
+                    continue
+
+                # Sonuç tablolarında koşular PDF sırasıyla yayımlanır.
+                # Her yarış tablosunun ilk satırı başlıktır; yarış numarası
+                # yalnızca doğrulanmış sıralı tablo sayısından atanır.
+                race_number = len(results) + 1
+                finishers = []
+                seen_numbers = set()
+                for raw_row in rows[1:]:
+                    if not raw_row or max(number_col, horse_col, time_col) >= len(raw_row):
+                        continue
+                    number_text = clean_text(raw_row[number_col])
+                    horse_text = clean_text(raw_row[horse_col])
+                    time_text = clean_text(raw_row[time_col])
+                    if not number_text and not horse_text and not time_text:
+                        continue
+                    if normalize(time_text).lower() in {
+                        "kosmaz", "kosmadi", "disqualified", "dnf", "çekildi", "cekildi"
+                    }:
+                        continue
+                    if not re.fullmatch(r"\d{1,2}", number_text):
+                        raise ValueError(
+                            f"{race_number}. koşu sonuç PDF'sinde belirsiz at numarası"
+                        )
+                    number = int(number_text)
+                    if number < 1 or number > 30 or not horse_text:
+                        raise ValueError(
+                            f"{race_number}. koşu sonuç PDF'sinde geçersiz at kaydı"
+                        )
+                    if number in seen_numbers:
+                        raise ValueError(
+                            f"{race_number}. koşu sonuç PDF'sinde yinelenen at numarası"
+                        )
+                    # Bitiriş derecesi olan satırlar sıralı sonuç tablosunda
+                    # geldikleri sırayla değerlendirilir.
+                    if not re.fullmatch(r"\d{1,2}[.:]\d{2}[.:]\d{2}", time_text):
+                        raise ValueError(
+                            f"{race_number}. koşu sonuç PDF'sinde belirsiz bitiriş derecesi"
+                        )
+                    seen_numbers.add(number)
+                    finishers.append({
+                        "position": len(finishers) + 1,
+                        "number": number,
+                        "name": horse_text,
+                    })
+
+                if len(finishers) >= 2:
+                    if race_number in results:
+                        raise ValueError("Sonuç PDF içinde yinelenen koşu tablosu")
+                    results[race_number] = finishers
+
+        if not results:
+            raise ValueError("Sonuç PDF içinde doğrulanabilir koşu tablosu bulunamadı")
+        if sorted(results) != list(range(1, max(results) + 1)):
+            raise ValueError("Sonuç PDF koşu tabloları eksik veya sırasız")
+        return results
+    finally:
+        document.close()
+
+
 def fetch_race_results(track_slug, date_slug, race_number):
-    """TJK Bulten'de yayinlanan sonuc sayfasini okur; tablo eksikse None dondurur."""
+    """Önce HTML sonucunu, erişilemezse TJK resmî sonuç PDF'sini dener."""
     url = (
         f"{BASE_URL}/sonuclar/{date_slug}/"
         f"{track_slug}/{race_number}-kosu"
     )
-    response = session.get(url, timeout=25)
-    response.raise_for_status()
-    return parse_race_results(response.text)
+    try:
+        response = session.get(url, timeout=25)
+        response.raise_for_status()
+        parsed = parse_race_results(response.text)
+        if parsed:
+            return parsed
+    except requests.RequestException as exc:
+        print(
+            f"{track_slug} {race_number}. koşu HTML sonucu erişilemedi: {exc}",
+            flush=True,
+        )
+
+    track_name = next(
+        (name for name, slug in TRACKS.items() if slug == track_slug),
+        None,
+    )
+    if not track_name:
+        raise ValueError(f"Bilinmeyen sonuç hipodromu: {track_slug}")
+
+    result_url = official_pdf_result_url(track_name, date_slug)
+    pdf_response = session.get(result_url, timeout=35)
+    pdf_response.raise_for_status()
+    expected_date = datetime.strptime(date_slug, "%d-%m-%Y").strftime("%d.%m.%Y")
+    parsed_results = parse_pdf_race_results(
+        getattr(pdf_response, "content", b""),
+        track_name,
+        expected_date,
+    )
+    return parsed_results.get(race_number)
 
 def save_report_archive(report):
     """Telegram'a gonderilen raporun aynisini GitHub arsivine kaydeder."""
