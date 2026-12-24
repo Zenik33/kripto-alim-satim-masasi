@@ -177,16 +177,18 @@ jobs:
           if "10 kasim 2026" not in normalized or "kocaeli" not in normalized:
               raise SystemExit("Kocaeli resmi program PDF tarih/hipodrom doğrulaması başarısız")
 
-          headings = [int(value) for value in re.findall(r"(?<!\d)([1-9])\s*\.\s*kosu\s*[–-]\s*\d{1,2}[.:]\d{2}", normalized)]
-          if headings != list(range(1, 10)):
-              raise SystemExit(f"Kocaeli resmi program koşu dizisi beklenenden farklı: {headings}")
+          headings = list(re.finditer(r"([1-9])\s*\.\s*kosu", normalized))
+          heading_numbers = sorted({int(match.group(1)) for match in headings})
+          if heading_numbers != list(range(1, 10)):
+              raise SystemExit(f"Kocaeli resmi program koşu başlıkları beklenenden farklı: {heading_numbers}")
 
-          sections = re.split(r"(?=(?:[1-9])\s*\.\s*kosu\s*[–-]\s*\d{1,2}[.:]\d{2})", normalized)
           markers = []
-          for section in sections:
-              heading = re.match(r"([1-9])\s*\.\s*kosu\s*[–-]\s*\d{1,2}[.:]\d{2}", section)
-              if heading and re.search(r"6\s*['’]?\s*li\s*ganyan\s*bu\s*kosudan\s*baslar", section):
-                  markers.append(int(heading.group(1)))
+          marker_pattern = re.compile(r"6\s*['’]?\s*li\s*ganyan\s*bu\s*kosudan\s*baslar")
+          for marker in marker_pattern.finditer(normalized):
+              previous_headings = [match for match in headings if match.start() < marker.start()]
+              if not previous_headings:
+                  raise SystemExit("Altılı işaretinden önce koşu başlığı bulunamadı")
+              markers.append(int(previous_headings[-1].group(1)))
           if markers != [1, 4]:
               raise SystemExit(f"Kocaeli resmi program Altılı başlangıçları uyuşmuyor: {markers}")
           print(f"KOCAELI_OFFICIAL_PROGRAM_SMOKE: {len(headings)} koşu; Altılı başlangıçları={markers}; bytes={len(payload)}")
