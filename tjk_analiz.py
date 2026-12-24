@@ -733,7 +733,7 @@ def aggregate_sixfold_coupon_results(
             if not isinstance(leg, dict):
                 continue
             coupon_number = leg.get("coupon_number")
-            race_number = leg.get("race_number", snapshot.get("race_number"))
+            race_number = leg.get("race_number", snapshot_race)
             selected = leg.get("selected_numbers")
             start_number = leg.get("start_number", 0)
             if (
