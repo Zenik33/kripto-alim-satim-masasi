@@ -6,6 +6,57 @@ import scanner
 
 
 class CryptoScannerTests(unittest.TestCase):
+    def test_load_state_preserves_and_backs_up_corrupt_original(self):
+        import os
+        import tempfile
+        from datetime import datetime, timezone
+
+        with tempfile.TemporaryDirectory() as root:
+            path = os.path.join(root, "paper_state.json")
+            original = '{"cash": 100, broken'
+            with open(path, "w", encoding="utf-8") as file:
+                file.write(original)
+
+            fixed_now = datetime(2026, 12, 24, 20, 0, tzinfo=timezone.utc)
+            with patch.object(scanner, "STATE_FILE", path), patch.object(
+                scanner, "now_utc", return_value=fixed_now
+            ):
+                with self.assertRaisesRegex(RuntimeError, "Yeni portfoy olusturulmadi"):
+                    scanner.load_state()
+
+            with open(path, encoding="utf-8") as file:
+                self.assertEqual(file.read(), original)
+            backup = path + ".corrupt.20261224T200000Z"
+            self.assertTrue(os.path.exists(backup))
+            with open(backup, encoding="utf-8") as file:
+                self.assertEqual(file.read(), original)
+
+    def test_save_state_replace_failure_keeps_original_state_file(self):
+        import json
+        import os
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as root:
+            path = os.path.join(root, "paper_state.json")
+            original = '{"preserve": "existing"}'
+            with open(path, "w", encoding="utf-8") as file:
+                file.write(original)
+
+            state = scanner.default_state()
+            with patch.object(scanner, "STATE_FILE", path), patch(
+                "scanner.os.replace", side_effect=OSError("simulated replace failure")
+            ):
+                with self.assertRaisesRegex(OSError, "simulated replace failure"):
+                    scanner.save_state(state)
+
+            with open(path, encoding="utf-8") as file:
+                self.assertEqual(file.read(), original)
+            temporary = path + ".tmp"
+            self.assertTrue(os.path.exists(temporary))
+            with open(temporary, encoding="utf-8") as file:
+                saved = json.load(file)
+            self.assertEqual(saved["cash"], scanner.STARTING_BALANCE)
+
     def test_manage_positions_does_not_mutate_position_when_close_is_rejected(self):
         state = scanner.default_state()
         state["positions"]["TESTUSDT"] = {
