@@ -369,6 +369,33 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertEqual(source_kind, "HTML")
         pdf_fetch.assert_not_called()
 
+    def test_official_pdf_result_url_uses_verified_result_path(self):
+        from tjk_analiz import official_pdf_result_url
+
+        self.assertEqual(
+            official_pdf_result_url("IZMIR", "24-12-2026"),
+            "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/"
+            "PDF/GunlukYarisSonuclari/24.12.2026-%C4%B0zmir-GunlukYarisSonuclari-TR.pdf",
+        )
+        self.assertIn(
+            "24.12.2026-%C4%B0stanbul-",
+            official_pdf_result_url("ISTANBUL", "24-12-2026"),
+        )
+
+    def test_official_pdf_result_url_rejects_unknown_track_and_bad_date(self):
+        from tjk_analiz import official_pdf_result_url
+
+        with self.assertRaisesRegex(ValueError, "desteklenmeyen hipodrom"):
+            official_pdf_result_url("DIYARBAKIR", "24-12-2026")
+        with self.assertRaisesRegex(ValueError, "GG-AA-YYYY"):
+            official_pdf_result_url("ADANA", "2026-12-24")
+
+    def test_result_pdf_parser_rejects_non_pdf_payload(self):
+        from tjk_analiz import parse_pdf_race_results
+
+        with self.assertRaisesRegex(ValueError, "geçerli bir PDF"):
+            parse_pdf_race_results(b"<html>not a pdf</html>", "IZMIR", "24.12.2026")
+
     def test_official_pdf_program_url_rejects_unknown_track_and_bad_date(self):
         from tjk_analiz import official_pdf_program_url
 
