@@ -42,7 +42,7 @@ jobs:
       - name: Gereksinimleri kur
         run: |
           python -m pip install --upgrade pip
-          pip install requests beautifulsoup4 PyMuPDF==1.26.7
+          pip install -r tjk-requirements.txt
 
       - name: TJK analiz birim testleri
         run: python -m unittest discover -s tests -p 'test_tjk_analysis.py' -v

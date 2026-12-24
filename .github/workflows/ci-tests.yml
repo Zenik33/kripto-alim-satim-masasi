@@ -31,6 +31,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          pip install -r tjk-requirements.txt
 
       - name: Resmi TJK PDF ikili dosya erisimini tani (bilgi amacli)
         id: tjk-pdf-probe
