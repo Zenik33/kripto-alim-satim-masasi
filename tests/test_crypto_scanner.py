@@ -1083,6 +1083,15 @@ class CryptoScannerTests(unittest.TestCase):
         self.assertEqual(position["target"], 120.0)
         self.assertLess(state["cash"], 100.0)
 
+    def test_open_position_skips_safely_when_live_price_api_fails(self):
+        state = scanner.default_state()
+        signal = {"symbol": "BTCUSDT", "price": 100.0, "stop": 90.0, "target": 120.0, "score": 80.0}
+        before = repr(state)
+        with patch.object(scanner, "get_current_price", side_effect=RuntimeError("HTTP 451")):
+            opened = scanner.open_position(state, signal, 50.0, 100.0)
+        self.assertFalse(opened)
+        self.assertEqual(repr(state), before)
+
     def test_open_position_rejects_stale_signal_after_target_was_passed(self):
         state = scanner.default_state()
         signal = {"symbol": "BTCUSDT", "price": 100.0, "stop": 90.0, "target": 120.0, "score": 80.0}
