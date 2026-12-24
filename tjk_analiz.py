@@ -1930,10 +1930,22 @@ def is_horse_table(table):
     # Resmi TJK programlarinda bazi tablolarda ayri "No" sutunu yoktur;
     # at numarasi "At" hucre metninin basinda yer alir (orn. "1 ALTINBORA").
     # Bu bicimi yalnizca Kilo + HP + Son 6 Y. sutunlari da varsa kabul et.
+    # Ayrıntılı resmî TJK PDF tablolarında at numarası bazen ayrı
+    # "No" sütununda değil, "At İsmi" hücresinin başında yer alır:
+    # ör. "1.ÇEŞME KALESİ". Bu düzeni yalnızca Kilo/Siklet, HP ve
+    # form sütunları da mevcutsa kabul et; sıradan metin tablolarını
+    # yanlışlıkla yarış tablosu sayma.
+    embedded_name_header = next(
+        (
+            header for header in ("at", "at ismi", "at adi")
+            if header in normalized_headers
+        ),
+        None,
+    )
     embedded_number_layout = (
-        "at" in normalized_headers
+        embedded_name_header is not None
         and not has_number_column
-        and any("kilo" == header or "siklet" == header for header in normalized_headers)
+        and any(header in ("kilo", "siklet") for header in normalized_headers)
         and any(header in ("hp", "h p", "handikap", "hnd") for header in normalized_headers)
         and any(
             "son 6" in header
@@ -1948,7 +1960,7 @@ def is_horse_table(table):
     if not embedded_number_layout:
         return False
 
-    name_index = normalized_headers.index("at")
+    name_index = normalized_headers.index(embedded_name_header)
     for row in table.find_all("tr")[1:]:
         cells = row.find_all(["td", "th"], recursive=False)
         if len(cells) != len(headers):
