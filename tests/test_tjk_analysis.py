@@ -1138,6 +1138,11 @@ class TJKAnalysisTests(unittest.TestCase):
                     "hp": None, "form": [5],
                     "data_confidence": 50.0,
                 },
+                {
+                    "number": 8, "name": "NO SCORE DATA", "score": None,
+                    "hp": None, "form": [],
+                    "data_confidence": 0.0,
+                },
             ],
         }
         report = format_report("TEST", [race], [], [], None)
@@ -1145,10 +1150,11 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertIn("VALID HORSE", main_section)
         self.assertNotIn("MISSING HP", main_section)
         self.assertIn("MISSING HP", report)
+        self.assertIn("NO SCORE DATA", report)
         self.assertIn("Ana seçim dışı", report)
         self.assertIn(
-            "Veri kapsamı: 1/2 at ana sıralamaya uygun; 1 at dışarıda "
-            "(HP eksik/geçersiz: 1, form yetersiz: 1).",
+            "Veri kapsamı: 1/3 at ana sıralamaya uygun; 2 at dışarıda "
+            "(HP eksik/geçersiz: 2, form yetersiz: 2).",
             report,
         )
 
