@@ -1914,6 +1914,47 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertEqual(horse["form"], [4, 6, 0, 0, 6, 8])
         self.assertEqual(horse["hp"], 82.0)
 
+    def test_official_detailed_tjk_pdf_table_with_number_inside_horse_name_is_parsed(self):
+        from tjk_analiz import parse_races
+
+        # Resmî ayrıntılı PDF görünümünde "Forma" sütunu bulunur;
+        # at numarası ise "At İsmi" alanında "1.ÇEŞME KALESİ" biçimindedir.
+        html = """
+        <h2>1. Koşu – Saat: 14.30</h2>
+        <p>ŞARTLI 3, 4 ve Yukarı Araplar, 59.5 kg 1600m Kum</p>
+        <table>
+          <tr>
+            <th>Forma</th><th>At İsmi</th><th>Yaş</th><th>Orijin</th>
+            <th>Siklet</th><th>Jokey</th><th>Sahip</th><th>Antrenör</th>
+            <th>St</th><th>HP</th><th>Son 6 Y.</th><th>KGS</th>
+            <th>s20</th><th>En iyi D.</th><th>Gny</th><th>AGF</th><th>İdm</th>
+          </tr>
+          <tr>
+            <td></td><td>1.ÇEŞME KALESİ</td><td>5y k a</td>
+            <td>TAMERİNOĞLU - MENKİBE</td><td>59,5</td><td>E.AKPINAR</td>
+            <td>G. Ş ÖZBELGE</td><td>V.ÖNDER</td><td>3</td><td>74</td>
+            <td>537000</td><td>82</td><td>13</td><td>1.53.10</td><td></td><td></td><td></td>
+          </tr>
+          <tr>
+            <td></td><td>2.SİYAH PENÇE</td><td>5y d a</td>
+            <td>ÖZHABER - DENİZMERYEM</td><td>59,5</td><td>S.AKŞİN</td>
+            <td>DEM ÇİFTÇİ</td><td>A.ATAŞ</td><td>1</td><td>72</td>
+            <td>555466</td><td>11</td><td>15</td><td></td><td></td><td></td><td></td>
+          </tr>
+        </table>
+        """
+
+        races = parse_races(html, "İzmir", "official-tjk-detailed-fixture")
+        self.assertEqual(len(races), 1)
+        self.assertEqual(races[0]["number"], 1)
+        self.assertEqual(races[0]["time"], "14:30")
+        by_number = {horse["number"]: horse for horse in races[0]["horses"]}
+        self.assertEqual(set(by_number), {1, 2})
+        self.assertEqual(by_number[1]["name"], "ÇEŞME KALESİ")
+        self.assertEqual(by_number[1]["weight"], 59.5)
+        self.assertEqual(by_number[1]["hp"], 74.0)
+        self.assertEqual(by_number[1]["form"], [5, 3, 7, 0, 0, 0])
+
     def test_official_tjk_pdf_summary_table_layout_is_parsed_as_race(self):
         from tjk_analiz import parse_races
 
