@@ -1154,7 +1154,8 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertIn("Ana seçim dışı", report)
         self.assertIn(
             "Veri kapsamı: 1/3 at ana sıralamaya uygun; 2 at dışarıda "
-            "(HP eksik/geçersiz: 2, form yetersiz: 2).",
+            "(HP eksik/geçersiz: 2, form yetersiz: 2; "
+            "neden sayımları aynı at için çakışabilir).",
             report,
         )
 
