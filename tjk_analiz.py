@@ -26,6 +26,7 @@ import pymupdf as fitz
 
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
+from urllib.parse import quote
 from bs4 import BeautifulSoup
 
 def archive_pre_race_predictions(
@@ -1937,6 +1938,79 @@ def get_page(track_slug, date_slug):
     raise RuntimeError(last_error)
 
 
+def official_pdf_program_url(track_name, date_slug):
+    """TJK'nin doğrulanmış PDFOzet URL düzeninden günlük program adresi üretir."""
+    try:
+        race_date = datetime.strptime(date_slug, "%d-%m-%Y").date()
+    except (TypeError, ValueError) as exc:
+        raise ValueError("PDF program tarihi GG-AA-YYYY biçiminde olmalı") from exc
+
+    track_labels = {
+        "ADANA": "Adana",
+        "ANKARA": "Ankara",
+        "ANTALYA": "Antalya",
+        "BURSA": "Bursa",
+        "ISTANBUL": "İstanbul",
+        "IZMIR": "İzmir",
+        "KOCAELI": "Kocaeli",
+    }
+    track_key = normalize(track_name).upper()
+    track_label = track_labels.get(track_key)
+    if not track_label:
+        raise ValueError(f"PDF için desteklenmeyen hipodrom: {track_name}")
+
+    date_path = race_date.strftime("%Y-%m-%d")
+    date_file = race_date.strftime("%d.%m.%Y")
+    filename = f"{date_file}-{track_label}-GunlukYarisProgrami-TR.pdf"
+    return (
+        "https://medya-cdn.tjk.org/raporftp/TJKPDF/"
+        f"{race_date.year}/{date_path}/PDFOzet/GunlukYarisProgrami/"
+        f"{quote(filename)}"
+    )
+
+
+def get_official_pdf_program(track_name, date_slug):
+    """Resmî PDFOzet dosyasını indirir ve tarih/hipodrom doğrulamasıyla ayrıştırır."""
+    source_url = official_pdf_program_url(track_name, date_slug)
+    response = session.get(source_url, timeout=25)
+    response.raise_for_status()
+    payload = getattr(response, "content", b"")
+    expected_date = datetime.strptime(date_slug, "%d-%m-%Y").strftime("%d.%m.%Y")
+    return parse_pdf_races(
+        payload,
+        track_name,
+        source_url,
+        expected_date,
+    )
+
+
+def get_track_program(track_name, track_slug, date_slug):
+    """
+    Önce mevcut HTML kaynağını dener; erişim/ayrıştırma başarısızsa
+    doğrulanmış resmî PDFOzet kaynağına geçer.
+    """
+    html_error = None
+    try:
+        html, page_url = get_page(track_slug, date_slug)
+        races = parse_races(html, track_name, page_url)
+        if races:
+            return races, html, page_url, "HTML"
+        html_error = RuntimeError("HTML kaynağında doğrulanabilir koşu bulunamadı")
+    except Exception as exc:
+        html_error = exc
+
+    try:
+        races = get_official_pdf_program(track_name, date_slug)
+        if not races:
+            raise ValueError("Resmî PDF içinde doğrulanabilir koşu bulunamadı")
+        return races, "", races[0].get("source", ""), "PDF"
+    except Exception as pdf_error:
+        raise RuntimeError(
+            f"HTML kaynağı başarısız ({type(html_error).__name__}: {html_error}); "
+            f"resmî PDF kaynağı da başarısız ({type(pdf_error).__name__}: {pdf_error})"
+        ) from pdf_error
+
+
 # ============================================================
 # KOSU BAGLAMI
 # ============================================================
@@ -3371,36 +3445,18 @@ def main():
                 f"{track_name}: program sayfası okunuyor..."
             )
 
-            html, page_url = get_page(
-                track_slug,
-                date_slug
-            )
-
-            races = parse_races(
-                html,
+            races, html, page_url, source_kind = get_track_program(
                 track_name,
-                page_url
+                track_slug,
+                date_slug,
+            )
+            print(
+                f"{track_name}: {source_kind} kaynağı kullanılıyor.",
+                flush=True,
             )
 
             if not races:
-                page_text = clean_text(
-                    BeautifulSoup(
-                        html,
-                        "html.parser"
-                    ).get_text(" ", strip=True)
-                )
-
-                if re.search(
-                    r"bugün.{0,200}yarış yok",
-                    page_text,
-                    flags=re.IGNORECASE
-                ):
-                    status[track_name] = "Bugün yarış yok."
-                else:
-                    status[track_name] = (
-                        "Bugün okunabilir yarış tablosu yok."
-                    )
-
+                status[track_name] = "HTML ve resmî PDF kaynaklarında doğrulanabilir koşu bulunamadı."
                 time.sleep(1)
                 continue
 
