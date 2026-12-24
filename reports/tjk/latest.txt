@@ -1,5 +1,5 @@
 🏇 TJK ANALİZ BOTU v3.3
-Tarih: 24.12.2026 19:39
+Tarih: 25.12.2026 00:30
 
 📋 HİPODROM DURUMU
 ADANA: Okuma hatası: 403 Client Error: Forbidden for url: https://tjkbulten.com/adana
