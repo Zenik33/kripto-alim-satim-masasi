@@ -260,6 +260,41 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertIsNone(strongest_ordered_pair([race]))
 
 
+    def test_official_tjk_embedded_number_table_is_recognized_and_parsed(self):
+        from bs4 import BeautifulSoup
+        from tjk_analiz import is_horse_table, parse_horse_row
+
+        html = """
+        <table>
+          <tr><th>At</th><th>Yaş / Don / Cinsiyet</th><th>Kilo</th>
+              <th>Jokey</th><th>Start</th><th>H.P.</th><th>Son 6 Y.</th></tr>
+          <tr><td>1 ALTINBORA</td><td>3y ke</td><td>57.5</td>
+              <td>Ö. Yıldırım</td><td>1</td><td>85</td><td>203232</td></tr>
+          <tr><td>2 ASALAT SAHİBİ</td><td>3y ae</td><td>56</td>
+              <td>M. Çelik</td><td>2</td><td>72</td><td>114162</td></tr>
+        </table>
+        """
+        table = BeautifulSoup(html, "html.parser").find("table")
+        self.assertTrue(is_horse_table(table))
+        headers = [cell.get_text(" ", strip=True) for cell in table.find("tr").find_all(["th", "td"], recursive=False)]
+        horse = parse_horse_row(table.find_all("tr")[1], headers)
+        self.assertEqual(horse["number"], 1)
+        self.assertEqual(horse["name"], "ALTINBORA")
+        self.assertEqual(horse["weight"], 57.5)
+        self.assertEqual(horse["hp"], 85)
+        self.assertEqual(horse["form"], [2, 0, 3, 2, 3, 2])
+
+    def test_unrelated_at_table_without_form_or_hp_is_not_horse_table(self):
+        from bs4 import BeautifulSoup
+        from tjk_analiz import is_horse_table
+
+        table = BeautifulSoup(
+            "<table><tr><th>At</th><th>Kilo</th><th>Fiyat</th></tr>"
+            "<tr><td>1 HORSE A</td><td>57</td><td>10</td></tr></table>",
+            "html.parser",
+        ).find("table")
+        self.assertFalse(is_horse_table(table))
+
     def test_horse_row_parser_rejects_rows_with_missing_cells(self):
         from bs4 import BeautifulSoup
         from tjk_analiz import parse_horse_row
