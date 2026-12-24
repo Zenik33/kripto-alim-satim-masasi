@@ -1227,10 +1227,10 @@ def parse_pdf_race_results(pdf_bytes, track_name, expected_date):
                         result_text = clean_text(raw_row[result_col])
                         if not race_text and not result_text:
                             continue
-                        if not re.fullmatch(r"\\d{1,2}", race_text):
+                        if not re.fullmatch(r"\d{1,2}", race_text):
                             raise ValueError("Sonuç özetinde belirsiz koşu numarası")
                         race_number = int(race_text)
-                        number_tokens = re.split(r"\\s*-\\s*", result_text)
+                        number_tokens = re.split(r"\s*-\s*", result_text)
                         if (
                             race_number < 1
                             or not result_text
