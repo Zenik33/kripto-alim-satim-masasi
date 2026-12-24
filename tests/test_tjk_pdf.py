@@ -2,7 +2,7 @@ import os
 import unittest
 from pathlib import Path
 
-from tjk_analiz import parse_pdf_races
+from tjk_analiz import _validate_pdf_race_sequence, parse_pdf_races
 
 
 FIXTURE_DIR = Path(os.environ.get("TJK_PDF_FIXTURE_DIR", "tjk-pdf-probe"))
@@ -81,6 +81,21 @@ class TJKPDFBinaryTests(unittest.TestCase):
         pdf = self.read_fixture("antalya-pdfozet.pdf")
         with self.assertRaisesRegex(ValueError, "hipodrom adı.*eşleşmiyor"):
             parse_pdf_races(pdf, "İzmir", "fixture.pdf", "24.12.2026")
+
+
+    def test_incomplete_or_duplicate_pdf_race_sequence_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "eksik, yinelenmiş veya sırasız"):
+            _validate_pdf_race_sequence([
+                {"number": 1}, {"number": 2}, {"number": 4},
+            ])
+        with self.assertRaisesRegex(ValueError, "eksik, yinelenmiş veya sırasız"):
+            _validate_pdf_race_sequence([
+                {"number": 1}, {"number": 1},
+            ])
+
+    def test_empty_pdf_race_sequence_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "doğrulanabilir koşu tablosu"):
+            _validate_pdf_race_sequence([])
 
     def test_non_pdf_bytes_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "geçerli bir PDF"):
