@@ -1860,5 +1860,31 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertEqual(len(scored), 2)
         self.assertTrue(all(isinstance(horse["score"], float) for horse in scored))
 
+    def test_official_son_deger_column_is_parsed_as_form(self):
+        from bs4 import BeautifulSoup
+        from tjk_analiz import parse_horse_row
+
+        html = """
+        <table>
+          <tr><th>No</th><th>At İsmi</th><th>Kilo</th><th>Son Değer</th></tr>
+          <tr><td>10</td><td>ÖNCÜÖZGÜR</td><td>55,5</td><td>4600-68</td></tr>
+          <tr><td>14</td><td>KING VOLKAN</td><td>51</td><td>0-78863</td></tr>
+        </table>
+        """
+        soup = BeautifulSoup(html, "html.parser")
+        table = soup.find("table")
+        headers = [
+            cell.get_text(" ", strip=True)
+            for cell in table.find("tr").find_all(["th", "td"], recursive=False)
+        ]
+        rows = table.find_all("tr")[1:]
+        first = parse_horse_row(rows[0], headers)
+        second = parse_horse_row(rows[1], headers)
+
+        self.assertEqual(first["form"], [4, 6, 0, 0, 6, 8])
+        self.assertEqual(second["form"], [0, 7, 8, 8, 6, 3])
+        self.assertEqual(first["weight"], 55.5)
+        self.assertIsNone(first["hp"])
+
 if __name__ == "__main__":
     unittest.main()
