@@ -1250,7 +1250,13 @@ def open_position(state, signal, usdttry, equity):
 
     # Sinyal son kapanmis 4 saatlik mumdan gelir; 15 dakikalik taramada
     # bu fiyat saatlerce eski olabilir. Girisi guncel Spot fiyatindan yap.
-    price = strict_float(get_current_price(symbol), "current_price")
+    try:
+        price = strict_float(get_current_price(symbol), "current_price")
+    except (RuntimeError, ValueError, TypeError) as error:
+        # Gecici API/bolge erisim hatasi tarayiciyi dusurmesin; bu turda
+        # guvenli sekilde yeni pozisyon acma.
+        log(f"Guncel fiyat alinamadi, giris atlandi: {symbol} | {error}")
+        return False
 
     # Fiyat stop/hedef seviyesini coktan gecmisse eski sinyali kovalamayi
     # reddet. Aralik icindeyse kalan net odul/risk oranini tekrar hesapla.
