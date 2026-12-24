@@ -13,6 +13,7 @@ from tjk_analiz import (
     parse_form,
     format_report,
     strongest_ordered_pair,
+    format_prediction_performance,
 )
 
 
@@ -2121,6 +2122,32 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertEqual(second["form"], [0, 7, 8, 8, 6, 3])
         self.assertEqual(first["weight"], 55.5)
         self.assertIsNone(first["hp"])
+
+
+    def test_performance_report_warns_about_very_small_samples(self):
+        lines = format_prediction_performance({
+            "overall": {"evaluated_races": 4},
+            "tracks": {},
+        })
+        self.assertIn(
+            "⚠️ Çok küçük örneklem: oranlar yalnızca ön gözlemdir.",
+            lines,
+        )
+
+    def test_performance_report_labels_limited_and_larger_samples(self):
+        limited = format_prediction_performance({
+            "overall": {"evaluated_races": 45},
+            "tracks": {},
+        })
+        broad = format_prediction_performance({
+            "overall": {"evaluated_races": 120},
+            "tracks": {},
+        })
+        self.assertIn("ℹ️ Sınırlı örneklem: oranları ihtiyatla değerlendirin.", limited)
+        self.assertIn(
+            "ℹ️ Genişleyen örneklem: geçmiş sonuçtur, gelecek yarış olasılığı değildir.",
+            broad,
+        )
 
 if __name__ == "__main__":
     unittest.main()
