@@ -1846,8 +1846,9 @@ def get_race_info(table, race_number):
     # hem de 17.45 biciminde gorulebilir. Arsiv icin tek HH:MM
     # bicimine normalize et.
     time_matches = re.findall(
-        r"\b(\d{1,2})[:.](\d{2})\b",
-        context
+        r"\bkosu\b[^0-9]{0,40}(\d{1,2})[:.](\d{2})\b",
+        context,
+        flags=re.IGNORECASE
     )
 
     if time_matches:
