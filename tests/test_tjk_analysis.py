@@ -375,7 +375,7 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertEqual(
             official_pdf_result_url("IZMIR", "24-12-2026"),
             "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/"
-            "PDF/GunlukYarisSonuclari/24.12.2026-%C4%B0zmir-GunlukYarisSonuclari-TR.pdf",
+            "PDFOzetSonuc/GunlukYarisSonuclari/24.12.2026-%C4%B0zmir-GunlukYarisSonuclari-TR.pdf",
         )
         self.assertIn(
             "24.12.2026-%C4%B0stanbul-",
