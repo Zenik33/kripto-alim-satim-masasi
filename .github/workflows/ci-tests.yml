@@ -89,37 +89,37 @@ jobs:
 
           fixtures = {
               "antalya-2026-12-24-pdfozet.pdf": (
-                  "ANTALYA", "24.12.2026", [1, 3],
+                  "ANTALYA", "24.12.2026", 8, [1, 3],
                   "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
               ),
               "izmir-2026-12-24-pdfozet.pdf": (
-                  "IZMIR", "24.12.2026", [1, 3],
+                  "IZMIR", "24.12.2026", 8, [1, 3],
                   "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
               ),
               "bursa-2026-12-25-pdfozet.pdf": (
-                  "BURSA", "25.12.2026", [1, 3],
+                  "BURSA", "25.12.2026", 8, [1, 3],
                   "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-25/PDFOzet/GunlukYarisProgrami/25.12.2026-Bursa-GunlukYarisProgrami-TR.pdf",
               ),
               "izmir-2026-12-25-pdfozet.pdf": (
-                  "IZMIR", "25.12.2026", [1],
+                  "IZMIR", "25.12.2026", 6, [1],
                   "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-25/PDFOzet/GunlukYarisProgrami/25.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
               ),
               "adana-2026-12-26-pdfozet.pdf": (
-                  "ADANA", "26.12.2026", [1, 4],
+                  "ADANA", "26.12.2026", 9, [1, 4],
                   "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-26/PDFOzet/GunlukYarisProgrami/26.12.2026-Adana-GunlukYarisProgrami-TR.pdf",
               ),
               "istanbul-2026-12-26-pdfozet.pdf": (
-                  "ISTANBUL", "26.12.2026", [1, 4],
+                  "ISTANBUL", "26.12.2026", 9, [1, 4],
                   "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-26/PDFOzet/GunlukYarisProgrami/26.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf",
               ),
               "ankara-2026-11-14-pdfozet.pdf": (
-                  "ANKARA", "14.11.2026", [1, 4],
+                  "ANKARA", "14.11.2026", 9, [1, 4],
                   "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-11-14/PDFOzet/GunlukYarisProgrami/14.11.2026-Ankara-GunlukYarisProgrami-TR.pdf",
               ),
           }
           root = Path("tjk-pdf-probe")
           parsed = 0
-          for filename, (track, expected_date, expected_sixfold_starts, source_url) in fixtures.items():
+          for filename, (track, expected_date, expected_race_count, expected_sixfold_starts, source_url) in fixtures.items():
               path = root / filename
               if not path.exists():
                   continue
@@ -129,9 +129,59 @@ jobs:
                   source_url,
                   expected_date,
               )
-              if not races:
-                  raise SystemExit(f"PDF ayrıştırıldı ancak koşu bulunamadı: {filename}")
+              if len(races) != expected_race_count:
+                  raise SystemExit(
+                      f"{filename}: koşu sayısı uyuşmuyor; "
+                      f"beklenen={expected_race_count}, bulunan={len(races)}"
+                  )
               from tjk_analiz import find_sixfold_starts
+              for race in races:
+                  race_number = race.get("number")
+                  horses = race.get("horses")
+                  if (
+                      not isinstance(race_number, int)
+                      or isinstance(race_number, bool)
+                      or race_number < 1
+                      or not isinstance(horses, list)
+                      or len(horses) < 2
+                  ):
+                      raise SystemExit(
+                          f"{filename}: {race_number}. koşu temel veri doğrulamasını geçemedi"
+                      )
+                  if race.get("data_warning"):
+                      raise SystemExit(
+                          f"{filename}: {race_number}. koşuda veri bütünlüğü uyarısı: "
+                          f"{race['data_warning']}"
+                      )
+                  horse_numbers = []
+                  for horse in horses:
+                      if (
+                          not isinstance(horse, dict)
+                          or not isinstance(horse.get("number"), int)
+                          or isinstance(horse.get("number"), bool)
+                          or horse["number"] < 1
+                          or not str(horse.get("name") or "").strip()
+                      ):
+                          raise SystemExit(
+                              f"{filename}: {race_number}. koşuda bozuk at kaydı"
+                          )
+                      horse_numbers.append(horse["number"])
+                  if len(horse_numbers) != len(set(horse_numbers)):
+                      raise SystemExit(
+                          f"{filename}: {race_number}. koşuda yinelenen at numarası"
+                      )
+                  if not re.fullmatch(r"\\d{2}:\\d{2}", str(race.get("time") or "")):
+                      raise SystemExit(
+                          f"{filename}: {race_number}. koşuda geçersiz saat"
+                      )
+                  if not re.fullmatch(r"\\d{3,4} m", str(race.get("distance") or "")):
+                      raise SystemExit(
+                          f"{filename}: {race_number}. koşuda geçersiz mesafe"
+                      )
+                  if race.get("surface") not in {"Kum", "Çim", "Sentetik"}:
+                      raise SystemExit(
+                          f"{filename}: {race_number}. koşuda geçersiz pist türü"
+                      )
               sixfold_starts = find_sixfold_starts("", races)
               if (
                   expected_sixfold_starts is not None
@@ -143,6 +193,7 @@ jobs:
                   )
               print(
                   f"LIVE_TJK_PDF_PARSE: {filename}: {len(races)} koşu; "
+                  f"at satırları ve yarış metaverisi doğrulandı; "
                   f"Altılı başlangıçları={sixfold_starts}"
               )
               parsed += 1
