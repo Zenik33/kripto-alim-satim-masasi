@@ -42,11 +42,13 @@ jobs:
           import urllib.error
           import urllib.request
 
-          # 24.12.2026 tarihinde Türkiye'de programı bulunan iki yerel hipodrom.
-          # Diğer etkin hipodromlar bu tarihte yarış düzenlemediğinden 404 beklenir.
+          # 24.12.2026 ve 25.12.2026 tarihlerinde resmî takvimde programı bulunan
+          # hipodromların gerçek PDFOzet dosyaları; her tarih için yalnızca yarış olan pistler.
           samples = {
-              "antalya-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
-              "izmir-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
+              "antalya-2026-12-24-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
+              "izmir-2026-12-24-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
+              "bursa-2026-12-25-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-25/PDFOzet/GunlukYarisProgrami/25.12.2026-Bursa-GunlukYarisProgrami-TR.pdf",
+              "izmir-2026-12-25-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-25/PDFOzet/GunlukYarisProgrami/25.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
           }
           os.makedirs("tjk-pdf-probe", exist_ok=True)
           successes = 0
@@ -83,25 +85,29 @@ jobs:
           from tjk_analiz import parse_pdf_races
 
           fixtures = {
-              "antalya-pdfozet.pdf": ("ANTALYA", "24.12.2026", [1, 3]),
-              "izmir-pdfozet.pdf": ("IZMIR", "24.12.2026", [1, 3]),
+              "antalya-2026-12-24-pdfozet.pdf": (
+                  "ANTALYA", "24.12.2026", [1, 3],
+                  "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
+              ),
+              "izmir-2026-12-24-pdfozet.pdf": (
+                  "IZMIR", "24.12.2026", [1, 3],
+                  "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
+              ),
+              "bursa-2026-12-25-pdfozet.pdf": (
+                  "BURSA", "25.12.2026", [1, 3],
+                  "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-25/PDFOzet/GunlukYarisProgrami/25.12.2026-Bursa-GunlukYarisProgrami-TR.pdf",
+              ),
+              "izmir-2026-12-25-pdfozet.pdf": (
+                  "IZMIR", "25.12.2026", [1],
+                  "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-25/PDFOzet/GunlukYarisProgrami/25.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
+              ),
           }
           root = Path("tjk-pdf-probe")
           parsed = 0
-          for filename, (track, expected_date, expected_sixfold_starts) in fixtures.items():
+          for filename, (track, expected_date, expected_sixfold_starts, source_url) in fixtures.items():
               path = root / filename
               if not path.exists():
                   continue
-              source_url = (
-                  "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/"
-                  "PDFOzet/GunlukYarisProgrami/" + filename.replace(
-                      "antalya-pdfozet.pdf",
-                      "24.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
-                  ).replace(
-                      "izmir-pdfozet.pdf",
-                      "24.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
-                  )
-              )
               races = parse_pdf_races(
                   path.read_bytes(),
                   track,
