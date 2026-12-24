@@ -49,6 +49,8 @@ jobs:
               "izmir-2026-12-24-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
               "bursa-2026-12-25-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-25/PDFOzet/GunlukYarisProgrami/25.12.2026-Bursa-GunlukYarisProgrami-TR.pdf",
               "izmir-2026-12-25-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-25/PDFOzet/GunlukYarisProgrami/25.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
+              "adana-2026-12-26-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-26/PDFOzet/GunlukYarisProgrami/26.12.2026-Adana-GunlukYarisProgrami-TR.pdf",
+              "istanbul-2026-12-26-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-26/PDFOzet/GunlukYarisProgrami/26.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf",
           }
           os.makedirs("tjk-pdf-probe", exist_ok=True)
           successes = 0
@@ -101,6 +103,14 @@ jobs:
                   "IZMIR", "25.12.2026", [1],
                   "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-25/PDFOzet/GunlukYarisProgrami/25.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
               ),
+              "adana-2026-12-26-pdfozet.pdf": (
+                  "ADANA", "26.12.2026", None,
+                  "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-26/PDFOzet/GunlukYarisProgrami/26.12.2026-Adana-GunlukYarisProgrami-TR.pdf",
+              ),
+              "istanbul-2026-12-26-pdfozet.pdf": (
+                  "ISTANBUL", "26.12.2026", None,
+                  "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-26/PDFOzet/GunlukYarisProgrami/26.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf",
+              ),
           }
           root = Path("tjk-pdf-probe")
           parsed = 0
@@ -118,7 +128,10 @@ jobs:
                   raise SystemExit(f"PDF ayrıştırıldı ancak koşu bulunamadı: {filename}")
               from tjk_analiz import find_sixfold_starts
               sixfold_starts = find_sixfold_starts("", races)
-              if sixfold_starts != expected_sixfold_starts:
+              if (
+                  expected_sixfold_starts is not None
+                  and sixfold_starts != expected_sixfold_starts
+              ):
                   raise SystemExit(
                       f"{filename}: Altılı başlangıçları uyuşmuyor; "
                       f"beklenen={expected_sixfold_starts}, bulunan={sixfold_starts}"
