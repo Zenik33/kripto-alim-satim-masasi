@@ -32,9 +32,6 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Tum birim testlerini calistir
-        run: python -m unittest discover -s tests -v
-
       - name: Resmi TJK PDF ikili dosya erisimini tani (bilgi amacli)
         id: tjk-pdf-probe
         continue-on-error: true
@@ -75,10 +72,8 @@ jobs:
               output.write(f"successes={successes}\\n")
           PY
 
-      - name: Resmi PDF parser regresyon testleri
-        env:
-          TJK_PDF_FIXTURE_DIR: tjk-pdf-probe
-        run: python -m unittest discover -s tests -p 'test_tjk_pdf.py' -v
+      - name: Tum birim testlerini calistir
+        run: python -m unittest discover -s tests -v
 
       - name: Indirilen resmi PDF fixture'larini artifact olarak sakla
         if: always()
