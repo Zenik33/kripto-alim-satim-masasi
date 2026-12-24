@@ -1802,10 +1802,10 @@ def get_page(track_slug, date_slug):
                             response.text,
                             "html.parser",
                         ).get_text(" ", strip=True)
-                    )
+                    ).lower()
                     expected_date = normalize(
                         date_slug.replace("-", " ")
-                    )
+                    ).lower()
                     if expected_date not in page_text:
                         last_error = (
                             "Pist ana sayfasındaki tarih istenen "
