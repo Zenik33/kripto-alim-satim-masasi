@@ -1948,9 +1948,10 @@ class TJKAnalysisTests(unittest.TestCase):
             },
             {1: "TEMERARIO", 2: "AKARCA ARAS"},
         )
-        self.assertEqual(races[0]["horses"][0]["weight"], 60.0)
-        self.assertEqual(races[0]["horses"][0]["form"], [5, 3, 3, 8, 4, 7])
-        self.assertIsNone(races[0]["horses"][0]["hp"])
+        horse_by_number = {horse["number"]: horse for horse in races[0]["horses"]}
+        self.assertEqual(horse_by_number[1]["weight"], 60.0)
+        self.assertEqual(horse_by_number[1]["form"], [5, 3, 3, 8, 4, 7])
+        self.assertIsNone(horse_by_number[1]["hp"])
 
     def test_official_son_deger_column_is_parsed_as_form(self):
         from bs4 import BeautifulSoup
