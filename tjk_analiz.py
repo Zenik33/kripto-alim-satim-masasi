@@ -2239,6 +2239,7 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                     continue
 
                 race_header = clean_text(rows[0][0])
+                print(f"TJK PDF TABLE HEADER: {race_header!r} | normalized={normalize(race_header).lower()!r}", flush=True)
                 match = re.search(
                     r"(\d{1,2})\s*\.\s*kosu\s+(\d{1,2})[.:](\d{2})",
                     normalize(race_header).lower(),
