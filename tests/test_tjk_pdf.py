@@ -33,6 +33,22 @@ class TJKPDFBinaryTests(unittest.TestCase):
         self.assertEqual(first["kgs"], 9)
         self.assertEqual(first["s20"], 15)
         self.assertEqual(first["form"], [5, 3, 3, 8, 4, 7])
+
+        # Eksik HP ve kısa form uydurulmaz; KGS/s20 ayrı sütunlardan korunur.
+        short_history = next(
+            horse for horse in races[0]["horses"] if horse["number"] == 4
+        )
+        self.assertIsNone(short_history["hp"])
+        self.assertEqual(short_history["form"], [5])
+        self.assertEqual(short_history["kgs"], 23)
+        self.assertEqual(short_history["s20"], 19)
+
+        # PDF'deki yıl/blok ayraçlı form da aynı parser ile çözülür.
+        block_form = next(
+            horse for horse in races[3]["horses"] if horse["number"] == 10
+        )
+        self.assertEqual(block_form["name"], "ÖNCÜÖZGÜR")
+        self.assertEqual(block_form["form"], [4, 6, 0, 0, 6, 8])
         self.assertTrue(races[0]["sixfold_start"])
         self.assertTrue(races[2]["sixfold_start"])
 
