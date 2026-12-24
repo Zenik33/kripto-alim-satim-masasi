@@ -1,4 +1,4 @@
-name: Proje Testleri
+name: Proje Testleri - Guvenli Entegrasyon
 
 on:
   push:
