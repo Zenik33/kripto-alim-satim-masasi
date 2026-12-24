@@ -1146,6 +1146,11 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertNotIn("MISSING HP", main_section)
         self.assertIn("MISSING HP", report)
         self.assertIn("Ana seçim dışı", report)
+        self.assertIn(
+            "Veri kapsamı: 1/2 at ana sıralamaya uygun; 1 at dışarıda "
+            "(HP eksik/geçersiz: 1, form yetersiz: 1).",
+            report,
+        )
 
 
     def test_historical_sixfold_aggregation_uses_prediction_date(self):
