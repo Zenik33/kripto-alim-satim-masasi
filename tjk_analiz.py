@@ -679,6 +679,7 @@ def aggregate_sixfold_coupon_results(
     for filename in os.listdir(directory):
         if not re.fullmatch(r"\d{2}\.json", filename):
             continue
+        filename_race = int(os.path.splitext(filename)[0])
         path = os.path.join(directory, filename)
         try:
             with open(path, "r", encoding="utf-8") as file:
@@ -690,7 +691,10 @@ def aggregate_sixfold_coupon_results(
         if (
             (
                 "race_number" in snapshot
-                and not _is_plain_int(snapshot.get("race_number"))
+                and (
+                    not _is_plain_int(snapshot.get("race_number"))
+                    or snapshot.get("race_number") != filename_race
+                )
             )
             or ("track" in snapshot and snapshot.get("track") != track_slug)
             or ("date" in snapshot and snapshot.get("date") != target_date)
