@@ -1860,6 +1860,30 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertEqual(len(scored), 2)
         self.assertTrue(all(isinstance(horse["score"], float) for horse in scored))
 
+    def test_embedded_number_layout_accepts_official_son_deger_header(self):
+        from bs4 import BeautifulSoup
+        from tjk_analiz import is_horse_table, parse_horse_row
+
+        html = """
+        <table>
+          <tr><th>At</th><th>Kilo</th><th>HP</th><th>Son Değer</th></tr>
+          <tr><td>1 ALTINBORA</td><td>57,5</td><td>82</td><td>4600-68</td></tr>
+        </table>
+        """
+        table = BeautifulSoup(html, "html.parser").find("table")
+        self.assertTrue(is_horse_table(table))
+
+        headers = [
+            cell.get_text(" ", strip=True)
+            for cell in table.find("tr").find_all(["th", "td"], recursive=False)
+        ]
+        horse = parse_horse_row(table.find_all("tr")[1], headers)
+        self.assertEqual(horse["number"], 1)
+        self.assertEqual(horse["name"], "ALTINBORA")
+        self.assertEqual(horse["weight"], 57.5)
+        self.assertEqual(horse["form"], [4, 6, 0, 0, 6, 8])
+        self.assertEqual(horse["hp"], 82.0)
+
     def test_official_son_deger_column_is_parsed_as_form(self):
         from bs4 import BeautifulSoup
         from tjk_analiz import parse_horse_row
