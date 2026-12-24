@@ -1070,7 +1070,7 @@ def save_report_archive(report):
     print(f"TJK raporu arsivlendi: {path}", flush=True)
 
 
-VERSION = "3.9"
+VERSION = "3.10"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
@@ -1365,42 +1365,67 @@ def rankable_score(horse):
 
 def score_race(horses):
     """
-    HP mutlak 0-100 olceginde kullanilir; kosudaki en yuksek HP'ye
-    gore yapay 100 puan verilmez.
-    Form, kisa gecmiste 50 puanlik notr merkeze dogru daraltilir.
+    Form %55, HP %35, kilo %10 agirliklarini uygular.
+    Eksik bilesenlerin agirligi mevcut bilesenlere yeniden dagitilir.
+    Kilo puani ayni kosudaki tasinan kiloya gore ters dogrusal hesaplanir;
+    en hafif at 100, en agir at 0, esit kilolar 50 alir.
     """
+    valid_weights = []
     for horse in horses:
         if not isinstance(horse, dict):
             continue
-        # Eksik alanlar bozuk kaydı düşürmek yerine yalnızca o veri
-        # bileşenini devre dışı bırakır; geçerli HP/form korunur.
+        weight = horse.get("weight")
+        if (
+            isinstance(weight, (int, float))
+            and not isinstance(weight, bool)
+            and _is_finite_number(weight)
+            and 35.0 <= weight <= 80.0
+        ):
+            valid_weights.append(float(weight))
+
+    min_weight = min(valid_weights) if valid_weights else None
+    max_weight = max(valid_weights) if valid_weights else None
+
+    for horse in horses:
+        if not isinstance(horse, dict):
+            continue
         form = horse.get("form")
         fs = form_score(form)
         hp = horse.get("hp")
+        weight = horse.get("weight")
         valid_hp = (
             isinstance(hp, (int, float))
             and not isinstance(hp, bool)
             and _is_finite_number(hp)
             and 0 < hp <= 140
         )
+        valid_weight = (
+            isinstance(weight, (int, float))
+            and not isinstance(weight, bool)
+            and _is_finite_number(weight)
+            and 35.0 <= weight <= 80.0
+        )
 
         components = []
         reliability = form_reliability(form)
-        # Bir form dizisindeki tek bir bozuk sonuç, tüm form kaynağını
-        # güvenilmez yapar; HP varsa yalnızca HP bileşeni kullanılabilir.
         valid_form = fs is not None and reliability > 0.0
 
         if valid_form:
-            # Az sayida form sonucu, yuksek/dusuk tek sonuca asiri
-            # anlam yuklenmesini engellemek icin notr merkeze cekilir.
             adjusted_form = 50.0 + (fs - 50.0) * reliability
             components.append((adjusted_form, 0.55))
 
         if valid_hp:
-            # TJK genel hukumlerinde HP 1-140 araligindadir.
-            # Yaristaki en yuksek HP'ye gore normalize edilmez.
             hp_score = max(0.0, min(100.0, (hp / 140.0) * 100.0))
-            components.append((hp_score, 0.45))
+            components.append((hp_score, 0.35))
+
+        if valid_weight:
+            if min_weight is None or max_weight is None or max_weight == min_weight:
+                weight_score = 50.0
+            else:
+                weight_score = 100.0 * (
+                    (max_weight - float(weight)) / (max_weight - min_weight)
+                )
+            components.append((weight_score, 0.10))
 
         if not components:
             horse["score"] = None
@@ -1408,12 +1433,12 @@ def score_race(horses):
             horse["data_confidence"] = 0.0
             continue
 
-        total_weight = sum(weight for _, weight in components)
-        raw_score = sum(value * weight for value, weight in components) / total_weight
+        total_weight = sum(component_weight for _, component_weight in components)
+        raw_score = sum(
+            value * component_weight
+            for value, component_weight in components
+        ) / total_weight
 
-        # Tek veri kaynagi varsa puani notr 50'ye yaklastir.
-        # Boylece yalnizca tek form sonucu veya yalnizca HP,
-        # tam verili atlarla ayni kesinlikte siralanmaz.
         if valid_form and valid_hp:
             coverage_factor = 1.0
             confidence = 45.0 + 55.0 * reliability
@@ -1424,16 +1449,18 @@ def score_race(horses):
             coverage_factor = 0.70
             confidence = 30.0
 
-        adjusted_score = 50.0 + (raw_score - 50.0) * coverage_factor
+        # Kilo verisi yoksa mevcut form/HP guven puani korunur; varsa
+        # veri kapsami en fazla 10 puanlik ek guven olarak yansitilir.
+        if valid_weight:
+            confidence = min(100.0, confidence + 10.0)
 
+        adjusted_score = 50.0 + (raw_score - 50.0) * coverage_factor
         horse["raw_score"] = round(raw_score, 2)
         horse["coverage_factor"] = coverage_factor
         horse["score"] = round(adjusted_score, 2)
         horse["reliability"] = round(confidence, 1)
         horse["data_confidence"] = round(confidence, 1)
 
-    # Kuponda kullanilamayacak kadar dusuk veri yeterliligine
-    # sahip atlar, yeterli verili atlarin ustunde gorunmesin.
     horses.sort(
         key=lambda horse: (
             has_rankable_data(horse),
