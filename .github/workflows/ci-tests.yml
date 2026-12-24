@@ -224,7 +224,7 @@ jobs:
           import os
           import urllib.request
 
-          url = "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDF/GunlukYarisSonuclari/24.12.2026-%C4%B0zmir-GunlukYarisSonuclari-TR.pdf"
+          url = "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzetSonuc/GunlukYarisSonuclari/24.12.2026-%C4%B0zmir-GunlukYarisSonuclari-TR.pdf"
           request = urllib.request.Request(
               url,
               headers={"User-Agent": "TJK-Result-PDF-Probe/1.0", "Accept": "application/pdf,*/*;q=0.8"},
