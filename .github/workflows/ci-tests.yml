@@ -192,14 +192,20 @@ jobs:
           if race_sections != 9:
               raise SystemExit(f"Kocaeli resmi program koşu bölümü sayısı beklenenden farklı: {race_sections}")
 
-          first_sixfold = normalized.count("birinci 6'li ganyan bu kosudan baslar")
-          second_sixfold = normalized.count("ikinci 6'li ganyan bu kosudan baslar")
-          if first_sixfold != 1 or second_sixfold != 1:
-              raise SystemExit(
-                  "Kocaeli resmi program Altılı işaretleri beklenenden farklı: "
-                  f"birinci={first_sixfold}, ikinci={second_sixfold}"
-              )
-          print(f"KOCAELI_OFFICIAL_PROGRAM_SMOKE: {race_sections} koşu bölümü; birinci/ikinci Altılı işaretleri doğrulandı; bytes={len(payload)}")
+          marker_checks = {
+              "birinci 6'li ganyan bu kosudan baslar": r"\b1\s+4\s+yk\.\s+araplar\s*/\s*handikap\s*-\s*17",
+              "ikinci 6'li ganyan bu kosudan baslar": r"\b4\s+4\s+yk\.\s+araplar\s*/\s*handikap\s*-\s*15",
+          }
+          for marker_text, expected_race_header in marker_checks.items():
+              if normalized.count(marker_text) != 1:
+                  raise SystemExit(f"Kocaeli resmi program Altılı işareti tekil değil: {marker_text}")
+              marker_position = normalized.find(marker_text)
+              context = normalized[max(0, marker_position - 500):marker_position]
+              if not re.search(expected_race_header, context):
+                  raise SystemExit(
+                      f"Kocaeli resmi program Altılı başlangıç koşusu doğrulanamadı: {marker_text}"
+                  )
+          print(f"KOCAELI_OFFICIAL_PROGRAM_SMOKE: {race_sections} koşu bölümü; Altılı başlangıçları=[1, 4]; bytes={len(payload)}")
           PY
 
       - name: Kocaeli resmi program PDF artifact'ini sakla
