@@ -566,15 +566,27 @@ def archive_race_result(
     prediction_date=None,
 ):
     """Yalnizca mevcut start-oncesi tahmin kaydini yayinlanan sonuc ile eslestirir."""
+    expected_date = (
+        prediction_date.strftime("%Y-%m-%d")
+        if hasattr(prediction_date, "strftime")
+        else str(prediction_date)
+        if prediction_date
+        else now.strftime("%Y-%m-%d")
+    )
+    try:
+        if (
+            datetime.strptime(expected_date, "%Y-%m-%d").strftime("%Y-%m-%d")
+            != expected_date
+        ):
+            return False
+    except (TypeError, ValueError):
+        return False
+    if not _is_plain_int(race_number) or race_number < 1:
+        return False
+
     path = os.path.join(
         root,
-        (
-            prediction_date.strftime("%Y-%m-%d")
-            if hasattr(prediction_date, "strftime")
-            else str(prediction_date)
-            if prediction_date
-            else now.strftime("%Y-%m-%d")
-        ),
+        expected_date,
         track_slug,
         f"{race_number:02d}.json",
     )
@@ -589,13 +601,6 @@ def archive_race_result(
 
     # Dosya yolu ile snapshot kimliği uyuşmuyorsa başka yarışın sonucu
     # bu tahmine bağlanmamalı. Eski kayıtlarda bulunmayan alanlar serbesttir.
-    expected_date = (
-        prediction_date.strftime("%Y-%m-%d")
-        if hasattr(prediction_date, "strftime")
-        else str(prediction_date)
-        if prediction_date
-        else now.strftime("%Y-%m-%d")
-    )
     if (
         (
             "race_number" in snapshot
