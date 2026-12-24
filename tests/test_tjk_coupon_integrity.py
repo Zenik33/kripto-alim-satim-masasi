@@ -251,5 +251,53 @@ class SixfoldArchiveIntegrityTests(unittest.TestCase):
             self.assertEqual(overall["top5_hits"], 0)
 
 
+    def test_historical_performance_rejects_snapshot_race_number_mismatching_filename(self):
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "bursa")
+            os.makedirs(directory)
+            snapshot = {
+                "race_number": 4,
+                "published_result": {
+                    "evaluation": {
+                        "winner_number": 1,
+                        "winner_prediction_rank": 1,
+                    }
+                },
+            }
+            with open(os.path.join(directory, "03.json"), "w", encoding="utf-8") as f:
+                json.dump(snapshot, f)
+
+            overall = aggregate_prediction_performance(root)["overall"]
+            self.assertEqual(overall["evaluated_races"], 0)
+            self.assertEqual(overall["top1_hits"], 0)
+
+    def test_sixfold_aggregation_rejects_snapshot_race_number_mismatching_filename(self):
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "bursa")
+            os.makedirs(directory)
+            snapshot = {
+                "race_number": 4,
+                "published_result": {
+                    "evaluation": {"winner_number": 1}
+                },
+                "sixfold_legs": [{
+                    "coupon_number": 1,
+                    "start_number": 3,
+                    "race_number": 4,
+                    "selected_numbers": [1],
+                }],
+            }
+            with open(os.path.join(directory, "03.json"), "w", encoding="utf-8") as f:
+                json.dump(snapshot, f)
+
+            result = aggregate_sixfold_coupon_results(
+                "bursa",
+                datetime(2026, 12, 23, tzinfo=timezone.utc),
+                root=root,
+                prediction_date="2026-12-23",
+            )
+            self.assertEqual(result, [])
+
+
 if __name__ == "__main__":
     unittest.main()
