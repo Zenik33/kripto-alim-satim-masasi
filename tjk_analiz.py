@@ -2845,10 +2845,7 @@ def format_report(
 
         excluded = [
             horse for horse in race["horses"]
-            if (
-                horse.get("score") is not None
-                and not has_rankable_data(horse)
-            )
+            if not has_rankable_data(horse)
         ]
         if excluded:
             lines.append("⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:")
