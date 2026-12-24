@@ -1566,7 +1566,7 @@ def get_horse_name_from_cell(cell):
 # ============================================================
 
 
-def parse_compact_statistics(value):
+def parse_compact_statistics(value, form_is_separate=False):
     """
     PDFOzet'teki birleşik İstatistik alanını güvenli biçimde ayırır.
 
@@ -1582,34 +1582,38 @@ def parse_compact_statistics(value):
     if len(parts) not in (3, 4):
         return None
 
-    if not all(re.fullmatch(r"\d{1,3}", part) for part in parts[:-1]):
-        return None
-
-    if not re.fullmatch(r"[0-9\-–—/]+", parts[-1]):
-        return None
-
-    numeric = [int(part) for part in parts[:-1]]
-    if len(parts) == 4:
-        hp, kgs, s20 = numeric
+    # Standart PDFOzet'te "Derece/İstatistik" alanı HP/KGS/s20,
+    # "Son Değer" alanı ise formu ayrı verir. Alternatif özet
+    # şablonunda dört değer aynı hücreye birleştirilir.
+    if form_is_separate and len(parts) == 3:
+        if not all(re.fullmatch(r"\d{1,3}", part) for part in parts):
+            return None
+        hp, kgs, s20 = [int(part) for part in parts]
+        form = []
     else:
-        hp = None
-        kgs, s20 = numeric
+        if not all(re.fullmatch(r"\d{1,3}", part) for part in parts[:-1]):
+            return None
+        if not re.fullmatch(r"[0-9\-–—/]+", parts[-1]):
+            return None
+        numeric = [int(part) for part in parts[:-1]]
+        if len(parts) == 4:
+            hp, kgs, s20 = numeric
+        else:
+            hp = None
+            kgs, s20 = numeric
 
-    # KGS gün sayısı olabilir; s20 ise son 20 yarış içindeki sayımdır.
-    # Açıkça olağandışı değerleri reddederek sütun kaymalarını önle.
+        # İki kısa rakam (örn. 87), ayraçsız iki form derecesi olabilir.
+        if re.fullmatch(r"[1-9]{2}", parts[-1]):
+            form = [int(char) for char in parts[-1]]
+        else:
+            form = parse_form(parts[-1])
+        if not form:
+            return None
+
+    # KGS gün sayısıdır; s20 son 20 yarış içindeki start sayısıdır.
     if not 0 <= kgs <= 999 or not 0 <= s20 <= 20:
         return None
     if hp is not None and not 0 <= hp <= 200:
-        return None
-
-    # PDFOzet bazen iki kısa form sonucunu ayraçsız verir (örn. "87").
-    # 10+ tek haneli olmayan derece yorumu yalnızca bu iki rakamdan
-    # güvenle ayrılamadığından, iki rakam da 1-9 ise ayrı sonuç kabul et.
-    if re.fullmatch(r"[1-9]{2}", parts[-1]):
-        form = [int(char) for char in parts[-1]]
-    else:
-        form = parse_form(parts[-1])
-    if not form:
         return None
 
     return {
@@ -1716,7 +1720,7 @@ def parse_horse_row(row, headers, surface=""):
         and statistics_col < len(values)
         and (hp is None or not form)
     ):
-        compact_stats = parse_compact_statistics(values[statistics_col])
+        compact_stats = parse_compact_statistics(\n            values[statistics_col],\n            form_is_separate=form_col is not None,\n        )
         if compact_stats:
             if hp is None:
                 hp = compact_stats["hp"]
