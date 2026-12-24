@@ -953,6 +953,84 @@ class TJKAnalysisTests(unittest.TestCase):
             self.assertNotIn("published_result", saved)
 
 
+    def test_legacy_coupon_leg_uses_archive_race_identity_during_evaluation(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import archive_race_result
+
+        now = datetime(2026, 12, 23, 16, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        snapshot = {
+            "horses": [{"number": 8, "name": "TOP"}, {"number": 1, "name": "SECOND"}],
+            "sixfold_legs": [{
+                "coupon_number": 1,
+                "start_number": 1,
+                "selected_numbers": [8],
+            }],
+        }
+        results = [
+            {"position": 1, "number": 8, "name": "TOP(8)"},
+            {"position": 2, "number": 1, "name": "SECOND(1)"},
+        ]
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            path = os.path.join(directory, "03.json")
+            with open(path, "w", encoding="utf-8") as file:
+                json.dump(snapshot, file)
+
+            matched = archive_race_result(
+                "ankara", "23-aralik-2026", 3, results, now, root=root
+            )
+            self.assertTrue(matched)
+            with open(path, encoding="utf-8") as file:
+                saved = json.load(file)
+            coupons = saved["published_result"]["evaluation"]["sixfold_coupons"]
+            self.assertEqual(len(coupons), 1)
+            self.assertEqual(coupons[0]["evaluated_legs"], 1)
+            self.assertEqual(coupons[0]["legs"][0]["race_number"], 3)
+            self.assertTrue(coupons[0]["legs"][0]["hit"])
+
+    def test_legacy_coupon_leg_rejects_conflicting_explicit_race_identity(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import archive_race_result
+
+        now = datetime(2026, 12, 23, 16, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        snapshot = {
+            "horses": [{"number": 8, "name": "TOP"}, {"number": 1, "name": "SECOND"}],
+            "sixfold_legs": [{
+                "coupon_number": 1,
+                "start_number": 1,
+                "race_number": 2,
+                "selected_numbers": [8],
+            }],
+        }
+        results = [
+            {"position": 1, "number": 8, "name": "TOP(8)"},
+            {"position": 2, "number": 1, "name": "SECOND(1)"},
+        ]
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            path = os.path.join(directory, "03.json")
+            with open(path, "w", encoding="utf-8") as file:
+                json.dump(snapshot, file)
+
+            matched = archive_race_result(
+                "ankara", "23-aralik-2026", 3, results, now, root=root
+            )
+            self.assertTrue(matched)
+            with open(path, encoding="utf-8") as file:
+                saved = json.load(file)
+            coupons = saved["published_result"]["evaluation"]["sixfold_coupons"]
+            self.assertEqual(coupons, [])
+
     def test_published_result_rejects_impossible_prediction_date(self):
         import json
         import os
