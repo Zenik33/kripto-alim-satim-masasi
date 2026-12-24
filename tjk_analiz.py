@@ -1235,7 +1235,7 @@ def parse_pdf_race_results(pdf_bytes, track_name, expected_date):
                             race_number < 1
                             or not result_text
                             or len(number_tokens) < 2
-                            or any(not re.fullmatch(r"\\d{1,2}", token) for token in number_tokens)
+                            or any(not re.fullmatch(r"\d{1,2}", token) for token in number_tokens)
                         ):
                             raise ValueError(
                                 f"{race_number}. koşu sonuç özetinde bitiriş sırası eksik"
