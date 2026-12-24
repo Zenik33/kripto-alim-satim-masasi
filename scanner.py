@@ -39,7 +39,7 @@ def save_report_archive(report):
 
 
 
-VERSION = "9.5"
+VERSION = "9.6"
 
 BASE_URL = "https://data-api.binance.vision"
 BACKUP_URL = "https://api.binance.com"
@@ -101,7 +101,7 @@ EXCLUDED_BASES = {
 EXCLUDED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR")
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 MASA-Scanner/9.5",
+    "User-Agent": "Mozilla/5.0 MASA-Scanner/9.6",
     "Accept": "application/json",
 }
 
@@ -1048,11 +1048,11 @@ def open_position(state, signal, usdttry, equity):
     if len(state["positions"]) >= MAX_OPEN_POSITIONS:
         return False
 
-    price = safe_float(signal["price"])
-    stop = safe_float(signal["stop"])
-    target = safe_float(signal["target"])
+    signal_price = safe_float(signal.get("price"))
+    stop = safe_float(signal.get("stop"))
+    target = safe_float(signal.get("target"))
 
-    if price <= 0 or stop <= 0 or stop >= price or target <= price:
+    if signal_price <= 0 or stop <= 0 or target <= signal_price:
         return False
 
     cash = state["cash"]
@@ -1060,7 +1060,32 @@ def open_position(state, signal, usdttry, equity):
     if cash <= 0 or usdttry <= 0:
         return False
 
-    stop_percent = (price - stop) / price
+    # Sinyal son kapanmis 4 saatlik mumdan gelir; 15 dakikalik taramada
+    # bu fiyat saatlerce eski olabilir. Girisi guncel Spot fiyatindan yap.
+    price = get_current_price(symbol)
+
+    # Fiyat sinyalin stop/hedef seviyesini coktan gecmisse eski sinyali
+    # kovalamak yerine islemi reddet.
+    if price <= stop or price >= target:
+        log(
+            f"Eski sinyal reddedildi: {symbol} | "
+            f"Guncel fiyat {price:.8f}, stop {stop:.8f}, hedef {target:.8f}"
+        )
+        return False
+
+    # Giris fiyati degistiginde kalan net odul/risk oranini yeniden hesapla.
+    risk = price - stop
+    reward = target - price
+    costs = price * (FEE_RATE * 2 + SLIPPAGE_RATE * 2)
+    net_reward = reward - costs
+    net_risk = risk + costs
+    reward_risk = net_reward / net_risk if net_risk > 0 else 0
+
+    if risk <= 0 or reward <= 0 or reward_risk < MIN_NET_REWARD_RISK:
+        log(f"Guncel fiyatla odul/risk yetersiz: {symbol}")
+        return False
+
+    stop_percent = risk / price
 
     if stop_percent <= 0:
         return False
@@ -1116,7 +1141,6 @@ def open_position(state, signal, usdttry, equity):
     state["ledger"] = state["ledger"][-MAX_LEDGER_RECORDS:]
 
     return True
-
 
 def close_position(state, symbol, price, reason, usdttry):
     position = state["positions"].get(symbol)
