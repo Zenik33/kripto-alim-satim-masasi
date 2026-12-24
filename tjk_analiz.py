@@ -1966,7 +1966,9 @@ def is_horse_table(table):
         if len(cells) != len(headers):
             continue
         value = clean_text(cells[name_index].get_text(" ", strip=True))
-        if re.match(r"^\s*\d{1,2}\s+\S", value):
+        # TJK PDF metin katmaninda numara ile isim arasinda bosluk
+        # olmayabilir: "1.ÇEŞME KALESİ" ve "2.SİYAH PENÇE".
+        if re.match(r"^\s*\d{1,2}\s*[.)-]?\s*\S", value):
             return True
 
     return False
