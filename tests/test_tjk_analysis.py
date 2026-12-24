@@ -916,6 +916,43 @@ class TJKAnalysisTests(unittest.TestCase):
                 ]
             )
 
+    def test_published_result_rejects_snapshot_race_identity_mismatch(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import archive_race_result
+
+        now = datetime(2026, 12, 23, 16, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        snapshot = {
+            "race_number": 2,
+            "horses": [
+                {"number": 8, "name": "TOP"},
+                {"number": 1, "name": "SECOND"},
+            ],
+            "sixfold_legs": [],
+        }
+        results = [
+            {"position": 1, "number": 8, "name": "TOP(8)"},
+            {"position": 2, "number": 1, "name": "SECOND(1)"},
+        ]
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            path = os.path.join(directory, "01.json")
+            with open(path, "w", encoding="utf-8") as file:
+                json.dump(snapshot, file)
+
+            matched = archive_race_result(
+                "ankara", "23-aralik-2026", 1, results, now, root=root
+            )
+            self.assertFalse(matched)
+            with open(path, encoding="utf-8") as file:
+                saved = json.load(file)
+            self.assertNotIn("published_result", saved)
+
+
     def test_pre_race_archive_validates_sixfold_coupon_integrity(self):
         import json
         import os
