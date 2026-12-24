@@ -1441,6 +1441,7 @@ class TJKAnalysisTests(unittest.TestCase):
                     json.dump(snapshot, file)
 
             metrics = aggregate_prediction_performance(root)["overall"]
+            self.assertEqual(metrics["top1_hits"], 6)
             self.assertEqual(metrics["sixfold_leg_sample"], 6)
             self.assertEqual(metrics["complete_coupons"], 0)
             self.assertEqual(metrics["successful_complete_coupons"], 0)
