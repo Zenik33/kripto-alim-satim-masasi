@@ -42,14 +42,11 @@ jobs:
           import urllib.error
           import urllib.request
 
+          # 24.12.2026 tarihinde Türkiye'de programı bulunan iki yerel hipodrom.
+          # Diğer etkin hipodromlar bu tarihte yarış düzenlemediğinden 404 beklenir.
           samples = {
-              "adana-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-Adana-GunlukYarisProgrami-TR.pdf",
-              "ankara-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-Ankara-GunlukYarisProgrami-TR.pdf",
               "antalya-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
-              "bursa-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-Bursa-GunlukYarisProgrami-TR.pdf",
-              "istanbul-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf",
               "izmir-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
-              "kocaeli-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf",
           }
           os.makedirs("tjk-pdf-probe", exist_ok=True)
           successes = 0
@@ -86,12 +83,12 @@ jobs:
           from tjk_analiz import parse_pdf_races
 
           fixtures = {
-              "antalya-pdfozet.pdf": ("ANTALYA", "24.12.2026"),
-              "izmir-pdfozet.pdf": ("IZMIR", "24.12.2026"),
+              "antalya-pdfozet.pdf": ("ANTALYA", "24.12.2026", [1, 3]),
+              "izmir-pdfozet.pdf": ("IZMIR", "24.12.2026", [1, 3]),
           }
           root = Path("tjk-pdf-probe")
           parsed = 0
-          for filename, (track, expected_date) in fixtures.items():
+          for filename, (track, expected_date, expected_sixfold_starts) in fixtures.items():
               path = root / filename
               if not path.exists():
                   continue
@@ -113,7 +110,17 @@ jobs:
               )
               if not races:
                   raise SystemExit(f"PDF ayrıştırıldı ancak koşu bulunamadı: {filename}")
-              print(f"LIVE_TJK_PDF_PARSE: {filename}: {len(races)} koşu")
+              from tjk_analiz import find_sixfold_starts
+              sixfold_starts = find_sixfold_starts("", races)
+              if sixfold_starts != expected_sixfold_starts:
+                  raise SystemExit(
+                      f"{filename}: Altılı başlangıçları uyuşmuyor; "
+                      f"beklenen={expected_sixfold_starts}, bulunan={sixfold_starts}"
+                  )
+              print(
+                  f"LIVE_TJK_PDF_PARSE: {filename}: {len(races)} koşu; "
+                  f"Altılı başlangıçları={sixfold_starts}"
+              )
               parsed += 1
           print(f"LIVE_TJK_PDF_PARSE_TOTAL: {parsed} gerçek PDF başarıyla ayrıştırıldı")
           PY
