@@ -1942,8 +1942,11 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertEqual(races[0]["number"], 1)
         self.assertEqual(races[0]["time"], "17:45")
         self.assertEqual(
-            [(horse["number"], horse["name"]) for horse in races[0]["horses"]],
-            [(1, "TEMERARIO"), (2, "AKARCA ARAS")],
+            {
+                horse["number"]: horse["name"]
+                for horse in races[0]["horses"]
+            },
+            {1: "TEMERARIO", 2: "AKARCA ARAS"},
         )
         self.assertEqual(races[0]["horses"][0]["weight"], 60.0)
         self.assertEqual(races[0]["horses"][0]["form"], [5, 3, 3, 8, 4, 7])
