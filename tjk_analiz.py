@@ -1595,7 +1595,7 @@ def parse_horse_row(row, headers, surface=""):
     weight_col = find_column(headers, ["Kilo", "Siklet"])
     jockey_col = find_column(headers, ["Jokey"])
     start_col = find_column(headers, ["St", "Start"])
-    form_col = find_column(headers, ["Son 6", "Son 6 Y.", "Form"])
+    form_col = find_column(headers, ["Son 6", "Son 6 Y.", "Son Değer", "Son Deger", "Form"])
     hp_col = find_hp_column(headers, surface)
 
     if name_col is None or name_col >= len(cells):
