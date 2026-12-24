@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ============================================================
-# TJK ANALIZ BOTU v3.12
+# TJK ANALIZ BOTU v3.14
 # v2.4 VERI CEKME VE TELEGRAM YAPISI KORUNDU
 # DUZELTILENLER:
 # - HP yapay min-max normalizasyonu kaldirildi
@@ -1071,7 +1071,7 @@ def save_report_archive(report):
     print(f"TJK raporu arsivlendi: {path}", flush=True)
 
 
-VERSION = "3.11"
+VERSION = "3.14"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
