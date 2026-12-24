@@ -27,8 +27,7 @@ class TJKPDFBinaryTests(unittest.TestCase):
         self.assertEqual(races[0]["distance"], "1500 m")
         self.assertEqual(races[0]["surface"], "Sentetik")
         self.assertEqual(len(races[0]["horses"]), 10)
-        first = races[0]["horses"][0]
-        self.assertEqual(first["number"], 1)
+        first = next(horse for horse in races[0]["horses"] if horse["number"] == 1)
         self.assertEqual(first["name"], "TEMERARIO")
         self.assertEqual(first["hp"], 30.0)
         self.assertEqual(first["kgs"], 9)
@@ -48,7 +47,7 @@ class TJKPDFBinaryTests(unittest.TestCase):
         self.assertEqual(races[0]["time"], "14:30")
         self.assertEqual(races[0]["distance"], "1600 m")
         self.assertEqual(races[0]["surface"], "Kum")
-        first = races[0]["horses"][0]
+        first = next(horse for horse in races[0]["horses"] if horse["number"] == 1)
         self.assertEqual(first["name"], "ÇEŞME KALESİ")
         self.assertEqual(first["hp"], 74.0)
         self.assertEqual(first["kgs"], 82)

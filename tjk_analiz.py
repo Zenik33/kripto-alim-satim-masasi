@@ -2254,7 +2254,7 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                 metadata = clean_text(rows[0][2] if len(rows[0]) > 2 else "")
                 normalized_metadata = normalize(metadata).lower()
                 distance_match = re.search(r"\b(\d{3,4})\s*m\b", normalized_metadata)
-                surface_match = re.search(r"\b(sentetik|kum|cim)\b", normalized_metadata)
+                surface_match = re.search(r"(sentetik|kum|cim)", normalized_metadata)
                 surface = ""
                 if surface_match:
                     surface = {
