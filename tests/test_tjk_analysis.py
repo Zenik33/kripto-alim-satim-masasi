@@ -953,6 +953,71 @@ class TJKAnalysisTests(unittest.TestCase):
             self.assertNotIn("published_result", saved)
 
 
+    def test_published_result_rejects_impossible_prediction_date(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import archive_race_result
+
+        now = datetime(2026, 12, 23, 16, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        snapshot = {"horses": [{"number": 8}, {"number": 1}], "sixfold_legs": []}
+        results = [
+            {"position": 1, "number": 8},
+            {"position": 2, "number": 1},
+        ]
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-02-30", "ankara")
+            os.makedirs(directory)
+            path = os.path.join(directory, "01.json")
+            with open(path, "w", encoding="utf-8") as file:
+                json.dump(snapshot, file)
+
+            matched = archive_race_result(
+                "ankara",
+                "23-subat-2026",
+                1,
+                results,
+                now,
+                root=root,
+                prediction_date="2026-02-30",
+            )
+            self.assertFalse(matched)
+            with open(path, encoding="utf-8") as file:
+                saved = json.load(file)
+            self.assertNotIn("published_result", saved)
+
+    def test_published_result_rejects_boolean_race_number(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import archive_race_result
+
+        now = datetime(2026, 12, 23, 16, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        snapshot = {"horses": [{"number": 8}, {"number": 1}], "sixfold_legs": []}
+        results = [
+            {"position": 1, "number": 8},
+            {"position": 2, "number": 1},
+        ]
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            path = os.path.join(directory, "01.json")
+            with open(path, "w", encoding="utf-8") as file:
+                json.dump(snapshot, file)
+
+            matched = archive_race_result(
+                "ankara", "23-aralik-2026", True, results, now, root=root
+            )
+            self.assertFalse(matched)
+            with open(path, encoding="utf-8") as file:
+                saved = json.load(file)
+            self.assertNotIn("published_result", saved)
+
+
     def test_pre_race_archive_validates_sixfold_coupon_integrity(self):
         import json
         import os
