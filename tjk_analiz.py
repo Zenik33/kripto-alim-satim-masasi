@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ============================================================
-# TJK ANALIZ BOTU v3.7
+# TJK ANALIZ BOTU v3.12
 # v2.4 VERI CEKME VE TELEGRAM YAPISI KORUNDU
 # DUZELTILENLER:
 # - HP yapay min-max normalizasyonu kaldirildi
@@ -9,6 +9,7 @@
 # - Dogrulanmamis Puan sutunu skorlamadan cikarildi
 # - Gecerli olmayan Altılı baslangiclari elendi
 # - Sirali ikili seciminde ilk iki at araligi dikkate alindi
+# - Form alaninda yil/blok ayiracli degerler guvenli okunur
 # - Her Altılı icin bagimsiz 100 TL butce
 # - Gercek bahis yoktur
 # ============================================================
@@ -1225,6 +1226,16 @@ def parse_form(value):
     # TJK'nin yil ayracli "158-477" biciminde ise bloklar rakam
     # rakam acilir: [1, 5, 8, 4, 7, 7].
     tokens = re.findall(r"\d+", value)
+
+    # Bazi resmi programlarda yil/blok ayiraci kullanilir:
+    # "4600-68" ve "0-78863" gibi degerler alti tek haneli
+    # form sonucudur. En az bir blok 3+ haneliyse tum rakamlari
+    # koru; aksi halde "10-1-2" icindeki 10, 10. veya daha kotu
+    # dereceyi temsil eder ve formda 0 sayilir.
+    if any(len(token) >= 3 for token in tokens):
+        compact = re.sub(r"[^0-9]", "", value)
+        if compact:
+            return [int(char) for char in compact[-6:]]
 
     # Tek basamakli ayiricisiz iki haneli sonuc (10., 11., 12. vb.)
     # iki ayri derece gibi okunmamali; 10+ derece formda 0 kabul edilir.
