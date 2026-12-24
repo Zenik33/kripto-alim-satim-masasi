@@ -854,6 +854,11 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
         date_path = os.path.join(root, date_name)
         if not os.path.isdir(date_path) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_name):
             continue
+        try:
+            if datetime.strptime(date_name, "%Y-%m-%d").strftime("%Y-%m-%d") != date_name:
+                continue
+        except ValueError:
+            continue
         for track_slug in sorted(os.listdir(date_path)):
             track_path = os.path.join(date_path, track_slug)
             if not os.path.isdir(track_path):
