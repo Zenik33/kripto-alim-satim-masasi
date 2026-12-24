@@ -1582,10 +1582,10 @@ def parse_compact_statistics(value):
     if len(parts) not in (3, 4):
         return None
 
-    if not all(re.fullmatch(r"\\d{1,3}", part) for part in parts[:-1]):
+    if not all(re.fullmatch(r"\d{1,3}", part) for part in parts[:-1]):
         return None
 
-    if not re.fullmatch(r"[0-9\\-–—/]+", parts[-1]):
+    if not re.fullmatch(r"[0-9\-–—/]+", parts[-1]):
         return None
 
     numeric = [int(part) for part in parts[:-1]]
@@ -1602,7 +1602,13 @@ def parse_compact_statistics(value):
     if hp is not None and not 0 <= hp <= 200:
         return None
 
-    form = parse_form(parts[-1])
+    # PDFOzet bazen iki kısa form sonucunu ayraçsız verir (örn. "87").
+    # 10+ tek haneli olmayan derece yorumu yalnızca bu iki rakamdan
+    # güvenle ayrılamadığından, iki rakam da 1-9 ise ayrı sonuç kabul et.
+    if re.fullmatch(r"[1-9]{2}", parts[-1]):
+        form = [int(char) for char in parts[-1]]
+    else:
+        form = parse_form(parts[-1])
     if not form:
         return None
 
