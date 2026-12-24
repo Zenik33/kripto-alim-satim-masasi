@@ -123,5 +123,21 @@ class TJKPDFBinaryTests(unittest.TestCase):
             parse_pdf_races(b"not a pdf", "Antalya", "fixture", "24.12.2026")
 
 
+    def test_pdf_signature_with_corrupt_body_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "PDF açılamadı"):
+            parse_pdf_races(
+                b"%PDF-1.7\\nthis is not a valid PDF body",
+                "Antalya",
+                "corrupt.pdf",
+                "24.12.2026",
+            )
+
+    def test_expected_date_is_required_for_pdf_validation(self):
+        pdf = self.read_fixture("antalya-pdfozet.pdf")
+        with self.assertRaisesRegex(ValueError, "beklenen tarih zorunludur"):
+            parse_pdf_races(pdf, "Antalya", "fixture.pdf", "")
+
+
+
 if __name__ == "__main__":
     unittest.main()
