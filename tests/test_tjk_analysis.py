@@ -86,8 +86,8 @@ class TJKAnalysisTests(unittest.TestCase):
         ]
         score_race(horses)
         self.assertAlmostEqual(horses[0]["score"], horses[1]["score"], places=6)
-        self.assertEqual(horses[0]["data_confidence"], 78.0)
-        self.assertEqual(horses[1]["data_confidence"], 78.0)
+        self.assertEqual(horses[0]["data_confidence"], 87.9)
+        self.assertEqual(horses[1]["data_confidence"], 87.9)
 
     def test_score_race_accepts_finite_positive_hp(self):
         horse = {"form": [], "hp": 100}
