@@ -1922,9 +1922,14 @@ def is_horse_table(table):
     ]
 
     has_number_column = "no" in normalized_headers
-    has_named_horse_column = any(
-        header in ("at ismi", "at adi")
-        for header in normalized_headers
+    # Resmî PDFOzet düzeninde at adı bazen yalnızca "At" başlığıyla,
+    # numara ise ayrı "No" sütununda verilir.
+    has_named_horse_column = (
+        any(
+            header in ("at ismi", "at adi")
+            for header in normalized_headers
+        )
+        or ("at" in normalized_headers and has_number_column)
     )
 
     # Resmi TJK programlarinda bazi tablolarda ayri "No" sutunu yoktur;
