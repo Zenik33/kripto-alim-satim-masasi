@@ -62,6 +62,33 @@ class TJKAnalysisTests(unittest.TestCase):
 
         self.assertFalse(has_complete_data({"form": [1, 2], "hp": 141}))
 
+    def test_score_race_uses_form_hp_and_relative_weight_55_35_10(self):
+        horses = [
+            {"number": 1, "form": [1, 1, 1, 1, 1, 1], "hp": 80, "weight": 50},
+            {"number": 2, "form": [1, 1, 1, 1, 1, 1], "hp": 80, "weight": 55},
+            {"number": 3, "form": [1, 1, 1, 1, 1, 1], "hp": 80, "weight": 60},
+        ]
+        scored = score_race(horses)
+        by_number = {horse["number"]: horse for horse in scored}
+        self.assertGreater(by_number[1]["score"], by_number[2]["score"])
+        self.assertGreater(by_number[2]["score"], by_number[3]["score"])
+        self.assertAlmostEqual(
+            by_number[1]["score"] - by_number[3]["score"],
+            10.0,
+            places=2,
+        )
+        self.assertEqual(by_number[1]["data_confidence"], 100.0)
+
+    def test_score_race_redistributes_missing_or_invalid_weight(self):
+        horses = [
+            {"number": 1, "form": [1, 2, 3], "hp": 80, "weight": None},
+            {"number": 2, "form": [1, 2, 3], "hp": 80, "weight": 999},
+        ]
+        score_race(horses)
+        self.assertAlmostEqual(horses[0]["score"], horses[1]["score"], places=6)
+        self.assertEqual(horses[0]["data_confidence"], 78.0)
+        self.assertEqual(horses[1]["data_confidence"], 78.0)
+
     def test_score_race_accepts_finite_positive_hp(self):
         horse = {"form": [], "hp": 100}
         score_race([horse])
