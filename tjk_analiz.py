@@ -1070,7 +1070,7 @@ def save_report_archive(report):
     print(f"TJK raporu arsivlendi: {path}", flush=True)
 
 
-VERSION = "3.10"
+VERSION = "3.11"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
@@ -1892,17 +1892,39 @@ def is_horse_table(table):
         for value in headers
     ]
 
-    has_name = any(
+    has_number_column = "no" in normalized_headers
+    has_named_horse_column = any(
         header in ("at ismi", "at adi")
         for header in normalized_headers
     )
 
-    has_number = any(
-        header == "no"
-        for header in normalized_headers
+    # Resmi TJK programlarinda bazi tablolarda ayri "No" sutunu yoktur;
+    # at numarasi "At" hucre metninin basinda yer alir (orn. "1 ALTINBORA").
+    # Bu bicimi yalnizca Kilo + HP + Son 6 Y. sutunlari da varsa kabul et.
+    embedded_number_layout = (
+        "at" in normalized_headers
+        and not has_number_column
+        and any("kilo" == header or "siklet" == header for header in normalized_headers)
+        and any(header in ("hp", "h p", "handikap", "hnd") for header in normalized_headers)
+        and any("son 6" in header or header == "form" for header in normalized_headers)
     )
 
-    return has_name and has_number
+    if has_named_horse_column and has_number_column:
+        return True
+
+    if not embedded_number_layout:
+        return False
+
+    name_index = normalized_headers.index("at")
+    for row in table.find_all("tr")[1:]:
+        cells = row.find_all(["td", "th"], recursive=False)
+        if len(cells) != len(headers):
+            continue
+        value = clean_text(cells[name_index].get_text(" ", strip=True))
+        if re.match(r"^\\s*\\d{1,2}\\s+\\S", value):
+            return True
+
+    return False
 
 
 def parse_races(html, track_name, source_url):
