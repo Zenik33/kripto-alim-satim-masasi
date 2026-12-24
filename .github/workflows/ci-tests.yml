@@ -146,6 +146,17 @@ jobs:
                   f"Altılı başlangıçları={sixfold_starts}"
               )
               parsed += 1
+          # Gerçek indirilen PDF'leri binary unit testlerinin beklediği fixture adlarına eşle.
+          import shutil
+          test_fixtures = {
+              "antalya-2026-12-24-pdfozet.pdf": "antalya-pdfozet.pdf",
+              "izmir-2026-12-24-pdfozet.pdf": "izmir-pdfozet.pdf",
+              "bursa-2026-12-25-pdfozet.pdf": "bursa-20261225-pdfozet.pdf",
+          }
+          for source_name, test_name in test_fixtures.items():
+              source_path = root / source_name
+              if source_path.is_file():
+                  shutil.copyfile(source_path, root / test_name)
           print(f"LIVE_TJK_PDF_PARSE_TOTAL: {parsed} gerçek PDF başarıyla ayrıştırıldı")
           PY
 
