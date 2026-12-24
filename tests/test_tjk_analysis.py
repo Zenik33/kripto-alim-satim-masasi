@@ -2061,6 +2061,41 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertIsNone(parse_compact_statistics("74 82 13"))
         self.assertIsNone(parse_compact_statistics("74 82 13 537000 EXTRA"))
 
+    def test_official_pdfozet_separate_statistics_and_last_value_columns(self):
+        from tjk_analiz import parse_races
+
+        html = """
+        <h2>1. Koşu — 17.45</h2>
+        <p>Maiden, 2 Yaşlı İngilizler, 57 kg 1500m. Sentetik</p>
+        <table>
+          <tr><th>No</th><th>At İsmi</th><th>Takı</th><th>Yaş</th>
+              <th>Kilo</th><th>Jokey</th><th>Sahip</th>
+              <th>Antrenör</th><th>Derece/İstatistik</th><th>Son Değer</th></tr>
+          <tr><td>1(8)</td><td>TEMERARIO</td><td>KG SK</td><td>2y</td>
+              <td>60</td><td>E.ÇANKAYA</td><td>SEM KATI</td><td>V.ÖNDER</td>
+              <td>30 9 15</td><td>533847</td></tr>
+          <tr><td>2(1)</td><td>AKARCA ARAS</td><td>SK</td><td>2y</td>
+              <td>57</td><td>MS.ÇELİK</td><td>TUR. AKARCA</td><td>A.ATAŞ</td>
+              <td>27 20 16</td><td>3943</td></tr>
+        </table>
+        """
+
+        races = parse_races(html, "Antalya", "official-tjk-pdfozet-separate-stats")
+        self.assertEqual(len(races), 1)
+        horses = {horse["number"]: horse for horse in races[0]["horses"]}
+
+        first = horses[1]
+        self.assertEqual(first["hp"], 30.0)
+        self.assertEqual(first["kgs"], 9)
+        self.assertEqual(first["s20"], 15)
+        self.assertEqual(first["form"], [5, 3, 3, 8, 4, 7])
+
+        second = horses[2]
+        self.assertEqual(second["hp"], 27.0)
+        self.assertEqual(second["kgs"], 20)
+        self.assertEqual(second["s20"], 16)
+        self.assertEqual(second["form"], [3, 9, 4, 3])
+
     def test_official_son_deger_column_is_parsed_as_form(self):
         from bs4 import BeautifulSoup
         from tjk_analiz import parse_horse_row
