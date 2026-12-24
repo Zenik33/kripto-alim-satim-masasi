@@ -1216,10 +1216,25 @@ def parse_pdf_race_results(pdf_bytes, track_name, expected_date):
                 if number_col is None or horse_col is None or time_col is None:
                     continue
 
-                # Sonuç tablolarında koşular PDF sırasıyla yayımlanır.
-                # Her yarış tablosunun ilk satırı başlıktır; yarış numarası
-                # yalnızca doğrulanmış sıralı tablo sayısından atanır.
-                race_number = len(results) + 1
+                # Koşu numarasını tablonun hemen üstündeki resmî başlıktan al.
+                # Tablo sayısını koşu numarası yerine kullanmak, eksik bir
+                # tablonun sonraki tüm yarışları kaydırmasına neden olabilir.
+                table_y0 = table.bbox[1]
+                race_headers = []
+                for block in page.get_text("blocks"):
+                    if len(block) < 5 or block[3] > table_y0 + 2:
+                        continue
+                    match = re.search(
+                        r"(\\d{1,2})\\s*\\.\\s*kosu",
+                        normalize(block[4]).lower(),
+                    )
+                    if match:
+                        race_headers.append((block[3], int(match.group(1))))
+                if not race_headers:
+                    raise ValueError("Sonuç PDF tablosunun koşu başlığı doğrulanamadı")
+                race_number = max(race_headers, key=lambda item: item[0])[1]
+                if race_number in results:
+                    raise ValueError("Sonuç PDF içinde yinelenen koşu tablosu")
                 finishers = []
                 seen_numbers = set()
                 for raw_row in rows[1:]:
