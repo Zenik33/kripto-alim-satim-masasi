@@ -251,5 +251,26 @@ class SixfoldArchiveIntegrityTests(unittest.TestCase):
             self.assertEqual(overall["top5_hits"], 0)
 
 
+    def test_historical_performance_ignores_impossible_date_directory(self):
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-02-30", "bursa")
+            os.makedirs(directory)
+            snapshot = {
+                "race_number": 1,
+                "published_result": {
+                    "evaluation": {
+                        "winner_number": 1,
+                        "winner_prediction_rank": 1,
+                    }
+                },
+            }
+            with open(os.path.join(directory, "01.json"), "w", encoding="utf-8") as f:
+                json.dump(snapshot, f)
+
+            metrics = aggregate_prediction_performance(root)
+            self.assertEqual(metrics["overall"]["evaluated_races"], 0)
+            self.assertEqual(metrics["tracks"], {})
+
+
 if __name__ == "__main__":
     unittest.main()
