@@ -825,6 +825,7 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
     def new_bucket():
         return {
             "evaluated_races": 0,
+            "top1_hits": 0,
             "top3_hits": 0,
             "top5_hits": 0,
             "pair_first_sample": 0,
@@ -882,6 +883,8 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                     target["evaluated_races"] += 1
                     rank = evaluation.get("winner_prediction_rank")
                     if _is_plain_int(rank) and rank > 0:
+                        if rank == 1:
+                            target["top1_hits"] += 1
                         if rank <= 3:
                             target["top3_hits"] += 1
                         if rank <= 5:
@@ -1012,6 +1015,7 @@ def format_prediction_performance(metrics):
     lines = [
         "📊 GEÇMİŞ TAHMİN PERFORMANSI",
         f"Sonuçla eşleşen koşu: {evaluated}",
+        "Kazanan ilk sıradaki tahminde: " + ratio(overall.get("top1_hits", 0), evaluated),
         "Kazanan ilk 3 tahminde: " + ratio(overall.get("top3_hits", 0), evaluated),
         "Kazanan ilk 5 tahminde: " + ratio(overall.get("top5_hits", 0), evaluated),
         "Sıralı İkili ilk atı kazandı: " + ratio(
