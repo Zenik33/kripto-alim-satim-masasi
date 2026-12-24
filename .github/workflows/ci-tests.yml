@@ -104,11 +104,11 @@ jobs:
                   "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-25/PDFOzet/GunlukYarisProgrami/25.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
               ),
               "adana-2026-12-26-pdfozet.pdf": (
-                  "ADANA", "26.12.2026", None,
+                  "ADANA", "26.12.2026", [1, 4],
                   "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-26/PDFOzet/GunlukYarisProgrami/26.12.2026-Adana-GunlukYarisProgrami-TR.pdf",
               ),
               "istanbul-2026-12-26-pdfozet.pdf": (
-                  "ISTANBUL", "26.12.2026", None,
+                  "ISTANBUL", "26.12.2026", [1, 4],
                   "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-26/PDFOzet/GunlukYarisProgrami/26.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf",
               ),
           }
