@@ -72,6 +72,27 @@ class TJKPDFBinaryTests(unittest.TestCase):
         self.assertTrue(races[0]["sixfold_start"])
         self.assertTrue(races[2]["sixfold_start"])
 
+    def test_bursa_pdfozet_binary_is_parsed_from_another_date_and_layout(self):
+        pdf = self.read_fixture("bursa-20261225-pdfozet.pdf")
+        races = parse_pdf_races(
+            pdf, "Bursa",
+            "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-25/PDFOzet/GunlukYarisProgrami/25.12.2026-Bursa-GunlukYarisProgrami-TR.pdf",
+            "25.12.2026",
+        )
+        self.assertEqual([race["number"] for race in races], list(range(1, 9)))
+        self.assertEqual(races[0]["time"], "13:30")
+        self.assertEqual(races[0]["distance"], "1200 m")
+        self.assertEqual(races[0]["surface"], "Kum")
+        self.assertEqual(len(races[0]["horses"]), 11)
+        first = next(horse for horse in races[0]["horses"] if horse["number"] == 1)
+        self.assertEqual(first["name"], "NADİDE KIZ")
+        self.assertEqual(first["hp"], 36.0)
+        self.assertEqual(first["kgs"], 133)
+        self.assertEqual(first["s20"], 17)
+        self.assertEqual(first["form"], [7, 2, 4, 4, 2, 4])
+        self.assertTrue(races[0]["sixfold_start"])
+        self.assertTrue(races[2]["sixfold_start"])
+
     def test_pdf_from_another_date_is_rejected(self):
         pdf = self.read_fixture("antalya-pdfozet.pdf")
         with self.assertRaisesRegex(ValueError, "tarihi.*eşleşmiyor"):
