@@ -172,20 +172,20 @@ jobs:
           Path("tjk-official-program-probe/kocaeli-2026-11-10-resmiprogram.pdf").write_bytes(payload)
 
           with fitz.open(stream=payload, filetype="pdf") as document:
-              text = "\\n".join(page.get_text() for page in document)
+              text = "\n".join(page.get_text() for page in document)
           normalized = normalize(text).lower()
           if "10 kasim 2026" not in normalized or "kocaeli" not in normalized:
               raise SystemExit("Kocaeli resmi program PDF tarih/hipodrom doğrulaması başarısız")
 
-          headings = [int(value) for value in re.findall(r"#\\s*(\\d{1,2})\\s*\\.\\s*kosu", normalized)]
+          headings = [int(value) for value in re.findall(r"(?<!\d)([1-9])\s*\.\s*kosu\s*[–-]\s*\d{1,2}[.:]\d{2}", normalized)]
           if headings != list(range(1, 10)):
               raise SystemExit(f"Kocaeli resmi program koşu dizisi beklenenden farklı: {headings}")
 
-          sections = re.split(r"(?=#\\s*\\d{1,2}\\s*\\.\\s*kosu)", normalized)
+          sections = re.split(r"(?=(?:[1-9])\s*\.\s*kosu\s*[–-]\s*\d{1,2}[.:]\d{2})", normalized)
           markers = []
           for section in sections:
-              heading = re.match(r"#\\s*(\\d{1,2})\\s*\\.\\s*kosu", section)
-              if heading and re.search(r"6\\s*['’]?\\s*li\\s*ganyan\\s*bu\\s*kosudan\\s*baslar", section):
+              heading = re.match(r"([1-9])\s*\.\s*kosu\s*[–-]\s*\d{1,2}[.:]\d{2}", section)
+              if heading and re.search(r"6\s*['’]?\s*li\s*ganyan\s*bu\s*kosudan\s*baslar", section):
                   markers.append(int(heading.group(1)))
           if markers != [1, 4]:
               raise SystemExit(f"Kocaeli resmi program Altılı başlangıçları uyuşmuyor: {markers}")
