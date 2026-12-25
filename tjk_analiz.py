@@ -3551,6 +3551,22 @@ def process_pending_archived_results(
                     continue
                 if not isinstance(snapshot, dict) or isinstance(snapshot.get("published_result"), dict):
                     continue
+
+                # Arşiv klasörü, dosya adı ve snapshot kimliği aynı yarışı
+                # göstermeli. Kimliği çelişen kayıtlar sonuç sorgusuna alınmaz;
+                # aksi halde yanlış yarışın sonucu başka bir tahmine bağlanabilir.
+                filename_race = int(os.path.splitext(filename)[0])
+                snapshot_race = snapshot.get("race_number")
+                if (
+                    (snapshot_race is not None and (
+                        not _is_plain_int(snapshot_race)
+                        or snapshot_race != filename_race
+                    ))
+                    or ("track" in snapshot and snapshot.get("track") != track_slug)
+                    or ("date" in snapshot and snapshot.get("date") != date_name)
+                ):
+                    continue
+
                 if snapshot.get("result_status") == "expired":
                     continue
 
