@@ -3881,9 +3881,19 @@ def main():
             time.sleep(1)
 
         except Exception as exc:
+            error_message = str(exc).strip()
             status[track_name] = (
-                "Okuma hatası: " + str(exc)[:180]
+                "Okuma hatası: " + error_message[:360]
             )
+            # Başarısız hipodromları da durum dosyasına yaz:
+            # yardımcı botlar kaynağın doğrulanamadığını ve HTML/PDF
+            # hatasının ne olduğunu açıkça bildirebilsin.
+            state_details[track_name] = {
+                "source_kind": "UNAVAILABLE",
+                "source_url": "",
+                "source_error_type": type(exc).__name__,
+                "source_error_message": error_message[:1000],
+            }
 
             print(
                 f"{track_name} HATA: {exc}"
