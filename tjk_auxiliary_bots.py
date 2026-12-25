@@ -129,6 +129,7 @@ def validate_state_freshness(state, now=None, max_age_seconds=45 * 60):
             race_number = pair.get("race_number")
             if not isinstance(race_number, int) or isinstance(race_number, bool) or race_number < 1:
                 raise RuntimeError(f"TJK {name} sirali ikili kosu numarasi gecersiz.")
+            pair_horse_numbers = []
             for key in ("first", "second", "alternative"):
                 horse = pair.get(key)
                 if (
@@ -140,6 +141,9 @@ def validate_state_freshness(state, now=None, max_age_seconds=45 * 60):
                     or not horse.get("name").strip()
                 ):
                     raise RuntimeError(f"TJK {name} sirali ikili verisi eksik.")
+                pair_horse_numbers.append(horse["number"])
+            if len(set(pair_horse_numbers)) != 3:
+                raise RuntimeError(f"TJK {name} sirali ikilide at numaralari tekrar ediyor.")
     return state
 
 
