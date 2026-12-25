@@ -102,6 +102,22 @@ class TJKAuxiliaryBotTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "eksik/bozuk"):
             validate_state_freshness(state, now=now)
 
+    def test_malformed_track_details_are_rejected(self):
+        now = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
+        cases = [
+            {"status": {"ADANA": "ok"}, "track_details": {"ADANA": []}},
+            {"status": {"ADANA": "ok"}, "track_details": {"ADANA": {"coupons": {}}}},
+            {"status": {"ADANA": "ok"}, "track_details": {"ADANA": {
+                "strongest_ordered_pair": {"first": {"number": 1, "name": "A"}}
+            }}},
+            {"status": {"ADANA": 123}, "track_details": {}},
+        ]
+        for fields in cases:
+            with self.subTest(fields=fields):
+                state = {"date": now.isoformat(), **fields}
+                with self.assertRaises(RuntimeError):
+                    validate_state_freshness(state, now=now)
+
 
 if __name__ == "__main__":
     unittest.main()
