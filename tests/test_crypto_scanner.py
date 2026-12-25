@@ -162,6 +162,25 @@ class CryptoScannerTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "sirali ve benzersiz"):
                 scanner.get_klines("TESTUSDT", "1h")
 
+    def test_normalize_state_rejects_invalid_position_symbol_keys(self):
+        for symbol in ("BTCUSDC", "USDCUSDT", "BTCUPUSDT", "BTC/USDT", "USDT"):
+            with self.subTest(symbol=symbol):
+                state = scanner.default_state()
+                state["positions"][symbol] = {
+                    "quantity": 0.1, "cost": 10.0, "entry_price": 100.0,
+                }
+                with self.assertRaises(ValueError):
+                    scanner.normalize_state(state)
+
+    def test_normalize_state_rejects_position_symbol_identity_mismatch(self):
+        state = scanner.default_state()
+        state["positions"]["BTCUSDT"] = {
+            "symbol": "ETHUSDT",
+            "quantity": 0.1, "cost": 10.0, "entry_price": 100.0,
+        }
+        with self.assertRaisesRegex(ValueError, "kimligi uyusmuyor"):
+            scanner.normalize_state(state)
+
     def test_normalize_state_rejects_non_positive_position_management_prices(self):
         for field in ("stop", "target", "highest_price"):
             with self.subTest(field=field):
