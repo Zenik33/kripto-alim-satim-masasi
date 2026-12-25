@@ -121,6 +121,14 @@ class TJKAuxiliaryBotTests(unittest.TestCase):
                     "alternative": {"number": 3, "name": "C"},
                 }
             }}},
+            {"status": {"ADANA": "ok"}, "track_details": {"ADANA": {
+                "strongest_ordered_pair": {
+                    "race_number": 1,
+                    "first": {"number": 1, "name": "A"},
+                    "second": {"number": 1, "name": "A tekrar"},
+                    "alternative": {"number": 3, "name": "C"},
+                }
+            }}},
             {"status": {"ADANA": 123}, "track_details": {}},
         ]
         for fields in cases:
