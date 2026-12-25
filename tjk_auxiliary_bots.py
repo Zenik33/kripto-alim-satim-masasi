@@ -109,12 +109,36 @@ def validate_state_freshness(state, now=None, max_age_seconds=45 * 60):
         pair = detail.get("strongest_ordered_pair")
         if not isinstance(coupons, list) or (pair is not None and not isinstance(pair, dict)):
             raise RuntimeError(f"TJK {name} detaylarinda kupon/ikili veri yapisi gecersiz.")
-        if any(not isinstance(coupon, dict) or not isinstance(coupon.get("legs", []), list) for coupon in coupons):
-            raise RuntimeError(f"TJK {name} kupon verisi gecersiz.")
+        for coupon in coupons:
+            if not isinstance(coupon, dict) or not isinstance(coupon.get("legs", []), list):
+                raise RuntimeError(f"TJK {name} kupon verisi gecersiz.")
+            for leg in coupon.get("legs", []):
+                if not isinstance(leg, dict) or not isinstance(leg.get("horses", []), list):
+                    raise RuntimeError(f"TJK {name} kupon ayagi gecersiz.")
+                for horse in leg.get("horses", []):
+                    if (
+                        not isinstance(horse, dict)
+                        or not isinstance(horse.get("number"), int)
+                        or isinstance(horse.get("number"), bool)
+                        or horse.get("number") < 1
+                        or not isinstance(horse.get("name"), str)
+                        or not horse.get("name").strip()
+                    ):
+                        raise RuntimeError(f"TJK {name} kupon at bilgisi gecersiz.")
         if pair is not None:
+            race_number = pair.get("race_number")
+            if not isinstance(race_number, int) or isinstance(race_number, bool) or race_number < 1:
+                raise RuntimeError(f"TJK {name} sirali ikili kosu numarasi gecersiz.")
             for key in ("first", "second", "alternative"):
                 horse = pair.get(key)
-                if not isinstance(horse, dict) or "number" not in horse or "name" not in horse:
+                if (
+                    not isinstance(horse, dict)
+                    or not isinstance(horse.get("number"), int)
+                    or isinstance(horse.get("number"), bool)
+                    or horse.get("number") < 1
+                    or not isinstance(horse.get("name"), str)
+                    or not horse.get("name").strip()
+                ):
                     raise RuntimeError(f"TJK {name} sirali ikili verisi eksik.")
     return state
 
