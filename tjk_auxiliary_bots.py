@@ -96,8 +96,26 @@ def validate_state_freshness(state, now=None, max_age_seconds=45 * 60):
         )
     if age_seconds < -300:
         raise RuntimeError("TJK analiz tarihi gelecekte; yardimci rapor gonderilmedi.")
-    if not isinstance(state.get("status"), dict) or not isinstance(state.get("track_details"), dict):
+    statuses = state.get("status")
+    details = state.get("track_details")
+    if not isinstance(statuses, dict) or not isinstance(details, dict):
         raise RuntimeError("TJK durum dosyasi eksik/bozuk; yardimci rapor gonderilmedi.")
+    if any(not isinstance(name, str) or not isinstance(value, str) for name, value in statuses.items()):
+        raise RuntimeError("TJK hipodrom durum alanlari gecersiz; yardimci rapor gonderilmedi.")
+    if any(not isinstance(name, str) or not isinstance(detail, dict) for name, detail in details.items()):
+        raise RuntimeError("TJK hipodrom detaylari gecersiz; yardimci rapor gonderilmedi.")
+    for name, detail in details.items():
+        coupons = detail.get("coupons", [])
+        pair = detail.get("strongest_ordered_pair")
+        if not isinstance(coupons, list) or (pair is not None and not isinstance(pair, dict)):
+            raise RuntimeError(f"TJK {name} detaylarinda kupon/ikili veri yapisi gecersiz.")
+        if any(not isinstance(coupon, dict) or not isinstance(coupon.get("legs", []), list) for coupon in coupons):
+            raise RuntimeError(f"TJK {name} kupon verisi gecersiz.")
+        if pair is not None:
+            for key in ("first", "second", "alternative"):
+                horse = pair.get(key)
+                if not isinstance(horse, dict) or "number" not in horse or "name" not in horse:
+                    raise RuntimeError(f"TJK {name} sirali ikili verisi eksik.")
     return state
 
 
