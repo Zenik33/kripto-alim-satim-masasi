@@ -1,6 +1,6 @@
 {
   "version": "3.3",
-  "date": "2026-12-25T00:30:01.074088+03:00",
+  "date": "2026-12-25T04:33:58.359834+03:00",
   "status": {
     "ADANA": "Okuma hatası: 403 Client Error: Forbidden for url: https://tjkbulten.com/adana",
     "ANKARA": "Okuma hatası: 403 Client Error: Forbidden for url: https://tjkbulten.com/ankara",
@@ -14,5 +14,5 @@
   "horse_count": 0,
   "track_details": {},
   "last_report_fingerprint": "ed1ddf38cd1c2d36cc62b99cd7459e1119dcb4922338d2049dc4e7cc0062e8bf",
-  "last_report_sent_at": 1798147859.124002
+  "last_report_sent_at": 1798162496.3119566
 }
