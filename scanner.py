@@ -1225,8 +1225,33 @@ def open_position(state, signal, usdttry, equity):
         return False
 
     symbol = signal.get("symbol")
-    if not isinstance(symbol, str) or not symbol.strip():
+    if not isinstance(symbol, str):
         return False
+    symbol = symbol.strip().upper()
+    if (
+        not symbol.endswith("USDT")
+        or len(symbol) <= 4
+        or len(symbol) > 30
+        or not symbol[:-4].isalnum()
+    ):
+        return False
+    base_asset = symbol[:-4]
+    if (
+        base_asset in EXCLUDED_BASES
+        or any(base_asset.endswith(suffix) for suffix in EXCLUDED_SUFFIXES)
+    ):
+        return False
+
+    # Savunma-derinligi: fonksiyon dogrudan cagrilsa bile gunluk zarar
+    # veya muhasebe kilidi asla atlanamaz. Eksik/bozuk kilit state'i fail-closed.
+    daily_state = state.get("daily")
+    if (
+        state.get("accounting_frozen") is not False
+        or not isinstance(daily_state, dict)
+        or daily_state.get("locked") is not False
+    ):
+        return False
+
     if symbol in state["positions"]:
         return False
     if len(state["positions"]) >= MAX_OPEN_POSITIONS:
@@ -1243,7 +1268,10 @@ def open_position(state, signal, usdttry, equity):
     except ValueError:
         return False
 
-    if signal_price <= 0 or stop <= 0 or stop >= signal_price or target <= signal_price:
+    if (
+        signal_price <= 0 or stop <= 0 or stop >= signal_price
+        or target <= signal_price or not 0 <= score <= 100
+    ):
         return False
     if cash <= 0 or usdttry <= 0 or equity <= 0:
         return False
