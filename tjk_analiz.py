@@ -3560,10 +3560,11 @@ def process_pending_archived_results(
                 # göstermeli. Kimliği çelişen kayıtlar sonuç sorgusuna alınmaz;
                 # aksi halde yanlış yarışın sonucu başka bir tahmine bağlanabilir.
                 filename_race = int(os.path.splitext(filename)[0])
+                snapshot_race_present = "race_number" in snapshot
                 snapshot_race = snapshot.get("race_number")
                 if (
                     (
-                        snapshot_race is not None
+                        snapshot_race_present
                         and (
                             not _is_plain_int(snapshot_race)
                             or snapshot_race < 1
