@@ -1,7 +1,7 @@
 MASA TARAYICI 9.5
-Saat: 2026-12-25 09:23 UTC
+Saat: 2026-12-25 16:47 UTC
 Piyasa: Binance Spot USDT pariteleri
-USDT/TRY kuru: 51.2200
+USDT/TRY kuru: 51.3900
 Portfoy para birimi: TL
 Puanlar kazanma olasiligi degildir.
 Gercek emir gonderimi kapali.
@@ -20,19 +20,19 @@ SANAL PORTFOY - TL
 Baslangic: 100.00 TL
 Nakit: 70.97 TL
 Acik pozisyon maliyeti: 20.02 TL
-Acik pozisyon piyasa degeri: 19.99 TL
-Toplam deger: 90.96 TL
-Toplam sonuc: -9.04 TL
-Gunluk degisim: %-0.14
+Acik pozisyon piyasa degeri: 20.01 TL
+Toplam deger: 90.98 TL
+Toplam sonuc: -9.02 TL
+Gunluk degisim: %-0.11
 Gunluk zarar kilidi: PASIF
 Pozisyon yonetimi: ACIK
 ----------------------------------------
 PORTFOY MUTABAKATI
 Kapanan islemler net sonucu: -3.99 TL
 Eski donem aciklanamayan fark: -5.0201 TL
-Acik pozisyon gerceklesmemis sonucu: -0.03 TL
-Beklenen portfoy degeri: 90.96 TL
-Gercek portfoy degeri: 90.96 TL
+Acik pozisyon gerceklesmemis sonucu: -0.01 TL
+Beklenen portfoy degeri: 90.98 TL
+Gercek portfoy degeri: 90.98 TL
 Aciklanamayan fark: +0.0000 TL
 Nakit + maliyet mutabakat farki: +0.0000 TL
 Mutabakat: BASARILI
@@ -50,7 +50,7 @@ Islem basina sonuc: -0.1331 TL
 Toplam gerceklesmis sonuc: -3.99 TL
 ----------------------------------------
 ACIK POZISYONLAR
-GOOGLBUSDT: giris 289.25455500 USDT | son 290.13000000 USDT | degisim %+0.30 | maliyet 20.02 TL | deger 19.99 TL
+GOOGLBUSDT: giris 289.25455500 USDT | son 289.52000000 USDT | degisim %+0.09 | maliyet 20.02 TL | deger 20.01 TL
 ----------------------------------------
 GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)
 4h: 0 olcum | Bekleyen: 0 | Net basari %0.0 | Net ortalama +0.00%
@@ -58,14 +58,15 @@ GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)
 24h: 0 olcum | Bekleyen: 0 | Net basari %0.0 | Net ortalama +0.00%
 ----------------------------------------
 EN COK RED NEDENLERI
-Gunluk puan yetersiz: 87
-4 saatlik puan yetersiz: 22
-Gunluk hacim filtresi: 21
-4 saatlik hacim filtresi: 16
-Haftalik puan yetersiz: 1
+Gunluk puan yetersiz: 90
+4 saatlik puan yetersiz: 25
+Gunluk hacim filtresi: 17
+4 saatlik hacim filtresi: 11
+Haftalik puan yetersiz: 3
 Gunluk: Yetersiz kapanmis mum: 36/50: 1
 Gunluk: Yetersiz kapanmis mum: 23/50: 1
 Gunluk oynaklik siniri: 1
+RSI filtresi: 1
 ----------------------------------------
 GERCEK EMIR: KAPALI
 Baslangic sanal sermayesi: 100 TL
