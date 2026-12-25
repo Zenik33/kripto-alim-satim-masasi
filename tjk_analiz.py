@@ -3558,10 +3558,13 @@ def process_pending_archived_results(
                 filename_race = int(os.path.splitext(filename)[0])
                 snapshot_race = snapshot.get("race_number")
                 if (
-                    (snapshot_race is not None and (
-                        not _is_plain_int(snapshot_race)
-                        or snapshot_race != filename_race
-                    ))
+                    (
+                        snapshot_race is not None
+                        and (
+                            not _is_plain_int(snapshot_race)
+                            or snapshot_race < 1
+                        )
+                    )
                     or ("track" in snapshot and snapshot.get("track") != track_slug)
                     or ("date" in snapshot and snapshot.get("date") != date_name)
                 ):
