@@ -110,6 +110,17 @@ class TJKAuxiliaryBotTests(unittest.TestCase):
             {"status": {"ADANA": "ok"}, "track_details": {"ADANA": {
                 "strongest_ordered_pair": {"first": {"number": 1, "name": "A"}}
             }}},
+            {"status": {"ADANA": "ok"}, "track_details": {"ADANA": {
+                "coupons": [{"legs": [{"horses": [{"number": True, "name": "A"}]}]}]
+            }}},
+            {"status": {"ADANA": "ok"}, "track_details": {"ADANA": {
+                "strongest_ordered_pair": {
+                    "race_number": 0,
+                    "first": {"number": 1, "name": "A"},
+                    "second": {"number": 2, "name": "B"},
+                    "alternative": {"number": 3, "name": "C"},
+                }
+            }}},
             {"status": {"ADANA": 123}, "track_details": {}},
         ]
         for fields in cases:
