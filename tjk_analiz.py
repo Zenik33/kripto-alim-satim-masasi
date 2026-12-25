@@ -3816,6 +3816,8 @@ def main():
             state_details[track_name] = {
                 "race_count": len(valid_races),
                 "horse_count": horse_count,
+                "source_kind": source_kind,
+                "source_url": page_url,
                 "sixfold_starts": sixfold_starts,
                 "coupon_count": len(coupons),
                 "coupons": [
