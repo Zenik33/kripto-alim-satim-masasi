@@ -846,8 +846,26 @@ def normalize_state(state):
     )
 
     for symbol, position in state["positions"].items():
+        if (
+            not isinstance(symbol, str)
+            or not symbol.endswith("USDT")
+            or len(symbol) <= 4
+            or len(symbol) > 30
+            or not symbol[:-4].isalnum()
+        ):
+            raise ValueError(f"{symbol!r} desteklenmeyen Spot sembol anahtari.")
+
+        base_asset = symbol[:-4]
+        if (
+            base_asset in EXCLUDED_BASES
+            or any(base_asset.endswith(suffix) for suffix in EXCLUDED_SUFFIXES)
+        ):
+            raise ValueError(f"{symbol} desteklenmeyen varlik turu.")
+
         if not isinstance(position, dict):
             raise ValueError(f"{symbol} pozisyon kaydi bozuk.")
+        if position.get("symbol", symbol) != symbol:
+            raise ValueError(f"{symbol} pozisyon sembol kimligi uyusmuyor.")
 
         for field in ("quantity", "cost", "entry_price"):
             if field not in position:
