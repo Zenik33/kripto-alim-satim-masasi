@@ -588,6 +588,8 @@ def archive_race_result(
             return False
     except (TypeError, ValueError):
         return False
+    if track_slug not in TRACKS.values():
+        return False
     if not _is_plain_int(race_number) or race_number < 1:
         return False
 
@@ -689,6 +691,9 @@ def aggregate_sixfold_coupon_results(
         ):
             return []
     except (TypeError, ValueError):
+        return []
+
+    if track_slug not in TRACKS.values():
         return []
 
     directory = os.path.join(
