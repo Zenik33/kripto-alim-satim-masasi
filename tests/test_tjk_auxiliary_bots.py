@@ -1,6 +1,13 @@
 import unittest
 
-from tjk_auxiliary_bots import message_fingerprint, report_haberci, should_send_message
+from datetime import datetime, timezone, timedelta
+
+from tjk_auxiliary_bots import (
+    message_fingerprint,
+    report_haberci,
+    should_send_message,
+    validate_state_freshness,
+)
 
 
 class TJKAuxiliaryBotTests(unittest.TestCase):
@@ -51,6 +58,49 @@ class TJKAuxiliaryBotTests(unittest.TestCase):
         })
         self.assertIn("ANKARA: HTML ve PDF kaynagi basarisiz. | Kaynak: Kaynak dogrulanamadi", message)
         self.assertNotIn("Kaynak: tjkbulten.com", message)
+
+    def test_fresh_state_is_accepted(self):
+        now = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
+        state = {
+            "date": (now - timedelta(minutes=10)).isoformat(),
+            "status": {"ADANA": "8 kosu okundu."},
+            "track_details": {},
+        }
+        self.assertIs(validate_state_freshness(state, now=now), state)
+
+    def test_stale_state_is_rejected(self):
+        now = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
+        state = {
+            "date": (now - timedelta(minutes=46)).isoformat(),
+            "status": {},
+            "track_details": {},
+        }
+        with self.assertRaisesRegex(RuntimeError, "verisi eski"):
+            validate_state_freshness(state, now=now)
+
+    def test_future_state_is_rejected(self):
+        now = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
+        state = {
+            "date": (now + timedelta(minutes=6)).isoformat(),
+            "status": {},
+            "track_details": {},
+        }
+        with self.assertRaisesRegex(RuntimeError, "gelecekte"):
+            validate_state_freshness(state, now=now)
+
+    def test_naive_or_missing_timestamp_is_rejected(self):
+        now = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
+        for stamp in ("2026-12-25T08:00:00", None):
+            with self.subTest(stamp=stamp):
+                state = {"date": stamp, "status": {}, "track_details": {}}
+                with self.assertRaises(RuntimeError):
+                    validate_state_freshness(state, now=now)
+
+    def test_incomplete_state_shape_is_rejected(self):
+        now = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
+        state = {"date": now.isoformat(), "status": []}
+        with self.assertRaisesRegex(RuntimeError, "eksik/bozuk"):
+            validate_state_freshness(state, now=now)
 
 
 if __name__ == "__main__":
