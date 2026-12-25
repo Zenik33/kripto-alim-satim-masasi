@@ -712,10 +712,15 @@ def aggregate_sixfold_coupon_results(
             continue
         if not isinstance(snapshot, dict):
             continue
+        snapshot_race_present = "race_number" in snapshot
+        snapshot_race = snapshot.get("race_number")
         if (
             (
-                "race_number" in snapshot
-                and not _is_plain_int(snapshot.get("race_number"))
+                snapshot_race_present
+                and (
+                    not _is_plain_int(snapshot_race)
+                    or snapshot_race < 1
+                )
             )
             or ("track" in snapshot and snapshot.get("track") != track_slug)
             or ("date" in snapshot and snapshot.get("date") != target_date)
@@ -741,8 +746,7 @@ def aggregate_sixfold_coupon_results(
             continue
         # Sonucun ait oldugu kosu, arsiv kimligiyle ayni olmali.
         # Eski arsivlerde snapshot race_number yoksa dosya adi kullanilir.
-        snapshot_race = snapshot.get("race_number")
-        if not _is_plain_int(snapshot_race):
+        if not snapshot_race_present:
             filename_race = os.path.splitext(filename)[0]
             snapshot_race = int(filename_race) if filename_race.isdigit() else None
         for leg in snapshot_legs:
