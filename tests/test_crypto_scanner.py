@@ -1220,6 +1220,36 @@ class CryptoScannerTests(unittest.TestCase):
         self.assertEqual(scanner.calculate_rsi(list(range(100, 115))), 100.0)
 
 
+    def test_close_position_rejects_invalid_identity_or_reason_without_mutation(self):
+        state = scanner.default_state()
+        state["positions"]["BTCUSDT"] = {
+            "symbol": "BTCUSDT", "entry_price": 100.0,
+            "quantity": 0.01, "cost": 1.0, "opened": "test",
+        }
+        invalid_calls = [
+            ("BTC/USDT", 110.0, "hedef"),
+            ("BTCUSDT", 110.0, ""),
+            ("BTCUSDT", 110.0, None),
+        ]
+        for symbol, price, reason in invalid_calls:
+            before = repr(state)
+            self.assertFalse(
+                scanner.close_position(state, symbol, price, reason, 35.0)
+            )
+            self.assertEqual(repr(state), before)
+
+    def test_close_position_rejects_position_symbol_key_mismatch(self):
+        state = scanner.default_state()
+        state["positions"]["BTCUSDT"] = {
+            "symbol": "ETHUSDT", "entry_price": 100.0,
+            "quantity": 0.01, "cost": 1.0, "opened": "test",
+        }
+        before = repr(state)
+        self.assertFalse(
+            scanner.close_position(state, "BTCUSDT", 110.0, "hedef", 35.0)
+        )
+        self.assertEqual(repr(state), before)
+
     def test_open_position_uses_live_price_and_rechecks_net_reward_risk(self):
         state = scanner.default_state()
         signal = {"symbol": "BTCUSDT", "price": 100.0, "stop": 90.0, "target": 120.0, "score": 80.0}
