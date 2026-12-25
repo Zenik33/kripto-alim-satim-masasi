@@ -5,7 +5,11 @@ import unittest
 from unittest.mock import patch
 from datetime import datetime, timezone
 
-from tjk_analiz import TRACKS, process_pending_archived_results
+from tjk_analiz import (
+    TRACKS,
+    aggregate_sixfold_coupon_results,
+    process_pending_archived_results,
+)
 
 
 class PendingArchiveIdentityTests(unittest.TestCase):
@@ -141,6 +145,80 @@ class PendingArchiveIdentityTests(unittest.TestCase):
             with open(path, encoding="utf-8") as file:
                 saved = json.load(file)
             self.assertEqual(saved["result_check_attempts"], 1)
+
+
+class SixfoldArchiveIdentityTests(unittest.TestCase):
+    def _snapshot(self, race_number_marker=True):
+        snapshot = {
+            "date": "2026-12-24",
+            "track": next(iter(TRACKS.values())),
+            "published_result": {
+                "evaluation": {"winner_number": 3},
+            },
+            "sixfold_legs": [{
+                "coupon_number": 1,
+                "start_number": 1,
+                "race_number": 1,
+                "selected_numbers": [3, 4],
+            }],
+        }
+        if race_number_marker is not False:
+            snapshot["race_number"] = race_number_marker
+        return snapshot
+
+    def test_aggregator_rejects_invalid_explicit_snapshot_race_numbers(self):
+        now = datetime(2026, 12, 24, 12, 0, tzinfo=timezone.utc)
+        track_slug = next(iter(TRACKS.values()))
+        invalid_values = [True, False, 0, -1, 1.5, "1", None]
+
+        for invalid_value in invalid_values:
+            with self.subTest(race_number=repr(invalid_value)):
+                with tempfile.TemporaryDirectory() as root:
+                    directory = os.path.join(root, "2026-12-24", track_slug)
+                    os.makedirs(directory)
+                    snapshot = self._snapshot(invalid_value)
+                    with open(os.path.join(directory, "01.json"), "w", encoding="utf-8") as file:
+                        json.dump(snapshot, file)
+
+                    summaries = aggregate_sixfold_coupon_results(
+                        track_slug,
+                        now,
+                        root=root,
+                        prediction_date=now.date(),
+                    )
+                    self.assertEqual(summaries, [])
+
+    def test_aggregator_uses_filename_only_when_race_number_is_absent(self):
+        now = datetime(2026, 12, 24, 12, 0, tzinfo=timezone.utc)
+        track_slug = next(iter(TRACKS.values()))
+
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-24", track_slug)
+            os.makedirs(directory)
+            legacy = self._snapshot(race_number_marker=False)
+            legacy["sixfold_legs"][0]["race_number"] = 1
+            with open(os.path.join(directory, "01.json"), "w", encoding="utf-8") as file:
+                json.dump(legacy, file)
+
+            alternate = self._snapshot(2)
+            alternate["sixfold_legs"][0]["race_number"] = 2
+            with open(os.path.join(directory, "09.json"), "w", encoding="utf-8") as file:
+                json.dump(alternate, file)
+
+            summaries = aggregate_sixfold_coupon_results(
+                track_slug,
+                now,
+                root=root,
+                prediction_date=now.date(),
+            )
+
+            # Aynı kupon/başlangıç için iki farklı koşu kaydı bir araya gelir.
+            self.assertEqual(len(summaries), 1)
+            self.assertEqual(summaries[0]["evaluated_legs"], 2)
+            self.assertEqual(
+                [leg["race_number"] for leg in summaries[0]["legs"]],
+                [1, 2],
+            )
 
 
 
