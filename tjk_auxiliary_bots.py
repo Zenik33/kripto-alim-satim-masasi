@@ -158,6 +158,8 @@ def report_haberci(state):
             source_label = "TJK resmi PDFOzet"
         elif source_kind == "HTML":
             source_label = "tjkbulten.com"
+        elif source_kind == "UNAVAILABLE":
+            source_label = "HTML ve resmi PDF kaynaklari basarisiz"
         else:
             source_label = "Kaynak dogrulanamadi"
         lines.append(f"{name}: {status} | Kaynak: {source_label}")
