@@ -3605,7 +3605,14 @@ def process_pending_archived_results(
                     except (TypeError, ValueError):
                         pass
 
-                race_number = snapshot.get("race_number")
+                # Legacy snapshots may predate the explicit race_number
+                # field. The validated two-digit filename is then the canonical
+                # fallback, keeping old records processable without guessing.
+                race_number = (
+                    snapshot_race
+                    if snapshot_race is not None
+                    else filename_race
+                )
                 if not _is_plain_int(race_number) or race_number < 1:
                     continue
                 pending.append((scheduled, prediction_date, track_slug, race_number, path))
