@@ -78,10 +78,17 @@ def report_haberci(state):
         f"Tarih: {state.get('date', '-')}",
     ]
     for name, status, detail in track_items(state):
-        lines.append(f"{name}: {status}")
+        source_kind = detail.get("source_kind") if isinstance(detail, dict) else None
+        if source_kind == "PDF":
+            source_label = "TJK resmi PDFOzet"
+        elif source_kind == "HTML":
+            source_label = "tjkbulten.com"
+        else:
+            source_label = "Kaynak dogrulanamadi"
+        lines.append(f"{name}: {status} | Kaynak: {source_label}")
     lines.extend([
         "Bu mesaj program/veri akis bilgilendirmesidir; bahis veya tahmin garantisi degildir.",
-        "Kaynak: tjkbulten.com",
+        "Kaynak bilgisi hipodrom bazinda gosterilir; dogrulanamayan kaynak varsayilmaz.",
     ])
     return "\n".join(lines)
 
