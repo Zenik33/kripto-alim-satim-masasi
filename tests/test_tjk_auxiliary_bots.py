@@ -59,6 +59,21 @@ class TJKAuxiliaryBotTests(unittest.TestCase):
         self.assertIn("ANKARA: HTML ve PDF kaynagi basarisiz. | Kaynak: Kaynak dogrulanamadi", message)
         self.assertNotIn("Kaynak: tjkbulten.com", message)
 
+    def test_haberci_identifies_both_sources_failed(self):
+        message = report_haberci({
+            "status": {"ADANA": "Okuma hatasi: HTML 403; resmi PDF indirilemedi."},
+            "track_details": {"ADANA": {
+                "source_kind": "UNAVAILABLE",
+                "source_error_type": "RuntimeError",
+                "source_error_message": "HTML 403; resmi PDF indirilemedi.",
+            }},
+        })
+        self.assertIn(
+            "ADANA: Okuma hatasi: HTML 403; resmi PDF indirilemedi. | Kaynak: HTML ve resmi PDF kaynaklari basarisiz",
+            message,
+        )
+        self.assertNotIn("Kaynak: tjkbulten.com", message)
+
     def test_fresh_state_is_accepted(self):
         now = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
         state = {
