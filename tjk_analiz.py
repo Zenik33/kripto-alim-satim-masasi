@@ -3743,7 +3743,17 @@ def main():
             )
 
             if not races:
-                status[track_name] = "HTML ve resmî PDF kaynaklarında doğrulanabilir koşu bulunamadı."
+                status[track_name] = "Kaynaklara erişildi ancak doğrulanabilir koşu bulunamadı."
+                state_details[track_name] = {
+                    "race_count": 0,
+                    "horse_count": 0,
+                    "source_kind": source_kind,
+                    "source_url": page_url,
+                    "sixfold_starts": [],
+                    "coupon_count": 0,
+                    "coupons": [],
+                    "strongest_ordered_pair": None,
+                }
                 time.sleep(1)
                 continue
 
@@ -3766,9 +3776,17 @@ def main():
                 valid_races.append(race)
 
             if not valid_races:
-                status[track_name] = (
-                    "Koşular doğrulanamadı."
-                )
+                status[track_name] = "Kaynak okundu ancak geçerli koşu verisi doğrulanamadı."
+                state_details[track_name] = {
+                    "race_count": 0,
+                    "horse_count": 0,
+                    "source_kind": source_kind,
+                    "source_url": page_url,
+                    "sixfold_starts": [],
+                    "coupon_count": 0,
+                    "coupons": [],
+                    "strongest_ordered_pair": None,
+                }
 
                 time.sleep(1)
                 continue
