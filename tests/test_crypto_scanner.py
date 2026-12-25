@@ -233,6 +233,106 @@ class CryptoScannerTests(unittest.TestCase):
         with patch("scanner.api_get", return_value={"price": "51.38"}):
             self.assertEqual(scanner.get_usdttry_rate(), 51.38)
 
+    def test_open_position_enforces_daily_and_accounting_locks(self):
+        lock_mutations = [
+            lambda state: state["daily"].update({"locked": True}),
+            lambda state: state.update({"accounting_frozen": True}),
+            lambda state: state["daily"].update({"locked": "false"}),
+            lambda state: state.update({"daily": None}),
+            lambda state: state.update({"accounting_frozen": None}),
+        ]
+        for mutate in lock_mutations:
+            with self.subTest(mutate=mutate):
+                state = scanner.default_state()
+                mutate(state)
+                before = repr(state)
+                with patch.object(scanner, "get_current_price") as price_lookup:
+                    self.assertFalse(scanner.open_position(
+                        state,
+                        {
+                            "symbol": "TESTUSDT",
+                            "price": 100.0,
+                            "stop": 90.0,
+                            "target": 120.0,
+                            "score": 80.0,
+                        },
+                        50.0,
+                        100.0,
+                    ))
+                self.assertEqual(repr(state), before)
+                price_lookup.assert_not_called()
+
+    def test_open_position_rejects_non_spot_quote_and_excluded_bases(self):
+        for symbol in (
+            "BTCUSDC",
+            "USDCUSDT",
+            "BTCUPUSDT",
+            "ETHDOWNUSDT",
+            "BTCBULLUSDT",
+            "BTCBEARUSDT",
+            "USDT",
+            "BTC/USDT",
+        ):
+            with self.subTest(symbol=symbol):
+                state = scanner.default_state()
+                before = repr(state)
+                with patch.object(scanner, "get_current_price") as price_lookup:
+                    self.assertFalse(scanner.open_position(
+                        state,
+                        {
+                            "symbol": symbol,
+                            "price": 100.0,
+                            "stop": 90.0,
+                            "target": 120.0,
+                            "score": 80.0,
+                        },
+                        50.0,
+                        100.0,
+                    ))
+                self.assertEqual(repr(state), before)
+                price_lookup.assert_not_called()
+
+    def test_open_position_normalizes_symbol_case_before_storage(self):
+        state = scanner.default_state()
+        with patch.object(scanner, "get_current_price", return_value=101.0), patch(
+            "scanner.timestamp", return_value="2026-12-25T00:00:00+00:00"
+        ):
+            opened = scanner.open_position(
+                state,
+                {
+                    "symbol": "testusdt",
+                    "price": 100.0,
+                    "stop": 90.0,
+                    "target": 120.0,
+                    "score": 80.0,
+                },
+                50.0,
+                100.0,
+            )
+        self.assertTrue(opened)
+        self.assertIn("TESTUSDT", state["positions"])
+
+    def test_open_position_rejects_score_outside_valid_range_without_mutation(self):
+        for score in (-0.01, 100.01):
+            with self.subTest(score=score):
+                state = scanner.default_state()
+                before = repr(state)
+                with patch.object(scanner, "get_current_price") as price_lookup:
+                    self.assertFalse(scanner.open_position(
+                        state,
+                        {
+                            "symbol": "TESTUSDT",
+                            "price": 100.0,
+                            "stop": 90.0,
+                            "target": 120.0,
+                            "score": score,
+                        },
+                        50.0,
+                        100.0,
+                    ))
+                self.assertEqual(repr(state), before)
+                price_lookup.assert_not_called()
+
     def test_open_position_rejects_invalid_numeric_inputs_without_mutation(self):
         invalid_cases = [
             {"price": float("nan"), "stop": 90.0, "target": 120.0, "score": 80},
