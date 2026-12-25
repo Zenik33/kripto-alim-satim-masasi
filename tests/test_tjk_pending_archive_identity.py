@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 
 from tjk_analiz import (
     TRACKS,
+    archive_race_result,
     aggregate_sixfold_coupon_results,
     process_pending_archived_results,
 )
@@ -150,6 +151,38 @@ class PendingArchiveIdentityTests(unittest.TestCase):
             with open(path, encoding="utf-8") as file:
                 saved = json.load(file)
             self.assertEqual(saved["result_check_attempts"], 1)
+
+    def test_pending_archive_result_rejects_unknown_track_slug(self):
+        now = datetime(2026, 12, 24, 12, 0, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as root:
+            self.assertFalse(archive_race_result(
+                "../outside",
+                "24-aralik-2026",
+                1,
+                [{"number": 1, "position": 1}, {"number": 2, "position": 2}],
+                now,
+                root=root,
+                prediction_date="2026-12-24",
+            ))
+            self.assertEqual(os.listdir(root), [])
+
+    def test_sixfold_aggregator_rejects_unknown_track_slug(self):
+        now = datetime(2026, 12, 24, 12, 0, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as root:
+            outside = os.path.join(root, "2026-12-24", "unexpected")
+            os.makedirs(outside)
+            with open(os.path.join(outside, "01.json"), "w", encoding="utf-8") as file:
+                json.dump({}, file)
+            self.assertEqual(
+                aggregate_sixfold_coupon_results(
+                    "../unexpected",
+                    now,
+                    root=root,
+                    prediction_date="2026-12-24",
+                ),
+                [],
+            )
+            self.assertEqual(os.listdir(outside), ["01.json"])
 
 
 class SixfoldArchiveIdentityTests(unittest.TestCase):
