@@ -51,6 +51,41 @@ class TJKAuxiliaryBotTests(unittest.TestCase):
         })
         self.assertIn("BURSA: 8 kosu okundu. | Kaynak: tjkbulten.com", message)
 
+    def test_haberci_reports_actual_source_when_no_races_were_found(self):
+        message = report_haberci({
+            "date": "2026-12-25T10:00:00+03:00",
+            "status": {"ADANA": "Kaynaklara erişildi ancak doğrulanabilir koşu bulunamadı."},
+            "track_details": {"ADANA": {
+                "race_count": 0,
+                "horse_count": 0,
+                "source_kind": "PDF",
+                "source_url": "https://example.invalid/program.pdf",
+                "coupons": [],
+                "strongest_ordered_pair": None,
+            }},
+        })
+        self.assertIn(
+            "ADANA: Kaynaklara erişildi ancak doğrulanabilir koşu bulunamadı. | Kaynak: TJK resmi PDFOzet",
+            message,
+        )
+
+    def test_haberci_reports_actual_source_when_races_fail_validation(self):
+        message = report_haberci({
+            "status": {"BURSA": "Kaynak okundu ancak geçerli koşu verisi doğrulanamadı."},
+            "track_details": {"BURSA": {
+                "race_count": 0,
+                "horse_count": 0,
+                "source_kind": "HTML",
+                "source_url": "https://tjkbulten.com/bursa",
+                "coupons": [],
+                "strongest_ordered_pair": None,
+            }},
+        })
+        self.assertIn(
+            "BURSA: Kaynak okundu ancak geçerli koşu verisi doğrulanamadı. | Kaynak: tjkbulten.com",
+            message,
+        )
+
     def test_haberci_never_guesses_source_for_failed_track(self):
         message = report_haberci({
             "status": {"ANKARA": "HTML ve PDF kaynagi basarisiz."},
