@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from datetime import datetime, timezone
+
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -70,6 +71,34 @@ def track_items(state):
     statuses = state.get("status", {})
     names = list(dict.fromkeys(list(statuses.keys()) + list(details.keys())))
     return [(name, statuses.get(name, "Durum bilgisi yok."), details.get(name, {})) for name in names]
+
+
+def validate_state_freshness(state, now=None, max_age_seconds=45 * 60):
+    """Eski/bozuk analiz durumunun yardimci botlara guncel diye dagitilmasini engeller."""
+    if not isinstance(state, dict):
+        raise RuntimeError("TJK durum dosyasi gecersiz: kok veri nesne olmali.")
+    raw_date = state.get("date")
+    if not isinstance(raw_date, str) or not raw_date.strip():
+        raise RuntimeError("TJK durum dosyasinda analiz tarihi yok; yardimci rapor durduruldu.")
+    try:
+        generated_at = datetime.fromisoformat(raw_date)
+    except ValueError as exc:
+        raise RuntimeError("TJK durum dosyasindaki analiz tarihi okunamadi.") from exc
+    if generated_at.tzinfo is None or generated_at.utcoffset() is None:
+        raise RuntimeError("TJK analiz tarihi saat dilimi icermiyor; yardimci rapor durduruldu.")
+    current = now or datetime.now(timezone.utc)
+    if current.tzinfo is None or current.utcoffset() is None:
+        raise ValueError("now parametresi saat dilimli olmali.")
+    age_seconds = (current.astimezone(timezone.utc) - generated_at.astimezone(timezone.utc)).total_seconds()
+    if age_seconds > max_age_seconds:
+        raise RuntimeError(
+            f"TJK analiz verisi eski ({int(age_seconds // 60)} dakika); yeni analiz olmadan rapor gonderilmedi."
+        )
+    if age_seconds < -300:
+        raise RuntimeError("TJK analiz tarihi gelecekte; yardimci rapor gonderilmedi.")
+    if not isinstance(state.get("status"), dict) or not isinstance(state.get("track_details"), dict):
+        raise RuntimeError("TJK durum dosyasi eksik/bozuk; yardimci rapor gonderilmedi.")
+    return state
 
 
 def report_haberci(state):
@@ -213,7 +242,7 @@ def main():
     if not os.path.exists(STATE_FILE):
         raise FileNotFoundError("tjk_state.json bulunamadi; once tjk_analiz.py calismali.")
     with open(STATE_FILE, "r", encoding="utf-8") as f:
-        state = json.load(f)
+        state = validate_state_freshness(json.load(f))
 
     now = datetime.now(timezone.utc)
     today = now.strftime("%Y-%m-%d")
