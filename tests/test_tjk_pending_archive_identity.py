@@ -167,7 +167,7 @@ class SixfoldArchiveIdentityTests(unittest.TestCase):
                 "selected_numbers": [3, 4],
             }],
         }
-        if race_number_marker is not False:
+        if race_number_marker != "missing":
             snapshot["race_number"] = race_number_marker
         return snapshot
 
@@ -200,7 +200,7 @@ class SixfoldArchiveIdentityTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             directory = os.path.join(root, "2026-12-24", track_slug)
             os.makedirs(directory)
-            legacy = self._snapshot(race_number_marker=False)
+            legacy = self._snapshot(race_number_marker="missing")
             legacy["sixfold_legs"][0]["race_number"] = 1
             with open(os.path.join(directory, "01.json"), "w", encoding="utf-8") as file:
                 json.dump(legacy, file)
