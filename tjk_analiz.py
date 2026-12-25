@@ -894,6 +894,10 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
         except ValueError:
             continue
         for track_slug in sorted(os.listdir(date_path)):
+            # Yalnizca desteklenen hipodromlar genel performans metriklerine
+            # katilsin; beklenmeyen arsiv klasorleri sonucu kirletmesin.
+            if track_slug not in TRACKS.values():
+                continue
             track_path = os.path.join(date_path, track_slug)
             if not os.path.isdir(track_path):
                 continue
