@@ -37,6 +37,11 @@ class PendingArchiveIdentityTests(unittest.TestCase):
                     "track": track_slug,
                     "date": "2026-12-23",
                 },
+                "05.json": {
+                    "race_number": None,
+                    "track": track_slug,
+                    "date": "2026-12-24",
+                },
             }
 
             for filename, identity in mismatches.items():
