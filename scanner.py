@@ -1374,8 +1374,23 @@ def close_position(state, symbol, price, reason, usdttry):
         return False
     if not isinstance(closed_trades, list) or not isinstance(ledger, list):
         return False
+    if (
+        not isinstance(symbol, str)
+        or not symbol.endswith("USDT")
+        or len(symbol) <= 4
+        or len(symbol) > 30
+        or not symbol[:-4].isalnum()
+        or not isinstance(reason, str)
+        or not reason.strip()
+    ):
+        return False
 
     position = positions.get(symbol)
+    if (
+        isinstance(position, dict)
+        and position.get("symbol", symbol) != symbol
+    ):
+        return False
     if not isinstance(position, dict):
         return False
 
