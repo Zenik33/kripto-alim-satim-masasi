@@ -114,7 +114,7 @@ class TJKAuxiliaryBotTests(unittest.TestCase):
         state = {
             "date": (now - timedelta(minutes=10)).isoformat(),
             "status": {"ADANA": "8 kosu okundu."},
-            "track_details": {},
+            "track_details": {"ADANA": {}},
         }
         self.assertIs(validate_state_freshness(state, now=now), state)
 
