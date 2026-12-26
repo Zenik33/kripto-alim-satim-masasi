@@ -1,7 +1,7 @@
 MASA TARAYICI 9.5
-Saat: 2026-12-26 15:21 UTC
+Saat: 2026-12-26 19:38 UTC
 Piyasa: Binance Spot USDT pariteleri
-USDT/TRY kuru: 51.5500
+USDT/TRY kuru: 51.5600
 Portfoy para birimi: TL
 Puanlar kazanma olasiligi degildir.
 Gercek emir gonderimi kapali.
@@ -20,17 +20,17 @@ SANAL PORTFOY - TL
 Baslangic: 100.00 TL
 Nakit: 70.97 TL
 Acik pozisyon maliyeti: 20.02 TL
-Acik pozisyon piyasa degeri: 20.13 TL
+Acik pozisyon piyasa degeri: 20.14 TL
 Toplam deger: 91.10 TL
 Toplam sonuc: -8.90 TL
-Gunluk degisim: %+0.02
+Gunluk degisim: %+0.03
 Gunluk zarar kilidi: PASIF
 Pozisyon yonetimi: ACIK
 ----------------------------------------
 PORTFOY MUTABAKATI
 Kapanan islemler net sonucu: -3.99 TL
 Eski donem aciklanamayan fark: -5.0201 TL
-Acik pozisyon gerceklesmemis sonucu: +0.11 TL
+Acik pozisyon gerceklesmemis sonucu: +0.12 TL
 Beklenen portfoy degeri: 91.10 TL
 Gercek portfoy degeri: 91.10 TL
 Aciklanamayan fark: +0.0000 TL
@@ -50,7 +50,7 @@ Islem basina sonuc: -0.1331 TL
 Toplam gerceklesmis sonuc: -3.99 TL
 ----------------------------------------
 ACIK POZISYONLAR
-GOOGLBUSDT: giris 289.25455500 USDT | son 290.29000000 USDT | degisim %+0.36 | maliyet 20.02 TL | deger 20.13 TL
+GOOGLBUSDT: giris 289.25455500 USDT | son 290.32000000 USDT | degisim %+0.37 | maliyet 20.02 TL | deger 20.14 TL
 ----------------------------------------
 GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)
 4h: 0 olcum | Bekleyen: 0 | Net basari %0.0 | Net ortalama +0.00%
@@ -58,16 +58,14 @@ GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)
 24h: 0 olcum | Bekleyen: 0 | Net basari %0.0 | Net ortalama +0.00%
 ----------------------------------------
 EN COK RED NEDENLERI
-Gunluk puan yetersiz: 98
-4 saatlik puan yetersiz: 23
-Gunluk hacim filtresi: 16
+Gunluk puan yetersiz: 101
+Gunluk hacim filtresi: 21
+4 saatlik puan yetersiz: 16
 4 saatlik hacim filtresi: 5
 Gunluk oynaklik siniri: 3
+Haftalik puan yetersiz: 2
 Gunluk: Yetersiz kapanmis mum: 24/50: 1
-EMA20 uzama siniri: 1
 Gunluk: Yetersiz kapanmis mum: 37/50: 1
-4 saatlik oynaklik siniri: 1
-Haftalik puan yetersiz: 1
 ----------------------------------------
 GERCEK EMIR: KAPALI
 Baslangic sanal sermayesi: 100 TL
