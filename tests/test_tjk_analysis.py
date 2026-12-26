@@ -1958,6 +1958,42 @@ class TJKAnalysisTests(unittest.TestCase):
             self.assertEqual(metrics["overall"]["evaluated_races"], 0)
             self.assertEqual(metrics["tracks"]["ankara"]["evaluated_races"], 0)
 
+    def test_historical_performance_rejects_tampered_published_evaluation(self):
+        import json
+        import os
+        import tempfile
+        from tjk_analiz import aggregate_prediction_performance
+
+        snapshot = {
+            "date": "2026-12-23",
+            "track": "ankara",
+            "race_number": 1,
+            "horses": [{"number": 1}, {"number": 2}],
+            "published_result": {
+                "finish_order": [
+                    {"number": 1, "position": 1},
+                    {"number": 2, "position": 2},
+                ],
+                "evaluation": {
+                    "winner_number": 2,
+                    "winner_prediction_rank": 2,
+                    "winner_in_top3": True,
+                    "winner_in_top5": True,
+                    "ordered_pair": None,
+                    "sixfold_coupons": [],
+                    "resulting_horses": 2,
+                },
+            },
+        }
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            with open(os.path.join(directory, "01.json"), "w", encoding="utf-8") as file:
+                json.dump(snapshot, file)
+
+            metrics = aggregate_prediction_performance(root)
+            self.assertEqual(metrics["overall"]["evaluated_races"], 0)
+
     def test_historical_performance_ignores_boolean_winner_values(self):
         import json
         import os
