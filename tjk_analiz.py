@@ -375,7 +375,7 @@ def _normalized_result_horse_name(value, horse_number=None):
     name = clean_text(value)
     if horse_number is not None:
         name = re.sub(
-            rf"\\s*\\(\\s*{int(horse_number)}\\s*\\)\\s*$",
+            rf"\s*\(\s*{int(horse_number)}\s*\)\s*$",
             "",
             name,
         )
