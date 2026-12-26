@@ -123,7 +123,10 @@ def validate_state_freshness(state, now=None, max_age_seconds=45 * 60):
                 or detail[count_key] < 0
             ):
                 raise RuntimeError(f"TJK {name} {count_key} alani gecersiz.")
-        if "coupon_count" in detail and detail["coupon_count"] != len(detail.get("coupons", [])):
+        if "coupon_count" in detail and (
+            not isinstance(detail.get("coupons", []), list)
+            or detail["coupon_count"] != len(detail.get("coupons", []))
+        ):
             raise RuntimeError(f"TJK {name} kupon sayisi ile kupon listesi uyusmuyor.")
 
     # Her durum kaydi icin detay mevcutsa, ust toplamlarin tam eslesmesini iste.
