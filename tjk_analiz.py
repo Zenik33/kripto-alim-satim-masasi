@@ -452,10 +452,12 @@ def evaluate_prediction_snapshot(snapshot, result_rows, archive_race_number=None
             result_identity = _normalized_result_horse_name(
                 result_name, number
             )
+            # Iki kaynak da ad verdiyse, normalize edilemeyen bos/yalnizca
+            # noktalama adlarini da sessizce eslesmis sayma.
             if (
-                archived_identity
-                and result_identity
-                and archived_identity != result_identity
+                not archived_identity
+                or not result_identity
+                or archived_identity != result_identity
             ):
                 return None
 
