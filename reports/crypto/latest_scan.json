@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-26T08:43:06.228372+00:00",
+  "generated_at": "2026-12-26T15:21:24.882695+00:00",
   "version": "9.5",
-  "usdttry": 51.5,
+  "usdttry": 51.55,
   "approved_candidates": [],
   "analysis_count": 150,
   "error_count": 0,
@@ -660,18 +660,18 @@
     "accounting_frozen": false,
     "snapshot": {
       "cash": 70.96726423347054,
-      "market_value": 20.100252160811866,
+      "market_value": 20.13016872321665,
       "cost_basis": 20.02,
-      "unrealized": 0.0802521608118667,
-      "equity": 91.0675163942824,
+      "unrealized": 0.11016872321664906,
+      "equity": 91.09743295668719,
       "details": [
         {
           "symbol": "GOOGLBUSDT",
-          "price": 290.14,
+          "price": 290.29,
           "quantity": 0.0013451994156695607,
           "cost": 20.02,
-          "value": 20.100252160811866,
-          "unrealized": 0.0802521608118667,
+          "value": 20.13016872321665,
+          "unrealized": 0.11016872321664906,
           "entry_price": 289.254555,
           "price_safe": true,
           "price_warning": ""
@@ -679,7 +679,7 @@
       ],
       "anomalies": []
     },
-    "daily_change_percent": -0.014288598970315034,
+    "daily_change_percent": 0.01855767699228396,
     "performance": {
       "total": 30,
       "wins": 11,
@@ -691,8 +691,8 @@
       "average": -0.1330874187087596
     },
     "reconciliation": {
-      "expected": 91.0675163942824,
-      "actual": 91.0675163942824,
+      "expected": 91.09743295668719,
+      "actual": 91.09743295668719,
       "difference": 0.0,
       "accounting_difference": 0.0,
       "legacy_accounting_adjustment": -5.0201132052666715,
