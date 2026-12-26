@@ -14,10 +14,50 @@ from tjk_analiz import (
     format_report,
     strongest_ordered_pair,
     format_prediction_performance,
+    evaluate_prediction_snapshot,
 )
 
 
 class TJKAnalysisTests(unittest.TestCase):
+    def test_result_evaluation_accepts_matching_horse_names_with_number_suffix(self):
+        snapshot = {
+            "horses": [
+                {"number": 1, "name": "Şampiyon Kız"},
+                {"number": 2, "name": "Güzel At"},
+            ],
+        }
+        results = [
+            {"number": 1, "position": 1, "name": "Sampiyon Kiz (1)"},
+            {"number": 2, "position": 2, "name": "Guzel At (2)"},
+        ]
+        self.assertIsNotNone(evaluate_prediction_snapshot(snapshot, results))
+
+    def test_result_evaluation_rejects_horse_name_number_mismatch(self):
+        snapshot = {
+            "horses": [
+                {"number": 1, "name": "Şampiyon Kız"},
+                {"number": 2, "name": "Güzel At"},
+            ],
+        }
+        results = [
+            {"number": 1, "position": 1, "name": "Baska At (1)"},
+            {"number": 2, "position": 2, "name": "Guzel At (2)"},
+        ]
+        self.assertIsNone(evaluate_prediction_snapshot(snapshot, results))
+
+    def test_result_evaluation_keeps_legacy_rows_without_names_compatible(self):
+        snapshot = {
+            "horses": [
+                {"number": 1, "name": "Şampiyon Kız"},
+                {"number": 2, "name": "Güzel At"},
+            ],
+        }
+        results = [
+            {"number": 1, "position": 1},
+            {"number": 2, "position": 2},
+        ]
+        self.assertIsNotNone(evaluate_prediction_snapshot(snapshot, results))
+
     def test_year_separator_form_is_split_into_finishes(self):
         self.assertEqual(parse_form("158-477"), [1, 5, 8, 4, 7, 7])
 
