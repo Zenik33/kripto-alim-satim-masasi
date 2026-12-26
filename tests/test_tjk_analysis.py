@@ -15,6 +15,7 @@ from tjk_analiz import (
     strongest_ordered_pair,
     format_prediction_performance,
     evaluate_prediction_snapshot,
+    parse_race_results,
 )
 
 
@@ -44,6 +45,31 @@ class TJKAnalysisTests(unittest.TestCase):
             {"number": 2, "position": 2, "name": "Guzel At (2)"},
         ]
         self.assertIsNone(evaluate_prediction_snapshot(snapshot, results))
+
+    def test_parsed_official_result_names_are_checked_against_archive(self):
+        snapshot = {
+            "horses": [
+                {"number": 1, "name": "Şampiyon Kız"},
+                {"number": 2, "name": "Güzel At"},
+            ],
+        }
+        matching_html = """
+        <table>
+          <tr><th>Sıra</th><th>At</th></tr>
+          <tr><td>1</td><td>Sampiyon Kiz (1)</td></tr>
+          <tr><td>2</td><td>Guzel At (2)</td></tr>
+        </table>
+        """
+        matching_rows = parse_race_results(matching_html)
+        self.assertIsNotNone(matching_rows)
+        self.assertIsNotNone(evaluate_prediction_snapshot(snapshot, matching_rows))
+
+        mismatching_html = matching_html.replace(
+            "Sampiyon Kiz (1)", "Baska At (1)"
+        )
+        mismatching_rows = parse_race_results(mismatching_html)
+        self.assertIsNotNone(mismatching_rows)
+        self.assertIsNone(evaluate_prediction_snapshot(snapshot, mismatching_rows))
 
     def test_result_evaluation_keeps_legacy_rows_without_names_compatible(self):
         snapshot = {
