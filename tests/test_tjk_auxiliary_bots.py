@@ -152,6 +152,61 @@ class TJKAuxiliaryBotTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "eksik/bozuk"):
             validate_state_freshness(state, now=now)
 
+    def test_coupon_budget_and_combination_limits_are_enforced(self):
+        now = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
+        valid_coupon = {
+            "coupon_number": 1,
+            "start_number": 1,
+            "combinations": 4,
+            "cost": 4.0,
+            "legs": [{
+                "race_number": 1,
+                "horses": [{"number": 1, "name": "A"}, {"number": 2, "name": "B"}],
+            }],
+        }
+        for changes in (
+            {"cost": "4 TL"},
+            {"cost": float("nan")},
+            {"cost": float("inf")},
+            {"cost": -1},
+            {"cost": 100.01},
+            {"combinations": True},
+            {"combinations": 0},
+            {"combinations": 81},
+            {"legs": []},
+            {"legs": [{"race_number": 0, "horses": [{"number": 1, "name": "A"}]}]},
+            {"legs": [{"race_number": 1, "horses": [
+                {"number": 1, "name": "A"}, {"number": 1, "name": "A tekrar"}
+            ]}]},
+        ):
+            coupon = {**valid_coupon, **changes}
+            state = {
+                "date": now.isoformat(),
+                "status": {"ADANA": "ok"},
+                "track_details": {"ADANA": {"coupons": [coupon]}},
+            }
+            with self.subTest(changes=changes):
+                with self.assertRaises(RuntimeError):
+                    validate_state_freshness(state, now=now)
+
+    def test_valid_coupon_budget_shape_is_accepted(self):
+        now = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
+        state = {
+            "date": now.isoformat(),
+            "status": {"ADANA": "ok"},
+            "track_details": {"ADANA": {"coupons": [{
+                "coupon_number": 1,
+                "start_number": 1,
+                "combinations": 4,
+                "cost": 4.0,
+                "legs": [{
+                    "race_number": 1,
+                    "horses": [{"number": 1, "name": "A"}, {"number": 2, "name": "B"}],
+                }],
+            }]}},
+        }
+        self.assertIs(validate_state_freshness(state, now=now), state)
+
     def test_malformed_track_details_are_rejected(self):
         now = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
         cases = [
