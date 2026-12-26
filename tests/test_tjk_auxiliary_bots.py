@@ -258,6 +258,25 @@ class TJKAuxiliaryBotTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "durum listesi"):
             validate_state_freshness(state, now=now)
 
+    def test_nonempty_track_statuses_require_matching_details(self):
+        now = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
+        state = {
+            "date": now.isoformat(),
+            "status": {"ADANA": "Okuma hatasi: 403"},
+            "track_details": {},
+        }
+        with self.assertRaisesRegex(RuntimeError, "durum listesi"):
+            validate_state_freshness(state, now=now)
+
+    def test_empty_status_and_detail_maps_are_consistent(self):
+        now = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
+        state = {
+            "date": now.isoformat(),
+            "status": {},
+            "track_details": {},
+        }
+        self.assertIs(validate_state_freshness(state, now=now), state)
+
     def test_unknown_source_kind_is_rejected(self):
         now = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
         state = {
