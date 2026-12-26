@@ -105,6 +105,8 @@ def validate_state_freshness(state, now=None, max_age_seconds=45 * 60):
         raise RuntimeError("TJK hipodrom durum alanlari gecersiz; yardimci rapor gonderilmedi.")
     if any(not isinstance(name, str) or not isinstance(detail, dict) for name, detail in details.items()):
         raise RuntimeError("TJK hipodrom detaylari gecersiz; yardimci rapor gonderilmedi.")
+    if statuses and details and set(statuses) != set(details):
+        raise RuntimeError("TJK hipodrom durum listesi ile detay listesi uyusmuyor.")
 
     # Ana rapordaki toplamlar ile hipodrom bazli detaylarin birbirini
     # dogruladigindan emin ol. Eksik/uyusmayan toplamlar sessizce dagitilmaz.
@@ -116,6 +118,11 @@ def validate_state_freshness(state, now=None, max_age_seconds=45 * 60):
         ):
             raise RuntimeError(f"TJK genel {total_key} alani gecersiz.")
     for name, detail in details.items():
+        source_kind = detail.get("source_kind")
+        if source_kind is not None and source_kind not in ("HTML", "PDF", "UNAVAILABLE"):
+            raise RuntimeError(f"TJK {name} kaynak turu gecersiz.")
+        if "source_url" in detail and not isinstance(detail["source_url"], str):
+            raise RuntimeError(f"TJK {name} kaynak adresi gecersiz.")
         for count_key in ("race_count", "horse_count", "coupon_count"):
             if count_key in detail and (
                 not isinstance(detail[count_key], int)
