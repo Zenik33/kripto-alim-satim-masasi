@@ -207,6 +207,47 @@ class TJKAuxiliaryBotTests(unittest.TestCase):
         }
         self.assertIs(validate_state_freshness(state, now=now), state)
 
+    def test_aggregate_counts_must_match_per_track_details(self):
+        now = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
+        state = {
+            "date": now.isoformat(),
+            "race_count": 3,
+            "horse_count": 8,
+            "status": {"ADANA": "ok", "BURSA": "ok"},
+            "track_details": {
+                "ADANA": {"race_count": 2, "horse_count": 5, "coupons": [], "coupon_count": 0},
+                "BURSA": {"race_count": 1, "horse_count": 3, "coupons": [], "coupon_count": 0},
+            },
+        }
+        self.assertIs(validate_state_freshness(state, now=now), state)
+        state["race_count"] = 4
+        with self.assertRaisesRegex(RuntimeError, "hipodrom toplami"):
+            validate_state_freshness(state, now=now)
+
+    def test_per_track_coupon_count_must_match_coupon_list(self):
+        now = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
+        state = {
+            "date": now.isoformat(),
+            "status": {"ADANA": "ok"},
+            "track_details": {"ADANA": {"coupon_count": 1, "coupons": []}},
+        }
+        with self.assertRaisesRegex(RuntimeError, "kupon sayisi"):
+            validate_state_freshness(state, now=now)
+
+    def test_report_risk_explains_independent_coupon_budgets(self):
+        from tjk_auxiliary_bots import report_risk
+        message = report_risk({
+            "race_count": 2,
+            "horse_count": 4,
+            "status": {"ADANA": "ok"},
+            "track_details": {"ADANA": {"coupons": [
+                {"cost": 12.0, "combinations": 12},
+                {"cost": 20.0, "combinations": 20},
+            ]}},
+        })
+        self.assertIn("Kupon maliyetleri toplami (bagimsiz kuponlar): 32.00 TL", message)
+        self.assertIn("Bu toplam tek bir bahis butcesi degildir", message)
+
     def test_malformed_track_details_are_rejected(self):
         now = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
         cases = [
