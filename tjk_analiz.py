@@ -368,6 +368,21 @@ def parse_race_results(html):
     return None
 
 
+def _normalized_result_horse_name(value, horse_number=None):
+    """At adini kaynaklar arasinda karsilastirmak icin normalize eder."""
+    if not isinstance(value, str):
+        return ""
+    name = clean_text(value)
+    if horse_number is not None:
+        name = re.sub(
+            rf"\\s*\\(\\s*{int(horse_number)}\\s*\\)\\s*$",
+            "",
+            name,
+        )
+    name = normalize(name).casefold()
+    return re.sub(r"[^a-z0-9]+", "", name)
+
+
 def evaluate_prediction_snapshot(snapshot, result_rows, archive_race_number=None):
     """Tahminleri yayinlanan bitiris sirasi ile karsilastirir; olasilik iddiasi uretmez."""
     if not isinstance(snapshot, dict) or not isinstance(result_rows, list):
@@ -416,6 +431,33 @@ def evaluate_prediction_snapshot(snapshot, result_rows, archive_race_number=None
     ranked_numbers = [horse["number"] for horse in horses]
     if len(set(ranked_numbers)) != len(ranked_numbers):
         return None
+
+    # At numarasi eslesmesi tek basina yanlis/karisik bir sonuc kaydini
+    # performansa sokmamalidir. Her iki kaynak da ad veriyorsa, ayni
+    # numaradaki at adlari da normalize edilerek dogrulanir. Eski arsivlerde
+    # veya bazi resmi sonuc ciktilarinda ad yoksa geriye donuk uyumluluk korunur.
+    snapshot_names = {
+        horse["number"]: horse.get("name")
+        for horse in horses
+        if isinstance(horse.get("name"), str) and horse.get("name").strip()
+    }
+    for item in result_rows:
+        number = item["number"]
+        archived_name = snapshot_names.get(number)
+        result_name = item.get("name")
+        if archived_name and isinstance(result_name, str) and result_name.strip():
+            archived_identity = _normalized_result_horse_name(
+                archived_name, number
+            )
+            result_identity = _normalized_result_horse_name(
+                result_name, number
+            )
+            if (
+                archived_identity
+                and result_identity
+                and archived_identity != result_identity
+            ):
+                return None
 
     winner_number = next(
         (number for number, position in positions.items() if position == 1),
