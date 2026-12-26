@@ -971,6 +971,22 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                 if not _is_plain_int(winner) or winner < 1:
                     continue
 
+                # Yeni arsivlerde ham bitiris sirasi varsa, saklanan puanlama
+                # sonucunu yeniden hesaplayip dogrula. Sonradan bozulmus veya
+                # tutarsiz evaluation alanlari performans istatistigini kirletmesin.
+                # Eski arsivlerde finish_order yoksa geriye donuk uyumluluk korunur.
+                if "finish_order" in published:
+                    verified_evaluation = evaluate_prediction_snapshot(
+                        snapshot,
+                        published.get("finish_order"),
+                        archive_race_number=snapshot.get("race_number"),
+                    )
+                    if (
+                        verified_evaluation is None
+                        or verified_evaluation != evaluation
+                    ):
+                        continue
+
                 race_number = snapshot.get("race_number")
                 if not _is_plain_int(race_number):
                     filename_race = os.path.splitext(filename)[0]
