@@ -105,7 +105,7 @@ def validate_state_freshness(state, now=None, max_age_seconds=45 * 60):
         raise RuntimeError("TJK hipodrom durum alanlari gecersiz; yardimci rapor gonderilmedi.")
     if any(not isinstance(name, str) or not isinstance(detail, dict) for name, detail in details.items()):
         raise RuntimeError("TJK hipodrom detaylari gecersiz; yardimci rapor gonderilmedi.")
-    if statuses and details and set(statuses) != set(details):
+    if set(statuses) != set(details):
         raise RuntimeError("TJK hipodrom durum listesi ile detay listesi uyusmuyor.")
 
     # Ana rapordaki toplamlar ile hipodrom bazli detaylarin birbirini
