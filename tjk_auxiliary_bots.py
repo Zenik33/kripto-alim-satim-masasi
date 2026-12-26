@@ -105,6 +105,41 @@ def validate_state_freshness(state, now=None, max_age_seconds=45 * 60):
         raise RuntimeError("TJK hipodrom durum alanlari gecersiz; yardimci rapor gonderilmedi.")
     if any(not isinstance(name, str) or not isinstance(detail, dict) for name, detail in details.items()):
         raise RuntimeError("TJK hipodrom detaylari gecersiz; yardimci rapor gonderilmedi.")
+
+    # Ana rapordaki toplamlar ile hipodrom bazli detaylarin birbirini
+    # dogruladigindan emin ol. Eksik/uyusmayan toplamlar sessizce dagitilmaz.
+    for total_key in ("race_count", "horse_count"):
+        if total_key in state and (
+            not isinstance(state[total_key], int)
+            or isinstance(state[total_key], bool)
+            or state[total_key] < 0
+        ):
+            raise RuntimeError(f"TJK genel {total_key} alani gecersiz.")
+    for name, detail in details.items():
+        for count_key in ("race_count", "horse_count", "coupon_count"):
+            if count_key in detail and (
+                not isinstance(detail[count_key], int)
+                or isinstance(detail[count_key], bool)
+                or detail[count_key] < 0
+            ):
+                raise RuntimeError(f"TJK {name} {count_key} alani gecersiz.")
+        if "coupon_count" in detail and detail["coupon_count"] != len(detail.get("coupons", [])):
+            raise RuntimeError(f"TJK {name} kupon sayisi ile kupon listesi uyusmuyor.")
+
+    # Her durum kaydi icin detay mevcutsa, ust toplamlarin tam eslesmesini iste.
+    if details and all(name in details for name in statuses):
+        for total_key in ("race_count", "horse_count"):
+            if total_key in state:
+                detail_total = sum(
+                    detail.get(total_key, 0)
+                    for detail in details.values()
+                )
+                if detail_total != state[total_key]:
+                    raise RuntimeError(
+                        f"TJK genel {total_key} ({state[total_key]}) ile "
+                        f"hipodrom toplami ({detail_total}) uyusmuyor."
+                    )
+
     for name, detail in details.items():
         coupons = detail.get("coupons", [])
         pair = detail.get("strongest_ordered_pair")
@@ -291,8 +326,8 @@ def report_risk(state):
         f"Dogrulanan kosu: {state.get('race_count', 0)}",
         f"Okunan at: {state.get('horse_count', 0)}",
         f"Olusan Altılı kuponu: {len(coupons)}",
-        f"Kuponlarin toplam ornek maliyeti: {total_cost:.2f} TL",
-        "Butce kurali: her kupon icin bagimsiz 100 TL; kupon butceleri birbirine eklenmez.",
+        f"Kupon maliyetleri toplami (bagimsiz kuponlar): {total_cost:.2f} TL",
+        "Bu toplam tek bir bahis butcesi degildir; her kuponun 100 TL limiti ayri uygulanir.",
         "Kombinasyon siniri: kupon basina en fazla 80.",
     ]
     if violations:
