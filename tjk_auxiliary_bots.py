@@ -4,6 +4,7 @@ Bu dosya yeni tahmin uretmez, bahis yapmaz ve tjk_state.json dosyasini degistirm
 """
 import hashlib
 import json
+import math
 import os
 from datetime import datetime, timezone
 
@@ -110,12 +111,44 @@ def validate_state_freshness(state, now=None, max_age_seconds=45 * 60):
         if not isinstance(coupons, list) or (pair is not None and not isinstance(pair, dict)):
             raise RuntimeError(f"TJK {name} detaylarinda kupon/ikili veri yapisi gecersiz.")
         for coupon in coupons:
-            if not isinstance(coupon, dict) or not isinstance(coupon.get("legs", []), list):
+            if not isinstance(coupon, dict) or not isinstance(coupon.get("legs"), list) or not coupon["legs"]:
                 raise RuntimeError(f"TJK {name} kupon verisi gecersiz.")
-            for leg in coupon.get("legs", []):
-                if not isinstance(leg, dict) or not isinstance(leg.get("horses", []), list):
+            combinations = coupon.get("combinations")
+            cost = coupon.get("cost")
+            if (
+                not isinstance(combinations, int)
+                or isinstance(combinations, bool)
+                or combinations < 1
+                or combinations > 80
+            ):
+                raise RuntimeError(f"TJK {name} kupon kombinasyon sayisi gecersiz veya 80 sinirini asiyor.")
+            if (
+                not isinstance(cost, (int, float))
+                or isinstance(cost, bool)
+                or not math.isfinite(cost)
+                or cost < 0
+                or cost > 100.0001
+            ):
+                raise RuntimeError(f"TJK {name} kupon maliyeti gecersiz veya 100 TL butce sinirini asiyor.")
+            for numeric_key in ("coupon_number", "start_number"):
+                if numeric_key in coupon and (
+                    not isinstance(coupon[numeric_key], int)
+                    or isinstance(coupon[numeric_key], bool)
+                    or coupon[numeric_key] < 1
+                ):
+                    raise RuntimeError(f"TJK {name} kupon {numeric_key} alani gecersiz.")
+            for leg in coupon["legs"]:
+                if (
+                    not isinstance(leg, dict)
+                    or not isinstance(leg.get("race_number"), int)
+                    or isinstance(leg.get("race_number"), bool)
+                    or leg["race_number"] < 1
+                    or not isinstance(leg.get("horses"), list)
+                    or not leg["horses"]
+                ):
                     raise RuntimeError(f"TJK {name} kupon ayagi gecersiz.")
-                for horse in leg.get("horses", []):
+                leg_numbers = []
+                for horse in leg["horses"]:
                     if (
                         not isinstance(horse, dict)
                         or not isinstance(horse.get("number"), int)
@@ -125,6 +158,9 @@ def validate_state_freshness(state, now=None, max_age_seconds=45 * 60):
                         or not horse.get("name").strip()
                     ):
                         raise RuntimeError(f"TJK {name} kupon at bilgisi gecersiz.")
+                    leg_numbers.append(horse["number"])
+                if len(set(leg_numbers)) != len(leg_numbers):
+                    raise RuntimeError(f"TJK {name} kupon ayaginda at numaralari tekrar ediyor.")
         if pair is not None:
             race_number = pair.get("race_number")
             if not isinstance(race_number, int) or isinstance(race_number, bool) or race_number < 1:
