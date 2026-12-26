@@ -248,6 +248,26 @@ class TJKAuxiliaryBotTests(unittest.TestCase):
         self.assertIn("Kupon maliyetleri toplami (bagimsiz kuponlar): 32.00 TL", message)
         self.assertIn("Bu toplam tek bir bahis butcesi degildir", message)
 
+    def test_track_status_and_detail_keys_must_match(self):
+        now = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
+        state = {
+            "date": now.isoformat(),
+            "status": {"ADANA": "ok"},
+            "track_details": {"BURSA": {"source_kind": "HTML"}},
+        }
+        with self.assertRaisesRegex(RuntimeError, "durum listesi"):
+            validate_state_freshness(state, now=now)
+
+    def test_unknown_source_kind_is_rejected(self):
+        now = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
+        state = {
+            "date": now.isoformat(),
+            "status": {"ADANA": "ok"},
+            "track_details": {"ADANA": {"source_kind": "MYSTERY"}},
+        }
+        with self.assertRaisesRegex(RuntimeError, "kaynak turu"):
+            validate_state_freshness(state, now=now)
+
     def test_malformed_track_details_are_rejected(self):
         now = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
         cases = [
