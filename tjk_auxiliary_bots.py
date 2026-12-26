@@ -4,8 +4,10 @@ Bu dosya yeni tahmin uretmez, bahis yapmaz ve tjk_state.json dosyasini degistirm
 """
 import hashlib
 import json
+import math
 import os
 from datetime import datetime, timezone
+
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -72,16 +74,179 @@ def track_items(state):
     return [(name, statuses.get(name, "Durum bilgisi yok."), details.get(name, {})) for name in names]
 
 
+def validate_state_freshness(state, now=None, max_age_seconds=45 * 60):
+    """Eski/bozuk analiz durumunun yardimci botlara guncel diye dagitilmasini engeller."""
+    if not isinstance(state, dict):
+        raise RuntimeError("TJK durum dosyasi gecersiz: kok veri nesne olmali.")
+    raw_date = state.get("date")
+    if not isinstance(raw_date, str) or not raw_date.strip():
+        raise RuntimeError("TJK durum dosyasinda analiz tarihi yok; yardimci rapor durduruldu.")
+    try:
+        generated_at = datetime.fromisoformat(raw_date)
+    except ValueError as exc:
+        raise RuntimeError("TJK durum dosyasindaki analiz tarihi okunamadi.") from exc
+    if generated_at.tzinfo is None or generated_at.utcoffset() is None:
+        raise RuntimeError("TJK analiz tarihi saat dilimi icermiyor; yardimci rapor durduruldu.")
+    current = now or datetime.now(timezone.utc)
+    if current.tzinfo is None or current.utcoffset() is None:
+        raise ValueError("now parametresi saat dilimli olmali.")
+    age_seconds = (current.astimezone(timezone.utc) - generated_at.astimezone(timezone.utc)).total_seconds()
+    if age_seconds > max_age_seconds:
+        raise RuntimeError(
+            f"TJK analiz verisi eski ({int(age_seconds // 60)} dakika); yeni analiz olmadan rapor gonderilmedi."
+        )
+    if age_seconds < -300:
+        raise RuntimeError("TJK analiz tarihi gelecekte; yardimci rapor gonderilmedi.")
+    statuses = state.get("status")
+    details = state.get("track_details")
+    if not isinstance(statuses, dict) or not isinstance(details, dict):
+        raise RuntimeError("TJK durum dosyasi eksik/bozuk; yardimci rapor gonderilmedi.")
+    if any(not isinstance(name, str) or not isinstance(value, str) for name, value in statuses.items()):
+        raise RuntimeError("TJK hipodrom durum alanlari gecersiz; yardimci rapor gonderilmedi.")
+    if any(not isinstance(name, str) or not isinstance(detail, dict) for name, detail in details.items()):
+        raise RuntimeError("TJK hipodrom detaylari gecersiz; yardimci rapor gonderilmedi.")
+    if set(statuses) != set(details):
+        raise RuntimeError("TJK hipodrom durum listesi ile detay listesi uyusmuyor.")
+
+    # Ana rapordaki toplamlar ile hipodrom bazli detaylarin birbirini
+    # dogruladigindan emin ol. Eksik/uyusmayan toplamlar sessizce dagitilmaz.
+    for total_key in ("race_count", "horse_count"):
+        if total_key in state and (
+            not isinstance(state[total_key], int)
+            or isinstance(state[total_key], bool)
+            or state[total_key] < 0
+        ):
+            raise RuntimeError(f"TJK genel {total_key} alani gecersiz.")
+    for name, detail in details.items():
+        source_kind = detail.get("source_kind")
+        if source_kind is not None and source_kind not in ("HTML", "PDF", "UNAVAILABLE"):
+            raise RuntimeError(f"TJK {name} kaynak turu gecersiz.")
+        if "source_url" in detail and not isinstance(detail["source_url"], str):
+            raise RuntimeError(f"TJK {name} kaynak adresi gecersiz.")
+        for count_key in ("race_count", "horse_count", "coupon_count"):
+            if count_key in detail and (
+                not isinstance(detail[count_key], int)
+                or isinstance(detail[count_key], bool)
+                or detail[count_key] < 0
+            ):
+                raise RuntimeError(f"TJK {name} {count_key} alani gecersiz.")
+        if "coupon_count" in detail and (
+            not isinstance(detail.get("coupons", []), list)
+            or detail["coupon_count"] != len(detail.get("coupons", []))
+        ):
+            raise RuntimeError(f"TJK {name} kupon sayisi ile kupon listesi uyusmuyor.")
+
+    # Her durum kaydi icin detay mevcutsa, ust toplamlarin tam eslesmesini iste.
+    if details and all(name in details for name in statuses):
+        for total_key in ("race_count", "horse_count"):
+            if total_key in state:
+                detail_total = sum(
+                    detail.get(total_key, 0)
+                    for detail in details.values()
+                )
+                if detail_total != state[total_key]:
+                    raise RuntimeError(
+                        f"TJK genel {total_key} ({state[total_key]}) ile "
+                        f"hipodrom toplami ({detail_total}) uyusmuyor."
+                    )
+
+    for name, detail in details.items():
+        coupons = detail.get("coupons", [])
+        pair = detail.get("strongest_ordered_pair")
+        if not isinstance(coupons, list) or (pair is not None and not isinstance(pair, dict)):
+            raise RuntimeError(f"TJK {name} detaylarinda kupon/ikili veri yapisi gecersiz.")
+        for coupon in coupons:
+            if not isinstance(coupon, dict) or not isinstance(coupon.get("legs"), list) or not coupon["legs"]:
+                raise RuntimeError(f"TJK {name} kupon verisi gecersiz.")
+            combinations = coupon.get("combinations")
+            cost = coupon.get("cost")
+            if (
+                not isinstance(combinations, int)
+                or isinstance(combinations, bool)
+                or combinations < 1
+                or combinations > 80
+            ):
+                raise RuntimeError(f"TJK {name} kupon kombinasyon sayisi gecersiz veya 80 sinirini asiyor.")
+            if (
+                not isinstance(cost, (int, float))
+                or isinstance(cost, bool)
+                or not math.isfinite(cost)
+                or cost < 0
+                or cost > 100.0001
+            ):
+                raise RuntimeError(f"TJK {name} kupon maliyeti gecersiz veya 100 TL butce sinirini asiyor.")
+            for numeric_key in ("coupon_number", "start_number"):
+                if numeric_key in coupon and (
+                    not isinstance(coupon[numeric_key], int)
+                    or isinstance(coupon[numeric_key], bool)
+                    or coupon[numeric_key] < 1
+                ):
+                    raise RuntimeError(f"TJK {name} kupon {numeric_key} alani gecersiz.")
+            for leg in coupon["legs"]:
+                if (
+                    not isinstance(leg, dict)
+                    or not isinstance(leg.get("race_number"), int)
+                    or isinstance(leg.get("race_number"), bool)
+                    or leg["race_number"] < 1
+                    or not isinstance(leg.get("horses"), list)
+                    or not leg["horses"]
+                ):
+                    raise RuntimeError(f"TJK {name} kupon ayagi gecersiz.")
+                leg_numbers = []
+                for horse in leg["horses"]:
+                    if (
+                        not isinstance(horse, dict)
+                        or not isinstance(horse.get("number"), int)
+                        or isinstance(horse.get("number"), bool)
+                        or horse.get("number") < 1
+                        or not isinstance(horse.get("name"), str)
+                        or not horse.get("name").strip()
+                    ):
+                        raise RuntimeError(f"TJK {name} kupon at bilgisi gecersiz.")
+                    leg_numbers.append(horse["number"])
+                if len(set(leg_numbers)) != len(leg_numbers):
+                    raise RuntimeError(f"TJK {name} kupon ayaginda at numaralari tekrar ediyor.")
+        if pair is not None:
+            race_number = pair.get("race_number")
+            if not isinstance(race_number, int) or isinstance(race_number, bool) or race_number < 1:
+                raise RuntimeError(f"TJK {name} sirali ikili kosu numarasi gecersiz.")
+            pair_horse_numbers = []
+            for key in ("first", "second", "alternative"):
+                horse = pair.get(key)
+                if (
+                    not isinstance(horse, dict)
+                    or not isinstance(horse.get("number"), int)
+                    or isinstance(horse.get("number"), bool)
+                    or horse.get("number") < 1
+                    or not isinstance(horse.get("name"), str)
+                    or not horse.get("name").strip()
+                ):
+                    raise RuntimeError(f"TJK {name} sirali ikili verisi eksik.")
+                pair_horse_numbers.append(horse["number"])
+            if len(set(pair_horse_numbers)) != 3:
+                raise RuntimeError(f"TJK {name} sirali ikilide at numaralari tekrar ediyor.")
+    return state
+
+
 def report_haberci(state):
     lines = [
         "📰 MASA HABERCI | TJK program bilgilendirmesi",
         f"Tarih: {state.get('date', '-')}",
     ]
     for name, status, detail in track_items(state):
-        lines.append(f"{name}: {status}")
+        source_kind = detail.get("source_kind") if isinstance(detail, dict) else None
+        if source_kind == "PDF":
+            source_label = "TJK resmi PDFOzet"
+        elif source_kind == "HTML":
+            source_label = "tjkbulten.com"
+        elif source_kind == "UNAVAILABLE":
+            source_label = "HTML ve resmi PDF kaynaklari basarisiz"
+        else:
+            source_label = "Kaynak dogrulanamadi"
+        lines.append(f"{name}: {status} | Kaynak: {source_label}")
     lines.extend([
         "Bu mesaj program/veri akis bilgilendirmesidir; bahis veya tahmin garantisi degildir.",
-        "Kaynak: tjkbulten.com",
+        "Kaynak bilgisi hipodrom bazinda gosterilir; dogrulanamayan kaynak varsayilmaz.",
     ])
     return "\n".join(lines)
 
@@ -171,8 +336,8 @@ def report_risk(state):
         f"Dogrulanan kosu: {state.get('race_count', 0)}",
         f"Okunan at: {state.get('horse_count', 0)}",
         f"Olusan Altılı kuponu: {len(coupons)}",
-        f"Kuponlarin toplam ornek maliyeti: {total_cost:.2f} TL",
-        "Butce kurali: her kupon icin bagimsiz 100 TL; kupon butceleri birbirine eklenmez.",
+        f"Kupon maliyetleri toplami (bagimsiz kuponlar): {total_cost:.2f} TL",
+        "Bu toplam tek bir bahis butcesi degildir; her kuponun 100 TL limiti ayri uygulanir.",
         "Kombinasyon siniri: kupon basina en fazla 80.",
     ]
     if violations:
@@ -206,7 +371,7 @@ def main():
     if not os.path.exists(STATE_FILE):
         raise FileNotFoundError("tjk_state.json bulunamadi; once tjk_analiz.py calismali.")
     with open(STATE_FILE, "r", encoding="utf-8") as f:
-        state = json.load(f)
+        state = validate_state_freshness(json.load(f))
 
     now = datetime.now(timezone.utc)
     today = now.strftime("%Y-%m-%d")

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ============================================================
-# TJK ANALIZ BOTU v3.3
+# TJK ANALIZ BOTU v3.17
 # v2.4 VERI CEKME VE TELEGRAM YAPISI KORUNDU
 # DUZELTILENLER:
 # - HP yapay min-max normalizasyonu kaldirildi
@@ -9,8 +9,10 @@
 # - Dogrulanmamis Puan sutunu skorlamadan cikarildi
 # - Gecerli olmayan Altılı baslangiclari elendi
 # - Sirali ikili seciminde ilk iki at araligi dikkate alindi
+# - Form alaninda yil/blok ayiracli degerler guvenli okunur
 # - Her Altılı icin bagimsiz 100 TL butce
 # - Gercek bahis yoktur
+# - Resmi PDFOzet ikili dosya ayrıştırıcısı eklendi; canlı akışa bağlanmadı
 # ============================================================
 
 import os
@@ -18,11 +20,1443 @@ import re
 import json
 import time
 import hashlib
+import math
 import requests
+import pymupdf as fitz
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
+from urllib.parse import quote
 from bs4 import BeautifulSoup
+
+def archive_pre_race_predictions(
+    track_slug,
+    races,
+    coupons,
+    pair,
+    now,
+    root="reports/tjk/predictions",
+):
+    """
+    Her kosu icin, start saatinden onceki ilk tahmini degistirilemez kaydeder.
+    Sonradan gelen bulten degisiklikleri onceki tahmin kaydini ezmez.
+    """
+    archived = 0
+    # Beklenmeyen API/parser tipleri rapor arşivleme adımını düşürmesin.
+    if not isinstance(races, (list, tuple)):
+        races = []
+    if not isinstance(coupons, (list, tuple)):
+        coupons = []
+
+    pair_race_number = None
+    if isinstance(pair, dict):
+        pair_race = pair.get("race")
+        pair_first = pair.get("first")
+        pair_second = pair.get("second")
+        pair_alternative = pair.get("alternative")
+        if (
+            isinstance(pair_race, dict)
+            and isinstance(pair_first, dict)
+            and isinstance(pair_second, dict)
+            and isinstance(pair_alternative, dict)
+        ):
+            candidate_race_number = pair_race.get("number")
+            candidate_horse_numbers = [
+                pair_first.get("number"),
+                pair_second.get("number"),
+                pair_alternative.get("number"),
+            ]
+            # Arşive yalnızca yarış ve üç at numarası açıkça geçerliyse yaz.
+            # bool, Python'da int alt sınıfı olduğu için ayrıca reddedilir.
+            if (
+                _is_plain_int(candidate_race_number)
+                and candidate_race_number > 0
+                and all(
+                    _is_plain_int(number) and number > 0
+                    for number in candidate_horse_numbers
+                )
+                and len(set(candidate_horse_numbers)) == 3
+            ):
+                pair_race_number = candidate_race_number
+
+    coupon_legs = {}
+    for coupon in coupons or []:
+        if not isinstance(coupon, dict):
+            continue
+
+        coupon_number = coupon.get("coupon_number")
+        start_number = coupon.get("start_number")
+        coupon_races = coupon.get("races")
+        coupon_picks = coupon.get("picks")
+        if (
+            not _is_plain_int(coupon_number)
+            or coupon_number < 1
+            or not _is_plain_int(start_number)
+            or start_number < 1
+            or not isinstance(coupon_races, list)
+            or not isinstance(coupon_picks, list)
+            or len(coupon_races) != 6
+            or len(coupon_picks) != 6
+        ):
+            continue
+
+        validated_legs = []
+        valid_coupon = True
+        for race, picks in zip(coupon_races, coupon_picks):
+            if (
+                not isinstance(race, dict)
+                or not isinstance(picks, list)
+                or any(not isinstance(horse, dict) for horse in picks)
+            ):
+                valid_coupon = False
+                break
+            number = race.get("number")
+            selected_numbers = [
+                horse.get("number")
+                for horse in picks
+            ]
+            if (
+                not _is_plain_int(number)
+                or number < 1
+                or not selected_numbers
+                or any(
+                    not _is_plain_int(value) or value < 1
+                    for value in selected_numbers
+                )
+                or len(selected_numbers) != len(set(selected_numbers))
+            ):
+                valid_coupon = False
+                break
+            validated_legs.append((number, selected_numbers))
+
+        expected_races = list(range(start_number, start_number + 6))
+        actual_races = [number for number, _ in validated_legs]
+        if not valid_coupon or actual_races != expected_races:
+            continue
+
+        for number, selected_numbers in validated_legs:
+            coupon_legs.setdefault(number, []).append({
+                "coupon_number": coupon_number,
+                "start_number": start_number,
+                "race_number": number,
+                "selected_numbers": selected_numbers,
+            })
+
+    for race in races:
+        if not isinstance(race, dict):
+            continue
+        if race.get("data_warning"):
+            continue
+
+        race_number = race.get("number")
+        race_time = str(race.get("time") or "").strip()
+        if not _is_plain_int(race_number) or race_number < 1 or not re.fullmatch(
+            r"\d{1,2}:\d{2}", race_time
+        ):
+            continue
+
+        try:
+            parsed_time = datetime.strptime(race_time, "%H:%M").time()
+        except ValueError:
+            continue
+
+        scheduled_start = datetime.combine(
+            now.date(),
+            parsed_time,
+            tzinfo=now.tzinfo,
+        )
+        if scheduled_start <= now:
+            continue
+
+        directory = os.path.join(
+            root,
+            now.strftime("%Y-%m-%d"),
+            track_slug,
+        )
+        os.makedirs(directory, exist_ok=True)
+        path = os.path.join(directory, f"{race_number:02d}.json")
+
+        # Bir kosunun ilk zamaninda kaydedilen tahmini asla ezme.
+        if os.path.exists(path):
+            continue
+
+        ranked = [
+            horse for horse in race.get("horses", [])
+            if isinstance(horse, dict)
+            and has_rankable_data(horse)
+        ]
+        ranked.sort(
+            key=lambda horse: horse["score"],
+            reverse=True,
+        )
+
+        snapshot = {
+            "schema_version": 1,
+            "date": now.strftime("%Y-%m-%d"),
+            "track": track_slug,
+            "race_number": race_number,
+            "scheduled_start": scheduled_start.isoformat(),
+            "captured_at": now.isoformat(),
+            "source": race.get("source"),
+            "horses": [
+                {
+                    "number": horse.get("number"),
+                    "name": horse.get("name"),
+                    "score": horse.get("score"),
+                    "hp": horse.get("hp"),
+                    "form": horse.get("form"),
+                    "data_confidence": horse.get("data_confidence"),
+                }
+                for horse in ranked
+            ],
+            "ordered_pair": (
+                {
+                    "first": pair["first"].get("number"),
+                    "second": pair["second"].get("number"),
+                    "alternative": pair["alternative"].get("number"),
+                }
+                if pair_race_number == race_number
+                else None
+            ),
+            "sixfold_legs": coupon_legs.get(race_number, []),
+        }
+
+        temporary_path = path + ".tmp"
+        try:
+            with open(temporary_path, "w", encoding="utf-8") as file:
+                json.dump(
+                    snapshot,
+                    file,
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            os.replace(temporary_path, path)
+            archived += 1
+        finally:
+            if os.path.exists(temporary_path):
+                os.remove(temporary_path)
+
+    return archived
+
+
+
+def _is_plain_int(value):
+    """bool degerlerini sayisal at/sira kimligi olarak kabul etme."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_finite_number(value):
+    """Buyuk tamsayilarda OverflowError olusturmadan sonluluk denetle."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(float(value))
+    except (TypeError, ValueError, OverflowError):
+        return False
+
+
+def parse_race_results(html):
+    """
+    Sonuc tablosundan yayinlanan bitiris sirasini ve at numaralarini okur.
+    Eksik, tekrarlanan veya tanimlanamayan tabloyu kabul etmez.
+    """
+    soup = BeautifulSoup(html, "html.parser")
+
+    for table in soup.find_all("table"):
+        header_row = table.find("tr")
+        if not header_row:
+            continue
+
+        headers = [
+            clean_text(cell.get_text(" ", strip=True))
+            for cell in header_row.find_all(
+                ["th", "td"],
+                recursive=False
+            )
+        ]
+        position_col = find_column(headers, ["Sira", "Sıra"])
+        if position_col is None:
+            position_col = next(
+                (
+                    index for index, header in enumerate(headers)
+                    if normalize_header(header) == "s"
+                ),
+                None,
+            )
+        horse_col = find_column(headers, ["At", "At İsmi", "At Adı"])
+
+        if position_col is None or horse_col is None:
+            continue
+
+        rows = []
+        seen_numbers = set()
+        seen_positions = set()
+
+        for row in table.find_all("tr")[1:]:
+            cells = row.find_all(
+                ["td", "th"],
+                recursive=False
+            )
+            if len(cells) < len(headers):
+                # Sonuc satiri baslik satirindan daha az hucre tasiyorsa
+                # eksik tablo kabul et. Colspan ile sunulan aciklama satirlari
+                # veri satiri olmadigindan atlanabilir.
+                if not any(cell.has_attr("colspan") for cell in cells):
+                    if any(clean_text(cell.get_text(" ", strip=True)) for cell in cells):
+                        return None
+                continue
+            if max(position_col, horse_col) >= len(cells):
+                return None
+
+            position_text = clean_text(
+                cells[position_col].get_text(" ", strip=True)
+            )
+            horse_text = clean_text(
+                cells[horse_col].get_text(" ", strip=True)
+            )
+
+            # Bitiris derecesi yalnizca tek ve tam bir sayisal deger
+            # olmali. Genel parse_number() metin icindeki ilk sayiyi
+            # buldugu icin "1/2" veya "1 (...)" gibi belirsiz
+            # degerleri yanlislikla birinci olarak yorumlayabilirdi.
+            position_value = parse_number(position_text)
+            if position_value is None:
+                # ÇK, K, DNF gibi derece taşimayan bitiris disi durumlar.
+                continue
+            if not re.fullmatch(r"\d+(?:[.,]\d+)?", position_text):
+                return None
+            number_match = re.search(r"\((\d{1,2})\)", horse_text)
+
+            # Kosmayan/elenen atlar sayisal bitiris sirasi tasimayabilir.
+            # Ancak sayisal bir derece var ve at numarasi okunamiyorsa
+            # tabloyu kismi kabul et; eksik siralamayi performansa yazma.
+            if position_value is None:
+                continue
+            if (
+                not math.isfinite(position_value)
+                or not float(position_value).is_integer()
+                or not number_match
+            ):
+                return None
+
+            position = int(position_value)
+            number = int(number_match.group(1))
+
+            if position < 1 or number < 1 or number > 30:
+                return None
+            if position in seen_positions or number in seen_numbers:
+                return None
+
+            seen_positions.add(position)
+            seen_numbers.add(number)
+            rows.append({
+                "position": position,
+                "number": number,
+                "name": re.sub(r"\s+", " ", horse_text),
+            })
+
+        if len(rows) < 2:
+            return None
+
+        rows.sort(key=lambda item: item["position"])
+        # Bitis sirasi 1'den baslayip kesintisiz ilerlemeli.
+        # Eksik ara derece varsa ikinci/ucuncu sirayi tahmin performansina yazma.
+        if [item["position"] for item in rows] != list(range(1, len(rows) + 1)):
+            return None  # incomplete published finish order
+        return rows
+
+    return None
+
+
+def _normalized_result_horse_name(value, horse_number=None):
+    """At adini kaynaklar arasinda karsilastirmak icin normalize eder."""
+    if not isinstance(value, str):
+        return ""
+    name = clean_text(value)
+    if horse_number is not None:
+        name = re.sub(
+            rf"\s*\(\s*{int(horse_number)}\s*\)\s*$",
+            "",
+            name,
+        )
+    name = normalize(name).casefold()
+    return re.sub(r"[^a-z0-9]+", "", name)
+
+
+def evaluate_prediction_snapshot(snapshot, result_rows, archive_race_number=None):
+    """Tahminleri yayinlanan bitiris sirasi ile karsilastirir; olasilik iddiasi uretmez."""
+    if not isinstance(snapshot, dict) or not isinstance(result_rows, list):
+        return None
+
+    positions = {}
+    seen_positions = set()
+    for item in result_rows:
+        if not isinstance(item, dict):
+            return None
+        number = item.get("number")
+        position = item.get("position")
+        if (
+            not _is_plain_int(number)
+            or not _is_plain_int(position)
+            or number < 1
+            or position < 1
+            or number in positions
+            or position in seen_positions
+        ):
+            # Berabere bitis / celiskili siralama otomatik puanlanmaz.
+            return None
+        positions[number] = position
+        seen_positions.add(position)
+
+    if len(positions) < 2:
+        return None
+    # Sira numaralarinda bosluk varsa tablo eksik/ambiguous kabul edilir.
+    if sorted(seen_positions) != list(range(1, len(seen_positions) + 1)):
+        return None  # incomplete finish order is not scored
+
+    horses = snapshot.get("horses")
+    if not isinstance(horses, list) or not horses:
+        return None
+
+    # Sıralama listesindeki tek bir bozuk satırı filtreleyip kalan
+    # atların derecesini olduğundan iyi göstermeyelim. Tahmin arşivi
+    # bütün olarak doğrulanmıyorsa bu yarış performans hesabına girmez.
+    if any(
+        not isinstance(horse, dict)
+        or not _is_plain_int(horse.get("number"))
+        or horse.get("number") < 1
+        for horse in horses
+    ):
+        return None
+    ranked_numbers = [horse["number"] for horse in horses]
+    if len(set(ranked_numbers)) != len(ranked_numbers):
+        return None
+
+    # At numarasi eslesmesi tek basina yanlis/karisik bir sonuc kaydini
+    # performansa sokmamalidir. Her iki kaynak da ad veriyorsa, ayni
+    # numaradaki at adlari da normalize edilerek dogrulanir. Eski arsivlerde
+    # veya bazi resmi sonuc ciktilarinda ad yoksa geriye donuk uyumluluk korunur.
+    snapshot_names = {
+        horse["number"]: horse.get("name")
+        for horse in horses
+        if isinstance(horse.get("name"), str) and horse.get("name").strip()
+    }
+    for item in result_rows:
+        number = item["number"]
+        archived_name = snapshot_names.get(number)
+        result_name = item.get("name")
+        if archived_name and isinstance(result_name, str) and result_name.strip():
+            archived_identity = _normalized_result_horse_name(
+                archived_name, number
+            )
+            result_identity = _normalized_result_horse_name(
+                result_name, number
+            )
+            # Iki kaynak da ad verdiyse, normalize edilemeyen bos/yalnizca
+            # noktalama adlarini da sessizce eslesmis sayma.
+            if (
+                not archived_identity
+                or not result_identity
+                or archived_identity != result_identity
+            ):
+                return None
+
+    winner_number = next(
+        (number for number, position in positions.items() if position == 1),
+        None,
+    )
+    if winner_number is None:
+        return None
+
+    winner_prediction_rank = (
+        ranked_numbers.index(winner_number) + 1
+        if winner_number in ranked_numbers
+        else None
+    )
+
+    pair = snapshot.get("ordered_pair")
+    pair_result = None
+    if isinstance(pair, dict):
+        first = pair.get("first")
+        second = pair.get("second")
+        alternative = pair.get("alternative")
+        if (
+            _is_plain_int(first)
+            and _is_plain_int(second)
+            and first > 0
+            and second > 0
+            and first != second
+            and first in ranked_numbers
+            and second in ranked_numbers
+            and (
+                alternative is None
+                or (
+                    _is_plain_int(alternative)
+                    and alternative > 0
+                    and alternative not in (first, second)
+                    and alternative in ranked_numbers
+                )
+            )
+        ):
+            pair_result = {
+                "first_finished_first": positions.get(first) == 1,
+                "exact_ordered_pair": (
+                    positions.get(first) == 1
+                    and positions.get(second) == 2
+                ),
+                "alternative_finished_second": (
+                    positions.get(first) == 1
+                    and positions.get(alternative) == 2
+                    if _is_plain_int(alternative)
+                    else None
+                ),
+            }
+
+    coupon_results = []
+    grouped_coupons = {}
+    conflicted_coupons = set()
+    snapshot_legs = snapshot.get("sixfold_legs", [])
+    if not isinstance(snapshot_legs, list):
+        snapshot_legs = []
+    snapshot_race = snapshot.get("race_number")
+    if not _is_plain_int(snapshot_race):
+        snapshot_race = (
+            archive_race_number
+            if _is_plain_int(archive_race_number) and archive_race_number > 0
+            else None
+        )
+    for leg in snapshot_legs:
+        if not isinstance(leg, dict):
+            continue
+        coupon_number = leg.get("coupon_number")
+        start_number = leg.get("start_number", 0)
+        race_number = leg.get("race_number", snapshot_race)
+        selected = leg.get("selected_numbers")
+        if (
+            not _is_plain_int(coupon_number)
+            or coupon_number < 1
+            or not _is_plain_int(start_number)
+            or start_number < 0
+            or not _is_plain_int(race_number)
+            or race_number < 1
+            or (
+                _is_plain_int(snapshot_race)
+                and race_number != snapshot_race
+            )
+            or not isinstance(selected, list)
+            or not selected
+            or any(not _is_plain_int(number) or number < 1 for number in selected)
+            or len(set(selected)) != len(selected)
+        ):
+            continue
+
+        leg_winner = winner_number
+        coupon_key = (start_number, coupon_number)
+        record = {
+            "start_number": start_number,
+            "race_number": race_number,
+            "winner": leg_winner,
+            "selected_numbers": tuple(sorted(selected)),
+            "hit": leg_winner in selected,
+        }
+        by_race = grouped_coupons.setdefault(coupon_key, {})
+        previous = by_race.get(race_number)
+        if previous is not None:
+            if previous != record:
+                conflicted_coupons.add(coupon_key)
+        else:
+            by_race[race_number] = record
+
+    for (start_number, coupon_number), by_race in sorted(grouped_coupons.items()):
+        if (start_number, coupon_number) in conflicted_coupons:
+            continue
+        legs = [by_race[number] for number in sorted(by_race)]
+        inferred_start = start_number if start_number > 0 else min(by_race)
+        expected_races = list(range(inferred_start, inferred_start + 6))
+        complete = sorted(by_race) == expected_races
+        coupon_results.append({
+            "start_number": start_number,
+            "coupon_number": coupon_number,
+            "evaluated_legs": len(legs),
+            "hit_legs": sum(1 for leg in legs if leg["hit"]),
+            "all_legs_hit": all(leg["hit"] for leg in legs)
+                if complete else None,
+            "complete": complete,
+            "legs": [
+                {
+                    "start_number": leg["start_number"],
+                    "race_number": leg["race_number"],
+                    "winner": leg["winner"],
+                    "hit": leg["hit"],
+                }
+                for leg in legs
+            ],
+        })
+
+    return {
+        "schema_version": 1,
+        "winner_number": winner_number,
+        "winner_prediction_rank": winner_prediction_rank,
+        "winner_in_top3": winner_prediction_rank is not None
+            and winner_prediction_rank <= 3,
+        "winner_in_top5": winner_prediction_rank is not None
+            and winner_prediction_rank <= 5,
+        "ordered_pair": pair_result,
+        "sixfold_coupons": coupon_results,
+        "resulting_horses": len(positions),
+    }
+
+
+def archive_race_result(
+    track_slug,
+    date_slug,
+    race_number,
+    result_rows,
+    now,
+    root="reports/tjk/predictions",
+    prediction_date=None,
+):
+    """Yalnizca mevcut start-oncesi tahmin kaydini yayinlanan sonuc ile eslestirir."""
+    expected_date = (
+        prediction_date.strftime("%Y-%m-%d")
+        if hasattr(prediction_date, "strftime")
+        else str(prediction_date)
+        if prediction_date
+        else now.strftime("%Y-%m-%d")
+    )
+    try:
+        if (
+            datetime.strptime(expected_date, "%Y-%m-%d").strftime("%Y-%m-%d")
+            != expected_date
+        ):
+            return False
+    except (TypeError, ValueError):
+        return False
+    if track_slug not in TRACKS.values():
+        return False
+    if not _is_plain_int(race_number) or race_number < 1:
+        return False
+
+    path = os.path.join(
+        root,
+        expected_date,
+        track_slug,
+        f"{race_number:02d}.json",
+    )
+    if not os.path.exists(path):
+        return False
+
+    with open(path, "r", encoding="utf-8") as file:
+        snapshot = json.load(file)
+
+    if not isinstance(snapshot, dict):
+        return False
+
+    # Dosya yolu ile snapshot kimliği uyuşmuyorsa başka yarışın sonucu
+    # bu tahmine bağlanmamalı. Eski kayıtlarda bulunmayan alanlar serbesttir.
+    if (
+        (
+            "race_number" in snapshot
+            and (
+                not _is_plain_int(snapshot.get("race_number"))
+                or snapshot.get("race_number") != race_number
+            )
+        )
+        or ("track" in snapshot and snapshot.get("track") != track_slug)
+        or ("date" in snapshot and snapshot.get("date") != expected_date)
+    ):
+        return False
+
+    evaluation = evaluate_prediction_snapshot(
+        snapshot,
+        result_rows,
+        archive_race_number=race_number,
+    )
+    if evaluation is None:
+        return False
+
+    existing = snapshot.get("published_result")
+    if isinstance(existing, dict):
+        # Daha once kaydedilen yayinlanmis sonuc sessizce degistirilmez.
+        return False
+
+    snapshot["result_status"] = "matched"
+    snapshot["result_matched_at"] = now.isoformat()
+    snapshot.pop("result_last_error", None)
+    snapshot.pop("result_expired_at", None)
+    snapshot["published_result"] = {
+        "source": (
+            f"{BASE_URL}/sonuclar/{date_slug}/{track_slug}/"
+            f"{race_number}-kosu"
+        ),
+        "captured_at": now.isoformat(),
+        "finish_order": result_rows,
+        "evaluation": evaluation,
+    }
+
+    temporary_path = path + ".tmp"
+    try:
+        with open(temporary_path, "w", encoding="utf-8") as file:
+            json.dump(
+                snapshot,
+                file,
+                ensure_ascii=False,
+                indent=2,
+            )
+        os.replace(temporary_path, path)
+        return True
+    finally:
+        if os.path.exists(temporary_path):
+            os.remove(temporary_path)
+
+
+
+def aggregate_sixfold_coupon_results(
+    track_slug,
+    now,
+    root="reports/tjk/predictions",
+    prediction_date=None,
+):
+    """
+    Alti ayri kosunun arsivlenmis sonucunu birlestirerek kuponu puanlar.
+    Eksik ayaklari kayip saymaz; tum alti sonuc olmadan tamamlandi demez.
+    """
+    target_date = (
+        prediction_date.strftime("%Y-%m-%d")
+        if hasattr(prediction_date, "strftime")
+        else str(prediction_date)
+        if prediction_date
+        else now.strftime("%Y-%m-%d")
+    )
+    try:
+        if (
+            datetime.strptime(target_date, "%Y-%m-%d").strftime("%Y-%m-%d")
+            != target_date
+        ):
+            return []
+    except (TypeError, ValueError):
+        return []
+
+    if track_slug not in TRACKS.values():
+        return []
+
+    directory = os.path.join(
+        root,
+        target_date,
+        track_slug,
+    )
+    if not os.path.isdir(directory):
+        return []
+
+    grouped = {}
+    conflicted_coupons = set()
+    for filename in os.listdir(directory):
+        if not re.fullmatch(r"\d{2}\.json", filename):
+            continue
+        path = os.path.join(directory, filename)
+        try:
+            with open(path, "r", encoding="utf-8") as file:
+                snapshot = json.load(file)
+        except (OSError, ValueError):
+            continue
+        if not isinstance(snapshot, dict):
+            continue
+        snapshot_race_present = "race_number" in snapshot
+        snapshot_race = snapshot.get("race_number")
+        if (
+            (
+                snapshot_race_present
+                and (
+                    not _is_plain_int(snapshot_race)
+                    or snapshot_race < 1
+                )
+            )
+            or ("track" in snapshot and snapshot.get("track") != track_slug)
+            or ("date" in snapshot and snapshot.get("date") != target_date)
+        ):
+            continue
+
+        published = snapshot.get("published_result")
+        evaluation = (
+            published.get("evaluation")
+            if isinstance(published, dict)
+            else None
+        )
+        winner = (
+            evaluation.get("winner_number")
+            if isinstance(evaluation, dict)
+            else None
+        )
+        if not _is_plain_int(winner) or winner < 1:
+            continue
+
+        snapshot_legs = snapshot.get("sixfold_legs", [])
+        if not isinstance(snapshot_legs, list):
+            continue
+        # Sonucun ait oldugu kosu, arsiv kimligiyle ayni olmali.
+        # Eski arsivlerde snapshot race_number yoksa dosya adi kullanilir.
+        if not snapshot_race_present:
+            filename_race = os.path.splitext(filename)[0]
+            snapshot_race = int(filename_race) if filename_race.isdigit() else None
+        for leg in snapshot_legs:
+            if not isinstance(leg, dict):
+                continue
+            coupon_number = leg.get("coupon_number")
+            race_number = leg.get("race_number", snapshot_race)
+            selected = leg.get("selected_numbers")
+            start_number = leg.get("start_number", 0)
+            if (
+                not _is_plain_int(coupon_number)
+                or coupon_number < 1
+                or not _is_plain_int(start_number)
+                or start_number < 0
+                or not _is_plain_int(race_number)
+                or race_number < 1
+                or not isinstance(selected, list)
+                or not selected
+                or any(
+                    not _is_plain_int(number) or number < 1
+                    for number in selected
+                )
+                or len(selected) != len(set(selected))
+                or (
+                    _is_plain_int(snapshot_race)
+                    and race_number != snapshot_race
+                )
+            ):
+                # Kismi/bozuk secim listesini sessizce duzeltip isabet
+                # yazmak yerine bu ayagi performans disinda birak.
+                continue
+            key = (start_number, coupon_number)
+            grouped.setdefault(key, {})
+            record = {
+                "race_number": race_number,
+                "winner": winner,
+                "selected_numbers": sorted(set(selected)),
+                "hit": winner in selected,
+            }
+            previous = grouped[key].get(race_number)
+            if previous is not None:
+                # Ayni ayak yalnizca secim ve sonuc birebir ayniysa tekrar sayilmaz.
+                if (
+                    previous["winner"] != record["winner"]
+                    or previous["selected_numbers"] != record["selected_numbers"]
+                    or previous["hit"] != record["hit"]
+                ):
+                    conflicted_coupons.add(key)
+            else:
+                grouped[key][race_number] = record
+
+    summaries = []
+    for (start_number, coupon_number), legs_by_race in sorted(grouped.items()):
+        if (start_number, coupon_number) in conflicted_coupons:
+            continue
+        legs = [
+            legs_by_race[number]
+            for number in sorted(legs_by_race)
+        ]
+        evaluated = len(legs)
+        hit_count = sum(1 for leg in legs if leg["hit"])
+        actual_races = set(legs_by_race)
+        inferred_start = start_number if start_number > 0 else (min(actual_races) if actual_races else 0)
+        expected_races = set(range(inferred_start, inferred_start + 6))
+        # Baslangic bilgisi olmayan eski kayitlarda da yalnizca alti kesintisiz
+        # ve farkli kosu numarasi varsa tamamlanmis kupon sayilir.
+        complete = len(actual_races) == 6 and actual_races == expected_races
+        summaries.append({
+            "start_number": start_number,
+            "coupon_number": coupon_number,
+            "evaluated_legs": evaluated,
+            "hit_legs": hit_count,
+            "missed_legs": evaluated - hit_count,
+            "complete": complete,
+            "all_legs_hit": all(leg["hit"] for leg in legs)
+                if complete else None,
+            "legs": legs,
+        })
+
+    # Gecerli kupon kalmasa bile eski coupons.json dosyasini bosalt.
+    # Aksi halde onceki calistirmadan kalan basarili kupon, artik gecersiz
+    # arsiv verisi nedeniyle halen gecerliymis gibi gorunebilir.
+    output_path = os.path.join(directory, "coupons.json")
+    payload = {
+        "schema_version": 1,
+        "date": target_date,
+        "track": track_slug,
+        "updated_at": now.isoformat(),
+        "coupons": summaries,
+    }
+    temporary_path = output_path + ".tmp"
+    try:
+        with open(temporary_path, "w", encoding="utf-8") as file:
+            json.dump(payload, file, ensure_ascii=False, indent=2)
+        os.replace(temporary_path, output_path)
+    finally:
+        if os.path.exists(temporary_path):
+            os.remove(temporary_path)
+
+    return summaries
+
+
+def aggregate_prediction_performance(root="reports/tjk/predictions"):
+    """
+    Tum tarih/hipodrom arsivlerinden yalnizca sonuc ile eslesen tahminleri olcer.
+    Orneklem sayilari her metrik icin ayri tutulur; bos orneklem %0 sayilmaz.
+    """
+    def new_bucket():
+        return {
+            "evaluated_races": 0,
+            "top1_hits": 0,
+            "top3_hits": 0,
+            "top5_hits": 0,
+            "pair_first_sample": 0,
+            "pair_first_hits": 0,
+            "pair_exact_sample": 0,
+            "pair_exact_hits": 0,
+            "pair_alternative_sample": 0,
+            "pair_alternative_hits": 0,
+            "sixfold_leg_sample": 0,
+            "sixfold_leg_hits": 0,
+            "coupon_leg_records": {},
+            "conflicted_coupon_groups": set(),
+            "race_prediction_records": {},
+            "conflicted_race_predictions": set(),
+        }
+
+    overall = new_bucket()
+    tracks = {}
+    if not os.path.isdir(root):
+        return {"overall": overall, "tracks": tracks}
+
+    for date_name in sorted(os.listdir(root)):
+        date_path = os.path.join(root, date_name)
+        if not os.path.isdir(date_path) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_name):
+            continue
+        try:
+            if datetime.strptime(date_name, "%Y-%m-%d").strftime("%Y-%m-%d") != date_name:
+                continue
+        except ValueError:
+            continue
+        for track_slug in sorted(os.listdir(date_path)):
+            # Yalnizca desteklenen hipodromlar genel performans metriklerine
+            # katilsin; beklenmeyen arsiv klasorleri sonucu kirletmesin.
+            if track_slug not in TRACKS.values():
+                continue
+            track_path = os.path.join(date_path, track_slug)
+            if not os.path.isdir(track_path):
+                continue
+            bucket = tracks.setdefault(track_slug, new_bucket())
+            for filename in sorted(os.listdir(track_path)):
+                if not re.fullmatch(r"\d{2}\.json", filename):
+                    continue
+                try:
+                    with open(os.path.join(track_path, filename), "r", encoding="utf-8") as file:
+                        snapshot = json.load(file)
+                except (OSError, ValueError):
+                    continue
+                if not isinstance(snapshot, dict):
+                    continue
+                if (
+                    (
+                        "race_number" in snapshot
+                        and not _is_plain_int(snapshot.get("race_number"))
+                    )
+                    or ("track" in snapshot and snapshot.get("track") != track_slug)
+                    or ("date" in snapshot and snapshot.get("date") != date_name)
+                ):
+                    continue
+                published = snapshot.get("published_result")
+                evaluation = published.get("evaluation") if isinstance(published, dict) else None
+                winner = evaluation.get("winner_number") if isinstance(evaluation, dict) else None
+                if not _is_plain_int(winner) or winner < 1:
+                    continue
+
+                # Yeni arsivlerde ham bitiris sirasi varsa, saklanan puanlama
+                # sonucunu yeniden hesaplayip dogrula. Sonradan bozulmus veya
+                # tutarsiz evaluation alanlari performans istatistigini kirletmesin.
+                # Eski arsivlerde finish_order yoksa geriye donuk uyumluluk korunur.
+                if "finish_order" in published:
+                    verified_evaluation = evaluate_prediction_snapshot(
+                        snapshot,
+                        published.get("finish_order"),
+                        archive_race_number=snapshot.get("race_number"),
+                    )
+                    if (
+                        verified_evaluation is None
+                        or verified_evaluation != evaluation
+                    ):
+                        continue
+
+                race_number = snapshot.get("race_number")
+                if not _is_plain_int(race_number):
+                    filename_race = os.path.splitext(filename)[0]
+                    race_number = int(filename_race) if filename_race.isdigit() else None
+                if not _is_plain_int(race_number) or race_number < 1:
+                    continue
+
+                rank = evaluation.get("winner_prediction_rank")
+                if not _is_plain_int(rank) or rank < 1:
+                    rank = None
+                pair = evaluation.get("ordered_pair")
+                if isinstance(pair, dict):
+                    first_hit = pair.get("first_finished_first")
+                    exact_hit = pair.get("exact_ordered_pair")
+                    alternative_hit = pair.get("alternative_finished_second")
+                    first_hit = first_hit if isinstance(first_hit, bool) else None
+                    exact_hit = exact_hit if isinstance(exact_hit, bool) else None
+                    alternative_hit = (
+                        alternative_hit if isinstance(alternative_hit, bool) else None
+                    )
+                else:
+                    first_hit = exact_hit = alternative_hit = None
+
+                # Aynı koşunun kopya arşiv dosyaları Top-N örneklemini
+                # çoğaltmamalı. Çelişkili kopyalarda koşuyu tamamen dışarıda bırak.
+                race_key = (date_name, track_slug, race_number)
+                race_record = (
+                    winner, rank, first_hit, exact_hit, alternative_hit
+                )
+                for target in (overall, bucket):
+                    previous = target["race_prediction_records"].get(race_key)
+                    if race_key not in target["race_prediction_records"]:
+                        target["race_prediction_records"][race_key] = race_record
+                    elif previous != race_record:
+                        target["race_prediction_records"][race_key] = None
+                        target["conflicted_race_predictions"].add(race_key)
+
+                legs = snapshot.get("sixfold_legs", [])
+                if not isinstance(legs, list):
+                    continue
+                race_number = snapshot.get("race_number")
+                if not _is_plain_int(race_number):
+                    filename_race = os.path.splitext(filename)[0]
+                    race_number = int(filename_race) if filename_race.isdigit() else None
+                if not _is_plain_int(race_number) or race_number < 1:
+                    continue
+                for leg in legs:
+                    if not isinstance(leg, dict):
+                        continue
+                    coupon_number = leg.get("coupon_number")
+                    leg_race = leg.get("race_number", race_number)
+                    selected = leg.get("selected_numbers")
+                    start_number = leg.get("start_number", 0)
+                    if (
+                        not _is_plain_int(coupon_number)
+                        or coupon_number < 1
+                        or not _is_plain_int(start_number)
+                        or start_number < 0
+                        or not _is_plain_int(leg_race)
+                        or leg_race != race_number
+                        or not isinstance(selected, list)
+                        or not selected
+                        or any(
+                            not _is_plain_int(number) or number < 1
+                            for number in selected
+                        )
+                        or len(selected) != len(set(selected))
+                    ):
+                        continue
+                    hit = winner in selected
+                    coupon_key = (date_name, track_slug, start_number, coupon_number)
+                    leg_key = coupon_key + (leg_race,)
+                    record = (winner, tuple(sorted(set(selected))), hit)
+                    for target in (overall, bucket):
+                        previous = target["coupon_leg_records"].get(leg_key)
+                        if previous is None and leg_key not in target["coupon_leg_records"]:
+                            target["coupon_leg_records"][leg_key] = record
+                        elif previous != record:
+                            # Aynı kupon ayağı farklı tahmin/sonuçla tekrarlandıysa belirsizdir.
+                            target["coupon_leg_records"][leg_key] = None
+                            target["conflicted_coupon_groups"].add(coupon_key)
+
+    def summarize(bucket):
+        for race_record in bucket["race_prediction_records"].values():
+            if race_record is None:
+                continue
+            winner, rank, first_hit, exact_hit, alternative_hit = race_record
+            bucket["evaluated_races"] += 1
+            if rank is not None:
+                if rank == 1:
+                    bucket["top1_hits"] += 1
+                if rank <= 3:
+                    bucket["top3_hits"] += 1
+                if rank <= 5:
+                    bucket["top5_hits"] += 1
+            if first_hit is not None:
+                bucket["pair_first_sample"] += 1
+                bucket["pair_first_hits"] += int(first_hit)
+            if exact_hit is not None:
+                bucket["pair_exact_sample"] += 1
+                bucket["pair_exact_hits"] += int(exact_hit)
+            if alternative_hit is not None:
+                bucket["pair_alternative_sample"] += 1
+                bucket["pair_alternative_hits"] += int(alternative_hit)
+
+        coupons_by_key = {}
+        leg_sample = 0
+        leg_hits = 0
+        for leg_key, record in bucket["coupon_leg_records"].items():
+            coupon_key = leg_key[:4]
+            if record is None:
+                bucket["conflicted_coupon_groups"].add(coupon_key)
+                continue
+            winner, selected_numbers, hit = record
+            leg_sample += 1
+            leg_hits += int(hit)
+            coupons_by_key.setdefault(coupon_key, {})[leg_key[4]] = hit
+
+        coupons = []
+        for coupon_key, legs in coupons_by_key.items():
+            if coupon_key in bucket["conflicted_coupon_groups"]:
+                continue
+            race_numbers = sorted(legs)
+            start_number = coupon_key[2]
+            expected_start = (
+                start_number if start_number > 0
+                else race_numbers[0] if race_numbers else 0
+            )
+            expected_races = list(range(expected_start, expected_start + 6))
+            if len(race_numbers) == 6 and race_numbers == expected_races:
+                coupons.append(legs)
+        coupon_hits = sum(1 for legs in coupons if all(legs.values()))
+        result = {
+            key: value for key, value in bucket.items()
+            if key not in (
+                "coupon_leg_records", "conflicted_coupon_groups",
+                "race_prediction_records", "conflicted_race_predictions",
+            )
+        }
+        result["sixfold_leg_sample"] = leg_sample
+        result["sixfold_leg_hits"] = leg_hits
+        result["complete_coupons"] = len(coupons)
+        result["successful_complete_coupons"] = coupon_hits
+        return result
+
+    return {
+        "overall": summarize(overall),
+        "tracks": {
+            track: summarize(bucket)
+            for track, bucket in sorted(tracks.items())
+        },
+    }
+
+
+def format_prediction_performance(metrics):
+    """Orneklem sayisini her basari oraninin yaninda gosterir."""
+    overall = metrics.get("overall", {}) if isinstance(metrics, dict) else {}
+    evaluated = overall.get("evaluated_races", 0)
+    if not evaluated:
+        return [
+            "📊 GEÇMİŞ TAHMİN PERFORMANSI",
+            "Henüz sonuçla eşleşen tahmin arşivi yok; başarı oranı hesaplanmadı.",
+        ]
+
+    def ratio(hits, sample):
+        if not sample:
+            return "veri yok (n=0)"
+        return f"{hits}/{sample} (%{100.0 * hits / sample:.1f})"
+
+    if evaluated < 10:
+        sample_note = "⚠️ Çok küçük örneklem: oranlar yalnızca ön gözlemdir."
+    elif evaluated < 30:
+        sample_note = "⚠️ Küçük örneklem: başarı oranları henüz güvenilir performans ölçüsü değildir."
+    elif evaluated < 100:
+        sample_note = "ℹ️ Sınırlı örneklem: oranları ihtiyatla değerlendirin."
+    else:
+        sample_note = "ℹ️ Genişleyen örneklem: geçmiş sonuçtur, gelecek yarış olasılığı değildir."
+
+    lines = [
+        "📊 GEÇMİŞ TAHMİN PERFORMANSI",
+        sample_note,
+        f"Sonuçla eşleşen koşu: {evaluated}",
+        "Kazanan ilk sıradaki tahminde: " + ratio(overall.get("top1_hits", 0), evaluated),
+        "Kazanan ilk 3 tahminde: " + ratio(overall.get("top3_hits", 0), evaluated),
+        "Kazanan ilk 5 tahminde: " + ratio(overall.get("top5_hits", 0), evaluated),
+        "Sıralı İkili ilk atı kazandı: " + ratio(
+            overall.get("pair_first_hits", 0), overall.get("pair_first_sample", 0)
+        ),
+        "Sıralı İkili tam sıra tuttu: " + ratio(
+            overall.get("pair_exact_hits", 0), overall.get("pair_exact_sample", 0)
+        ),
+        "Alternatif at ikinci oldu: " + ratio(
+            overall.get("pair_alternative_hits", 0), overall.get("pair_alternative_sample", 0)
+        ),
+        "Altılı ayak isabeti: " + ratio(
+            overall.get("sixfold_leg_hits", 0), overall.get("sixfold_leg_sample", 0)
+        ),
+        "Tamamlanan Altılı kupon başarısı: " + ratio(
+            overall.get("successful_complete_coupons", 0), overall.get("complete_coupons", 0)
+        ),
+    ]
+    if metrics.get("tracks"):
+        lines.append("Hipodrom kırılımı:")
+        for track, values in metrics["tracks"].items():
+            lines.append(
+                f"- {track.upper()}: {values.get('evaluated_races', 0)} koşu; "
+                f"ilk 3 {values.get('top3_hits', 0)}/"
+                f"{values.get('evaluated_races', 0)}; "
+                f"Altılı ayak {values.get('sixfold_leg_hits', 0)}/"
+                f"{values.get('sixfold_leg_sample', 0)}"
+            )
+    return lines
+
+
+def official_pdf_result_url(track_name, date_slug):
+    """TJK resmî günlük sonuç PDF adresini doğrulanmış URL düzeniyle üretir."""
+    try:
+        race_date = datetime.strptime(date_slug, "%d-%m-%Y").date()
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Sonuç PDF tarihi GG-AA-YYYY biçiminde olmalı") from exc
+
+    track_labels = {
+        "ADANA": "Adana",
+        "ANKARA": "Ankara",
+        "ANTALYA": "Antalya",
+        "BURSA": "Bursa",
+        "ISTANBUL": "İstanbul",
+        "IZMIR": "İzmir",
+        "KOCAELI": "Kocaeli",
+    }
+    track_label = track_labels.get(normalize(track_name).upper())
+    if not track_label:
+        raise ValueError(f"Sonuç PDF için desteklenmeyen hipodrom: {track_name}")
+
+    date_path = race_date.strftime("%Y-%m-%d")
+    date_file = race_date.strftime("%d.%m.%Y")
+    filename = f"{date_file}-{track_label}-GunlukYarisSonuclari-TR.pdf"
+    return (
+        "https://medya-cdn.tjk.org/raporftp/TJKPDF/"
+        f"{race_date.year}/{date_path}/PDFOzetSonuc/GunlukYarisSonuclari/"
+        f"{quote(filename)}"
+    )
+
+
+def parse_pdf_race_results(pdf_bytes, track_name, expected_date):
+    """
+    TJK resmî sonuç PDF tablolarını bitiriş sırasına dönüştürür.
+    Her tablo bir koşu olmalı; eksik/çelişkili satırlar kabul edilmez.
+    """
+    if (
+        not isinstance(pdf_bytes, (bytes, bytearray))
+        or not bytes(pdf_bytes).startswith(b"%PDF-")
+    ):
+        raise ValueError("Sonuç kaynağı geçerli bir PDF değil")
+
+    expected_date = clean_text(expected_date)
+    if not expected_date:
+        raise ValueError("Sonuç PDF doğrulaması için tarih zorunludur")
+
+    try:
+        document = fitz.open(stream=bytes(pdf_bytes), filetype="pdf")
+    except Exception as exc:
+        raise ValueError(f"Sonuç PDF açılamadı: {type(exc).__name__}") from exc
+
+    try:
+        document_text = clean_text(" ".join(page.get_text() for page in document))
+        normalized_document = normalize(document_text).lower()
+        if normalize(expected_date).lower() not in normalized_document:
+            raise ValueError("Sonuç PDF tarihi istenen günle eşleşmiyor")
+        if normalize(track_name).lower() not in normalized_document:
+            raise ValueError("Sonuç PDF hipodromu istenen pistle eşleşmiyor")
+
+        results = {}
+        for page in document:
+            try:
+                tables = page.find_tables().tables
+            except Exception as exc:
+                raise ValueError(
+                    f"Sonuç PDF tablo yapısı okunamadı: {type(exc).__name__}"
+                ) from exc
+
+            for table in tables:
+                rows = table.extract()
+                if not rows or not rows[0]:
+                    continue
+
+                # PDFOzetSonuc: tek tabloda koşu numarası ve "Netice"
+                # sütunu bulunur. Bu, tüm bitiriş sırasını doğrudan verir.
+                normalized_rows = [
+                    [normalize_header(clean_text(value)) for value in row]
+                    for row in rows
+                ]
+                summary_header_index = next(
+                    (
+                        index for index, row in enumerate(normalized_rows)
+                        if "kosu" in row and "netice" in row
+                    ),
+                    None,
+                )
+                if summary_header_index is not None:
+                    summary_headers = normalized_rows[summary_header_index]
+                    race_col = summary_headers.index("kosu")
+                    result_col = summary_headers.index("netice")
+                    for raw_row in rows[summary_header_index + 1:]:
+                        if (
+                            not raw_row
+                            or max(race_col, result_col) >= len(raw_row)
+                        ):
+                            continue
+                        race_text = clean_text(raw_row[race_col])
+                        result_text = clean_text(raw_row[result_col])
+                        if not race_text and not result_text:
+                            continue
+                        if not re.fullmatch(r"\d{1,2}", race_text):
+                            raise ValueError("Sonuç özetinde belirsiz koşu numarası")
+                        race_number = int(race_text)
+                        number_tokens = re.split(r"\s*-\s*", result_text)
+                        if (
+                            race_number < 1
+                            or not result_text
+                            or len(number_tokens) < 2
+                            or any(not re.fullmatch(r"\d{1,2}", token) for token in number_tokens)
+                        ):
+                            raise ValueError(
+                                f"{race_number}. koşu sonuç özetinde bitiriş sırası eksik: "
+                                f"race={race_text!r}, result={result_text!r}, tokens={number_tokens!r}"
+                            )
+                        horse_numbers = [int(token) for token in number_tokens]
+                        if (
+                            any(number < 1 or number > 30 for number in horse_numbers)
+                            or len(horse_numbers) != len(set(horse_numbers))
+                            or race_number in results
+                        ):
+                            raise ValueError(
+                                f"{race_number}. koşu sonuç özetinde yinelenen/geçersiz at"
+                            )
+                        results[race_number] = [
+                            {
+                                "position": position,
+                                "number": number,
+                                "name": "",
+                            }
+                            for position, number in enumerate(horse_numbers, start=1)
+                        ]
+                    continue
+
+                headers = normalized_rows[0]
+                number_col = next(
+                    (i for i, value in enumerate(headers) if value in ("no", "s", "forma")),
+                    None,
+                )
+                horse_col = next(
+                    (i for i, value in enumerate(headers) if value in ("at adi", "at ismi", "at")),
+                    None,
+                )
+                time_col = next(
+                    (i for i, value in enumerate(headers) if value in ("derece", "drce")),
+                    None,
+                )
+                if number_col is None or horse_col is None or time_col is None:
+                    continue
+
+                # Koşu numarasını tablonun hemen üstündeki resmî başlıktan al.
+                # Tablo sayısını koşu numarası yerine kullanmak, eksik bir
+                # tablonun sonraki tüm yarışları kaydırmasına neden olabilir.
+                table_y0 = table.bbox[1]
+                race_headers = []
+                for block in page.get_text("blocks"):
+                    if len(block) < 5 or block[3] > table_y0 + 2:
+                        continue
+                    match = re.search(
+                        r"(\d{1,2})\s*\.\s*kosu",
+                        normalize(block[4]).lower(),
+                    )
+                    if match:
+                        race_headers.append((block[3], int(match.group(1))))
+                if not race_headers:
+                    raise ValueError("Sonuç PDF tablosunun koşu başlığı doğrulanamadı")
+                race_number = max(race_headers, key=lambda item: item[0])[1]
+                if race_number in results:
+                    raise ValueError("Sonuç PDF içinde yinelenen koşu tablosu")
+                finishers = []
+                seen_numbers = set()
+                for raw_row in rows[1:]:
+                    if not raw_row or max(number_col, horse_col, time_col) >= len(raw_row):
+                        continue
+                    number_text = clean_text(raw_row[number_col])
+                    horse_text = clean_text(raw_row[horse_col])
+                    time_text = clean_text(raw_row[time_col])
+                    if not number_text and not horse_text and not time_text:
+                        continue
+                    if normalize(time_text).lower() in {
+                        "kosmaz", "kosmadi", "disqualified", "dnf", "çekildi", "cekildi"
+                    }:
+                        continue
+                    if not re.fullmatch(r"\d{1,2}", number_text):
+                        raise ValueError(
+                            f"{race_number}. koşu sonuç PDF'sinde belirsiz at numarası"
+                        )
+                    number = int(number_text)
+                    if number < 1 or number > 30 or not horse_text:
+                        raise ValueError(
+                            f"{race_number}. koşu sonuç PDF'sinde geçersiz at kaydı"
+                        )
+                    if number in seen_numbers:
+                        raise ValueError(
+                            f"{race_number}. koşu sonuç PDF'sinde yinelenen at numarası"
+                        )
+                    # Bitiriş derecesi olan satırlar sıralı sonuç tablosunda
+                    # geldikleri sırayla değerlendirilir.
+                    if not re.fullmatch(r"\d{1,2}[.:]\d{2}[.:]\d{2}", time_text):
+                        raise ValueError(
+                            f"{race_number}. koşu sonuç PDF'sinde belirsiz bitiriş derecesi"
+                        )
+                    seen_numbers.add(number)
+                    finishers.append({
+                        "position": len(finishers) + 1,
+                        "number": number,
+                        "name": horse_text,
+                    })
+
+                if len(finishers) >= 2:
+                    if race_number in results:
+                        raise ValueError("Sonuç PDF içinde yinelenen koşu tablosu")
+                    results[race_number] = finishers
+
+        if not results:
+            raise ValueError("Sonuç PDF içinde doğrulanabilir koşu tablosu bulunamadı")
+        if sorted(results) != list(range(1, max(results) + 1)):
+            raise ValueError("Sonuç PDF koşu tabloları eksik veya sırasız")
+        return results
+    finally:
+        document.close()
+
+
+def fetch_race_results(track_slug, date_slug, race_number):
+    """Önce HTML sonucunu, erişilemezse TJK resmî sonuç PDF'sini dener."""
+    url = (
+        f"{BASE_URL}/sonuclar/{date_slug}/"
+        f"{track_slug}/{race_number}-kosu"
+    )
+    try:
+        response = session.get(url, timeout=25)
+        response.raise_for_status()
+        parsed = parse_race_results(response.text)
+        if parsed:
+            return parsed
+    except requests.RequestException as exc:
+        print(
+            f"{track_slug} {race_number}. koşu HTML sonucu erişilemedi: {exc}",
+            flush=True,
+        )
+
+    track_name = next(
+        (name for name, slug in TRACKS.items() if slug == track_slug),
+        None,
+    )
+    if not track_name:
+        raise ValueError(f"Bilinmeyen sonuç hipodromu: {track_slug}")
+
+    result_url = official_pdf_result_url(track_name, date_slug)
+    pdf_response = session.get(result_url, timeout=35)
+    pdf_response.raise_for_status()
+    expected_date = datetime.strptime(date_slug, "%d-%m-%Y").strftime("%d.%m.%Y")
+    parsed_results = parse_pdf_race_results(
+        getattr(pdf_response, "content", b""),
+        track_name,
+        expected_date,
+    )
+    return parsed_results.get(race_number)
 
 def save_report_archive(report):
     """Telegram'a gonderilen raporun aynisini GitHub arsivine kaydeder."""
@@ -37,7 +1471,7 @@ def save_report_archive(report):
     print(f"TJK raporu arsivlendi: {path}", flush=True)
 
 
-VERSION = "3.3"
+VERSION = "3.17"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
@@ -192,6 +1626,22 @@ def parse_form(value):
     # TJK'nin yil ayracli "158-477" biciminde ise bloklar rakam
     # rakam acilir: [1, 5, 8, 4, 7, 7].
     tokens = re.findall(r"\d+", value)
+
+    # Bazi resmi programlarda yil/blok ayiraci kullanilir:
+    # "4600-68" ve "0-78863" gibi degerler alti tek haneli
+    # form sonucudur. En az bir blok 3+ haneliyse tum rakamlari
+    # koru; aksi halde "10-1-2" icindeki 10, 10. veya daha kotu
+    # dereceyi temsil eder ve formda 0 sayilir.
+    if any(len(token) >= 3 for token in tokens):
+        compact = re.sub(r"[^0-9]", "", value)
+        if compact:
+            return [int(char) for char in compact[-6:]]
+
+    # Tek basamakli ayiricisiz iki haneli sonuc (10., 11., 12. vb.)
+    # iki ayri derece gibi okunmamali; 10+ derece formda 0 kabul edilir.
+    if len(tokens) == 1 and len(tokens[0]) == 2 and int(tokens[0]) >= 10:
+        return [0]
+
     if len(tokens) > 1 and any(
         len(token) == 2 and int(token) >= 10
         for token in tokens
@@ -221,7 +1671,7 @@ def form_score(form):
     En sagdaki son yaris en yuksek agirligi alir.
     """
 
-    if not form:
+    if not isinstance(form, (list, tuple)) or not form:
         return None
 
     points_map = {
@@ -242,7 +1692,9 @@ def form_score(form):
 
     for index, result in enumerate(form):
         weight = index + 1
-        points = points_map.get(result, 5)
+        # bool, Python'da int alt sınıfıdır; True yanlışlıkla 1. sıra
+        # gibi 100 puan almamalı. Bozuk form girdisi nötr kabul edilir.
+        points = points_map.get(result, 5) if _is_plain_int(result) else 5
 
         total += points * weight
         total_weight += weight
@@ -258,6 +1710,14 @@ def form_reliability(form):
     Form gecmisi azsa form bilgisinin puana etkisini azaltir.
     Bu katsayi kazanma olasiligi degildir.
     """
+    if (
+        not isinstance(form, (list, tuple))
+        or any(
+            not _is_plain_int(result) or result < 0 or result > 9
+            for result in form
+        )
+    ):
+        return 0.0
     count = len(form)
 
     if count >= 6:
@@ -277,41 +1737,106 @@ def form_reliability(form):
 
 def has_complete_data(horse):
     """Ana siralama ve kupon icin en az iki form sonucu ve gecerli HP gerekir."""
+    if not isinstance(horse, dict):
+        return False
     form = horse.get("form") or []
     hp = horse.get("hp")
     return (
         isinstance(form, (list, tuple))
         and len(form) >= 2
+        and all(
+            _is_plain_int(result) and 0 <= result <= 9
+            for result in form
+        )
         and isinstance(hp, (int, float))
-        and hp > 0
+        and not isinstance(hp, bool)
+        and _is_finite_number(hp)
+        and 0 < hp <= 140
     )
+
+
+def has_valid_score(horse):
+    if not isinstance(horse, dict):
+        return False
+    score = horse.get("score")
+    return (
+        isinstance(score, (int, float))
+        and not isinstance(score, bool)
+        and _is_finite_number(score)
+    )
+
+
+def has_rankable_data(horse):
+    return has_complete_data(horse) and has_valid_score(horse)
+
+
+def rankable_score(horse):
+    return horse["score"] if has_valid_score(horse) else -1
 
 
 def score_race(horses):
     """
-    HP mutlak 0-100 olceginde kullanilir; kosudaki en yuksek HP'ye
-    gore yapay 100 puan verilmez.
-    Form, kisa gecmiste 50 puanlik notr merkeze dogru daraltilir.
+    Form %55, HP %35, kilo %10 agirliklarini uygular.
+    Eksik bilesenlerin agirligi mevcut bilesenlere yeniden dagitilir.
+    Kilo puani ayni kosudaki tasinan kiloya gore ters dogrusal hesaplanir;
+    en hafif at 100, en agir at 0, esit kilolar 50 alir.
     """
+    valid_weights = []
     for horse in horses:
-        form = horse["form"]
+        if not isinstance(horse, dict):
+            continue
+        weight = horse.get("weight")
+        if (
+            isinstance(weight, (int, float))
+            and not isinstance(weight, bool)
+            and _is_finite_number(weight)
+            and 35.0 <= weight <= 80.0
+        ):
+            valid_weights.append(float(weight))
+
+    min_weight = min(valid_weights) if valid_weights else None
+    max_weight = max(valid_weights) if valid_weights else None
+
+    for horse in horses:
+        if not isinstance(horse, dict):
+            continue
+        form = horse.get("form")
         fs = form_score(form)
-        hp = horse["hp"]
+        hp = horse.get("hp")
+        weight = horse.get("weight")
+        valid_hp = (
+            isinstance(hp, (int, float))
+            and not isinstance(hp, bool)
+            and _is_finite_number(hp)
+            and 0 < hp <= 140
+        )
+        valid_weight = (
+            isinstance(weight, (int, float))
+            and not isinstance(weight, bool)
+            and _is_finite_number(weight)
+            and 35.0 <= weight <= 80.0
+        )
 
         components = []
         reliability = form_reliability(form)
+        valid_form = fs is not None and reliability > 0.0
 
-        if fs is not None:
-            # Az sayida form sonucu, yuksek/dusuk tek sonuca asiri
-            # anlam yuklenmesini engellemek icin notr merkeze cekilir.
+        if valid_form:
             adjusted_form = 50.0 + (fs - 50.0) * reliability
             components.append((adjusted_form, 0.55))
 
-        if hp is not None and hp > 0:
-            # TJK genel hukumlerinde HP 1-140 araligindadir.
-            # Yaristaki en yuksek HP'ye gore normalize edilmez.
+        if valid_hp:
             hp_score = max(0.0, min(100.0, (hp / 140.0) * 100.0))
-            components.append((hp_score, 0.45))
+            components.append((hp_score, 0.35))
+
+        if valid_weight:
+            if min_weight is None or max_weight is None or max_weight == min_weight:
+                weight_score = 50.0
+            else:
+                weight_score = 100.0 * (
+                    (max_weight - float(weight)) / (max_weight - min_weight)
+                )
+            components.append((weight_score, 0.10))
 
         if not components:
             horse["score"] = None
@@ -319,36 +1844,38 @@ def score_race(horses):
             horse["data_confidence"] = 0.0
             continue
 
-        total_weight = sum(weight for _, weight in components)
-        raw_score = sum(value * weight for value, weight in components) / total_weight
+        total_weight = sum(component_weight for _, component_weight in components)
+        raw_score = sum(
+            value * component_weight
+            for value, component_weight in components
+        ) / total_weight
 
-        # Tek veri kaynagi varsa puani notr 50'ye yaklastir.
-        # Boylece yalnizca tek form sonucu veya yalnizca HP,
-        # tam verili atlarla ayni kesinlikte siralanmaz.
-        if fs is not None and hp is not None and hp > 0:
+        if valid_form and valid_hp:
             coverage_factor = 1.0
             confidence = 45.0 + 55.0 * reliability
-        elif fs is not None:
+        elif valid_form:
             coverage_factor = 0.65
             confidence = 30.0 + 50.0 * reliability
         else:
             coverage_factor = 0.70
             confidence = 30.0
 
-        adjusted_score = 50.0 + (raw_score - 50.0) * coverage_factor
+        # Kilo verisi yoksa mevcut form/HP guven puani korunur; varsa
+        # veri kapsami en fazla 10 puanlik ek guven olarak yansitilir.
+        if valid_weight:
+            confidence = min(100.0, confidence + 10.0)
 
+        adjusted_score = 50.0 + (raw_score - 50.0) * coverage_factor
         horse["raw_score"] = round(raw_score, 2)
         horse["coverage_factor"] = coverage_factor
         horse["score"] = round(adjusted_score, 2)
         horse["reliability"] = round(confidence, 1)
         horse["data_confidence"] = round(confidence, 1)
 
-    # Kuponda kullanilamayacak kadar dusuk veri yeterliligine
-    # sahip atlar, yeterli verili atlarin ustunde gorunmesin.
     horses.sort(
         key=lambda horse: (
-            has_complete_data(horse) and horse.get("score") is not None,
-            horse["score"] if horse["score"] is not None else -1
+            has_rankable_data(horse),
+            rankable_score(horse)
         ),
         reverse=True
     )
@@ -438,13 +1965,74 @@ def get_horse_name_from_cell(cell):
 # AT SATIRI OKUMA
 # ============================================================
 
+
+def parse_compact_statistics(value, form_is_separate=False):
+    """
+    PDFOzet'teki birleşik İstatistik alanını güvenli biçimde ayırır.
+
+    Dört parça: HP, KGS, s20, form.
+    Üç parça: HP yok; KGS, s20, form.
+    Belirsiz veya eksik biçimler tahmin edilmez.
+    """
+    value = clean_text(value)
+    if not value:
+        return None
+
+    parts = value.split()
+    if len(parts) not in (3, 4):
+        return None
+
+    # Standart PDFOzet'te "Derece/İstatistik" alanı HP/KGS/s20,
+    # "Son Değer" alanı ise formu ayrı verir. Alternatif özet
+    # şablonunda dört değer aynı hücreye birleştirilir.
+    if form_is_separate and len(parts) == 3:
+        if not all(re.fullmatch(r"\d{1,3}", part) for part in parts):
+            return None
+        hp, kgs, s20 = [int(part) for part in parts]
+        form = []
+    else:
+        if not all(re.fullmatch(r"\d{1,3}", part) for part in parts[:-1]):
+            return None
+        if not re.fullmatch(r"[0-9\-–—/]+", parts[-1]):
+            return None
+        numeric = [int(part) for part in parts[:-1]]
+        if len(parts) == 4:
+            hp, kgs, s20 = numeric
+        else:
+            hp = None
+            kgs, s20 = numeric
+
+        # İki kısa rakam (örn. 87), ayraçsız iki form derecesi olabilir.
+        if re.fullmatch(r"[1-9]{2}", parts[-1]):
+            form = [int(char) for char in parts[-1]]
+        else:
+            form = parse_form(parts[-1])
+        if not form:
+            return None
+
+    # KGS gün sayısıdır; s20 son 20 yarış içindeki start sayısıdır.
+    if not 0 <= kgs <= 999 or not 0 <= s20 <= 20:
+        return None
+    if hp is not None and not 0 <= hp <= 200:
+        return None
+
+    return {
+        "hp": float(hp) if hp is not None else None,
+        "kgs": kgs,
+        "s20": s20,
+        "form": form,
+    }
+
+
 def parse_horse_row(row, headers, surface=""):
     cells = row.find_all(
         ["td", "th"],
         recursive=False
     )
 
-    if not cells:
+    # Sutun indeksleri yalnizca satir hucre sayisi baslikla ayniysa
+    # guvenlidir. Eksik hucreli satiri okumak HP/form alanlarini kaydirabilir.
+    if not cells or len(cells) != len(headers):
         return None
 
     values = [
@@ -466,8 +2054,11 @@ def parse_horse_row(row, headers, surface=""):
     weight_col = find_column(headers, ["Kilo", "Siklet"])
     jockey_col = find_column(headers, ["Jokey"])
     start_col = find_column(headers, ["St", "Start"])
-    form_col = find_column(headers, ["Son 6", "Son 6 Y.", "Form"])
+    form_col = find_column(headers, ["Son 6", "Son 6 Y.", "Son Değer", "Son Deger", "Form"])
     hp_col = find_hp_column(headers, surface)
+    statistics_col = find_column(headers, ["İstatistik", "Istatistik"])
+    kgs_col = find_column(headers, ["KGS"])
+    s20_col = find_column(headers, ["s20", "Son 20"])
 
     if name_col is None or name_col >= len(cells):
         return None
@@ -491,7 +2082,13 @@ def parse_horse_row(row, headers, surface=""):
         if match:
             number = float(match.group(1))
 
-    if number is None or number < 1 or number > 30:
+    if (
+        number is None
+        or not math.isfinite(number)
+        or not float(number).is_integer()
+        or number < 1
+        or number > 30
+    ):
         return None
 
     weight = (
@@ -518,6 +2115,36 @@ def parse_horse_row(row, headers, surface=""):
         else []
     )
 
+    kgs = None
+    s20 = None
+    if kgs_col is not None and kgs_col < len(values):
+        candidate = parse_number(values[kgs_col])
+        if candidate is not None and math.isfinite(candidate) and candidate.is_integer() and 0 <= candidate <= 999:
+            kgs = int(candidate)
+    if s20_col is not None and s20_col < len(values):
+        candidate = parse_number(values[s20_col])
+        if candidate is not None and math.isfinite(candidate) and candidate.is_integer() and 0 <= candidate <= 20:
+            s20 = int(candidate)
+
+    if (
+        statistics_col is not None
+        and statistics_col < len(values)
+        and (hp is None or not form or kgs is None or s20 is None)
+    ):
+        compact_stats = parse_compact_statistics(
+            values[statistics_col],
+            form_is_separate=form_col is not None,
+        )
+        if compact_stats:
+            if hp is None:
+                hp = compact_stats["hp"]
+            if not form:
+                form = compact_stats["form"]
+            if kgs is None:
+                kgs = compact_stats["kgs"]
+            if s20 is None:
+                s20 = compact_stats["s20"]
+
     jockey = (
         clean_text(values[jockey_col])
         if jockey_col is not None and jockey_col < len(values)
@@ -539,6 +2166,8 @@ def parse_horse_row(row, headers, surface=""):
         "start": start,
         "hp": hp,
         "form": form,
+        "kgs": kgs,
+        "s20": s20,
         "score": None,
         "reliability": 0.0,
         "data_confidence": 0.0,
@@ -577,9 +2206,43 @@ def get_page(track_slug, date_slug):
                     last_error = "Sayfa içeriği yetersiz"
                     break
 
+                # Tarihli adres 404 verirse pist ana sayfası yedek olarak
+                # denenebilir; ancak bu sayfanın istenen güne ait olduğu
+                # içerikten doğrulanmadan eski/başka gün programı kullanılmaz.
+                if url.endswith(f"/{track_slug}"):
+                    page_text = normalize(
+                        BeautifulSoup(
+                            response.text,
+                            "html.parser",
+                        ).get_text(" ", strip=True)
+                    ).lower()
+                    expected_date = normalize(
+                        date_slug.replace("-", " ")
+                    ).lower()
+                    if expected_date not in page_text:
+                        last_error = (
+                            "Pist ana sayfasındaki tarih istenen "
+                            "yarış günüyle eşleşmiyor"
+                        )
+                        break
+
                 return response.text, url
 
             except requests.RequestException as exc:
+                status_code = getattr(
+                    getattr(exc, "response", None),
+                    "status_code",
+                    None,
+                )
+
+                # 401/403 erisim/yetki hatalari gecici degildir.
+                # Ayni kaynaga tekrar istek atmak yerine hizlica dur.
+                if status_code in (401, 403):
+                    last_error = (
+                        f"HTTP {status_code}: Kaynak erisimi reddedildi"
+                    )
+                    raise RuntimeError(last_error) from exc
+
                 last_error = str(exc)
 
                 if attempt < 2:
@@ -593,6 +2256,79 @@ def get_page(track_slug, date_slug):
                     time.sleep(wait_seconds)
 
     raise RuntimeError(last_error)
+
+
+def official_pdf_program_url(track_name, date_slug):
+    """TJK'nin doğrulanmış PDFOzet URL düzeninden günlük program adresi üretir."""
+    try:
+        race_date = datetime.strptime(date_slug, "%d-%m-%Y").date()
+    except (TypeError, ValueError) as exc:
+        raise ValueError("PDF program tarihi GG-AA-YYYY biçiminde olmalı") from exc
+
+    track_labels = {
+        "ADANA": "Adana",
+        "ANKARA": "Ankara",
+        "ANTALYA": "Antalya",
+        "BURSA": "Bursa",
+        "ISTANBUL": "İstanbul",
+        "IZMIR": "İzmir",
+        "KOCAELI": "Kocaeli",
+    }
+    track_key = normalize(track_name).upper()
+    track_label = track_labels.get(track_key)
+    if not track_label:
+        raise ValueError(f"PDF için desteklenmeyen hipodrom: {track_name}")
+
+    date_path = race_date.strftime("%Y-%m-%d")
+    date_file = race_date.strftime("%d.%m.%Y")
+    filename = f"{date_file}-{track_label}-GunlukYarisProgrami-TR.pdf"
+    return (
+        "https://medya-cdn.tjk.org/raporftp/TJKPDF/"
+        f"{race_date.year}/{date_path}/PDFOzet/GunlukYarisProgrami/"
+        f"{quote(filename)}"
+    )
+
+
+def get_official_pdf_program(track_name, date_slug):
+    """Resmî PDFOzet dosyasını indirir ve tarih/hipodrom doğrulamasıyla ayrıştırır."""
+    source_url = official_pdf_program_url(track_name, date_slug)
+    response = session.get(source_url, timeout=25)
+    response.raise_for_status()
+    payload = getattr(response, "content", b"")
+    expected_date = datetime.strptime(date_slug, "%d-%m-%Y").strftime("%d.%m.%Y")
+    return parse_pdf_races(
+        payload,
+        track_name,
+        source_url,
+        expected_date,
+    )
+
+
+def get_track_program(track_name, track_slug, date_slug):
+    """
+    Önce mevcut HTML kaynağını dener; erişim/ayrıştırma başarısızsa
+    doğrulanmış resmî PDFOzet kaynağına geçer.
+    """
+    html_error = None
+    try:
+        html, page_url = get_page(track_slug, date_slug)
+        races = parse_races(html, track_name, page_url)
+        if races:
+            return races, html, page_url, "HTML"
+        html_error = RuntimeError("HTML kaynağında doğrulanabilir koşu bulunamadı")
+    except Exception as exc:
+        html_error = exc
+
+    try:
+        races = get_official_pdf_program(track_name, date_slug)
+        if not races:
+            raise ValueError("Resmî PDF içinde doğrulanabilir koşu bulunamadı")
+        return races, "", races[0].get("source", ""), "PDF"
+    except Exception as pdf_error:
+        raise RuntimeError(
+            f"HTML kaynağı başarısız ({type(html_error).__name__}: {html_error}); "
+            f"resmî PDF kaynağı da başarısız ({type(pdf_error).__name__}: {pdf_error})"
+        ) from pdf_error
 
 
 # ============================================================
@@ -693,13 +2429,17 @@ def get_race_info(table, race_number):
 
     following_context = get_race_following_context(table)
 
+    # Resmi TJK PDF/PDFOzet ciktilarinda saat hem 17:45
+    # hem de 17.45 biciminde gorulebilir. Arsiv icin tek HH:MM
+    # bicimine normalize et.
     time_matches = re.findall(
-        r"\b(\d{1,2}:\d{2})\b",
-        context
+        r"\bkosu\b[^0-9]{0,40}(\d{1,2})[:.](\d{2})\b",
+        normalized
     )
 
     if time_matches:
-        info["time"] = time_matches[-1]
+        hour, minute = time_matches[-1]
+        info["time"] = f"{int(hour):02d}:{minute}"
 
     distance_matches = re.findall(
         r"\b(\d{3,4})\s*m\b",
@@ -768,17 +2508,62 @@ def is_horse_table(table):
         for value in headers
     ]
 
-    has_name = any(
-        header in ("at ismi", "at adi")
-        for header in normalized_headers
+    has_number_column = "no" in normalized_headers
+    # Resmî PDFOzet düzeninde at adı bazen yalnızca "At" başlığıyla,
+    # numara ise ayrı "No" sütununda verilir.
+    has_named_horse_column = (
+        any(
+            header in ("at ismi", "at adi")
+            for header in normalized_headers
+        )
+        or ("at" in normalized_headers and has_number_column)
     )
 
-    has_number = any(
-        header == "no"
-        for header in normalized_headers
+    # Resmi TJK programlarinda bazi tablolarda ayri "No" sutunu yoktur;
+    # at numarasi "At" hucre metninin basinda yer alir (orn. "1 ALTINBORA").
+    # Bu bicimi yalnizca Kilo + HP + Son 6 Y. sutunlari da varsa kabul et.
+    # Ayrıntılı resmî TJK PDF tablolarında at numarası bazen ayrı
+    # "No" sütununda değil, "At İsmi" hücresinin başında yer alır:
+    # ör. "1.ÇEŞME KALESİ". Bu düzeni yalnızca Kilo/Siklet, HP ve
+    # form sütunları da mevcutsa kabul et; sıradan metin tablolarını
+    # yanlışlıkla yarış tablosu sayma.
+    embedded_name_header = next(
+        (
+            header for header in ("at", "at ismi", "at adi")
+            if header in normalized_headers
+        ),
+        None,
+    )
+    embedded_number_layout = (
+        embedded_name_header is not None
+        and not has_number_column
+        and any(header in ("kilo", "siklet") for header in normalized_headers)
+        and any(header in ("hp", "h p", "handikap", "hnd") for header in normalized_headers)
+        and any(
+            "son 6" in header
+            or header in ("son deger", "form")
+            for header in normalized_headers
+        )
     )
 
-    return has_name and has_number
+    if has_named_horse_column and has_number_column:
+        return True
+
+    if not embedded_number_layout:
+        return False
+
+    name_index = normalized_headers.index(embedded_name_header)
+    for row in table.find_all("tr")[1:]:
+        cells = row.find_all(["td", "th"], recursive=False)
+        if len(cells) != len(headers):
+            continue
+        value = clean_text(cells[name_index].get_text(" ", strip=True))
+        # TJK PDF metin katmaninda numara ile isim arasinda bosluk
+        # olmayabilir: "1.ÇEŞME KALESİ" ve "2.SİYAH PENÇE".
+        if re.match(r"^\s*\d{1,2}\s*[.)-]?\s*\S", value):
+            return True
+
+    return False
 
 
 def parse_races(html, track_name, source_url):
@@ -788,12 +2573,17 @@ def parse_races(html, track_name, source_url):
     )
 
     races = []
+    race_table_number = 0
 
     tables = soup.find_all("table")
 
     for table in tables:
         if not is_horse_table(table):
             continue
+
+        # Bos/bozuk bir kosu tablosu atlansa bile sonraki kosularin
+        # numarasi kaydirilmaz; tablo sirasi korunur.
+        race_table_number += 1
 
         header_row = table.find("tr")
 
@@ -805,7 +2595,7 @@ def parse_races(html, track_name, source_url):
             )
         ]
 
-        race_number = len(races) + 1
+        race_number = race_table_number
 
         info = get_race_info(
             table,
@@ -857,17 +2647,200 @@ def parse_races(html, track_name, source_url):
 
         if info["expected_horses"] is not None:
             if info["expected_horses"] != len(horses):
-                info["data_warning"] = (
+                count_warning = (
                     f"Beklenen {info['expected_horses']} at, "
                     f"okunan {len(horses)} at"
+                )
+                existing_warning = info.get("data_warning")
+                info["data_warning"] = (
+                    f"{existing_warning}; {count_warning}"
+                    if existing_warning
+                    else count_warning
                 )
 
         races.append(info)
 
-    for index, race in enumerate(races, start=1):
-        race["number"] = index
-
     return races
+
+
+def _validate_pdf_race_sequence(races):
+    """Eksik, yinelenen veya 1'den başlamayan PDF koşu dizisini reddeder."""
+    if not isinstance(races, list) or not races:
+        raise ValueError("PDF içinde doğrulanabilir koşu tablosu bulunamadı")
+    numbers = [race.get("number") for race in races if isinstance(race, dict)]
+    if len(numbers) != len(races):
+        raise ValueError("PDF koşu listesinde bozuk kayıt var")
+    if (
+        any(not _is_plain_int(number) or number < 1 for number in numbers)
+        or numbers != list(range(1, len(numbers) + 1))
+    ):
+        raise ValueError("PDF koşu numaraları eksik, yinelenmiş veya sırasız")
+    return races
+
+
+def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
+    """
+    Resmî TJK PDFOzet ikili dosyasını PyMuPDF tablo koordinatlarıyla okur.
+    Tarih/hipodrom doğrulanmadan ve 12 sütunlu at satırları eşleşmeden
+    tahmin üretmez; HTML ayrıştırıcısından bağımsız güvenli adaptördür.
+    """
+    if not isinstance(pdf_bytes, (bytes, bytearray)) or not bytes(pdf_bytes).startswith(b"%PDF-"):
+        raise ValueError("Kaynak geçerli bir PDF ikili dosyası değil")
+
+    expected_date = clean_text(expected_date)
+    if not expected_date:
+        raise ValueError("PDF doğrulaması için beklenen tarih zorunludur")
+
+    try:
+        document = fitz.open(stream=bytes(pdf_bytes), filetype="pdf")
+    except Exception as exc:
+        raise ValueError(f"PDF açılamadı: {type(exc).__name__}") from exc
+
+    try:
+        page_texts = [page.get_text() for page in document]
+        document_text = clean_text(" ".join(page_texts))
+        normalized_document = normalize(document_text).lower()
+        if normalize(expected_date).lower() not in normalized_document:
+            raise ValueError("PDF tarihi istenen yarış günüyle eşleşmiyor")
+        normalized_track = normalize(track_name).lower()
+        if not normalized_track or normalized_track not in normalized_document:
+            raise ValueError("PDF hipodrom adı istenen pistle eşleşmiyor")
+
+        headers = [
+            "No", "At İsmi", "Takı", "Yaş", "Kilo", "Jokey",
+            "Sahip", "HP", "KGS", "s20", "Son Değer",
+        ]
+        races = []
+        seen_race_numbers = set()
+
+        for page in document:
+            try:
+                tables = page.find_tables().tables
+            except Exception as exc:
+                raise ValueError(f"PDF tablo yapısı okunamadı: {type(exc).__name__}") from exc
+
+            sixfold_marker_blocks = []
+            for block in page.get_text("blocks"):
+                if len(block) < 5:
+                    continue
+                block_text = normalize(block[4]).lower()
+                if re.search(r"6\s*['’]?\s*li\s+ganyan\s+bu\s+kosudan\s+baslar", block_text):
+                    sixfold_marker_blocks.append(block[:4])
+
+            for table in tables:
+                rows = table.extract()
+                if not rows or not rows[0]:
+                    continue
+
+                race_header = clean_text(rows[0][0])
+                match = re.search(
+                    r"(\d{1,2})\s*\.\s*kosu[\s\S]*?(\d{1,2})[.:](\d{2})",
+                    normalize(race_header).lower(),
+                )
+                if not match:
+                    continue
+
+                race_number = int(match.group(1))
+                if race_number in seen_race_numbers:
+                    raise ValueError(f"PDF içinde yinelenen koşu tablosu: {race_number}")
+                seen_race_numbers.add(race_number)
+
+                metadata = clean_text(rows[0][2] if len(rows[0]) > 2 else "")
+                if not metadata:
+                    metadata = race_header
+                normalized_metadata = normalize(metadata).lower()
+                distance_match = re.search(r"\b(\d{3,4})\s*m\b", normalized_metadata)
+                surface_match = re.search(r"(sentetik|kum|cim)", normalized_metadata)
+                surface = ""
+                if surface_match:
+                    surface = {
+                        "sentetik": "Sentetik",
+                        "kum": "Kum",
+                        "cim": "Çim",
+                    }[surface_match.group(1)]
+
+                race_type = metadata
+                if distance_match:
+                    race_type = metadata[:distance_match.start()].strip(" ,;-")
+
+                horses = []
+                for raw_row in rows[1:]:
+                    if not raw_row or not any(clean_text(value) for value in raw_row):
+                        continue
+                    if len(raw_row) == 12:
+                        # Standart PDFOzet: No, At, boş görsel hücresi,
+                        # Takı, Yaş, Kilo, Jokey, Sahip, HP, KGS, s20, Son Değer.
+                        mapped_values = [
+                            raw_row[0], raw_row[1], raw_row[3], raw_row[4],
+                            raw_row[5], raw_row[6], raw_row[7], raw_row[8],
+                            raw_row[9], raw_row[10], raw_row[11],
+                        ]
+                    elif len(raw_row) == 11:
+                        # Bazı hipodrom PDF'lerinde boş görsel sütunu yoktur.
+                        mapped_values = list(raw_row)
+                    else:
+                        raise ValueError(
+                            f"{race_number}. koşuda beklenmeyen PDF sütun sayısı: {len(raw_row)}"
+                        )
+                    row_soup = BeautifulSoup("<tr></tr>", "html.parser")
+                    row = row_soup.find("tr")
+                    for value in mapped_values:
+                        cell = row_soup.new_tag("td")
+                        cell.string = clean_text(value)
+                        row.append(cell)
+
+                    horse = parse_horse_row(row, headers, surface)
+                    if horse is None:
+                        raise ValueError(
+                            f"{race_number}. koşuda PDF at satırı güvenle ayrıştırılamadı"
+                        )
+                    horses.append(horse)
+
+                if len(horses) < 2:
+                    raise ValueError(f"{race_number}. koşuda yeterli at satırı bulunamadı")
+
+                seen_horses = set()
+                duplicates = set()
+                unique_horses = []
+                for horse in horses:
+                    number = horse["number"]
+                    if number in seen_horses:
+                        duplicates.add(number)
+                        continue
+                    seen_horses.add(number)
+                    unique_horses.append(horse)
+                horses = unique_horses
+
+                table_x0, table_y0, table_x1, table_y1 = table.bbox
+                sixfold_start = any(
+                    min(table_x1, block_x1) > max(table_x0, block_x0)
+                    and -30 <= block_y0 - table_y1 <= 30
+                    for block_x0, block_y0, block_x1, block_y1 in sixfold_marker_blocks
+                )
+
+                info = {
+                    "number": race_number,
+                    "time": f"{int(match.group(2)):02d}:{match.group(3)}",
+                    "distance": distance_match.group(1) + " m" if distance_match else "",
+                    "surface": surface,
+                    "race_type": race_type,
+                    "expected_horses": None,
+                    "sixfold_start": sixfold_start,
+                    "horses": score_race(horses),
+                    "source": source_url,
+                    "track": track_name,
+                    "data_warning": (
+                        "Tekrarlanan at numarası: "
+                        + ", ".join(str(value) for value in sorted(duplicates))
+                        if duplicates else ""
+                    ),
+                }
+                races.append(info)
+
+        races.sort(key=lambda race: race["number"])
+        return _validate_pdf_race_sequence(races)
+    finally:
+        document.close()
 
 
 # ============================================================
@@ -876,12 +2849,24 @@ def parse_races(html, track_name, source_url):
 
 def find_sixfold_starts(html, races):
     marked_races = []
+    available_numbers = {
+        race.get("number")
+        for race in races
+        if isinstance(race, dict)
+        and _is_plain_int(race.get("number"))
+        and race.get("number") > 0
+    }
 
     for race in races:
-        start = race["number"]
+        if not isinstance(race, dict):
+            continue
+        start = race.get("number")
+        if not _is_plain_int(start) or start < 1:
+            continue
 
-        # Altılı icin baslangictan itibaren en az 6 kosu gerekir.
-        if start + 5 > len(races):
+        # Altılı icin altı kosunun tamamı gerçekten okunmuş olmalı.
+        required_numbers = set(range(start, start + 6))
+        if not required_numbers.issubset(available_numbers):
             continue
 
         if race.get("sixfold_start"):
@@ -895,16 +2880,35 @@ def find_sixfold_starts(html, races):
 # ============================================================
 
 def build_coupon(races, start_number):
-    if start_number is None:
+    # Disaridan gelen kupon girdisini de dogrula; bool, tekrarlanan
+    # kosu numarasi veya belirsiz at numarasi kupona giremez.
+    if (
+        not _is_plain_int(start_number)
+        or start_number < 1
+        or not isinstance(races, (list, tuple))
+    ):
         return None
 
-    selected_races = [
-        race
-        for race in races
-        if race["number"] >= start_number
-    ][:6]
+    races_by_number = {}
+    for race in races:
+        if not isinstance(race, dict):
+            return None
+        race_number = race.get("number")
+        if not _is_plain_int(race_number) or race_number < 1:
+            return None
+        if race_number in races_by_number:
+            return None
+        races_by_number[race_number] = race
 
-    if len(selected_races) != 6:
+    required_numbers = range(start_number, start_number + 6)
+    selected_races = [
+        races_by_number.get(number)
+        for number in required_numbers
+    ]
+
+    # Eksik kosuyu sonraki kosuyla kaydirarak doldurmak yasak:
+    # boylece kupon ayaklari gercek kosu numaralariyla eslesir.
+    if any(race is None for race in selected_races):
         return None
 
     if any(
@@ -916,11 +2920,25 @@ def build_coupon(races, start_number):
     usable_horses = []
 
     for race in selected_races:
+        horses = race.get("horses")
+        if not isinstance(horses, list) or not horses:
+            return None
+
+        seen_horse_numbers = set()
+        for horse in horses:
+            if not isinstance(horse, dict):
+                return None
+            horse_number = horse.get("number")
+            if not _is_plain_int(horse_number) or horse_number < 1:
+                return None
+            if horse_number in seen_horse_numbers:
+                return None
+            seen_horse_numbers.add(horse_number)
+
         valid_horses = [
-            horse for horse in race["horses"]
+            horse for horse in horses
             if (
-                horse.get("score") is not None
-                and isinstance(horse.get("score"), (int, float))
+                has_valid_score(horse)
                 and has_complete_data(horse)
             )
         ]
@@ -1043,15 +3061,23 @@ def build_all_coupons(races, sixfold_starts):
 # EN GUCLU SIRALI IKILI
 # ============================================================
 
+def select_archived_ordered_pair(races):
+    """Raporla aynı ölçüte göre tüm hipodromdaki en güçlü ikiliyi arşivle."""
+    return strongest_ordered_pair(races)
+
+
 def strongest_ordered_pair(races):
     candidates = []
 
     for race in races:
+        # Veri butunlugu uyarisi olan kosudan sirali ikili de uretme.
+        if race.get("data_warning"):
+            continue
+
         valid = [
             horse for horse in race["horses"]
             if (
-                horse["score"] is not None
-                and has_complete_data(horse)
+                has_rankable_data(horse)
             )
         ]
 
@@ -1187,11 +3213,40 @@ def format_report(
             horse
             for horse in race["horses"]
             if (
-                horse.get("score") is not None
-                and has_complete_data(horse)
+                has_rankable_data(horse)
             )
         ]
         valid.sort(key=lambda horse: horse["score"], reverse=True)
+
+        total_horses = len(race["horses"])
+        excluded_count = total_horses - len(valid)
+        missing_hp_count = sum(
+            1 for horse in race["horses"]
+            if not (
+                isinstance(horse.get("hp"), (int, float))
+                and not isinstance(horse.get("hp"), bool)
+                and _is_finite_number(horse.get("hp"))
+                and 0 < horse.get("hp") <= 140
+            )
+        )
+        insufficient_form_count = sum(
+            1 for horse in race["horses"]
+            if not (
+                isinstance(horse.get("form"), (list, tuple))
+                and len(horse.get("form")) >= 2
+                and all(
+                    _is_plain_int(result) and 0 <= result <= 9
+                    for result in horse.get("form")
+                )
+            )
+        )
+        lines.append(
+            f"Veri kapsamı: {len(valid)}/{total_horses} at ana sıralamaya uygun; "
+            f"{excluded_count} at dışarıda "
+            f"(HP eksik/geçersiz: {missing_hp_count}, "
+            f"form yetersiz: {insufficient_form_count}; "
+            "neden sayımları aynı at için çakışabilir)."
+        )
 
         if not valid:
             lines.append(
@@ -1214,10 +3269,7 @@ def format_report(
 
         excluded = [
             horse for horse in race["horses"]
-            if (
-                horse.get("score") is not None
-                and not has_complete_data(horse)
-            )
+            if not has_rankable_data(horse)
         ]
         if excluded:
             lines.append("⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:")
@@ -1269,8 +3321,7 @@ def format_report(
                         horse["score"]
                         for horse in race["horses"]
                         if (
-                            horse.get("score") is not None
-                            and has_complete_data(horse)
+                            has_rankable_data(horse)
                         )
                     ),
                     default=None
@@ -1504,6 +3555,215 @@ def make_date_slug(date_obj):
     )
 
 
+def process_pending_archived_results(
+    now,
+    root="reports/tjk/predictions",
+    lookback_days=7,
+    max_checks=25,
+    retention_days=7,
+    return_stats=False,
+):
+    """
+    Starti gecmis tahminlerin sonucunu sinirli siklikta arar.
+    Sonuc bulunamazsa kaydi pending tutar; retention_days sonrasi
+    sonucu bulunamayan kaydi expired olarak isaretler. Expired kayit
+    basarisiz tahmin sayilmaz ve performans hesabina girmez.
+    """
+    stats = {"checked": 0, "archived": 0, "pending": 0, "expired": 0}
+    if not os.path.isdir(root):
+        return stats if return_stats else 0
+
+    def save_snapshot(path, snapshot):
+        temporary_path = path + ".tmp"
+        try:
+            with open(temporary_path, "w", encoding="utf-8") as file:
+                json.dump(snapshot, file, ensure_ascii=False, indent=2)
+            os.replace(temporary_path, path)
+        finally:
+            if os.path.exists(temporary_path):
+                os.remove(temporary_path)
+
+    # bool, float ve sayisal metinleri sessizce int'e cevirmek
+    # yanlis saklama/polling politikasi uygulanmasina yol acabilir.
+    if any(
+        not _is_plain_int(value)
+        for value in (lookback_days, max_checks, retention_days)
+    ):
+        raise ValueError("Sonuc kontrol sinirlari pozitif/tam sayi olmali")
+    if lookback_days < 0 or max_checks < 0 or retention_days < 0:
+        raise ValueError("Sonuc kontrol sinirlari negatif olamaz")
+    retention_days = max(lookback_days, retention_days)
+
+    first_scan_date = now.date() - timedelta(days=lookback_days)
+    oldest_retained_date = now.date() - timedelta(days=retention_days)
+    pending = []
+
+    for date_name in sorted(os.listdir(root)):
+        date_dir = os.path.join(root, date_name)
+        if not os.path.isdir(date_dir) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_name):
+            continue
+        try:
+            prediction_date = datetime.strptime(date_name, "%Y-%m-%d").date()
+        except ValueError:
+            continue
+        if prediction_date > now.date():
+            continue
+
+        for track_slug in TRACKS.values():
+            track_dir = os.path.join(date_dir, track_slug)
+            if not os.path.isdir(track_dir):
+                continue
+            for filename in sorted(os.listdir(track_dir)):
+                if not re.fullmatch(r"\d{2}\.json", filename):
+                    continue
+                path = os.path.join(track_dir, filename)
+                try:
+                    with open(path, "r", encoding="utf-8") as file:
+                        snapshot = json.load(file)
+                except (OSError, ValueError):
+                    continue
+                if not isinstance(snapshot, dict) or isinstance(snapshot.get("published_result"), dict):
+                    continue
+
+                # Arşiv klasörü, dosya adı ve snapshot kimliği aynı yarışı
+                # göstermeli. Kimliği çelişen kayıtlar sonuç sorgusuna alınmaz;
+                # aksi halde yanlış yarışın sonucu başka bir tahmine bağlanabilir.
+                filename_race = int(os.path.splitext(filename)[0])
+                snapshot_race_present = "race_number" in snapshot
+                snapshot_race = snapshot.get("race_number")
+                if (
+                    (
+                        snapshot_race_present
+                        and (
+                            not _is_plain_int(snapshot_race)
+                            or snapshot_race < 1
+                        )
+                    )
+                    or ("track" in snapshot and snapshot.get("track") != track_slug)
+                    or ("date" in snapshot and snapshot.get("date") != date_name)
+                ):
+                    continue
+
+                if snapshot.get("result_status") == "expired":
+                    continue
+
+                scheduled_raw = snapshot.get("scheduled_start")
+                try:
+                    scheduled = datetime.fromisoformat(str(scheduled_raw))
+                    if scheduled.tzinfo is None:
+                        scheduled = scheduled.replace(tzinfo=now.tzinfo)
+                    scheduled = scheduled.astimezone(now.tzinfo)
+                except (TypeError, ValueError):
+                    continue
+                if scheduled > now:
+                    continue
+
+                if prediction_date < oldest_retained_date:
+                    snapshot["result_status"] = "expired"
+                    snapshot["result_expired_at"] = now.isoformat()
+                    snapshot["result_expiry_reason"] = "Sonuc saklama suresi icinde dogrulanamadi"
+                    save_snapshot(path, snapshot)
+                    stats["expired"] += 1
+                    continue
+
+                if prediction_date < first_scan_date:
+                    stats["pending"] += 1
+                    continue
+
+                last_checked_raw = snapshot.get("result_last_checked_at")
+                if last_checked_raw:
+                    try:
+                        last_checked = datetime.fromisoformat(str(last_checked_raw))
+                        if last_checked.tzinfo is None:
+                            last_checked = last_checked.replace(tzinfo=now.tzinfo)
+                        if now - last_checked.astimezone(now.tzinfo) < timedelta(minutes=30):
+                            stats["pending"] += 1
+                            continue
+                    except (TypeError, ValueError):
+                        pass
+
+                # Legacy snapshots may predate the explicit race_number
+                # field. The validated two-digit filename is then the canonical
+                # fallback, keeping old records processable without guessing.
+                race_number = (
+                    snapshot_race
+                    if snapshot_race is not None
+                    else filename_race
+                )
+                if not _is_plain_int(race_number) or race_number < 1:
+                    continue
+                pending.append((scheduled, prediction_date, track_slug, race_number, path))
+
+    pending.sort(key=lambda item: (item[0], item[1], item[2], item[3]))
+    for scheduled, prediction_date, track_slug, race_number, path in pending[:max_checks]:
+        stats["checked"] += 1
+        try:
+            result_rows = fetch_race_results(
+                track_slug,
+                make_date_slug(prediction_date),
+                race_number,
+            )
+            was_archived = False
+            if result_rows:
+                was_archived = archive_race_result(
+                    track_slug,
+                    make_date_slug(prediction_date),
+                    race_number,
+                    result_rows,
+                    now,
+                    root=root,
+                    prediction_date=prediction_date,
+                )
+            if was_archived:
+                stats["archived"] += 1
+            else:
+                with open(path, "r", encoding="utf-8") as file:
+                    checked_snapshot = json.load(file)
+                if isinstance(checked_snapshot, dict) and not isinstance(checked_snapshot.get("published_result"), dict):
+                    attempts = checked_snapshot.get("result_check_attempts", 0)
+                    if not _is_plain_int(attempts) or attempts < 0:
+                        attempts = 0
+                    checked_snapshot["result_last_checked_at"] = now.isoformat()
+                    checked_snapshot["result_check_attempts"] = attempts + 1
+                    checked_snapshot["result_status"] = "pending"
+                    # Istek basarili oldu fakat henuz sonuc tablosu yok:
+                    # onceki hata artik guncel degil.
+                    checked_snapshot.pop("result_last_error", None)
+                    save_snapshot(path, checked_snapshot)
+            time.sleep(0.2)
+        except Exception as exc:
+            try:
+                with open(path, "r", encoding="utf-8") as file:
+                    checked_snapshot = json.load(file)
+                if isinstance(checked_snapshot, dict) and not isinstance(checked_snapshot.get("published_result"), dict):
+                    attempts = checked_snapshot.get("result_check_attempts", 0)
+                    if not _is_plain_int(attempts) or attempts < 0:
+                        attempts = 0
+                    checked_snapshot["result_last_checked_at"] = now.isoformat()
+                    checked_snapshot["result_check_attempts"] = attempts + 1
+                    checked_snapshot["result_status"] = "pending"
+                    checked_snapshot["result_last_error"] = str(exc)[:240]
+                    save_snapshot(path, checked_snapshot)
+            except (OSError, ValueError, TypeError):
+                pass
+            print(
+                f"{track_slug} {race_number}. kosu arsiv sonucu kontrol hatasi: {exc}",
+                flush=True,
+            )
+
+    # Pending sayisi, kontrol limiti nedeniyle bu calistirmada
+    # siraya alinip islenemeyen kayitlari da kapsar.
+    stats["pending"] += max(0, len(pending) - stats["archived"])
+
+    print(
+        f"Gecmis arsiv sonucu: {stats['checked']} kontrol, "
+        f"{stats['archived']} yeni eslesme, {stats['pending']} bekleyen, "
+        f"{stats['expired']} suresi dolan.",
+        flush=True,
+    )
+    return stats if return_stats else stats["archived"]
+
+
 # ============================================================
 # ANA ISLEM
 # ============================================================
@@ -1524,6 +3784,7 @@ def main():
     all_races = []
     status = {}
     state_details = {}
+    track_coupons_by_name = {}
 
     for track_name, track_slug in TRACKS.items():
         try:
@@ -1531,36 +3792,28 @@ def main():
                 f"{track_name}: program sayfası okunuyor..."
             )
 
-            html, page_url = get_page(
-                track_slug,
-                date_slug
-            )
-
-            races = parse_races(
-                html,
+            races, html, page_url, source_kind = get_track_program(
                 track_name,
-                page_url
+                track_slug,
+                date_slug,
+            )
+            print(
+                f"{track_name}: {source_kind} kaynağı kullanılıyor.",
+                flush=True,
             )
 
             if not races:
-                page_text = clean_text(
-                    BeautifulSoup(
-                        html,
-                        "html.parser"
-                    ).get_text(" ", strip=True)
-                )
-
-                if re.search(
-                    r"bugün.{0,200}yarış yok",
-                    page_text,
-                    flags=re.IGNORECASE
-                ):
-                    status[track_name] = "Bugün yarış yok."
-                else:
-                    status[track_name] = (
-                        "Bugün okunabilir yarış tablosu yok."
-                    )
-
+                status[track_name] = "Kaynaklara erişildi ancak doğrulanabilir koşu bulunamadı."
+                state_details[track_name] = {
+                    "race_count": 0,
+                    "horse_count": 0,
+                    "source_kind": source_kind,
+                    "source_url": page_url,
+                    "sixfold_starts": [],
+                    "coupon_count": 0,
+                    "coupons": [],
+                    "strongest_ordered_pair": None,
+                }
                 time.sleep(1)
                 continue
 
@@ -1583,9 +3836,17 @@ def main():
                 valid_races.append(race)
 
             if not valid_races:
-                status[track_name] = (
-                    "Koşular doğrulanamadı."
-                )
+                status[track_name] = "Kaynak okundu ancak geçerli koşu verisi doğrulanamadı."
+                state_details[track_name] = {
+                    "race_count": 0,
+                    "horse_count": 0,
+                    "source_kind": source_kind,
+                    "source_url": page_url,
+                    "sixfold_starts": [],
+                    "coupon_count": 0,
+                    "coupons": [],
+                    "strongest_ordered_pair": None,
+                }
 
                 time.sleep(1)
                 continue
@@ -1629,9 +3890,12 @@ def main():
                 f"{len(coupons)} kupon oluşturuldu."
             )
 
+            track_coupons_by_name[track_name] = coupons
             state_details[track_name] = {
                 "race_count": len(valid_races),
                 "horse_count": horse_count,
+                "source_kind": source_kind,
+                "source_url": page_url,
                 "sixfold_starts": sixfold_starts,
                 "coupon_count": len(coupons),
                 "coupons": [
@@ -1695,14 +3959,89 @@ def main():
             time.sleep(1)
 
         except Exception as exc:
+            error_message = str(exc).strip()
             status[track_name] = (
-                "Okuma hatası: " + str(exc)[:180]
+                "Okuma hatası: " + error_message[:360]
             )
+            # Başarısız hipodromları da durum dosyasına yaz:
+            # yardımcı botlar kaynağın doğrulanamadığını ve HTML/PDF
+            # hatasının ne olduğunu açıkça bildirebilsin.
+            state_details[track_name] = {
+                "source_kind": "UNAVAILABLE",
+                "source_url": "",
+                "source_error_type": type(exc).__name__,
+                "source_error_message": error_message[:1000],
+            }
 
             print(
                 f"{track_name} HATA: {exc}"
             )
 
+    prediction_archive_count = 0
+    for track_name, track_slug in TRACKS.items():
+        detail = state_details.get(track_name)
+        if not detail:
+            continue
+        track_races = [
+            race for race in all_races
+            if race.get("track") == track_name
+        ]
+        # Kupon ve sirali ikili secimleri, ayni raporda olusturulan
+        # kosu verileriyle birebir eslestirilir.
+        # Raporla arşiv aynı sıralı ikiliyi kullanmalı.
+        # Tek tek koşularda ilk uygun adayı almak, rapordaki en güçlü
+        # ikiliden farklı bir tahmini geçmiş performansa yazabiliyordu.
+        track_pair = select_archived_ordered_pair(track_races)
+        track_coupons = track_coupons_by_name.get(track_name, [])
+        prediction_archive_count += archive_pre_race_predictions(
+            track_slug,
+            track_races,
+            track_coupons,
+            track_pair,
+            now,
+        )
+
+    result_archive_stats = process_pending_archived_results(
+        now,
+        lookback_days=7,
+        retention_days=7,
+        return_stats=True,
+    )
+    result_archive_count = result_archive_stats["archived"]
+
+    coupon_evaluation_count = 0
+    complete_coupon_count = 0
+    for day_offset in range(3):
+        coupon_date = now.date() - timedelta(days=day_offset)
+        for track_slug in TRACKS.values():
+            summaries = aggregate_sixfold_coupon_results(
+                track_slug,
+                now,
+                prediction_date=coupon_date,
+            )
+            coupon_evaluation_count += len(summaries)
+            complete_coupon_count += sum(
+                1 for item in summaries if item["complete"]
+            )
+
+    report_parts.append(
+        f"📚 Start öncesi değiştirilemez tahmin kaydı: {prediction_archive_count} yeni koşu."
+    )
+    report_parts.append(
+        f"🎯 Altılı kupon değerlendirmesi: {coupon_evaluation_count} kupon; "
+        f"{complete_coupon_count} kuponun 6 ayağı da sonuçlandı."
+    )
+    report_parts.append(
+        f"🏁 Yarış sonuç sayfasıyla eşleştirilen yeni tahmin: {result_archive_count} koşu."
+    )
+    report_parts.append(
+        f"⏳ Sonuç bekleyen: {result_archive_stats['pending']} | "
+        f"Süresi dolan, başarı hesabına alınmayan: {result_archive_stats['expired']}."
+    )
+
+    historical_performance = aggregate_prediction_performance()
+    report_parts.extend(format_prediction_performance(historical_performance))
+    report_parts.append("")
     report_parts.append("📋 HİPODROM DURUMU")
 
     for track, result in status.items():
