@@ -1,0 +1,16 @@
+🏇 TJK ANALİZ BOTU v3.3
+Tarih: 26.12.2026 16:42
+
+📋 HİPODROM DURUMU
+ADANA: Okuma hatası: 403 Client Error: Forbidden for url: https://tjkbulten.com/adana
+ANKARA: Okuma hatası: 403 Client Error: Forbidden for url: https://tjkbulten.com/ankara
+ANTALYA: Okuma hatası: 403 Client Error: Forbidden for url: https://tjkbulten.com/antalya
+BURSA: Okuma hatası: 403 Client Error: Forbidden for url: https://tjkbulten.com/bursa
+ISTANBUL: Okuma hatası: 403 Client Error: Forbidden for url: https://tjkbulten.com/istanbul
+IZMIR: Okuma hatası: 403 Client Error: Forbidden for url: https://tjkbulten.com/izmir
+KOCAELI: Okuma hatası: 403 Client Error: Forbidden for url: https://tjkbulten.com/kocaeli
+
+Toplam doğrulanan koşu: 0
+Toplam okunan at: 0
+
+Bu rapor otomatik veri okumasına dayanır. Programda değişiklik veya koşmaz at bilgisi olabilir.
