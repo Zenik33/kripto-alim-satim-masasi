@@ -71,6 +71,19 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertIsNotNone(mismatching_rows)
         self.assertIsNone(evaluate_prediction_snapshot(snapshot, mismatching_rows))
 
+    def test_result_evaluation_rejects_unusable_names_when_both_sources_provide_names(self):
+        snapshot = {
+            "horses": [
+                {"number": 1, "name": "Şampiyon Kız"},
+                {"number": 2, "name": "Güzel At"},
+            ],
+        }
+        results = [
+            {"number": 1, "position": 1, "name": "!!! (1)"},
+            {"number": 2, "position": 2, "name": "Guzel At (2)"},
+        ]
+        self.assertIsNone(evaluate_prediction_snapshot(snapshot, results))
+
     def test_result_evaluation_keeps_legacy_rows_without_names_compatible(self):
         snapshot = {
             "horses": [
