@@ -2131,6 +2131,17 @@ def count_rejections(results):
 # RAPOR
 # ============================================================
 
+def shadow_sample_label(count):
+    """Golge performans kohortlarinin orneklem gucunu acikca etiketle."""
+    if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+        return "gecersiz"
+    if count < 30:
+        return "kesifsel"
+    if count < 100:
+        return "sinirli"
+    return "daha genis, yine de kesin degil"
+
+
 def build_report(
     state,
     results,
@@ -2350,13 +2361,15 @@ def build_report(
             for regime, group in stats["market_regimes"].items():
                 lines.append(
                     f"    {regime}: {shadow_average(group['average'])} / "
-                    f"{group['count']} (basari {shadow_percent(group['win_rate'])})"
+                    f"{group['count']} ({shadow_sample_label(group['count'])}; "
+                    f"basari {shadow_percent(group['win_rate'])})"
                 )
         if stats["score_bands"]:
             lines.append("  PUAN ARALIGI (net ortalama / ornek):")
             for band, group in stats["score_bands"].items():
                 lines.append(
-                    f"    {band}: {shadow_average(group['average'])} / {group['count']}"
+                    f"    {band}: {shadow_average(group['average'])} / "
+                    f"{group['count']} ({shadow_sample_label(group['count'])})"
                 )
         reason_rows = [
             (reason, group) for reason, group in stats["rejection_reasons"].items()
@@ -2366,7 +2379,8 @@ def build_report(
             lines.append("  RED NEDENI (net ortalama / ornek):")
             for reason, group in reason_rows:
                 lines.append(
-                    f"    {reason[:32]}: {shadow_average(group['average'])} / {group['count']}"
+                    f"    {reason[:32]}: {shadow_average(group['average'])} / "
+                    f"{group['count']} ({shadow_sample_label(group['count'])})"
                 )
         if stats.get("invalid_kind_records"):
             lines.append(
@@ -2382,7 +2396,8 @@ def build_report(
                 f"Bekleyen {cohort['pending']} | "
                 f"Kacirilan {cohort['missed']} | "
                 f"Basari {shadow_percent(cohort['win_rate'])} | "
-                f"Ortalama {shadow_average(cohort['average'])}"
+                f"Ortalama {shadow_average(cohort['average'])} | "
+                f"Orneklem {shadow_sample_label(cohort['count'])}"
             )
 
     lines.extend([
