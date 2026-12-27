@@ -1975,25 +1975,35 @@ def shadow_statistics(state):
 
 def performance_statistics(state):
     trades = state["closed_trades"]
+    pnl_values = [safe_float(x.get("net_pnl")) for x in trades]
+    profits = [value for value in pnl_values if value > 0]
+    losses = [value for value in pnl_values if value < 0]
 
-    profits = [
-        safe_float(x.get("net_pnl"))
-        for x in trades
-        if safe_float(x.get("net_pnl")) > 0
-    ]
-
-    losses = [
-        safe_float(x.get("net_pnl"))
-        for x in trades
-        if safe_float(x.get("net_pnl")) < 0
-    ]
-
-    total = len(trades)
+    total = len(pnl_values)
     wins = len(profits)
     loss_count = len(losses)
+    gross_profit = math.fsum(profits)
+    gross_loss = abs(math.fsum(losses))
+    average_win = math.fsum(profits) / wins if wins else None
+    average_loss = math.fsum(losses) / loss_count if loss_count else None
 
-    gross_profit = sum(profits)
-    gross_loss = abs(sum(losses))
+    # Kapali islemlerin sirali gerceklesmis PnL serisinden hesaplanir.
+    # Acik pozisyon ici dususleri kapsamadigi raporda acikca belirtilir.
+    initial_balance = safe_float(state.get("initial_balance"))
+    equity = initial_balance
+    peak = initial_balance
+    max_drawdown_percent = None
+    if initial_balance > 0:
+        max_drawdown_percent = 0.0
+        for value in pnl_values:
+            equity += value
+            if not math.isfinite(equity):
+                max_drawdown_percent = None
+                break
+            peak = max(peak, equity)
+            if peak > 0:
+                drawdown = (peak - equity) / peak * 100
+                max_drawdown_percent = max(max_drawdown_percent, drawdown)
 
     return {
         "total": total,
@@ -2002,15 +2012,20 @@ def performance_statistics(state):
         "breakeven": total - wins - loss_count,
         "win_rate": wins / total * 100 if total else 0,
         "profit_factor": (
-            gross_profit / gross_loss if gross_loss > 0 else 0
+            gross_profit / gross_loss if gross_loss > 0 else None
         ),
+        "average_win": average_win,
+        "average_loss": average_loss,
+        "payoff_ratio": (
+            average_win / abs(average_loss)
+            if average_win is not None and average_loss not in (None, 0)
+            else None
+        ),
+        "expectancy": math.fsum(pnl_values) / total if total else 0.0,
+        "max_closed_trade_drawdown_percent": max_drawdown_percent,
         "net": state["realized_pnl_total"],
-        "average": (
-            sum(safe_float(x.get("net_pnl")) for x in trades) / total
-            if total else 0
-        ),
+        "average": math.fsum(pnl_values) / total if total else 0.0,
     }
-
 
 def legacy_accounting_audit(state):
     """Eski donem farkinin ilk kayitli mutabakat noktasini aciklar."""
@@ -2165,7 +2180,31 @@ def build_report(
             f"{performance['breakeven']}"
         ),
         f"Basari orani: %{performance['win_rate']:.1f}",
-        f"Kar faktoru: {performance['profit_factor']:.3f}",
+        (
+            "Kar faktoru: "
+            + (
+                f"{performance['profit_factor']:.3f}"
+                if performance["profit_factor"] is not None
+                else (
+                    "zararli islem yok"
+                    if performance["wins"] > 0
+                    else "veri yok"
+                )
+            )
+        ),
+        f"Ortalama kazanan: {performance['average_win']:+.4f} TL" if performance["average_win"] is not None else "Ortalama kazanan: veri yok",
+        f"Ortalama kaybeden: {performance['average_loss']:+.4f} TL" if performance["average_loss"] is not None else "Ortalama kaybeden: veri yok",
+        f"Getiri/zarar orani: {performance['payoff_ratio']:.2f}" if performance["payoff_ratio"] is not None else "Getiri/zarar orani: veri yok",
+        f"Beklenen sonuc/islem: {performance['expectancy']:+.4f} TL",
+        (
+            "Maks. kapanis bazli dusus: "
+            + (
+                f"%{performance['max_closed_trade_drawdown_percent']:.2f}"
+                if performance["max_closed_trade_drawdown_percent"] is not None
+                else "hesaplanamadi"
+            )
+        ),
+        "Not: Kapanis bazli dusus, acik pozisyon ici dususu kapsamaz.",
         f"Islem basina sonuc: {performance['average']:+.4f} TL",
         f"Toplam gerceklesmis sonuc: {performance['net']:+.2f} TL",
         "-" * 40,
