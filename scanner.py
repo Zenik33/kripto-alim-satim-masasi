@@ -1961,10 +1961,11 @@ def shadow_statistics(state):
                 "Onayli AL adayi" if kind == "approved" else "Bilinmeyen red nedeni"
             ))[:100]
             measurements = item.get("measurements")
+            has_measurement = (
+                isinstance(measurements, dict) and horizon in measurements
+            )
             measurement = (
-                measurements.get(horizon)
-                if isinstance(measurements, dict)
-                else None
+                measurements.get(horizon) if has_measurement else None
             )
             if isinstance(measurement, dict) and measurement.get("status") == "missed":
                 total_missed += 1
@@ -1989,7 +1990,7 @@ def shadow_statistics(state):
                 market_regimes.setdefault(regime, []).append(value)
                 continue
 
-            if measurement is None:
+            if not has_measurement:
                 total_pending += 1
                 if known_kind:
                     cohorts[kind]["pending"] += 1
