@@ -2461,12 +2461,21 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertEqual(len(scored), 2)
         self.assertTrue(all(isinstance(horse["score"], float) for horse in scored))
 
-    def test_horse_name_removes_repeated_pdf_number_punctuation(self):
-        from tjk_analiz import parse_horse_name
+    def test_horse_name_removes_pdf_number_and_detached_punctuation(self):
+        from bs4 import BeautifulSoup
+        from tjk_analiz import get_horse_name_from_cell, parse_horse_name
 
         self.assertEqual(parse_horse_name("14-) ROYAL PRYTANIA"), "ROYAL PRYTANIA")
+        self.assertEqual(parse_horse_name("14 - ) ROYAL PRYTANIA"), "ROYAL PRYTANIA")
+        self.assertEqual(parse_horse_name(") ROYAL PRYTANIA"), "ROYAL PRYTANIA")
         self.assertEqual(parse_horse_name("13.) PRINCESS DİDİ"), "PRINCESS DİDİ")
         self.assertEqual(parse_horse_name("1.ÇEŞME KALESİ"), "ÇEŞME KALESİ")
+
+        cell = BeautifulSoup(
+            "<td><a>) ROYAL PRYTANIA</a></td>",
+            "html.parser",
+        ).find("td")
+        self.assertEqual(get_horse_name_from_cell(cell), "ROYAL PRYTANIA")
 
 
     def test_embedded_number_layout_accepts_official_son_deger_header(self):

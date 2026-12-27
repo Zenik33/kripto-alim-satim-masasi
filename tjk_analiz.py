@@ -2098,11 +2098,14 @@ def score_race(horses):
 def parse_horse_name(value):
     value = clean_text(value)
 
+    # At numarası ayrı sütunda olsa bile hücre/link metninde tek başına
+    # kalabilen kapanış noktalama işaretlerini de temizle.
     value = re.sub(
-        r"^\s*\d+\s*[.)-]*\s*",
+        r"^\s*\d+\s*(?:[.)-]\s*)*",
         "",
         value
     )
+    value = re.sub(r"^\s*[.)-]+\s*", "", value)
 
     gear_patterns = [
         r"(?:KG|DB|SKG|SK|GKR)\s*(?="
@@ -2151,12 +2154,6 @@ def get_horse_name_from_cell(cell):
     for link in links:
         link_text = clean_text(
             link.get_text(" ", strip=True)
-        )
-
-        link_text = re.sub(
-            r"^\s*\d+\s*[.)-]*\s*",
-            "",
-            link_text
         )
 
         if len(link_text) >= 2:
