@@ -3239,6 +3239,7 @@ def run_scan():
     machine_snapshot = {
         "generated_at": timestamp(),
         "version": VERSION,
+        "strategy_version": STRATEGY_VERSION,
         "usdttry": usdttry,
         "market_regime": btc_market_regime,
         "shadow_statistics": shadow_stats,
