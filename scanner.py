@@ -1752,6 +1752,12 @@ def manage_positions(state, usdttry):
                     if not safe:
                         break
                 if not safe:
+                    management_warning = (
+                        "15m mum fiyat anomalisi; otomatik cikis kontrolu atlandi."
+                    )
+                    if position.get("management_warning") != management_warning:
+                        position["management_warning"] = management_warning
+                        changed = True
                     log(
                         f"FIYAT ANOMALISI: {symbol} | {warning} | "
                         f"Mum {candle_time}; otomatik kapatma yapilmadi."
