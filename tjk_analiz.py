@@ -3156,6 +3156,101 @@ def map_resmiprogram_horse_chunk(number, name, lines):
     ]
 
 
+def extract_resmiprogram_table_horses(rows, surface):
+    """Parse the alternate official layout with column values inside header cells."""
+    if not rows or len(rows) < 2:
+        return []
+
+    name_values = []
+    for cell in rows[0]:
+        lines = [
+            clean_text(value)
+            for value in str(cell or "").splitlines()
+            if clean_text(value)
+        ]
+        if lines and normalize(lines[0]).lower() == "at":
+            name_values = lines[1:]
+            break
+
+    names = []
+    for value in name_values:
+        match = re.match(r"^(\d{1,2})\s+(.+)$", value)
+        if match:
+            names.append((int(match.group(1)), match.group(2).strip()))
+
+    if len(names) < 2:
+        return []
+
+    def column_values(label):
+        target = normalize_header(label)
+        for column_index, cell in enumerate(rows[0]):
+            lines = [
+                clean_text(value)
+                for value in str(cell or "").splitlines()
+                if clean_text(value)
+            ]
+            if not lines or normalize_header(lines[0]) != target:
+                continue
+
+            values = lines[1:]
+            if len(values) >= len(names):
+                return values[:len(names)]
+
+            if column_index < len(rows[1]) and rows[1][column_index]:
+                values = [
+                    clean_text(value)
+                    for value in str(rows[1][column_index]).splitlines()
+                    if clean_text(value)
+                ]
+                if len(values) >= len(names):
+                    return values[:len(names)]
+            return values
+
+        return []
+
+    columns = {
+        "age": column_values("Yaş / Don / Cinsiyet / Orijin"),
+        "weight": column_values("Kilo"),
+        "jockey": column_values("Jokey"),
+        "owner": column_values("Sahip"),
+        "trainer": column_values("Antrenör"),
+        "start": column_values("Start"),
+        "hp": column_values("H.P."),
+        "form": column_values("Son 6 Y."),
+        "tack": column_values("Takı"),
+    }
+
+    horses = []
+    for index, (number, name) in enumerate(names):
+        values = {
+            key: items[index] if index < len(items) else ""
+            for key, items in columns.items()
+        }
+        mapped = [
+            str(number), name, values["tack"], values["age"],
+            values["weight"], values["jockey"], values["owner"],
+            values["hp"], "", "", values["form"],
+        ]
+        row_soup = BeautifulSoup("<tr></tr>", "html.parser")
+        row = row_soup.find("tr")
+        for value in mapped:
+            cell = row_soup.new_tag("td")
+            cell.string = clean_text(value)
+            row.append(cell)
+
+        horse = parse_horse_row(row, [
+            "No", "At İsmi", "Takı", "Yaş", "Kilo", "Jokey",
+            "Sahip", "HP", "KGS", "s20", "Son Değer",
+        ], surface)
+        if horse is None:
+            raise ValueError(
+                f"{number} numaralı atın sütun verileri doğrulanamadı"
+            )
+        horses.append(horse)
+
+    return horses
+
+
 def parse_resmiprogram_document(document, track_name, source_url):
     """Parse the current official TJK resmiprogram layout without guessing columns."""
     headers = [
@@ -3178,7 +3273,7 @@ def parse_resmiprogram_document(document, track_name, source_url):
 
         for table_index, horse_table in enumerate(tables):
             rows = horse_table.extract()
-            if not rows or len(rows) < 2 or len(rows[0]) < 15:
+            if not rows or len(rows) < 2 or len(rows[0]) < 12:
                 continue
 
             table_bbox = horse_table.bbox
@@ -3230,40 +3325,50 @@ def parse_resmiprogram_document(document, track_name, source_url):
                     f"{race_number}. koşunun resmî PDF mesafe/pist bilgisi doğrulanamadı"
                 )
 
-            horse_chunks = extract_resmiprogram_horse_chunks(
-                page_blocks,
-                table_bbox,
-            )
-            if len(horse_chunks) < 2:
+            if len(rows[0]) == 12:
+                # Bazı resmiprogram PDF'lerinde her sütunun değerleri
+                # doğrudan başlık hücresinde çok satırlı saklanır.
+                horses = extract_resmiprogram_table_horses(rows, surface)
+            else:
+                horse_chunks = extract_resmiprogram_horse_chunks(
+                    page_blocks,
+                    table_bbox,
+                )
+                if len(horse_chunks) < 2:
+                    raise ValueError(
+                        f"{race_number}. koşuda resmî PDF at satırları bulunamadı"
+                    )
+
+                horses = []
+                for number, name, horse_lines in horse_chunks:
+                    mapped_values = map_resmiprogram_horse_chunk(
+                        number,
+                        name,
+                        horse_lines,
+                    )
+                    if mapped_values is None:
+                        raise ValueError(
+                            f"{race_number}. koşuda {number} numaralı at satırı çözümlenemedi"
+                        )
+
+                    row_soup = BeautifulSoup("<tr></tr>", "html.parser")
+                    row = row_soup.find("tr")
+                    for value in mapped_values:
+                        cell = row_soup.new_tag("td")
+                        cell.string = clean_text(value)
+                        row.append(cell)
+
+                    horse = parse_horse_row(row, headers, surface)
+                    if horse is None:
+                        raise ValueError(
+                            f"{race_number}. koşuda {number} numaralı at güvenle ayrıştırılamadı"
+                        )
+                    horses.append(horse)
+
+            if len(horses) < 2:
                 raise ValueError(
-                    f"{race_number}. koşuda resmî PDF at satırları bulunamadı"
+                    f"{race_number}. koşuda en az iki doğrulanmış at bulunamadı"
                 )
-
-            horses = []
-            for number, name, horse_lines in horse_chunks:
-                mapped_values = map_resmiprogram_horse_chunk(
-                    number,
-                    name,
-                    horse_lines,
-                )
-                if mapped_values is None:
-                    raise ValueError(
-                        f"{race_number}. koşuda {number} numaralı at satırı çözümlenemedi"
-                    )
-
-                row_soup = BeautifulSoup("<tr></tr>", "html.parser")
-                row = row_soup.find("tr")
-                for value in mapped_values:
-                    cell = row_soup.new_tag("td")
-                    cell.string = clean_text(value)
-                    row.append(cell)
-
-                horse = parse_horse_row(row, headers, surface)
-                if horse is None:
-                    raise ValueError(
-                        f"{race_number}. koşuda {number} numaralı at güvenle ayrıştırılamadı"
-                    )
-                horses.append(horse)
 
             seen_numbers = set()
             duplicates = set()
