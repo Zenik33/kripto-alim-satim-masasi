@@ -251,7 +251,7 @@ def shadow_performance_lines(data):
         lines.append(
             f"Golge {horizon}: {count} olcum | "
             f"net basari %{number(stats.get('win_rate'))} "
-            f"(GA95 {ci_text}) | ort net %{number(stats.get('average'))} | "
+            f"(GA95 {ci_text}) | ortalama net %{number(stats.get('average'))} | "
             f"PF {number(stats.get('profit_factor'))} | "
             f"bekleyen {pending} | kacirilan {missed} | "
             f"bozuk {invalid} | orneklem {sample}"
