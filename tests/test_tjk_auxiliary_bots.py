@@ -277,6 +277,16 @@ class TJKAuxiliaryBotTests(unittest.TestCase):
         }
         self.assertIs(validate_state_freshness(state, now=now), state)
 
+    def test_unknown_track_names_are_rejected(self):
+        now = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
+        state = {
+            "date": now.isoformat(),
+            "status": {"ADANA": "ok", "DUMMY": "8 kosu okundu."},
+            "track_details": {"ADANA": {}, "DUMMY": {}},
+        }
+        with self.assertRaisesRegex(RuntimeError, "desteklenmeyen hipodrom"):
+            validate_state_freshness(state, now=now)
+
     def test_unknown_source_kind_is_rejected(self):
         now = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
         state = {
