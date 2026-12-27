@@ -20,6 +20,7 @@ import time
 import math
 import shutil
 import urllib.request
+import urllib.error
 import urllib.parse
 import concurrent.futures
 
@@ -187,6 +188,19 @@ def api_get(path, params=None):
             try:
                 raw = request_url(url)
                 return json.loads(raw.decode("utf-8"))
+
+            except urllib.error.HTTPError as error:
+                last_error = error
+                # HTTP 451 is an explicit regional/legal restriction. Do not
+                # retry it or switch hosts in an attempt to route around it.
+                if error.code == 451:
+                    raise RuntimeError(
+                        "Binance HTTP 451: bolgesel erisim kisitlamasi; "
+                        "alternatif API adresine gecilmedi."
+                    ) from error
+
+                if attempt < 2:
+                    time.sleep(1.5 * (attempt + 1))
 
             except Exception as error:
                 last_error = error
