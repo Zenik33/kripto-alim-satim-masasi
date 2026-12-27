@@ -776,6 +776,13 @@ def aggregate_sixfold_coupon_results(
         ):
             continue
 
+        # Eski arsivlerde race_number bulunmayabilir; dosya adi da
+        # kosu kimliginin geriye donuk kaynagi olarak kullanilir. Ham sonuc
+        # dogrulamasi, kupon ayaklari degerlendirilmeden once bu kimlikle yapilmali.
+        if not snapshot_race_present:
+            filename_race = os.path.splitext(filename)[0]
+            snapshot_race = int(filename_race) if filename_race.isdigit() else None
+
         published = snapshot.get("published_result")
         evaluation = (
             published.get("evaluation")
@@ -809,10 +816,6 @@ def aggregate_sixfold_coupon_results(
         if not isinstance(snapshot_legs, list):
             continue
         # Sonucun ait oldugu kosu, arsiv kimligiyle ayni olmali.
-        # Eski arsivlerde snapshot race_number yoksa dosya adi kullanilir.
-        if not snapshot_race_present:
-            filename_race = os.path.splitext(filename)[0]
-            snapshot_race = int(filename_race) if filename_race.isdigit() else None
         for leg in snapshot_legs:
             if not isinstance(leg, dict):
                 continue
@@ -980,6 +983,15 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                     or ("date" in snapshot and snapshot.get("date") != date_name)
                 ):
                     continue
+                # Snapshot kimligi olmayan eski kayitlarda dosya adi kosu
+                # numarasini tasir. Ham sonuc dogrulamasinda da ayni kimligi kullan.
+                race_number = snapshot.get("race_number")
+                if not _is_plain_int(race_number):
+                    filename_race = os.path.splitext(filename)[0]
+                    race_number = int(filename_race) if filename_race.isdigit() else None
+                if not _is_plain_int(race_number) or race_number < 1:
+                    continue
+
                 published = snapshot.get("published_result")
                 evaluation = published.get("evaluation") if isinstance(published, dict) else None
                 winner = evaluation.get("winner_number") if isinstance(evaluation, dict) else None
@@ -994,20 +1006,13 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                     verified_evaluation = evaluate_prediction_snapshot(
                         snapshot,
                         published.get("finish_order"),
-                        archive_race_number=snapshot.get("race_number"),
+                        archive_race_number=race_number,
                     )
                     if (
                         verified_evaluation is None
                         or verified_evaluation != evaluation
                     ):
                         continue
-
-                race_number = snapshot.get("race_number")
-                if not _is_plain_int(race_number):
-                    filename_race = os.path.splitext(filename)[0]
-                    race_number = int(filename_race) if filename_race.isdigit() else None
-                if not _is_plain_int(race_number) or race_number < 1:
-                    continue
 
                 rank = evaluation.get("winner_prediction_rank")
                 if not _is_plain_int(rank) or rank < 1:
