@@ -93,6 +93,24 @@ class PerformanceAnalyticsTests(unittest.TestCase):
         self.assertEqual(stats["bear_high_vol"]["losses"], 1)
         self.assertEqual(stats["unknown"]["count"], 1)
 
+    def test_shadow_statistics_separates_pending_from_corrupt_measurements(self):
+        state = {
+            "shadow": [
+                {"kind": "approved", "measurements": {}},
+                {"kind": "approved", "measurements": {"4h": {}}},
+                {"kind": "approved", "measurements": {"4h": {"status": "measured"}}},
+                {"kind": "rejected_near_miss", "measurements": {"4h": "corrupt"}},
+                {"kind": "rejected_near_miss", "measurements": {"4h": {"status": "missed"}}},
+            ]
+        }
+        stats = scanner.shadow_statistics(state)["4h"]
+        self.assertEqual(stats["pending"], 1)
+        self.assertEqual(stats["invalid"], 3)
+        self.assertEqual(stats["missed"], 1)
+        self.assertEqual(stats["cohorts"]["approved"]["pending"], 1)
+        self.assertEqual(stats["cohorts"]["approved"]["invalid"], 2)
+        self.assertEqual(stats["cohorts"]["rejected_near_miss"]["invalid"], 1)
+
     def test_shadow_sample_label_prevents_overreading_small_cohorts(self):
         self.assertEqual(scanner.shadow_sample_label(0), "kesifsel")
         self.assertEqual(scanner.shadow_sample_label(29), "kesifsel")
