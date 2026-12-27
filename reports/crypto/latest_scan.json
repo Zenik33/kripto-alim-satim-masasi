@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-27T16:34:00.769526+00:00",
-  "version": "9.5",
-  "usdttry": 51.56,
+  "generated_at": "2026-12-27T19:58:45.330401+00:00",
+  "version": "9.10",
+  "usdttry": 51.54,
   "approved_candidates": [],
   "analysis_count": 150,
   "error_count": 0,
@@ -655,23 +655,24 @@
     "daily": {
       "date": "2026-12-27",
       "start_equity": 91.10688661462069,
-      "locked": false
+      "locked": false,
+      "istanbul_date_migrated": true
     },
     "accounting_frozen": false,
     "snapshot": {
       "cash": 70.96726423347054,
-      "market_value": 20.19510916664769,
+      "market_value": 20.207381689956723,
       "cost_basis": 20.02,
-      "unrealized": 0.17510916664769027,
-      "equity": 91.16237340011824,
+      "unrealized": 0.1873816899567231,
+      "equity": 91.17464592342726,
       "details": [
         {
           "symbol": "GOOGLBUSDT",
-          "price": 291.17,
+          "price": 291.46,
           "quantity": 0.0013451994156695607,
           "cost": 20.02,
-          "value": 20.19510916664769,
-          "unrealized": 0.17510916664769027,
+          "value": 20.207381689956723,
+          "unrealized": 0.1873816899567231,
           "entry_price": 289.254555,
           "price_safe": true,
           "price_warning": ""
@@ -679,21 +680,26 @@
       ],
       "anomalies": []
     },
-    "daily_change_percent": 0.060902954276395374,
+    "daily_change_percent": 0.07437342151004651,
     "performance": {
       "total": 30,
       "wins": 11,
       "losses": 19,
       "breakeven": 0,
       "win_rate": 36.666666666666664,
-      "profit_factor": 0.49113558021224785,
+      "profit_factor": 0.4911355802122479,
+      "average_win": 0.35031996056349296,
+      "average_loss": -0.4129548488137479,
+      "payoff_ratio": 0.8483250930938828,
+      "expectancy": -0.1330874187087596,
+      "max_closed_trade_drawdown_percent": 5.09113899275262,
       "net": -3.992622561262788,
       "average": -0.1330874187087596
     },
     "reconciliation": {
-      "expected": 91.16237340011823,
-      "actual": 91.16237340011824,
-      "difference": 1.4210854715202004e-14,
+      "expected": 91.17464592342726,
+      "actual": 91.17464592342726,
+      "difference": 0.0,
       "accounting_difference": 0.0,
       "legacy_accounting_adjustment": -5.0201132052666715,
       "ok": true
