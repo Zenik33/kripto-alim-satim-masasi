@@ -54,7 +54,7 @@ class TJKAnalysisTests(unittest.TestCase):
     def test_track_program_preserves_unpublished_pdf_status_after_html_403(self):
         with patch.object(
             tjk_analiz,
-            "fetch_html",
+            "get_page",
             side_effect=requests.HTTPError("403 Client Error"),
         ), patch.object(
             tjk_analiz,
