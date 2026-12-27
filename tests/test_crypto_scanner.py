@@ -952,6 +952,50 @@ class CryptoScannerTests(unittest.TestCase):
         self.assertEqual(record["score_band"], "70-74")
         self.assertEqual(record["rejection_reason"], "Gunluk puan yetersiz")
 
+    def test_shadow_statistics_breakdowns_include_pending_and_missed_cohorts(self):
+        state = {"shadow": [
+            {
+                "kind": "rejected_near_miss",
+                "score_band": "70-74",
+                "rejection_reason": "Gunluk puan yetersiz",
+                "market_regime": "bull_normal_vol",
+                "measurements": {},
+            },
+            {
+                "kind": "rejected_near_miss",
+                "score_band": "70-74",
+                "rejection_reason": "Gunluk puan yetersiz",
+                "market_regime": "bull_normal_vol",
+                "measurements": {"4h": {"status": "missed"}},
+            },
+            {
+                "kind": "approved",
+                "score_band": "75-79",
+                "rejection_reason": "Onayli AL adayi",
+                "market_regime": "bear_high_vol",
+                "measurements": {
+                    "4h": {"status": "measured", "net_change_percent": 1.5}
+                },
+            },
+        ]}
+
+        stats = scanner.shadow_statistics(state)["4h"]
+        band = stats["score_bands"]["70-74"]
+        reason = stats["rejection_reasons"]["Gunluk puan yetersiz"]
+        regime = stats["market_regimes"]["bull_normal_vol"]
+
+        self.assertEqual(band["count"], 0)
+        self.assertEqual(band["pending"], 1)
+        self.assertEqual(band["missed"], 1)
+        self.assertEqual(reason["pending"], 1)
+        self.assertEqual(reason["missed"], 1)
+        self.assertEqual(regime["pending"], 1)
+        self.assertEqual(regime["missed"], 1)
+        self.assertEqual(stats["cohorts"]["rejected_near_miss"]["pending"], 1)
+        self.assertEqual(stats["cohorts"]["rejected_near_miss"]["missed"], 1)
+        self.assertEqual(stats["score_bands"]["75-79"]["count"], 1)
+        self.assertEqual(stats["market_regimes"]["bear_high_vol"]["count"], 1)
+
     def test_shadow_statistics_prefers_net_return(self):
         state = {
             "shadow": [{
