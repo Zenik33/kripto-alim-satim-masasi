@@ -27,7 +27,7 @@ import concurrent.futures
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
-from telegram_archive import archive_sent_message_safely
+from telegram_archive import archive_sent_message_safely, telegram_message_metadata
 
 def save_report_archive(report):
     """Telegram'a gonderilen raporun aynisini GitHub arsivine kaydeder."""
@@ -2553,14 +2553,12 @@ def telegram_send(message):
                     else "API cevabi sozluk formatinda degil"
                 )
                 raise RuntimeError(f"Telegram API mesaji kabul etmedi: {description}")
-            sent_result = telegram_result.get("result", {})
-            sent_at = sent_result.get("date") if isinstance(sent_result, dict) else None
-            sent_at = datetime.fromtimestamp(sent_at, timezone.utc).isoformat() if isinstance(sent_at, (int, float)) else None
+            message_id, sent_at = telegram_message_metadata(telegram_result)
             archive_sent_message_safely(
                 "reports/crypto/telegram_messages.jsonl",
                 "Masa Tarayici",
                 chunk,
-                sent_result.get("message_id") if isinstance(sent_result, dict) else None,
+                message_id,
                 sent_at,
                 chunk_index,
                 len(chunks),
