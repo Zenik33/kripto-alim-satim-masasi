@@ -216,6 +216,66 @@ class CryptoScannerTests(unittest.TestCase):
             state, "TESTUSDT", 101.92, "TRAILING_STOP", 50.0
         )
 
+    def test_manage_positions_backfills_multiple_closed_candles_in_order(self):
+        first_time = (
+            1_800_000_000_000 // scanner.PAPER_EXIT_INTERVAL_MS
+        ) * scanner.PAPER_EXIT_INTERVAL_MS
+        state = self._paper_position_state(
+            stop=95.0,
+            highest=100.0,
+            last_managed=first_time - scanner.PAPER_EXIT_INTERVAL_MS,
+        )
+        candles = [
+            self._paper_candle(first_time, 100, 104, 102.5, 103),
+            self._paper_candle(
+                first_time + scanner.PAPER_EXIT_INTERVAL_MS,
+                103, 105, 101.0, 102,
+            ),
+        ]
+        now_ms = candles[-1]["time"] + scanner.PAPER_EXIT_INTERVAL_MS + 1000
+        with patch.object(
+            scanner, "get_klines_since", return_value=candles
+        ), patch.object(
+            scanner, "close_position", return_value=True
+        ) as close, patch.object(
+            scanner, "save_state"
+        ), patch.object(
+            scanner.time, "time", return_value=now_ms / 1000
+        ):
+            changed = scanner.manage_positions(state, 50.0)
+
+        self.assertTrue(changed)
+        close.assert_called_once_with(
+            state, "TESTUSDT", 101.92, "STOP", 50.0
+        )
+
+    def test_manage_positions_skips_stale_candle_history(self):
+        candle_time = (
+            1_800_000_000_000 // scanner.PAPER_EXIT_INTERVAL_MS
+        ) * scanner.PAPER_EXIT_INTERVAL_MS
+        state = self._paper_position_state(
+            stop=95.0,
+            last_managed=candle_time - scanner.PAPER_EXIT_INTERVAL_MS,
+        )
+        candle = self._paper_candle(candle_time, 100, 108, 94, 104)
+        before = repr(state)
+        now_ms = candle_time + 3 * scanner.PAPER_EXIT_INTERVAL_MS + 1000
+
+        with patch.object(
+            scanner, "get_klines_since", return_value=[candle]
+        ), patch.object(
+            scanner, "close_position"
+        ) as close, patch.object(
+            scanner, "save_state"
+        ), patch.object(
+            scanner.time, "time", return_value=now_ms / 1000
+        ):
+            changed = scanner.manage_positions(state, 50.0)
+
+        self.assertFalse(changed)
+        close.assert_not_called()
+        self.assertEqual(repr(state), before)
+
     def test_manage_positions_does_not_reprocess_a_managed_candle(self):
         candle_time = (
             1_800_000_000_000 // scanner.PAPER_EXIT_INTERVAL_MS
@@ -293,6 +353,22 @@ class CryptoScannerTests(unittest.TestCase):
             get.call_args_list[1].kwargs["start_time"],
             second_candle["time"],
         )
+
+    def test_get_klines_since_rejects_page_before_requested_cursor(self):
+        with patch.object(
+            scanner,
+            "get_klines",
+            return_value=[{
+                "time": 1000,
+                "open": 100.0,
+                "high": 101.0,
+                "low": 99.0,
+                "close": 100.0,
+                "volume": 10.0,
+            }],
+        ):
+            with self.assertRaisesRegex(ValueError, "baslangictan once"):
+                scanner.get_klines_since("TESTUSDT", "15m", 2000)
 
     def test_get_klines_since_rejects_invalid_start_time(self):
         for value in (True, False, -1, "123"):
