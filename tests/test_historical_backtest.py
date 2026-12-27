@@ -29,6 +29,68 @@ class HistoricalBacktestTests(unittest.TestCase):
         self.assertEqual(stats["profit_factor"], 2.0)
         self.assertEqual(stats["sample_strength"], "yetersiz")
 
+    def test_backtest_skips_horizons_crossing_missing_candles(self):
+        four_ms = historical_backtest.FOUR_HOUR_MS
+        day_ms = historical_backtest.DAY_MS
+        week_ms = historical_backtest.WEEK_MS
+        base = (1_800_000_000_000 // week_ms) * week_ms
+
+        def candles(start, interval, count):
+            return [
+                {
+                    "time": start + index * interval,
+                    "open": 100.0,
+                    "high": 102.0,
+                    "low": 99.0,
+                    "close": 100.0 + index * 0.1,
+                    "volume": 1000.0,
+                }
+                for index in range(count)
+            ]
+
+        daily = candles(base - 100 * day_ms, day_ms, 150)
+        four_hour = candles(base, four_ms, 70)
+        del four_hour[51]
+        weekly = candles(base - 60 * week_ms, week_ms, 80)
+        btc = candles(base - 100 * four_ms, four_ms, 120)
+
+        with patch.object(
+            scanner,
+            "analyze_timeframe",
+            return_value={
+                "valid": True,
+                "score": 80.0,
+                "price": 100.0,
+                "atr": 1.0,
+                "volume_ratio": 1.2,
+                "atr_percent": 1.0,
+                "extension": 0.5,
+                "rsi": 55.0,
+            },
+        ), patch.object(
+            scanner,
+            "analyze_symbol_from_timeframes",
+            return_value={
+                "shadow_candidate": True,
+                "approved": True,
+                "score": 80.0,
+                "shadow_reason": "Onayli AL adayi",
+            },
+        ), patch.object(
+            scanner, "classify_btc_market_regime", return_value="bull_normal_vol"
+        ):
+            observations = historical_backtest.backtest_symbol(
+                "TESTUSDT", daily, four_hour, weekly, btc
+            )
+
+        first_signal_time = four_hour[49]["time"] + four_ms
+        first_horizons = {
+            item["horizon"]
+            for item in observations
+            if item["signal_time"] == first_signal_time
+        }
+        self.assertEqual(first_horizons, {"4h"})
+
     def test_pure_timeframe_analysis_matches_live_symbol_wrapper(self):
         candles = [
             {
