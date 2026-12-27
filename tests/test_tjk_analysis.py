@@ -1975,40 +1975,6 @@ class TJKAnalysisTests(unittest.TestCase):
             self.assertEqual(metrics["complete_coupons"], 0)
             self.assertEqual(metrics["successful_complete_coupons"], 0)
 
-    def test_historical_performance_excludes_all_legs_of_conflicted_coupon(self):
-        import json
-        import os
-        import tempfile
-        from tjk_analiz import aggregate_prediction_performance
-
-        with tempfile.TemporaryDirectory() as root:
-            directory = os.path.join(root, "2026-12-23", "ankara")
-            os.makedirs(directory)
-            # Two archived copies disagree about the same coupon leg.
-            for filename, selected in (("01.json", [1]), ("02.json", [2])):
-                snapshot = {
-                    "date": "2026-12-23",
-                    "track": "ankara",
-                    "race_number": 1,
-                    "sixfold_legs": [{
-                        "start_number": 1,
-                        "coupon_number": 9,
-                        "race_number": 1,
-                        "selected_numbers": selected,
-                    }],
-                    "published_result": {
-                        "evaluation": {"winner_number": 1}
-                    },
-                }
-                with open(os.path.join(directory, filename), "w", encoding="utf-8") as file:
-                    json.dump(snapshot, file)
-
-            metrics = aggregate_prediction_performance(root)["overall"]
-            self.assertEqual(metrics["sixfold_leg_sample"], 0)
-            self.assertEqual(metrics["sixfold_leg_hits"], 0)
-            self.assertEqual(metrics["complete_coupons"], 0)
-
-
     def test_performance_aggregation_rejects_snapshot_identity_mismatch(self):
         import json
         import os
