@@ -27,7 +27,7 @@ class ShadowPerformanceReportTests(unittest.TestCase):
                     "12h": {"count": True, "win_rate": None, "average": None},
                 }
             }),
-            ["Golge 12h: 0 olcum | net basari %- | ortalama net %- | bekleyen 0 | orneklem belirsiz"],
+            ["Golge 12h: 0 olcum | net basari %-(GA95 -) | ortalama net %- | PF - | bekleyen 0 | kacirilan 0 | bozuk 0 | orneklem belirsiz"],
         )
 
     def test_shadow_performance_lines_show_cohorts_and_pending_filter_breakdowns(self):
