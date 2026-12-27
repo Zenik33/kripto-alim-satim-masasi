@@ -199,6 +199,30 @@ class CryptoScannerTests(unittest.TestCase):
         self.assertEqual(position["stop_type"], "TRAILING_STOP")
         self.assertEqual(position["last_managed_candle_time"], candle_time)
 
+    def test_manage_positions_does_not_mutate_trailing_state_when_close_is_rejected(self):
+        candle_time = (
+            1_800_000_000_000 // scanner.PAPER_EXIT_INTERVAL_MS
+        ) * scanner.PAPER_EXIT_INTERVAL_MS
+        state = self._paper_position_state(
+            stop=95.0,
+            highest=100.0,
+            last_managed=candle_time - scanner.PAPER_EXIT_INTERVAL_MS,
+        )
+        candle = self._paper_candle(candle_time, 103, 104, 101.5, 102)
+        before = repr(state)
+
+        changed, close = self._run_paper_manage(
+            state,
+            candle,
+            close_result=False,
+        )
+
+        self.assertFalse(changed)
+        self.assertEqual(repr(state), before)
+        close.assert_called_once_with(
+            state, "TESTUSDT", 101.92, "TRAILING_STOP", 50.0
+        )
+
     def test_manage_positions_closes_new_trailing_stop_hit_inside_same_candle(self):
         candle_time = (
             1_800_000_000_000 // scanner.PAPER_EXIT_INTERVAL_MS
