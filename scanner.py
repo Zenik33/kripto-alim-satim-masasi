@@ -54,6 +54,12 @@ STARTING_BALANCE = 100.0
 MAX_TRADE_AMOUNT = 20.0
 MAX_OPEN_POSITIONS = 5
 MAX_SYMBOLS_TO_ANALYZE = 150
+PAPER_EXIT_INTERVAL = "15m"
+PAPER_EXIT_INTERVAL_MS = 15 * 60 * 1000
+PAPER_EXIT_CANDLE_LIMIT = 1000
+PAPER_EXIT_MAX_PAGES = 4
+PAPER_TRAILING_ACTIVATION_PERCENT = 3.0
+PAPER_TRAILING_DISTANCE_PERCENT = 0.02
 
 RISK_PER_TRADE = 0.01
 DAILY_LOSS_LIMIT = 0.03
@@ -307,15 +313,22 @@ def get_exchange_symbols():
     return selected
 
 
-def get_klines(symbol, interval, limit=100):
-    data = api_get(
-        "/api/v3/klines",
-        {
-            "symbol": symbol,
-            "interval": interval,
-            "limit": limit,
-        }
-    )
+def get_klines(symbol, interval, limit=100, start_time=None):
+    params = {
+        "symbol": symbol,
+        "interval": interval,
+        "limit": limit,
+    }
+    if start_time is not None:
+        if (
+            isinstance(start_time, bool)
+            or not isinstance(start_time, int)
+            or start_time < 0
+        ):
+            raise ValueError("Mum baslangic zamani gecersiz.")
+        params["startTime"] = start_time
+
+    data = api_get("/api/v3/klines", params)
 
     if not isinstance(data, list):
         raise ValueError("Mum verisi liste degil.")
@@ -378,6 +391,44 @@ def get_klines(symbol, interval, limit=100):
             raise ValueError(f"Mum OHLC tutarsiz: satir {index}")
 
         candles.append(candle)
+
+    return candles
+
+
+def get_klines_since(symbol, interval, start_time, max_pages=PAPER_EXIT_MAX_PAGES):
+    """Fetch all closed candles after a timestamp, with bounded pagination."""
+    if interval != PAPER_EXIT_INTERVAL:
+        raise ValueError("Pozisyon cikis mum araligi desteklenmiyor.")
+    if (
+        isinstance(start_time, bool)
+        or not isinstance(start_time, int)
+        or start_time < 0
+    ):
+        raise ValueError("Mum baslangic zamani gecersiz.")
+    if (
+        isinstance(max_pages, bool)
+        or not isinstance(max_pages, int)
+        or not 1 <= max_pages <= 10
+    ):
+        raise ValueError("Mum sayfalama siniri gecersiz.")
+
+    candles = []
+    cursor = start_time
+    for _ in range(max_pages):
+        page = get_klines(
+            symbol,
+            interval,
+            limit=PAPER_EXIT_CANDLE_LIMIT,
+            start_time=cursor,
+        )
+        if not page:
+            break
+        if candles and page[0]["time"] <= candles[-1]["time"]:
+            raise ValueError("Sayfali mum verisi kronolojik degil.")
+        candles.extend(page)
+        if len(page) < PAPER_EXIT_CANDLE_LIMIT:
+            break
+        cursor = page[-1]["time"] + PAPER_EXIT_INTERVAL_MS
 
     return candles
 
