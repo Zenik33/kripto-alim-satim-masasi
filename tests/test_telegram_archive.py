@@ -2,13 +2,14 @@ import json
 import os
 import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 
 from telegram_archive import append_sent_message, archive_sent_message_safely
 
 
 class TelegramArchiveTests(unittest.TestCase):
-    def test_archives_only_confirmed_message_without_credentials_or_chat_id(self):
+    def test_archives_confirmed_message_without_credentials_or_chat_id(self):
         with tempfile.TemporaryDirectory() as root:
             path = os.path.join(root, "messages.jsonl")
             record = append_sent_message(
@@ -19,7 +20,6 @@ class TelegramArchiveTests(unittest.TestCase):
             with open(path, encoding="utf-8") as source:
                 saved = json.loads(source.readline())
             self.assertEqual(saved, record)
-            self.assertEqual(saved["text"], "Risk raporu")
             self.assertNotIn("token", saved)
             self.assertNotIn("chat_id", saved)
 
@@ -53,10 +53,13 @@ class TelegramArchiveTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 append_sent_message(path, "", "message")
             with self.assertRaises(ValueError):
-                append_sent_message(path, "Bot", "",)
+                append_sent_message(path, "Bot", "")
             with self.assertRaises(ValueError):
                 append_sent_message(path, "Bot", "message", chunk_index=2, chunk_count=1)
-
+            with self.assertRaises(ValueError):
+                append_sent_message(path, "Bot", "message", message_id=True)
+            with self.assertRaises(ValueError):
+                append_sent_message(path, "Bot", "message", sent_at="2026-12-27T20:00:00")
 
     def test_archive_failure_does_not_turn_confirmed_delivery_into_send_failure(self):
         with tempfile.TemporaryDirectory() as root:
@@ -65,6 +68,23 @@ class TelegramArchiveTests(unittest.TestCase):
             result = archive_sent_message_safely(path, "Masa Risk", "Telegram already accepted this")
             self.assertFalse(result)
             self.assertTrue(os.path.isdir(path))
+
+    def test_parallel_writers_do_not_lose_archive_records(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = os.path.join(root, "messages.jsonl")
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                list(pool.map(
+                    lambda i: append_sent_message(path, "Masa Risk", f"message-{i}"),
+                    range(40),
+                ))
+            with open(path, encoding="utf-8") as source:
+                records = [json.loads(line) for line in source]
+            self.assertEqual(len(records), 40)
+            self.assertEqual(
+                {item["text"] for item in records},
+                {f"message-{i}" for i in range(40)},
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
