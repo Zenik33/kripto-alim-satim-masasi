@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from tjk_analiz import (
     aggregate_sixfold_coupon_results,
     aggregate_prediction_performance,
+    evaluate_prediction_snapshot,
 )
 
 
@@ -299,6 +300,51 @@ class SixfoldArchiveIntegrityTests(unittest.TestCase):
             self.assertEqual(result[0]["evaluated_legs"], 1)
             self.assertEqual(result[0]["legs"][0]["race_number"], 3)
 
+
+    def test_legacy_archive_filename_identity_is_used_for_raw_result_validation(self):
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "bursa")
+            os.makedirs(directory)
+            snapshot = {
+                # Deliberately omit race_number: 03.json is the legacy identity.
+                "horses": [
+                    {"number": 1, "name": "Winner", "score": 90},
+                    {"number": 2, "name": "Runner", "score": 80},
+                ],
+                "sixfold_legs": [{
+                    "coupon_number": 1,
+                    "start_number": 3,
+                    "selected_numbers": [1],
+                }],
+            }
+            finish_order = [
+                {"position": 1, "number": 1, "name": "Winner"},
+                {"position": 2, "number": 2, "name": "Runner"},
+            ]
+            evaluation = evaluate_prediction_snapshot(
+                snapshot, finish_order, archive_race_number=3
+            )
+            snapshot["published_result"] = {
+                "finish_order": finish_order,
+                "evaluation": evaluation,
+            }
+            with open(os.path.join(directory, "03.json"), "w", encoding="utf-8") as f:
+                json.dump(snapshot, f)
+
+            performance = aggregate_prediction_performance(root)["overall"]
+            self.assertEqual(performance["evaluated_races"], 1)
+            self.assertEqual(performance["sixfold_leg_sample"], 1)
+            self.assertEqual(performance["sixfold_leg_hits"], 1)
+
+            coupons = aggregate_sixfold_coupon_results(
+                "bursa",
+                datetime(2026, 12, 23, tzinfo=timezone.utc),
+                root=root,
+                prediction_date="2026-12-23",
+            )
+            self.assertEqual(len(coupons), 1)
+            self.assertEqual(coupons[0]["evaluated_legs"], 1)
+            self.assertEqual(coupons[0]["hit_legs"], 1)
 
     def test_sixfold_aggregation_ignores_impossible_date(self):
         with tempfile.TemporaryDirectory() as root:
