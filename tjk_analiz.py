@@ -2467,7 +2467,7 @@ def get_page(track_slug, date_slug):
 def official_pdf_program_url(track_name, date_slug):
     """TJK'nin doğrulanmış PDFOzet URL düzeninden günlük program adresi üretir."""
     try:
-        race_date = datetime.strptime(date_slug, "%d-%m-%Y").date()
+        race_date = parse_tjk_date_slug(date_slug)
     except (TypeError, ValueError) as exc:
         raise ValueError("PDF program tarihi GG-AA-YYYY biçiminde olmalı") from exc
 
@@ -2501,7 +2501,7 @@ def get_official_pdf_program(track_name, date_slug):
     response = session.get(source_url, timeout=25)
     response.raise_for_status()
     payload = getattr(response, "content", b"")
-    expected_date = datetime.strptime(date_slug, "%d-%m-%Y").strftime("%d.%m.%Y")
+    expected_date = parse_tjk_date_slug(date_slug).strftime("%d.%m.%Y")
     return parse_pdf_races(
         payload,
         track_name,
