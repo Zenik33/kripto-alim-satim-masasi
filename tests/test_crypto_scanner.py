@@ -790,6 +790,7 @@ class CryptoScannerTests(unittest.TestCase):
         self.assertIsNone(stats["4h"]["win_rate"])
         self.assertIsNone(stats["4h"]["average"])
         self.assertEqual(stats["12h"]["pending"], 1)
+        self.assertEqual(stats["12h"]["invalid"], 1)
         self.assertEqual(stats["12h"]["missed"], 0)
 
     def test_symbol_universe_prioritizes_liquid_spot_pairs(self):
@@ -987,7 +988,8 @@ class CryptoScannerTests(unittest.TestCase):
         }
         stats = scanner.shadow_statistics(state)["4h"]
         self.assertEqual(stats["count"], 1)
-        self.assertEqual(stats["pending"], 4)
+        self.assertEqual(stats["pending"], 0)
+        self.assertEqual(stats["invalid"], 4)
         self.assertAlmostEqual(stats["average"], 2.0)
 
     def test_shadow_statistics_does_not_assign_unknown_kind_to_approved(self):
@@ -1033,7 +1035,8 @@ class CryptoScannerTests(unittest.TestCase):
 
         stats = scanner.shadow_statistics(state)["4h"]
         self.assertEqual(stats["count"], 1)
-        self.assertEqual(stats["pending"], 3)
+        self.assertEqual(stats["pending"], 0)
+        self.assertEqual(stats["invalid"], 3)
         self.assertAlmostEqual(stats["average"], 1.25)
 
     def test_update_shadow_repairs_malformed_measurements_and_skips_bad_items(self):
