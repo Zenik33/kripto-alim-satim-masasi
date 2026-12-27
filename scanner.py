@@ -1829,6 +1829,16 @@ def manage_positions(state, usdttry):
                 changed = True
 
         except Exception as error:
+            warning = (
+                "15m mum verisi dogrulanamadi "
+                f"({type(error).__name__}); pozisyon cikisi kontrol edilemedi."
+            )
+            if (
+                isinstance(position, dict)
+                and position.get("management_warning") != warning
+            ):
+                position["management_warning"] = warning
+                changed = True
             log(f"Pozisyon kontrol hatasi {symbol}: {error}")
 
     if changed:
