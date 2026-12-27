@@ -249,6 +249,24 @@ class CryptoScannerTests(unittest.TestCase):
             state, "TESTUSDT", 101.92, "STOP", 50.0
         )
 
+    def test_manage_positions_persists_warning_for_sparse_candle_history(self):
+        candle_time = (
+            1_800_000_000_000 // scanner.PAPER_EXIT_INTERVAL_MS
+        ) * scanner.PAPER_EXIT_INTERVAL_MS
+        state = self._paper_position_state(
+            stop=95.0,
+            last_managed=candle_time - 2 * scanner.PAPER_EXIT_INTERVAL_MS,
+        )
+        candle = self._paper_candle(candle_time, 100, 101, 99, 100)
+
+        changed, close = self._run_paper_manage(state, candle)
+
+        self.assertTrue(changed)
+        close.assert_not_called()
+        position = state["positions"]["TESTUSDT"]
+        self.assertIn("zaman boslugu", position["management_warning"])
+        self.assertEqual(position["last_managed_candle_time"], candle_time)
+
     def test_manage_positions_skips_stale_candle_history(self):
         candle_time = (
             1_800_000_000_000 // scanner.PAPER_EXIT_INTERVAL_MS
@@ -393,10 +411,10 @@ class CryptoScannerTests(unittest.TestCase):
                 "volume": 10.0,
             }],
         ):
-            with self.assertRaisesRegex(ValueError, "baslangicta eksik"):
+            with self.assertRaisesRegex(ValueError, "baslangictan once"):
                 scanner.get_klines_since("TESTUSDT", "15m", 2000)
 
-    def test_get_klines_since_rejects_internal_time_gaps(self):
+    def test_get_klines_since_returns_sparse_candles_for_gap_warning(self):
         start = 1_800_000_000_000
         page = [
             {
@@ -417,8 +435,12 @@ class CryptoScannerTests(unittest.TestCase):
             },
         ]
         with patch.object(scanner, "get_klines", return_value=page):
-            with self.assertRaisesRegex(ValueError, "zaman boslugu"):
-                scanner.get_klines_since("TESTUSDT", "15m", start)
+            candles = scanner.get_klines_since("TESTUSDT", "15m", start)
+
+        self.assertEqual([item["time"] for item in candles], [
+            start,
+            start + 2 * scanner.PAPER_EXIT_INTERVAL_MS,
+        ])
 
     def test_get_klines_since_rejects_invalid_start_time(self):
         for value in (True, False, -1, "123"):
