@@ -3251,6 +3251,15 @@ def extract_resmiprogram_table_horses(rows, surface):
     return horses
 
 
+def pdf_race_has_sixfold_start(metadata):
+    """Detect a sixfold start even when another pool is named in between."""
+    normalized = normalize(metadata).lower()
+    return bool(re.search(
+        r"6\s*['’]?\s*li\s+ganyan\b.{0,120}\bbu\s+kosudan\s+baslar",
+        normalized,
+    ))
+
+
 def parse_resmiprogram_document(document, track_name, source_url):
     """Parse the current official TJK resmiprogram layout without guessing columns."""
     headers = [
@@ -3381,10 +3390,7 @@ def parse_resmiprogram_document(document, track_name, source_url):
                 seen_numbers.add(number)
                 unique_horses.append(horse)
 
-            sixfold_start = bool(re.search(
-                r"6\s*['’]?\s*li\s+ganyan\s+bu\s+kosudan\s+baslar",
-                normalize(metadata).lower(),
-            ))
+            sixfold_start = pdf_race_has_sixfold_start(metadata)
 
             warnings = []
             if duplicates:
