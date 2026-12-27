@@ -93,6 +93,18 @@ class PerformanceAnalyticsTests(unittest.TestCase):
         self.assertEqual(stats["bear_high_vol"]["losses"], 1)
         self.assertEqual(stats["unknown"]["count"], 1)
 
+    def test_shadow_sample_label_prevents_overreading_small_cohorts(self):
+        self.assertEqual(scanner.shadow_sample_label(0), "kesifsel")
+        self.assertEqual(scanner.shadow_sample_label(29), "kesifsel")
+        self.assertEqual(scanner.shadow_sample_label(30), "sinirli")
+        self.assertEqual(scanner.shadow_sample_label(99), "sinirli")
+        self.assertEqual(
+            scanner.shadow_sample_label(100),
+            "daha genis, yine de kesin degil",
+        )
+        self.assertEqual(scanner.shadow_sample_label(True), "gecersiz")
+        self.assertEqual(scanner.shadow_sample_label(-1), "gecersiz")
+
     def test_invalid_initial_balance_disables_drawdown_metric(self):
         stats = scanner.performance_statistics(
             self.make_state([1.0, -2.0], initial=float("nan"))
