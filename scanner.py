@@ -1771,7 +1771,7 @@ def manage_positions(state, usdttry):
                     close_reason = stop_type
                     exit_price = old_stop
                 elif low_price <= old_stop:
-                    close_reason = "STOP"
+                    close_reason = stop_type
                     exit_price = old_stop
                 elif high_price >= target:
                     close_reason = "HEDEF"
