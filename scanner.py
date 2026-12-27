@@ -447,12 +447,12 @@ def get_klines_since(symbol, interval, start_time, max_pages=PAPER_EXIT_MAX_PAGE
             not isinstance(page[0], dict)
             or isinstance(page[0].get("time"), bool)
             or not isinstance(page[0].get("time"), int)
-            or page[0]["time"] != cursor
+            or page[0]["time"] < cursor
         ):
-            raise ValueError("Mum verisi istenen baslangicta eksik.")
-        if candles and page[0]["time"] != candles[-1]["time"] + PAPER_EXIT_INTERVAL_MS:
+            raise ValueError("Mum verisi istenen baslangictan once.")
+        if candles and page[0]["time"] <= candles[-1]["time"]:
             raise ValueError("Sayfali mum verisi kronolojik degil.")
-        previous_time = None
+        previous_time = candles[-1]["time"] if candles else None
         for candle in page:
             if (
                 not isinstance(candle, dict)
@@ -460,11 +460,8 @@ def get_klines_since(symbol, interval, start_time, max_pages=PAPER_EXIT_MAX_PAGE
                 or not isinstance(candle.get("time"), int)
             ):
                 raise ValueError("Mum verisi zamani gecersiz.")
-            if (
-                previous_time is not None
-                and candle["time"] != previous_time + PAPER_EXIT_INTERVAL_MS
-            ):
-                raise ValueError("15m mum serisinde zaman boslugu var.")
+            if previous_time is not None and candle["time"] <= previous_time:
+                raise ValueError("Sayfali mum verisi kronolojik degil.")
             previous_time = candle["time"]
         candles.extend(page)
         if len(page) < PAPER_EXIT_CANDLE_LIMIT:
@@ -1010,6 +1007,10 @@ def normalize_state(state):
                 raise ValueError(
                     f"{symbol}: son yonetilen mum zamani gecersiz."
                 )
+        if "management_warning" in position:
+            warning = position["management_warning"]
+            if not isinstance(warning, str) or len(warning) > 200:
+                raise ValueError(f"{symbol}: mum yonetim uyarisi gecersiz.")
 
         for field in ("stop", "target", "highest_price"):
             position[field] = strict_float(
@@ -1587,6 +1588,7 @@ def close_position(state, symbol, price, reason, usdttry):
         "closed": closed_at,
         "currency": "TRY",
         "usdttry_at_close": usdttry,
+        "execution_warning": position.get("management_warning", ""),
     }
     ledger_record = {
         "type": "CLOSE",
@@ -1691,6 +1693,22 @@ def manage_positions(state, usdttry):
                     or candle_time <= last_managed
                 ):
                     continue
+
+                expected_candle_time = last_managed + PAPER_EXIT_INTERVAL_MS
+                if candle_time > expected_candle_time:
+                    gap_bars = max(
+                        1,
+                        (candle_time - expected_candle_time)
+                        // PAPER_EXIT_INTERVAL_MS + 1,
+                    )
+                    warning = (
+                        f"15m mum verisinde {gap_bars} mumluk zaman boslugu; "
+                        "ara fiyat hareketleri tam dogrulanamadi."
+                    )
+                    if position.get("management_warning") != warning:
+                        position["management_warning"] = warning
+                        changed = True
+                    log(f"MUM VERI BOSLUGU: {symbol} | {warning}")
 
                 candle_prices = {}
                 for field in ("open", "high", "low", "close"):
@@ -2602,6 +2620,18 @@ def build_report(
             f"deger {item['value']:.2f} TL"
             f"{warning}"
         )
+
+    management_warnings = [
+        f"{symbol}: {position.get('management_warning')}"
+        for symbol, position in state["positions"].items()
+        if isinstance(position, dict) and position.get("management_warning")
+    ]
+    if management_warnings:
+        lines.extend([
+            "MUM VERISI KALITE UYARILARI",
+            *management_warnings[:MAX_OPEN_POSITIONS],
+            "Bu pozisyonlarda eksik mum araligi nedeniyle ara fiyat hareketleri tam dogrulanamadi.",
+        ])
 
     legacy_audit = legacy_accounting_audit(state)
     if legacy_audit.get("available"):
