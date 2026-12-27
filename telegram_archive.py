@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 """Telegram bot outgoing-message archive; stores message text, never credentials."""
+import hashlib
 import json
 import os
+import tempfile
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 
@@ -12,7 +14,8 @@ ARCHIVE_MAX_AGE_DAYS = 30
 @contextmanager
 def _archive_lock(path):
     """Serialize read/modify/replace cycles across threads and processes."""
-    lock_path = path + ".lock"
+    lock_key = hashlib.sha256(os.path.abspath(path).encode("utf-8")).hexdigest()
+    lock_path = os.path.join(tempfile.gettempdir(), "telegram-archive-" + lock_key + ".lock")
     with open(lock_path, "a+b") as lock_file:
         if os.name == "nt":
             import msvcrt
