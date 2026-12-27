@@ -924,6 +924,10 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
     def new_bucket():
         return {
             "evaluated_races": 0,
+            "winner_rank_sample": 0,
+            "winner_rank_sum": 0,
+            "winner_reciprocal_rank_sum": 0.0,
+            "winner_not_ranked": 0,
             "top1_hits": 0,
             "top3_hits": 0,
             "top5_hits": 0,
@@ -1125,12 +1129,17 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                 cohort["top1_hits"] += int(rank == 1)
                 cohort["top3_hits"] += int(rank is not None and rank <= 3)
             if rank is not None:
+                bucket["winner_rank_sample"] += 1
+                bucket["winner_rank_sum"] += rank
+                bucket["winner_reciprocal_rank_sum"] += 1.0 / rank
                 if rank == 1:
                     bucket["top1_hits"] += 1
                 if rank <= 3:
                     bucket["top3_hits"] += 1
                 if rank <= 5:
                     bucket["top5_hits"] += 1
+            else:
+                bucket["winner_not_ranked"] += 1
             if first_hit is not None:
                 bucket["pair_first_sample"] += 1
                 bucket["pair_first_hits"] += int(first_hit)
@@ -1222,6 +1231,27 @@ def format_prediction_performance(metrics):
         "Kazanan ilk sıradaki tahminde: " + ratio(overall.get("top1_hits", 0), evaluated),
         "Kazanan ilk 3 tahminde: " + ratio(overall.get("top3_hits", 0), evaluated),
         "Kazanan ilk 5 tahminde: " + ratio(overall.get("top5_hits", 0), evaluated),
+        "Kazanan tahmin listesinde yok: " + ratio(
+            overall.get("winner_not_ranked", 0), evaluated
+        ),
+        (
+            "Listelenen kazananların ortalama tahmin sırası: "
+            + (
+                f"{overall['winner_rank_sum'] / overall['winner_rank_sample']:.2f} "
+                f"(n={overall['winner_rank_sample']})"
+                if overall.get("winner_rank_sample", 0)
+                else "veri yok (n=0)"
+            )
+        ),
+        (
+            "Ortalama ters sıra puanı (MRR): "
+            + (
+                f"{overall['winner_reciprocal_rank_sum'] / overall['winner_rank_sample']:.3f} "
+                f"(n={overall['winner_rank_sample']})"
+                if overall.get("winner_rank_sample", 0)
+                else "veri yok (n=0)"
+            )
+        ),
         "İlk tahminin veri güveni kırılımı (ilk 1 / ilk 3):",
         *[
             (
