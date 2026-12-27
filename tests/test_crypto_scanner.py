@@ -196,6 +196,7 @@ class CryptoScannerTests(unittest.TestCase):
         position = state["positions"]["TESTUSDT"]
         self.assertEqual(position["highest_price"], 104.0)
         self.assertAlmostEqual(position["stop"], 101.92)
+        self.assertEqual(position["stop_type"], "TRAILING_STOP")
         self.assertEqual(position["last_managed_candle_time"], candle_time)
 
     def test_manage_positions_closes_new_trailing_stop_hit_inside_same_candle(self):
@@ -246,7 +247,7 @@ class CryptoScannerTests(unittest.TestCase):
 
         self.assertTrue(changed)
         close.assert_called_once_with(
-            state, "TESTUSDT", 101.92, "STOP", 50.0
+            state, "TESTUSDT", 101.92, "TRAILING_STOP", 50.0
         )
 
     def test_manage_positions_persists_warning_for_sparse_candle_history(self):
@@ -534,6 +535,21 @@ class CryptoScannerTests(unittest.TestCase):
             "quantity": 0.1, "cost": 10.0, "entry_price": 100.0,
         }
         with self.assertRaisesRegex(ValueError, "kimligi uyusmuyor"):
+            scanner.normalize_state(state)
+
+    def test_normalize_state_rejects_invalid_stop_type(self):
+        state = scanner.default_state()
+        state["positions"]["TESTUSDT"] = {
+            "symbol": "TESTUSDT",
+            "quantity": 0.1,
+            "cost": 10.0,
+            "entry_price": 100.0,
+            "stop": 90.0,
+            "target": 120.0,
+            "highest_price": 100.0,
+            "stop_type": "UNKNOWN",
+        }
+        with self.assertRaises(ValueError):
             scanner.normalize_state(state)
 
     def test_normalize_state_rejects_invalid_position_management_warning(self):
