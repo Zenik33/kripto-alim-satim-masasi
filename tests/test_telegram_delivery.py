@@ -12,6 +12,7 @@ class TelegramMessageChunkTests(unittest.TestCase):
         message = ("🏇📈🙂" * 1700) + "\n" + ("Türkçe rapor: " * 700)
         for splitter in (
             scanner.split_telegram_message,
+            scanner.split_telegram_message,
             auxiliary_bots.split_telegram_message,
             tjk_auxiliary_bots.split_telegram_message,
         ):
@@ -26,6 +27,7 @@ class TelegramMessageChunkTests(unittest.TestCase):
     def test_long_single_line_is_split_without_losing_characters(self):
         message = "🚀" * 5000
         for splitter in (
+            scanner.split_telegram_message,
             auxiliary_bots.split_telegram_message,
             tjk_auxiliary_bots.split_telegram_message,
         ):
@@ -38,11 +40,13 @@ class TelegramMessageChunkTests(unittest.TestCase):
 
     def test_empty_message_returns_no_chunks(self):
         self.assertEqual(scanner.split_telegram_message(""), [])
+        self.assertEqual(scanner.split_telegram_message(""), [])
         self.assertEqual(auxiliary_bots.split_telegram_message(""), [])
         self.assertEqual(tjk_auxiliary_bots.split_telegram_message(""), [])
 
     def test_invalid_limit_is_rejected(self):
         for splitter in (
+            scanner.split_telegram_message,
             auxiliary_bots.split_telegram_message,
             tjk_auxiliary_bots.split_telegram_message,
         ):
