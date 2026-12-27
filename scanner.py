@@ -1946,6 +1946,9 @@ def shadow_statistics(state):
         total_invalid = 0
         invalid_kind_records = 0
 
+        def new_group():
+            return {"values": [], "pending": 0, "missed": 0, "invalid": 0}
+
         for item in items:
             if not isinstance(item, dict):
                 continue
@@ -1958,10 +1961,33 @@ def shadow_statistics(state):
                 invalid_kind_records += 1
                 kind = None
 
-            band = str(item.get("score_band") or "Bilinmeyen")
-            reason = str(item.get("rejection_reason") or (
-                "Onayli AL adayi" if kind == "approved" else "Bilinmeyen red nedeni"
-            ))[:100]
+            band_value = item.get("score_band")
+            band = (
+                band_value[:32]
+                if isinstance(band_value, str) and band_value.strip()
+                else "Bilinmeyen"
+            )
+            reason_value = item.get("rejection_reason")
+            if isinstance(reason_value, str) and reason_value.strip():
+                reason = reason_value[:100]
+            else:
+                reason = (
+                    "Onayli AL adayi"
+                    if kind == "approved"
+                    else "Bilinmeyen red nedeni"
+                )
+            regime = item.get("market_regime", "unknown")
+            if not isinstance(regime, str) or regime not in {
+                "bull_high_vol", "bull_normal_vol",
+                "bear_high_vol", "bear_normal_vol",
+                "sideways_high_vol", "sideways_normal_vol",
+            }:
+                regime = "unknown"
+
+            band_group = score_bands.setdefault(band, new_group())
+            reason_group = rejection_reasons.setdefault(reason, new_group())
+            regime_group = market_regimes.setdefault(regime, new_group())
+
             has_measurements_field = "measurements" in item
             measurements = item.get("measurements")
             malformed_measurements_container = (
@@ -1975,6 +2001,9 @@ def shadow_statistics(state):
             )
             if isinstance(measurement, dict) and measurement.get("status") == "missed":
                 total_missed += 1
+                band_group["missed"] += 1
+                reason_group["missed"] += 1
+                regime_group["missed"] += 1
                 if known_kind:
                     cohorts[kind]["missed"] += 1
                 continue
@@ -1982,28 +2011,27 @@ def shadow_statistics(state):
             value = measurement_return(measurement)
             if value is not None:
                 values.append(value)
+                band_group["values"].append(value)
+                reason_group["values"].append(value)
+                regime_group["values"].append(value)
                 if known_kind:
                     cohorts[kind]["values"].append(value)
-                score_bands.setdefault(band, []).append(value)
-                rejection_reasons.setdefault(reason, []).append(value)
-                regime = item.get("market_regime", "unknown")
-                if not isinstance(regime, str) or regime not in {
-                    "bull_high_vol", "bull_normal_vol",
-                    "bear_high_vol", "bear_normal_vol",
-                    "sideways_high_vol", "sideways_normal_vol",
-                }:
-                    regime = "unknown"
-                market_regimes.setdefault(regime, []).append(value)
                 continue
 
             if not has_measurement and not malformed_measurements_container:
                 total_pending += 1
+                band_group["pending"] += 1
+                reason_group["pending"] += 1
+                regime_group["pending"] += 1
                 if known_kind:
                     cohorts[kind]["pending"] += 1
             else:
                 # Bozuk/yarim olcum kayitlarini bekleyen veri gibi gostermek,
                 # olcum kuyrugunu ve orneklem guvenini yapay olarak sisirir.
                 total_invalid += 1
+                band_group["invalid"] += 1
+                reason_group["invalid"] += 1
+                regime_group["invalid"] += 1
                 if known_kind:
                     cohorts[kind]["invalid"] += 1
 
@@ -2019,19 +2047,31 @@ def shadow_statistics(state):
             for kind, cohort in cohorts.items()
         }
         result[horizon]["score_bands"] = {
-            band: summarize(group_values, 0, 0)
-            for band, group_values in sorted(score_bands.items())
+            band: summarize(
+                group["values"], group["pending"],
+                group["missed"], group["invalid"]
+            )
+            for band, group in sorted(score_bands.items())
         }
         result[horizon]["rejection_reasons"] = {
-            reason: summarize(group_values, 0, 0)
-            for reason, group_values in sorted(
+            reason: summarize(
+                group["values"], group["pending"],
+                group["missed"], group["invalid"]
+            )
+            for reason, group in sorted(
                 rejection_reasons.items(),
-                key=lambda pair: (-len(pair[1]), pair[0])
+                key=lambda pair: (
+                    -(len(pair[1]["values"]) + pair[1]["pending"] + pair[1]["missed"]),
+                    pair[0],
+                )
             )
         }
         result[horizon]["market_regimes"] = {
-            regime: summarize(group_values, 0, 0)
-            for regime, group_values in sorted(market_regimes.items())
+            regime: summarize(
+                group["values"], group["pending"],
+                group["missed"], group["invalid"]
+            )
+            for regime, group in sorted(market_regimes.items())
         }
 
     return result
