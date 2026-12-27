@@ -447,11 +447,25 @@ def get_klines_since(symbol, interval, start_time, max_pages=PAPER_EXIT_MAX_PAGE
             not isinstance(page[0], dict)
             or isinstance(page[0].get("time"), bool)
             or not isinstance(page[0].get("time"), int)
-            or page[0]["time"] < cursor
+            or page[0]["time"] != cursor
         ):
-            raise ValueError("Sayfali mum verisi istenen baslangictan once.")
-        if candles and page[0]["time"] <= candles[-1]["time"]:
+            raise ValueError("Mum verisi istenen baslangicta eksik.")
+        if candles and page[0]["time"] != candles[-1]["time"] + PAPER_EXIT_INTERVAL_MS:
             raise ValueError("Sayfali mum verisi kronolojik degil.")
+        previous_time = None
+        for candle in page:
+            if (
+                not isinstance(candle, dict)
+                or isinstance(candle.get("time"), bool)
+                or not isinstance(candle.get("time"), int)
+            ):
+                raise ValueError("Mum verisi zamani gecersiz.")
+            if (
+                previous_time is not None
+                and candle["time"] != previous_time + PAPER_EXIT_INTERVAL_MS
+            ):
+                raise ValueError("15m mum serisinde zaman boslugu var.")
+            previous_time = candle["time"]
         candles.extend(page)
         if len(page) < PAPER_EXIT_CANDLE_LIMIT:
             break
