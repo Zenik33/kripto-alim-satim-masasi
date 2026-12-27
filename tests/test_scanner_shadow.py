@@ -59,7 +59,8 @@ class ShadowMeasurementTests(unittest.TestCase):
         }
         stats = scanner.shadow_statistics(state)["4h"]
         self.assertEqual(stats["count"], 0)
-        self.assertEqual(stats["pending"], 1)
+        self.assertEqual(stats["pending"], 0)
+        self.assertEqual(stats["invalid"], 1)
         self.assertIsNone(stats["average"])
 
     def test_legacy_measurement_without_status_remains_compatible(self):
