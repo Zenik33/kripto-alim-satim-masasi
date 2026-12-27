@@ -41,6 +41,58 @@ class PerformanceAnalyticsTests(unittest.TestCase):
         self.assertIsNone(stats["profit_factor"])
         self.assertEqual(stats["max_closed_trade_drawdown_percent"], 0.0)
 
+    def test_btc_market_regime_classifier_labels_trend_and_volatility(self):
+        def candles(start, step, spread=0.2):
+            rows = []
+            price = start
+            for index in range(70):
+                price += step
+                rows.append({
+                    "open": price - 0.1,
+                    "high": price * (1 + spread / 100),
+                    "low": price * (1 - spread / 100),
+                    "close": price,
+                    "volume": 100.0,
+                })
+            return rows
+
+        bullish = scanner.classify_btc_market_regime(candles(100, 1))
+        bearish = scanner.classify_btc_market_regime(candles(200, -1))
+        volatile = scanner.classify_btc_market_regime(
+            candles(100, 0.1, spread=2.0)
+        )
+        self.assertEqual(bullish, "bull_normal_vol")
+        self.assertEqual(bearish, "bear_normal_vol")
+        self.assertEqual(volatile, "sideways_high_vol")
+        self.assertEqual(scanner.classify_btc_market_regime([]), "unknown")
+
+    def test_shadow_statistics_segment_by_btc_market_regime(self):
+        state = {
+            "shadow": [
+                {
+                    "market_regime": "bull_normal_vol",
+                    "measurements": {"4h": {"status": "measured", "net_change_percent": 1.5}},
+                },
+                {
+                    "market_regime": "bull_normal_vol",
+                    "measurements": {"4h": {"status": "measured", "net_change_percent": -0.5}},
+                },
+                {
+                    "market_regime": "bear_high_vol",
+                    "measurements": {"4h": {"status": "measured", "net_change_percent": -2.0}},
+                },
+                {
+                    "market_regime": "untrusted",
+                    "measurements": {"4h": {"status": "measured", "net_change_percent": 0.5}},
+                },
+            ]
+        }
+        stats = scanner.shadow_statistics(state)["4h"]["market_regimes"]
+        self.assertEqual(stats["bull_normal_vol"]["count"], 2)
+        self.assertAlmostEqual(stats["bull_normal_vol"]["average"], 0.5)
+        self.assertEqual(stats["bear_high_vol"]["losses"], 1)
+        self.assertEqual(stats["unknown"]["count"], 1)
+
     def test_invalid_initial_balance_disables_drawdown_metric(self):
         stats = scanner.performance_statistics(
             self.make_state([1.0, -2.0], initial=float("nan"))
