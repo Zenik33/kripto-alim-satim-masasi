@@ -1,6 +1,6 @@
 {
   "version": "3.20",
-  "date": "2026-12-28T00:55:21.413094+03:00",
+  "date": "2026-12-28T02:01:49.689117+03:00",
   "status": {
     "ADANA": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
     "ANKARA": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
@@ -350,5 +350,5 @@
     }
   },
   "last_report_fingerprint": "e2bac082c4871483548d7bd898fe6e96be1fa271fdb72e64a022d62574e9c474",
-  "last_report_sent_at": 1798408533.5351753
+  "last_report_sent_at": 1798412522.598646
 }
