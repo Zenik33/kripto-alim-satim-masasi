@@ -105,6 +105,17 @@ class PerformanceAnalyticsTests(unittest.TestCase):
         self.assertEqual(scanner.shadow_sample_label(True), "gecersiz")
         self.assertEqual(scanner.shadow_sample_label(-1), "gecersiz")
 
+    def test_shadow_confidence_interval_formatter_validates_bounds(self):
+        self.assertEqual(
+            scanner.shadow_confidence_interval_text({"win_rate_ci_95": [12.345, 67.891]}),
+            "%12.3-%67.9",
+        )
+        for interval in (None, [10], [True, 80], [80, 20], [-1, 50], [0, 101], [0, float("nan")], ["10", 50]):
+            with self.subTest(interval=interval):
+                self.assertEqual(
+                    scanner.shadow_confidence_interval_text({"win_rate_ci_95": interval}),
+                    "hesaplanamadi",
+                )
     def test_invalid_initial_balance_disables_drawdown_metric(self):
         stats = scanner.performance_statistics(
             self.make_state([1.0, -2.0], initial=float("nan"))
