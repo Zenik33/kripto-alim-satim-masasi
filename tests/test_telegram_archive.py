@@ -93,5 +93,30 @@ class TelegramArchiveTests(unittest.TestCase):
             self.assertFalse(os.path.exists(path + ".lock"))
 
 
+    def test_archive_is_capped_at_1000_recent_records(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = os.path.join(root, "messages.jsonl")
+            stamp = "2026-12-27T20:00:00+00:00"
+            with open(path, "w", encoding="utf-8") as target:
+                for index in range(1001):
+                    target.write(json.dumps({
+                        "sent_at": stamp,
+                        "bot": "Masa Risk",
+                        "message_id": index + 1,
+                        "chunk_index": 1,
+                        "chunk_count": 1,
+                        "text": f"old-{index}",
+                    }) + "\\n")
+            append_sent_message(
+                path, "Masa Risk", "latest",
+                now=datetime(2026, 12, 27, 20, 0, tzinfo=timezone.utc),
+            )
+            with open(path, encoding="utf-8") as source:
+                records = [json.loads(line) for line in source]
+            self.assertEqual(len(records), 1000)
+            self.assertEqual(records[0]["text"], "old-2")
+            self.assertEqual(records[-1]["text"], "latest")
+
+
 if __name__ == "__main__":
     unittest.main()
