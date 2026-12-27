@@ -2152,7 +2152,7 @@ def get_horse_name_from_cell(cell):
         )
 
         link_text = re.sub(
-            r"^\s*\d+\s*[.)-]?\s*",
+            r"^\s*\d+\s*[.)-]*\s*",
             "",
             link_text
         )
