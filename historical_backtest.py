@@ -257,7 +257,7 @@ def _group_summaries(observations, field, limit=None):
     return {key: summarize_returns(values) for key, values in ordered}
 
 
-def build_report(observations, symbols_requested, symbols_tested, failures):
+def build_report(observations, symbols_requested, symbols_tested, tested_symbols, failures):
     by_horizon = {}
     for horizon in HORIZONS:
         horizon_rows = [
@@ -298,8 +298,22 @@ def build_report(observations, symbols_requested, symbols_tested, failures):
         "strategy_version": scanner.STRATEGY_VERSION,
         "symbols_requested": symbols_requested,
         "symbols_tested": symbols_tested,
+        "tested_symbols": tested_symbols,
         "failed_symbols": failures,
         "observation_count": len(observations),
+        "signal_time_range_utc": (
+            {
+                "first": datetime.fromtimestamp(
+                    min(item["signal_time"] for item in observations) / 1000,
+                    tz=timezone.utc,
+                ).isoformat(),
+                "last": datetime.fromtimestamp(
+                    max(item["signal_time"] for item in observations) / 1000,
+                    tz=timezone.utc,
+                ).isoformat(),
+            }
+            if observations else None
+        ),
         "methodology": {
             "universe": (
                 "Runin yapildigi tarihteki en likit USDT Spot pariteleri; "
@@ -337,6 +351,12 @@ def render_text_report(report):
             f"Sembol: {report['symbols_tested']}/"
             f"{report['symbols_requested']} | "
             f"Gozlem: {report['observation_count']}"
+        ),
+        (
+            f"Veri araligi UTC: "
+            f"{report['signal_time_range_utc']['first']} - "
+            f"{report['signal_time_range_utc']['last']}"
+            if report["signal_time_range_utc"] else "Veri araligi: olcum yok"
         ),
         "",
         "Ufuk | Grup | N | Basari | Ortalama net | PF | Orneklem",
@@ -402,6 +422,7 @@ def run_backtest():
 
     observations = []
     failures = []
+    tested_symbols = []
     tested = 0
     for index, symbol in enumerate(symbols, start=1):
         try:
@@ -418,6 +439,7 @@ def run_backtest():
                 btc_four_hour,
             )
             observations.extend(symbol_observations)
+            tested_symbols.append(symbol)
             tested += 1
             print(
                 f"[{index}/{len(symbols)}] {symbol}: "
@@ -428,10 +450,17 @@ def run_backtest():
             print(f"[{index}/{len(symbols)}] {symbol} ATLANDI: {error}")
         time.sleep(0.15)
 
+    if tested == 0:
+        raise RuntimeError(
+            "Backtest icin hicbir sembol verisi dogrulanamadi; "
+            "onceki rapor korunuyor."
+        )
+
     report = build_report(
         observations,
         symbols_requested=len(symbols),
         symbols_tested=tested,
+        tested_symbols=tested_symbols,
         failures=failures,
     )
     paths = write_report(report)
