@@ -1,7 +1,7 @@
 MASA TARAYICI 9.10
-Saat: 2026-12-27 21:05 UTC
+Saat: 2026-12-27 21:12 UTC
 Piyasa: Binance Spot USDT pariteleri
-USDT/TRY kuru: 51.5400
+USDT/TRY kuru: 51.5300
 Portfoy para birimi: TL
 Puanlar kazanma olasiligi degildir.
 Gercek emir gonderimi kapali.
@@ -21,9 +21,9 @@ Baslangic: 100.00 TL
 Nakit: 70.97 TL
 Acik pozisyon maliyeti: 20.02 TL
 Acik pozisyon piyasa degeri: 20.19 TL
-Toplam deger: 91.15 TL
-Toplam sonuc: -8.85 TL
-Gunluk degisim: %+0.00
+Toplam deger: 91.16 TL
+Toplam sonuc: -8.84 TL
+Gunluk degisim: %+0.01
 Gunluk zarar kilidi: PASIF
 Pozisyon yonetimi: ACIK
 ----------------------------------------
@@ -32,8 +32,8 @@ Kapanan islemler net sonucu: -3.99 TL
 Eski donem aciklanamayan fark: -5.0201 TL
 Not: Toplam sonuc eski donem farkini da icerir; islem performansindan ayri degerlendirilmelidir.
 Acik pozisyon gerceklesmemis sonucu: +0.17 TL
-Beklenen portfoy degeri: 91.15 TL
-Gercek portfoy degeri: 91.15 TL
+Beklenen portfoy degeri: 91.16 TL
+Gercek portfoy degeri: 91.16 TL
 Aciklanamayan fark: +0.0000 TL
 Nakit + maliyet mutabakat farki: +0.0000 TL
 Mutabakat: BASARILI
@@ -57,7 +57,7 @@ Islem basina sonuc: -0.1331 TL
 Toplam gerceklesmis sonuc: -3.99 TL
 ----------------------------------------
 ACIK POZISYONLAR
-GOOGLBUSDT: giris 289.25455500 USDT | son 291.17000000 USDT | degisim %+0.66 | maliyet 20.02 TL | deger 20.19 TL
+GOOGLBUSDT: giris 289.25455500 USDT | son 291.27000000 USDT | degisim %+0.70 | maliyet 20.02 TL | deger 20.19 TL
 ESKI DONEM FARKININ ILK KAYITLI DENETIMI
 Denetim tarihi: 2026-12-22T08:56:08.350236+00:00
 O tarihteki nakit: 91.2698 TL
@@ -68,12 +68,48 @@ Bu denetim noktasi farkin nerede gorundugunu gosterir; onceki hareketlerin neden
 ----------------------------------------
 GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)
 4h: 0 olcum (kesifsel) | Net basari %95 aralik: hesaplanamadi | Bekleyen: 57 | Kacirilan: 0 | Gecersiz olcum: 0 | Basari veri yok | Net ortalama veri yok | Medyan veri yok | Kar faktoru veri yok
+  BTC PIYASA REJIMI (net ortalama / ornek):
+    bull_normal_vol: veri yok / 0 (kesifsel; basari veri yok)
+  PUAN ARALIGI (net ortalama / ornek):
+    55-59: veri yok / 0 (kesifsel)
+    60-64: veri yok / 0 (kesifsel)
+    65-69: veri yok / 0 (kesifsel)
+    70-74: veri yok / 0 (kesifsel)
+    75-79: veri yok / 0 (kesifsel)
+  RED NEDENI (net ortalama / ornek):
+    Gunluk puan yetersiz: veri yok / 0 (kesifsel)
+    Gunluk hacim filtresi: veri yok / 0 (kesifsel)
+    4 saatlik hacim filtresi: veri yok / 0 (kesifsel)
   Onayli: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 0 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
   Reddedilen yakin aday: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 57 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
 12h: 0 olcum (kesifsel) | Net basari %95 aralik: hesaplanamadi | Bekleyen: 57 | Kacirilan: 0 | Gecersiz olcum: 0 | Basari veri yok | Net ortalama veri yok | Medyan veri yok | Kar faktoru veri yok
+  BTC PIYASA REJIMI (net ortalama / ornek):
+    bull_normal_vol: veri yok / 0 (kesifsel; basari veri yok)
+  PUAN ARALIGI (net ortalama / ornek):
+    55-59: veri yok / 0 (kesifsel)
+    60-64: veri yok / 0 (kesifsel)
+    65-69: veri yok / 0 (kesifsel)
+    70-74: veri yok / 0 (kesifsel)
+    75-79: veri yok / 0 (kesifsel)
+  RED NEDENI (net ortalama / ornek):
+    Gunluk puan yetersiz: veri yok / 0 (kesifsel)
+    Gunluk hacim filtresi: veri yok / 0 (kesifsel)
+    4 saatlik hacim filtresi: veri yok / 0 (kesifsel)
   Onayli: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 0 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
   Reddedilen yakin aday: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 57 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
 24h: 0 olcum (kesifsel) | Net basari %95 aralik: hesaplanamadi | Bekleyen: 57 | Kacirilan: 0 | Gecersiz olcum: 0 | Basari veri yok | Net ortalama veri yok | Medyan veri yok | Kar faktoru veri yok
+  BTC PIYASA REJIMI (net ortalama / ornek):
+    bull_normal_vol: veri yok / 0 (kesifsel; basari veri yok)
+  PUAN ARALIGI (net ortalama / ornek):
+    55-59: veri yok / 0 (kesifsel)
+    60-64: veri yok / 0 (kesifsel)
+    65-69: veri yok / 0 (kesifsel)
+    70-74: veri yok / 0 (kesifsel)
+    75-79: veri yok / 0 (kesifsel)
+  RED NEDENI (net ortalama / ornek):
+    Gunluk puan yetersiz: veri yok / 0 (kesifsel)
+    Gunluk hacim filtresi: veri yok / 0 (kesifsel)
+    4 saatlik hacim filtresi: veri yok / 0 (kesifsel)
   Onayli: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 0 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
   Reddedilen yakin aday: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 57 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
 ----------------------------------------
