@@ -1063,7 +1063,7 @@ class CryptoScannerTests(unittest.TestCase):
         self.assertAlmostEqual(state["cash"], 80.0)
         self.assertEqual(state["positions"]["TESTUSDT"]["cost"], 20.0)
         self.assertLess(state["positions"]["TESTUSDT"]["quantity"], 0.004)
-        self.assertEqual(state["ledger"][0]["strategy_version"], scanner.VERSION)
+        self.assertEqual(state["ledger"][0]["strategy_version"], scanner.STRATEGY_VERSION)
 
         with patch("scanner.get_current_price", return_value=100.0):
             open_snapshot = scanner.portfolio_snapshot(state, 50.0)
@@ -1082,8 +1082,8 @@ class CryptoScannerTests(unittest.TestCase):
         self.assertNotIn("TESTUSDT", state["positions"])
         self.assertEqual(len(state["closed_trades"]), 1)
         trade = state["closed_trades"][0]
-        self.assertEqual(trade["strategy_version"], scanner.VERSION)
-        self.assertEqual(state["ledger"][-1]["strategy_version"], scanner.VERSION)
+        self.assertEqual(trade["strategy_version"], scanner.STRATEGY_VERSION)
+        self.assertEqual(state["ledger"][-1]["strategy_version"], scanner.STRATEGY_VERSION)
         self.assertAlmostEqual(
             trade["net_pnl"], trade["proceeds"] - trade["cost"], places=10
         )
