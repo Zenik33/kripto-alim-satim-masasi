@@ -29,6 +29,37 @@ class HistoricalBacktestTests(unittest.TestCase):
         self.assertEqual(stats["profit_factor"], 2.0)
         self.assertEqual(stats["sample_strength"], "yetersiz")
 
+    def test_pure_timeframe_analysis_matches_live_symbol_wrapper(self):
+        candles = [
+            {
+                "time": index,
+                "open": 100.0 + index * 0.1,
+                "high": 101.0 + index * 0.1,
+                "low": 99.0 + index * 0.1,
+                "close": 100.5 + index * 0.1,
+                "volume": 1000.0 + index,
+            }
+            for index in range(60)
+        ]
+        daily_result = scanner.analyze_timeframe(candles)
+        four_result = scanner.analyze_timeframe(candles)
+        weekly_result = scanner.analyze_timeframe(candles)
+        expected = scanner.analyze_symbol_from_timeframes(
+            "TESTUSDT",
+            daily_result,
+            four_result,
+            weekly_result,
+        )
+
+        with patch.object(
+            scanner,
+            "get_klines",
+            side_effect=[candles, candles, candles],
+        ):
+            actual = scanner.analyze_symbol("TESTUSDT")
+
+        self.assertEqual(actual, expected)
+
     def test_backtest_uses_only_closed_timeframes_and_enters_next_candle(self):
         four_ms = historical_backtest.FOUR_HOUR_MS
         day_ms = historical_backtest.DAY_MS
