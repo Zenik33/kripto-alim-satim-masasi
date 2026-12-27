@@ -385,6 +385,26 @@ class TJKAnalysisTests(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 parse_tjk_date_slug(invalid)
 
+    def test_get_official_pdf_program_parses_live_date_slug(self):
+        from unittest.mock import patch
+        from tjk_analiz import get_official_pdf_program
+
+        class FakeResponse:
+            content = b"%PDF-test"
+
+            def raise_for_status(self):
+                return None
+
+        expected = [{"number": 1}]
+        with patch("tjk_analiz.session.get", return_value=FakeResponse()) as get, patch(
+            "tjk_analiz.parse_pdf_races", return_value=expected
+        ) as parse:
+            result = get_official_pdf_program("ADANA", "27-aralik-2026")
+
+        self.assertIs(result, expected)
+        self.assertIn("/2026/2026-12-27/PDFOzet/", get.call_args.args[0])
+        self.assertEqual(parse.call_args.args[3], "27.12.2026")
+
     def test_official_pdf_program_url_accepts_live_date_slug(self):
         from tjk_analiz import official_pdf_program_url
 
