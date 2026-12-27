@@ -52,6 +52,18 @@ class TJKPDFBinaryTests(unittest.TestCase):
         self.assertTrue(races[0]["sixfold_start"])
         self.assertTrue(races[2]["sixfold_start"])
 
+        # Race 6 announces a combined sixfold pool, but it is not a
+        # complete six-race coupon within this eight-race card.
+        self.assertTrue(races[5]["sixfold_start"])
+        self.assertEqual(races[5]["time"], "17:00")
+        self.assertEqual(races[5]["distance"], "1600 m")
+        self.assertEqual(len(races[5]["horses"]), 8)
+        boaz = next(horse for horse in races[5]["horses"] if horse["number"] == 1)
+        self.assertEqual(boaz["name"], "BOAZ")
+        self.assertEqual(boaz["hp"], 74.0)
+        self.assertEqual(boaz["form"], [4, 5, 7, 5, 8, 6])
+        self.assertEqual(find_sixfold_starts("", races), [1, 3])
+
     def test_izmir_pdfozet_binary_is_parsed_with_kgs_s20_and_form(self):
         pdf = self.read_fixture("izmir-pdfozet.pdf")
         races = parse_pdf_races(
