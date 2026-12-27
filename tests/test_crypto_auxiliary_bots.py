@@ -27,8 +27,43 @@ class ShadowPerformanceReportTests(unittest.TestCase):
                     "12h": {"count": True, "win_rate": None, "average": None},
                 }
             }),
-            ["Golge 12h: 0 olcum | net basari %- | ortalama net %- | bekleyen 0 | orneklem belirsiz"],
+            ["Golge 12h: 0 olcum | net basari %- (GA95 -) | ortalama net %- | PF - | bekleyen 0 | kacirilan 0 | bozuk 0 | orneklem belirsiz"],
         )
+
+    def test_shadow_performance_lines_show_cohorts_and_pending_filter_breakdowns(self):
+        data = {"shadow_statistics": {
+            "4h": {
+                "count": 0,
+                "pending": 56,
+                "missed": 0,
+                "invalid": 0,
+                "win_rate": None,
+                "average": None,
+                "profit_factor": None,
+                "win_rate_ci_95": None,
+                "sample_strength": "kesifsel",
+                "cohorts": {
+                    "approved": {"count": 0, "pending": 0, "missed": 0},
+                    "rejected_near_miss": {"count": 0, "pending": 56, "missed": 0},
+                },
+                "score_bands": {
+                    "70-74": {"count": 0, "pending": 56, "missed": 0},
+                },
+                "rejection_reasons": {
+                    "Gunluk puan yetersiz": {"count": 0, "pending": 56, "missed": 0},
+                },
+                "market_regimes": {
+                    "bull_normal_vol": {"count": 0, "pending": 56, "missed": 0},
+                },
+            }
+        }}
+        lines = auxiliary_bots.shadow_performance_lines(data)
+        joined = "\n".join(lines)
+        self.assertIn("bekleyen 56", joined)
+        self.assertIn("Yakin red: 0 olcum, 56 bekleyen", joined)
+        self.assertIn("Puan 70-74: 0 olcum, 56 bekleyen", joined)
+        self.assertIn("Red nedeni Gunluk puan yetersiz: 0 olcum, 56 bekleyen", joined)
+        self.assertIn("Rejim bull_normal_vol: 0 olcum, 56 bekleyen", joined)
 
     def test_helper_reports_include_regime_and_shadow_performance(self):
         data = {

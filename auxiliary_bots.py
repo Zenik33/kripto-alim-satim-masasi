@@ -193,31 +193,103 @@ def report_giris_cikis(token, chat_id, data):
 
 
 def shadow_performance_lines(data):
-    """Add measured, fee-adjusted shadow outcomes to helper reports."""
+    """Show fee-adjusted outcomes plus pending cohorts and filter diagnostics."""
     stats_by_horizon = data.get("shadow_statistics", {})
     lines = []
     if not isinstance(stats_by_horizon, dict):
         return lines
 
+    def safe_count(stats, key):
+        value = stats.get(key, 0) if isinstance(stats, dict) else 0
+        if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+            return 0
+        return value
+
+    def top_groups(mapping, limit=3):
+        if not isinstance(mapping, dict):
+            return []
+        candidates = []
+        for key, group in mapping.items():
+            if not isinstance(key, str) or not isinstance(group, dict):
+                continue
+            count = safe_count(group, "count")
+            pending = safe_count(group, "pending")
+            missed = safe_count(group, "missed")
+            invalid = safe_count(group, "invalid")
+            total = count + pending + missed + invalid
+            if total:
+                candidates.append((total, key, group))
+        candidates.sort(key=lambda item: (-item[0], item[1]))
+        return candidates[:limit]
+
     for horizon in ("4h", "12h", "24h"):
         stats = stats_by_horizon.get(horizon)
         if not isinstance(stats, dict):
             continue
-        count = stats.get("count", 0)
-        if not isinstance(count, int) or isinstance(count, bool) or count < 0:
-            count = 0
-        pending = stats.get("pending", 0)
-        if not isinstance(pending, int) or isinstance(pending, bool) or pending < 0:
-            pending = 0
+        count = safe_count(stats, "count")
+        pending = safe_count(stats, "pending")
+        missed = safe_count(stats, "missed")
+        invalid = safe_count(stats, "invalid")
         sample = stats.get("sample_strength", "belirsiz")
         if not isinstance(sample, str):
             sample = "belirsiz"
+
+        interval = stats.get("win_rate_ci_95")
+        if (
+            isinstance(interval, (list, tuple))
+            and len(interval) == 2
+            and all(
+                isinstance(value, (int, float))
+                and not isinstance(value, bool)
+                for value in interval
+            )
+        ):
+            ci_text = f"%{number(interval[0])}-%{number(interval[1])}"
+        else:
+            ci_text = "-"
+
         lines.append(
             f"Golge {horizon}: {count} olcum | "
-            f"net basari %{number(stats.get('win_rate'))} | "
-            f"ortalama net %{number(stats.get('average'))} | "
-            f"bekleyen {pending} | orneklem {sample}"
+            f"net basari %{number(stats.get('win_rate'))} "
+            f"(GA95 {ci_text}) | ortalama net %{number(stats.get('average'))} | "
+            f"PF {number(stats.get('profit_factor'))} | "
+            f"bekleyen {pending} | kacirilan {missed} | "
+            f"bozuk {invalid} | orneklem {sample}"
         )
+
+        cohorts = stats.get("cohorts", {})
+        if isinstance(cohorts, dict):
+            for key, label in (
+                ("approved", "Onayli"),
+                ("rejected_near_miss", "Yakin red"),
+            ):
+                cohort = cohorts.get(key)
+                if not isinstance(cohort, dict):
+                    continue
+                cohort_count = safe_count(cohort, "count")
+                cohort_pending = safe_count(cohort, "pending")
+                cohort_missed = safe_count(cohort, "missed")
+                if cohort_count or cohort_pending or cohort_missed:
+                    lines.append(
+                        f"  {label}: {cohort_count} olcum, "
+                        f"{cohort_pending} bekleyen, {cohort_missed} kacirilan"
+                    )
+
+        if horizon == "4h":
+            for key, label in (
+                ("score_bands", "Puan"),
+                ("rejection_reasons", "Red nedeni"),
+                ("market_regimes", "Rejim"),
+            ):
+                groups = top_groups(stats.get(key, {}), limit=3)
+                for _, group_name, group in groups:
+                    lines.append(
+                        f"  {label} {group_name}: "
+                        f"{safe_count(group, 'count')} olcum, "
+                        f"{safe_count(group, 'pending')} bekleyen, "
+                        f"{safe_count(group, 'missed')} kacirilan"
+                    )
+
     return lines
 
 
