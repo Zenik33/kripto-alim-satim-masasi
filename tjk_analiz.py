@@ -1397,7 +1397,7 @@ def parse_tjk_date_slug(date_slug):
     try:
         return datetime.strptime(date_slug, "%d-%m-%Y").date()
     except ValueError:
-        match = re.fullmatch(r"(\\d{1,2})-([a-z]+)-(\\d{4})", date_slug.strip().lower())
+        match = re.fullmatch(r"(\d{1,2})-([a-z]+)-(\d{4})", date_slug.strip().lower())
         if not match or match.group(2) not in month_numbers:
             raise ValueError("TJK tarihi GG-AA-YYYY veya GG-ay-YYYY biçiminde olmalı")
         day, month_name, year = match.groups()
