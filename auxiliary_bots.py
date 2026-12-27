@@ -192,9 +192,40 @@ def report_giris_cikis(token, chat_id, data):
     telegram_send(token, chat_id, "\n".join(lines), "Masa Giris-Cikis")
 
 
+def shadow_performance_lines(data):
+    """Add measured, fee-adjusted shadow outcomes to helper reports."""
+    stats_by_horizon = data.get("shadow_statistics", {})
+    lines = []
+    if not isinstance(stats_by_horizon, dict):
+        return lines
+
+    for horizon in ("4h", "12h", "24h"):
+        stats = stats_by_horizon.get(horizon)
+        if not isinstance(stats, dict):
+            continue
+        count = stats.get("count", 0)
+        if not isinstance(count, int) or isinstance(count, bool) or count < 0:
+            count = 0
+        pending = stats.get("pending", 0)
+        if not isinstance(pending, int) or isinstance(pending, bool) or pending < 0:
+            pending = 0
+        sample = stats.get("sample_strength", "belirsiz")
+        if not isinstance(sample, str):
+            sample = "belirsiz"
+        lines.append(
+            f"Golge {horizon}: {count} olcum | "
+            f"net basari %{number(stats.get('win_rate'))} | "
+            f"ortalama net %{number(stats.get('average'))} | "
+            f"bekleyen {pending} | orneklem {sample}"
+        )
+    return lines
+
+
 def report_supheci(token, chat_id, data):
     candidates = data.get("approved_candidates", [])
     lines = ["\U0001f50e MASA SUPHECI | Sinyal denetimi"]
+    lines.append(f"BTC piyasa rejimi: {data.get('market_regime', 'unknown')}")
+    lines.extend(shadow_performance_lines(data))
     if not candidates:
         lines.append("Denetlenecek onayli aday yok.")
     for item in candidates[:10]:
@@ -259,6 +290,7 @@ def report_gunlukcu(token, chat_id, data):
         f"Bugunku portfoy degisimi: %{number(p.get('daily_change_percent'))}",
         "Bu rapor sanal portfoy verisidir; gercek hesap bakiyesi degildir.",
     ]
+    lines.extend(shadow_performance_lines(data))
     telegram_send(token, chat_id, "\n".join(lines), "Masa Gunlukcu")
 
 
