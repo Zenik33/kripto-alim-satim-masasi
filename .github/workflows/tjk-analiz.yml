@@ -8,6 +8,8 @@ on:
     paths:
       - 'tjk_analiz.py'
       - 'tjk_auxiliary_bots.py'
+      - 'telegram_archive.py'
+      - 'tests/test_telegram_archive.py'
       - 'tests/test_tjk_analysis.py'
       - 'tests/test_tjk_auxiliary_bots.py'
       - '.github/workflows/tjk-analiz.yml'
@@ -49,6 +51,9 @@ jobs:
 
       - name: TJK yardimci bot testleri
         run: python -m unittest discover -s tests -p 'test_tjk_auxiliary_bots.py' -v
+
+      - name: Telegram mesaj arsivi testleri
+        run: python -m unittest discover -s tests -p 'test_telegram_archive.py' -v
 
       - name: TJK analizini calistir
         env:

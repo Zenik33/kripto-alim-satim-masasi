@@ -8,6 +8,8 @@ on:
     paths:
       - 'scanner.py'
       - 'auxiliary_bots.py'
+      - 'telegram_archive.py'
+      - 'tests/test_telegram_archive.py'
       - 'tests/test_crypto_scanner.py'
       - '.github/workflows/scanner.yml'
   schedule:
@@ -47,6 +49,9 @@ jobs:
 
       - name: Kripto tarayici birim testleri
         run: python -m unittest discover -s tests -p 'test_crypto_scanner.py' -v
+
+      - name: Telegram mesaj arsivi testleri
+        run: python -m unittest discover -s tests -p 'test_telegram_archive.py' -v
 
       - name: Kripto tarayıcıyı çalıştır
         env:

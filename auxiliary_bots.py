@@ -12,6 +12,8 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 
+from telegram_archive import archive_sent_message_safely, telegram_message_metadata
+
 DATA_FILE = "reports/crypto/latest_scan.json"
 HEADERS = {"User-Agent": "Masa-Auxiliary-Bots/1.0"}
 
@@ -78,12 +80,12 @@ def split_telegram_message(message, max_units=3900):
     return chunks
 
 
-def telegram_send(token, chat_id, message):
+def telegram_send(token, chat_id, message, bot_name='Kripto Yardimci Bot'):
     if not token or not chat_id:
         raise RuntimeError("Telegram token veya chat ID eksik.")
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     chunks = split_telegram_message(message)
-    for chunk in chunks:
+    for chunk_index, chunk in enumerate(chunks, 1):
         payload = urllib.parse.urlencode({
             "chat_id": chat_id,
             "text": chunk,
@@ -94,6 +96,8 @@ def telegram_send(token, chat_id, message):
             result = json.loads(response.read().decode("utf-8"))
         if not result.get("ok"):
             raise RuntimeError("Telegram API mesaj gonderimini onaylamadi.")
+        message_id, sent_at = telegram_message_metadata(result)
+        archive_sent_message_safely("reports/crypto/telegram_messages.jsonl", bot_name, chunk, message_id, sent_at, chunk_index, len(chunks))
 
 
 def validate_scan_freshness(data, now=None, max_age_seconds=45 * 60):
@@ -163,7 +167,7 @@ def report_haberci(token, chat_id):
         lines.append(f"Haber akisi su anda okunamadi: {type(exc).__name__}.")
         lines.append("Kaynak: CoinDesk RSS")
     lines.append("Haberler tek basina al/sat sinyali degildir.")
-    telegram_send(token, chat_id, "\n".join(lines))
+    telegram_send(token, chat_id, "\n".join(lines), "Masa Haberci")
 
 
 def report_giris_cikis(token, chat_id, data):
@@ -185,7 +189,7 @@ def report_giris_cikis(token, chat_id, data):
         "Islem karari kullanici onayi gerektirir.",
         "Sinyal puani kazanc olasiligi degildir.",
     ])
-    telegram_send(token, chat_id, "\n".join(lines))
+    telegram_send(token, chat_id, "\n".join(lines), "Masa Giris-Cikis")
 
 
 def report_supheci(token, chat_id, data):
@@ -212,7 +216,7 @@ def report_supheci(token, chat_id, data):
             + ", ".join(flags)
         )
     lines.append("Bu denetim sinyali garanti etmez; son karar kullanicidadir.")
-    telegram_send(token, chat_id, "\n".join(lines))
+    telegram_send(token, chat_id, "\n".join(lines), "Masa Supheci")
 
 
 def report_risk(token, chat_id, data):
@@ -237,7 +241,7 @@ def report_risk(token, chat_id, data):
     else:
         lines.append("Tarama snapshot'inda kritik guvenlik kilidi gorunmuyor.")
     lines.append("Bu bot gercek emir gondermez.")
-    telegram_send(token, chat_id, "\n".join(lines))
+    telegram_send(token, chat_id, "\n".join(lines), "Masa Risk")
 
 
 def report_gunlukcu(token, chat_id, data):
@@ -255,7 +259,7 @@ def report_gunlukcu(token, chat_id, data):
         f"Bugunku portfoy degisimi: %{number(p.get('daily_change_percent'))}",
         "Bu rapor sanal portfoy verisidir; gercek hesap bakiyesi degildir.",
     ]
-    telegram_send(token, chat_id, "\n".join(lines))
+    telegram_send(token, chat_id, "\n".join(lines), "Masa Gunlukcu")
 
 
 SCHEDULE_FILE = "reports/crypto/auxiliary_schedule_state.json"
