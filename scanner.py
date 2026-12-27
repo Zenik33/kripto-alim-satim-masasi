@@ -1665,11 +1665,14 @@ def manage_positions(state, usdttry):
                 continue
 
             if candles[-1]["time"] < latest_expected_candle:
-                log(
-                    f"MUM GECMISI EKSİK: {symbol} | "
+                warning = (
                     "En son kapanmis 15m mum guncel degil; "
                     "pozisyon yonetimi bu turda atlandi."
                 )
+                if position.get("management_warning") != warning:
+                    position["management_warning"] = warning
+                    changed = True
+                log(f"MUM GECMISI EKSİK: {symbol} | {warning}")
                 continue
 
             entry = strict_float(
