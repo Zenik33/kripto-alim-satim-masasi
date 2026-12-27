@@ -132,6 +132,13 @@ def _closed_candle_end_times(candles, interval_ms):
     return end_times
 
 
+def is_contiguous(candles, interval_ms):
+    return all(
+        right["time"] - left["time"] == interval_ms
+        for left, right in zip(candles, candles[1:])
+    )
+
+
 def backtest_symbol(symbol, daily, four_hour, weekly, btc_four_hour):
     """Replay closed 4h signals and measure forward 4h/12h/24h net returns."""
     if not all(isinstance(items, list) for items in (
@@ -165,6 +172,17 @@ def backtest_symbol(symbol, daily, four_hour, weekly, btc_four_hour):
             len(weekly_window),
         ) < MIN_TIMEFRAME_CANDLES:
             continue
+        if not (
+            is_contiguous(daily_window, DAY_MS)
+            and is_contiguous(four_window, FOUR_HOUR_MS)
+            and is_contiguous(weekly_window, WEEK_MS)
+        ):
+            continue
+        # A signal at candle close cannot enter until the immediately
+        # following 4h candle opens. Skip any gap instead of relabelling
+        # a delayed entry as a 4h/12h/24h observation.
+        if four_hour[index + 1]["time"] != signal_time:
+            continue
 
         daily_result = scanner.analyze_timeframe(daily_window)
         four_result = scanner.analyze_timeframe(four_window)
@@ -183,7 +201,11 @@ def backtest_symbol(symbol, daily, four_hour, weekly, btc_four_hour):
 
         kind = "approved" if signal.get("approved") else "rejected_near_miss"
         score = scanner.strict_float(signal.get("score"), "backtest.score")
-        regime = scanner.classify_btc_market_regime(btc_window)
+        regime = (
+            scanner.classify_btc_market_regime(btc_window)
+            if is_contiguous(btc_window, FOUR_HOUR_MS)
+            else "unknown"
+        )
         rejection_reason = (
             "Onayli AL adayi"
             if kind == "approved"
@@ -199,6 +221,9 @@ def backtest_symbol(symbol, daily, four_hour, weekly, btc_four_hour):
         entry_price = four_hour[index + 1]["open"]
         for horizon, bars in HORIZONS.items():
             exit_index = index + bars
+            expected_exit_open = signal_time + (bars - 1) * FOUR_HOUR_MS
+            if four_hour[exit_index]["time"] != expected_exit_open:
+                continue
             exit_price = four_hour[exit_index]["close"]
             observations.append({
                 "symbol": symbol,
