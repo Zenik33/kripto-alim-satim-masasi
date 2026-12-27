@@ -1678,7 +1678,7 @@ def save_report_archive(report):
     print(f"TJK raporu arsivlendi: {path}", flush=True)
 
 
-VERSION = "3.18"
+VERSION = "3.19"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
@@ -2885,6 +2885,27 @@ def _validate_pdf_race_sequence(races):
     return races
 
 
+def parse_pdf_race_time(race_header, nearby_blocks=()):
+    """PDF kosu basligindan yalnizca gecerli HH:MM saatini alir."""
+    candidates = [race_header]
+    if isinstance(nearby_blocks, (list, tuple)):
+        candidates.extend(
+            value for value in nearby_blocks if isinstance(value, str)
+        )
+
+    for candidate in candidates:
+        normalized = normalize(candidate).lower()
+        for match in re.finditer(
+            r"(?<!\\d)(\\d{1,2})[.:](\\d{2})(?!\\d)",
+            normalized,
+        ):
+            hour = int(match.group(1))
+            minute = int(match.group(2))
+            if 0 <= hour <= 23 and 0 <= minute <= 59:
+                return f"{hour:02d}:{minute:02d}"
+    return ""
+
+
 def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
     """
     Resmî TJK PDFOzet ikili dosyasını PyMuPDF tablo koordinatlarıyla okur.
@@ -2940,14 +2961,36 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                     continue
 
                 race_header = clean_text(rows[0][0])
-                match = re.search(
-                    r"(\d{1,2})\s*\.\s*kosu[\s\S]*?(\d{1,2})[.:](\d{2})",
+                race_match = re.search(
+                    r"(\\d{1,2})\\s*\\.\\s*kosu",
                     normalize(race_header).lower(),
                 )
-                if not match:
+                if not race_match:
                     continue
 
-                race_number = int(match.group(1))
+                race_number = int(race_match.group(1))
+                table_bbox = table.bbox
+                nearby_race_blocks = []
+                for block in page.get_text("blocks"):
+                    if len(block) < 5:
+                        continue
+                    block_text = clean_text(block[4])
+                    block_match = re.search(
+                        r"(\\d{1,2})\\s*\\.\\s*kosu",
+                        normalize(block_text).lower(),
+                    )
+                    if (
+                        block_match
+                        and int(block_match.group(1)) == race_number
+                        and block[3] <= table_bbox[1] + 2
+                        and table_bbox[1] - block[3] <= 180
+                    ):
+                        nearby_race_blocks.append(block_text)
+
+                race_time = parse_pdf_race_time(
+                    race_header,
+                    nearby_race_blocks,
+                )
                 if race_number in seen_race_numbers:
                     raise ValueError(f"PDF içinde yinelenen koşu tablosu: {race_number}")
                 seen_race_numbers.add(race_number)
@@ -3027,7 +3070,7 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
 
                 info = {
                     "number": race_number,
-                    "time": f"{int(match.group(2)):02d}:{match.group(3)}",
+                    "time": race_time,
                     "distance": distance_match.group(1) + " m" if distance_match else "",
                     "surface": surface,
                     "race_type": race_type,
@@ -3036,10 +3079,17 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                     "horses": score_race(horses),
                     "source": source_url,
                     "track": track_name,
-                    "data_warning": (
-                        "Tekrarlanan at numarası: "
-                        + ", ".join(str(value) for value in sorted(duplicates))
-                        if duplicates else ""
+                    "data_warning": "; ".join(
+                        warning for warning in (
+                            (
+                                "Tekrarlanan at numarası: "
+                                + ", ".join(str(value) for value in sorted(duplicates))
+                            ) if duplicates else "",
+                            (
+                                f"{race_number}. koşu saati doğrulanamadı"
+                                if not race_time else ""
+                            ),
+                        ) if warning
                     ),
                 }
                 races.append(info)
