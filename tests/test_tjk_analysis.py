@@ -992,6 +992,9 @@ class TJKAnalysisTests(unittest.TestCase):
             self.assertEqual(overall["evaluated_races"], 3)
             self.assertEqual(overall["top3_hits"], 2)
             self.assertEqual(overall["top5_hits"], 3)
+            self.assertEqual(
+                overall["confidence_cohorts"]["low"]["sample"], 0
+            )
             self.assertEqual(overall["pair_first_sample"], 3)
             self.assertEqual(overall["pair_first_hits"], 2)
             self.assertEqual(overall["pair_exact_hits"], 1)
@@ -2595,6 +2598,52 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertEqual(first["weight"], 55.5)
         self.assertIsNone(first["hp"])
 
+
+    def test_historical_performance_segments_by_archived_top_pick_data_confidence(self):
+        import json
+        import os
+        import tempfile
+        from tjk_analiz import aggregate_prediction_performance, format_prediction_performance
+
+        with tempfile.TemporaryDirectory() as root:
+            fixtures = [
+                ("2026-12-23", "ankara", 1, 1, 35),
+                ("2026-12-23", "ankara", 2, 2, 62),
+                ("2026-12-23", "ankara", 3, 3, 88),
+                ("2026-12-23", "ankara", 4, 1, None),
+                ("2026-12-23", "ankara", 5, 1, 101),
+            ]
+            for date_name, track, race, winner_rank, confidence in fixtures:
+                directory = os.path.join(root, date_name, track)
+                os.makedirs(directory, exist_ok=True)
+                horses = [
+                    {"number": 1, "data_confidence": confidence},
+                    {"number": 2, "data_confidence": 70},
+                    {"number": 3, "data_confidence": 70},
+                ]
+                snapshot = {
+                    "race_number": race,
+                    "horses": horses,
+                    "published_result": {
+                        "evaluation": {
+                            "winner_number": 1,
+                            "winner_prediction_rank": winner_rank,
+                            "ordered_pair": None,
+                        }
+                    },
+                }
+                with open(os.path.join(directory, f"{race:02d}.json"), "w", encoding="utf-8") as file:
+                    json.dump(snapshot, file)
+
+            metrics = aggregate_prediction_performance(root)
+            cohorts = metrics["overall"]["confidence_cohorts"]
+            self.assertEqual(metrics["overall"]["evaluated_races"], 5)
+            self.assertEqual(cohorts["low"], {"sample": 1, "top1_hits": 1, "top3_hits": 1})
+            self.assertEqual(cohorts["medium"], {"sample": 1, "top1_hits": 0, "top3_hits": 1})
+            self.assertEqual(cohorts["high"], {"sample": 1, "top1_hits": 0, "top3_hits": 1})
+            report = "\\n".join(format_prediction_performance(metrics))
+            self.assertIn("İlk tahminin veri güveni kırılımı", report)
+            self.assertIn("kazanma olasılığı değildir", report)
 
     def test_performance_report_warns_about_very_small_samples(self):
         lines = format_prediction_performance({
