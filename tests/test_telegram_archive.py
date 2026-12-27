@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from telegram_archive import append_sent_message
+from telegram_archive import append_sent_message, archive_sent_message_safely
 
 
 class TelegramArchiveTests(unittest.TestCase):
@@ -57,6 +57,14 @@ class TelegramArchiveTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 append_sent_message(path, "Bot", "message", chunk_index=2, chunk_count=1)
 
+
+    def test_archive_failure_does_not_turn_confirmed_delivery_into_send_failure(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = os.path.join(root, "messages.jsonl")
+            os.makedirs(path)
+            result = archive_sent_message_safely(path, "Masa Risk", "Telegram already accepted this")
+            self.assertFalse(result)
+            self.assertTrue(os.path.isdir(path))
 
 if __name__ == "__main__":
     unittest.main()
