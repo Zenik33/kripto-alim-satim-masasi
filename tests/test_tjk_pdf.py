@@ -139,5 +139,24 @@ class TJKPDFBinaryTests(unittest.TestCase):
 
 
 
+    def test_adana_resmiprogram_binary_uses_current_layout_and_long_date(self):
+        pdf = self.read_fixture("adana-resmiprogram.pdf")
+        source_url = (
+            "https://medya-cdn.tjk.org/resmiprogram/2026/"
+            "20261227-resmi-program-Adana.pdf"
+        )
+        races = parse_pdf_races(pdf, "ADANA", source_url, "27.12.2026")
+        self.assertEqual([race["number"] for race in races], list(range(1, 9)))
+        self.assertEqual(races[0]["time"], "17:45")
+        self.assertEqual(races[0]["distance"], "2000 m")
+        self.assertEqual(races[0]["surface"], "Sentetik")
+        first = next(horse for horse in races[0]["horses"] if horse["number"] == 1)
+        self.assertEqual(first["name"], "DİNAMİT KIZ")
+        self.assertEqual(first["hp"], 65.0)
+        self.assertEqual(first["form"], [2, 8, 1, 6, 8, 2])
+        self.assertTrue(races[0]["sixfold_start"])
+        self.assertTrue(races[2]["sixfold_start"])
+
+
 if __name__ == "__main__":
     unittest.main()
