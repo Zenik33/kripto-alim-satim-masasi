@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-27T20:50:23.040778+00:00",
+  "generated_at": "2026-12-27T21:05:27.922536+00:00",
   "version": "9.10",
-  "usdttry": 51.53,
+  "usdttry": 51.54,
   "market_regime": "bull_normal_vol",
   "shadow_statistics": {
     "4h": {
       "count": 0,
-      "pending": 56,
+      "pending": 57,
       "missed": 0,
       "invalid": 0,
       "wins": 0,
@@ -39,7 +39,7 @@
         },
         "rejected_near_miss": {
           "count": 0,
-          "pending": 56,
+          "pending": 57,
           "missed": 0,
           "invalid": 0,
           "wins": 0,
@@ -60,7 +60,7 @@
     },
     "12h": {
       "count": 0,
-      "pending": 56,
+      "pending": 57,
       "missed": 0,
       "invalid": 0,
       "wins": 0,
@@ -93,7 +93,7 @@
         },
         "rejected_near_miss": {
           "count": 0,
-          "pending": 56,
+          "pending": 57,
           "missed": 0,
           "invalid": 0,
           "wins": 0,
@@ -114,7 +114,7 @@
     },
     "24h": {
       "count": 0,
-      "pending": 56,
+      "pending": 57,
       "missed": 0,
       "invalid": 0,
       "wins": 0,
@@ -147,7 +147,7 @@
         },
         "rejected_near_miss": {
           "count": 0,
-          "pending": 56,
+          "pending": 57,
           "missed": 0,
           "invalid": 0,
           "wins": 0,
@@ -818,26 +818,26 @@
     ],
     "realized_pnl_total": -3.992622561262788,
     "daily": {
-      "date": "2026-12-27",
-      "start_equity": 91.10688661462069,
+      "date": "2026-12-28",
+      "start_equity": 91.15245981850451,
       "locked": false,
       "istanbul_date_migrated": true
     },
     "accounting_frozen": false,
     "snapshot": {
       "cash": 70.96726423347054,
-      "market_value": 20.20138142796313,
+      "market_value": 20.187275532370478,
       "cost_basis": 20.02,
-      "unrealized": 0.18138142796313161,
-      "equity": 91.16864566143367,
+      "unrealized": 0.16727553237047843,
+      "equity": 91.15453976584102,
       "details": [
         {
           "symbol": "GOOGLBUSDT",
-          "price": 291.43,
+          "price": 291.17,
           "quantity": 0.0013451994156695607,
           "cost": 20.02,
-          "value": 20.20138142796313,
-          "unrealized": 0.18138142796313161,
+          "value": 20.187275532370478,
+          "unrealized": 0.16727553237047843,
           "entry_price": 289.254555,
           "price_safe": true,
           "price_warning": ""
@@ -845,7 +845,7 @@
       ],
       "anomalies": []
     },
-    "daily_change_percent": 0.0677874627350832,
+    "daily_change_percent": 0.0022818334696101976,
     "performance": {
       "total": 30,
       "wins": 11,
@@ -862,8 +862,8 @@
       "average": -0.1330874187087596
     },
     "reconciliation": {
-      "expected": 91.16864566143367,
-      "actual": 91.16864566143367,
+      "expected": 91.15453976584102,
+      "actual": 91.15453976584102,
       "difference": 0.0,
       "accounting_difference": 0.0,
       "legacy_accounting_adjustment": -5.0201132052666715,

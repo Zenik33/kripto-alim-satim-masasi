@@ -5541,6 +5541,18 @@
       "created": "2026-12-27T20:39:51.322105+00:00",
       "created_epoch": 1798403991.3221004,
       "measurements": {}
+    },
+    {
+      "symbol": "TSLABUSDT",
+      "entry_price": 393.21,
+      "score": 75.12,
+      "score_band": "75-79",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk hacim filtresi",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-27T21:05:27.277645+00:00",
+      "created_epoch": 1798405527.27763,
+      "measurements": {}
     }
   ],
   "ledger": [
@@ -5574,11 +5586,11 @@
       "time": "2026-12-23T03:14:57.215142+00:00"
     }
   ],
-  "last_scan": "2026-12-27T20:50:23.634923+00:00",
+  "last_scan": "2026-12-27T21:05:28.896258+00:00",
   "realized_pnl_total": -3.992622561262788,
   "daily": {
-    "date": "2026-12-27",
-    "start_equity": 91.10688661462069,
+    "date": "2026-12-28",
+    "start_equity": 91.15245981850451,
     "locked": false,
     "istanbul_date_migrated": true
   },
