@@ -1,5 +1,4 @@
 import unittest
-from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import requests
@@ -10,6 +9,7 @@ from tjk_analiz import (
     get_official_pdf_program,
     pdf_program_date_matches,
     map_resmiprogram_horse_row,
+    map_resmiprogram_horse_chunk,
     extract_pdf_race_metadata,
     BUDGET_PER_COUPON,
     MAX_COMBINATIONS,
