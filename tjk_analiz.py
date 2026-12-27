@@ -25,8 +25,10 @@ import math
 import requests
 import pymupdf as fitz
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
+
+from telegram_archive import archive_sent_message_safely, telegram_message_metadata
 from urllib.parse import quote
 from bs4 import BeautifulSoup
 
@@ -3743,7 +3745,7 @@ def telegram_send(message):
 
     chunks.append(message)
 
-    for chunk in chunks:
+    for chunk_index, chunk in enumerate(chunks, 1):
         last_error = None
 
         for attempt in range(3):
@@ -3761,10 +3763,21 @@ def telegram_send(message):
                 response.raise_for_status()
                 data = response.json()
 
-                if not data.get("ok"):
+                if not isinstance(data, dict) or data.get("ok") is not True:
                     raise RuntimeError(
                         "Telegram mesaj hatası: " + str(data)
                     )
+
+                message_id, sent_at = telegram_message_metadata(data)
+                archive_sent_message_safely(
+                    "reports/tjk/telegram_messages.jsonl",
+                    "TJK Ana Analiz",
+                    chunk,
+                    message_id,
+                    sent_at,
+                    chunk_index,
+                    len(chunks),
+                )
 
                 last_error = None
                 break
