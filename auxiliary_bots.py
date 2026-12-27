@@ -64,7 +64,7 @@ def split_telegram_message(message, max_units=3900):
 
         # Prefer a nearby newline; include it in the preceding chunk so
         # joining the chunks reproduces the original message byte-for-byte.
-        newline = message.rfind("\\n", start + 1, end)
+        newline = message.rfind("\n", start + 1, end)
         if newline >= start + min(1000, max_units // 2):
             end = newline + 1
 
