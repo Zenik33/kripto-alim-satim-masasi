@@ -198,6 +198,11 @@ def archive_pre_race_predictions(
             "scheduled_start": scheduled_start.isoformat(),
             "captured_at": now.isoformat(),
             "source": race.get("source"),
+            # Yarış koşulları, geçmiş tahmin performansını sonradan
+            # pist ve mesafe bazında ayırabilmek için tahmin anında sabitlenir.
+            "surface": race.get("surface"),
+            "distance": race.get("distance"),
+            "race_type": race.get("race_type"),
             "horses": [
                 {
                     "number": horse.get("number"),
@@ -948,6 +953,8 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                 "medium": {"sample": 0, "top1_hits": 0, "top3_hits": 0},
                 "high": {"sample": 0, "top1_hits": 0, "top3_hits": 0},
             },
+            "surface_cohorts": {},
+            "distance_cohorts": {},
         }
 
     overall = new_bucket()
@@ -1057,9 +1064,27 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                         else "medium" if top_confidence < 75
                         else "high"
                     )
+                surface = snapshot.get("surface")
+                if surface not in ("Çim", "Kum", "Sentetik"):
+                    surface = None
+                distance_value = snapshot.get("distance")
+                distance_match = (
+                    re.fullmatch(r"\s*(\d{3,4})\s*m\s*", distance_value, re.IGNORECASE)
+                    if isinstance(distance_value, str)
+                    else None
+                )
+                distance_band = None
+                if distance_match:
+                    distance_m = int(distance_match.group(1))
+                    distance_band = (
+                        "<1200 m" if distance_m < 1200
+                        else "1200–1599 m" if distance_m < 1600
+                        else "1600–1999 m" if distance_m < 2000
+                        else "≥2000 m"
+                    )
                 race_record = (
                     winner, rank, first_hit, exact_hit, alternative_hit,
-                    confidence_band,
+                    confidence_band, surface, distance_band,
                 )
                 for target in (overall, bucket):
                     previous = target["race_prediction_records"].get(race_key)
@@ -1120,11 +1145,23 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                 continue
             (
                 winner, rank, first_hit, exact_hit, alternative_hit,
-                confidence_band,
+                confidence_band, surface, distance_band,
             ) = race_record
             bucket["evaluated_races"] += 1
             if confidence_band in bucket["confidence_cohorts"]:
                 cohort = bucket["confidence_cohorts"][confidence_band]
+                cohort["sample"] += 1
+                cohort["top1_hits"] += int(rank == 1)
+                cohort["top3_hits"] += int(rank is not None and rank <= 3)
+            for cohort_name, cohort_key in (
+                ("surface_cohorts", surface),
+                ("distance_cohorts", distance_band),
+            ):
+                if cohort_key is None:
+                    continue
+                cohort = bucket[cohort_name].setdefault(
+                    cohort_key, {"sample": 0, "top1_hits": 0, "top3_hits": 0}
+                )
                 cohort["sample"] += 1
                 cohort["top1_hits"] += int(rank == 1)
                 cohort["top3_hits"] += int(rank is not None and rank <= 3)
@@ -1189,6 +1226,8 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
         result["complete_coupons"] = len(coupons)
         result["successful_complete_coupons"] = coupon_hits
         result["confidence_cohorts"] = bucket["confidence_cohorts"]
+        result["surface_cohorts"] = bucket["surface_cohorts"]
+        result["distance_cohorts"] = bucket["distance_cohorts"]
         return result
 
     return {
@@ -1288,6 +1327,18 @@ def format_prediction_performance(metrics):
             overall.get("successful_complete_coupons", 0), overall.get("complete_coupons", 0)
         ),
     ]
+    for cohort_name, title in (
+        ("surface_cohorts", "Pist türü kırılımı:"),
+        ("distance_cohorts", "Mesafe kırılımı:"),
+    ):
+        cohorts = overall.get(cohort_name, {})
+        if cohorts:
+            lines.append(title)
+            for label, cohort in sorted(cohorts.items()):
+                lines.append(
+                    f"- {label}: ilk 1 {cohort['top1_hits']}/{cohort['sample']}; "
+                    f"ilk 3 {cohort['top3_hits']}/{cohort['sample']}"
+                )
     if metrics.get("tracks"):
         lines.append("Hipodrom kırılımı:")
         for track, values in metrics["tracks"].items():
