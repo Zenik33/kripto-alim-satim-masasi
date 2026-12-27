@@ -2700,10 +2700,10 @@ def build_report(
             else (
                 f"Strateji {STRATEGY_VERSION} kohortu: "
                 f"{performance['by_version'][STRATEGY_VERSION]['total']} kapanan | "
-                f"basari %{performance['by_version'][VERSION]['win_rate']:.1f} | "
-                f"PF {performance['by_version'][VERSION]['profit_factor'] if performance['by_version'][VERSION]['profit_factor'] is not None else '-'} | "
-                f"beklenti {performance['by_version'][VERSION]['expectancy']:+.3f} TL/islem | "
-                f"net {performance['by_version'][VERSION]['net']:+.2f} TL"
+                f"basari %{performance['by_version'][STRATEGY_VERSION]['win_rate']:.1f} | "
+                f"PF {performance['by_version'][STRATEGY_VERSION]['profit_factor'] if performance['by_version'][STRATEGY_VERSION]['profit_factor'] is not None else '-'} | "
+                f"beklenti {performance['by_version'][STRATEGY_VERSION]['expectancy']:+.3f} TL/islem | "
+                f"net {performance['by_version'][STRATEGY_VERSION]['net']:+.2f} TL"
             )
         ),
         (
