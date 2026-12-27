@@ -7,6 +7,9 @@ on:
       - main
     paths:
       - 'tjk_analiz.py'
+      - 'telegram_archive.py'
+      - 'tests/test_telegram_archive.py'
+      - 'tests/test_tjk_main_telegram_archive.py'
       - 'tjk_auxiliary_bots.py'
       - 'tests/test_tjk_analysis.py'
       - 'tests/test_tjk_auxiliary_bots.py'
@@ -49,6 +52,12 @@ jobs:
 
       - name: TJK yardimci bot testleri
         run: python -m unittest discover -s tests -p 'test_tjk_auxiliary_bots.py' -v
+
+      - name: Telegram mesaj arsivi testleri
+        run: python -m unittest discover -s tests -p 'test_telegram_archive.py' -v
+
+      - name: TJK ana bot Telegram arsiv testleri
+        run: python -m unittest discover -s tests -p 'test_tjk_main_telegram_archive.py' -v
 
       - name: TJK analizini calistir
         env:
