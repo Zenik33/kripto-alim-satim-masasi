@@ -1,0 +1,354 @@
+name: Proje Testleri - Guvenli Entegrasyon v3
+
+on:
+  push:
+    branches:
+      - 'dev/**'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v7
+
+      - name: Python kur
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Bagimliliklari kur
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -r tjk-requirements.txt
+
+      - name: Resmi TJK PDF ikili dosya erisimini tani (bilgi amacli)
+        id: tjk-pdf-probe
+        continue-on-error: true
+        run: |
+          python - <<'PY'
+          import os
+          import urllib.error
+          import urllib.request
+
+          # 24.12.2026 ve 25.12.2026 tarihlerinde resmî takvimde programı bulunan
+          # hipodromların gerçek PDFOzet dosyaları; her tarih için yalnızca yarış olan pistler.
+          samples = {
+              "antalya-2026-12-24-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
+              "izmir-2026-12-24-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
+              "bursa-2026-12-25-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-25/PDFOzet/GunlukYarisProgrami/25.12.2026-Bursa-GunlukYarisProgrami-TR.pdf",
+              "izmir-2026-12-25-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-25/PDFOzet/GunlukYarisProgrami/25.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
+              "adana-2026-12-26-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-26/PDFOzet/GunlukYarisProgrami/26.12.2026-Adana-GunlukYarisProgrami-TR.pdf",
+              "istanbul-2026-12-26-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-26/PDFOzet/GunlukYarisProgrami/26.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf",
+              "ankara-2026-11-14-pdfozet.pdf": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-11-14/PDFOzet/GunlukYarisProgrami/14.11.2026-Ankara-GunlukYarisProgrami-TR.pdf",
+          }
+          os.makedirs("tjk-pdf-probe", exist_ok=True)
+          successes = 0
+          for filename, url in samples.items():
+              request = urllib.request.Request(
+                  url,
+                  headers={"User-Agent": "TJK-PDF-Fixture-Probe/1.0", "Accept": "application/pdf,*/*;q=0.8"},
+              )
+              try:
+                  with urllib.request.urlopen(request, timeout=35) as response:
+                      payload = response.read()
+                      status = response.status
+                      content_type = response.headers.get("Content-Type", "")
+                  valid = status == 200 and payload.startswith(b"%PDF-") and len(payload) >= 10_000
+                  print(f"{filename}: status={status}, content_type={content_type}, bytes={len(payload)}, pdf_magic={payload.startswith(b'%PDF-')}, valid={valid}")
+                  if valid:
+                      with open(os.path.join("tjk-pdf-probe", filename), "wb") as output:
+                          output.write(payload)
+                      successes += 1
+                  else:
+                      print(f"NOT A VALID PDF FIXTURE: {filename}")
+              except Exception as exc:
+                  print(f"DOWNLOAD FAILED: {filename}: {type(exc).__name__}: {exc}")
+          print(f"TJK_PDF_BINARY_PROBE: {successes}/{len(samples)} valid PDF files downloaded")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              print(f"successes={successes}", file=output)
+          PY
+
+      - name: Indirilen canli TJK PDF dosyalarini ayrıştır
+        if: steps.tjk-pdf-probe.outputs.successes == '7'
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          from tjk_analiz import parse_pdf_races
+
+          fixtures = {
+              "antalya-2026-12-24-pdfozet.pdf": (
+                  "ANTALYA", "24.12.2026", 8, [1, 3],
+                  "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
+              ),
+              "izmir-2026-12-24-pdfozet.pdf": (
+                  "IZMIR", "24.12.2026", 8, [1, 3],
+                  "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzet/GunlukYarisProgrami/24.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
+              ),
+              "bursa-2026-12-25-pdfozet.pdf": (
+                  "BURSA", "25.12.2026", 8, [1, 3],
+                  "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-25/PDFOzet/GunlukYarisProgrami/25.12.2026-Bursa-GunlukYarisProgrami-TR.pdf",
+              ),
+              "izmir-2026-12-25-pdfozet.pdf": (
+                  "IZMIR", "25.12.2026", 6, [1],
+                  "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-25/PDFOzet/GunlukYarisProgrami/25.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
+              ),
+              "adana-2026-12-26-pdfozet.pdf": (
+                  "ADANA", "26.12.2026", 9, [1, 4],
+                  "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-26/PDFOzet/GunlukYarisProgrami/26.12.2026-Adana-GunlukYarisProgrami-TR.pdf",
+              ),
+              "istanbul-2026-12-26-pdfozet.pdf": (
+                  "ISTANBUL", "26.12.2026", 9, [1, 4],
+                  "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-26/PDFOzet/GunlukYarisProgrami/26.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf",
+              ),
+              "ankara-2026-11-14-pdfozet.pdf": (
+                  "ANKARA", "14.11.2026", 9, [1, 4],
+                  "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-11-14/PDFOzet/GunlukYarisProgrami/14.11.2026-Ankara-GunlukYarisProgrami-TR.pdf",
+              ),
+          }
+          root = Path("tjk-pdf-probe")
+          parsed = 0
+          for filename, (track, expected_date, expected_race_count, expected_sixfold_starts, source_url) in fixtures.items():
+              path = root / filename
+              if not path.exists():
+                  continue
+              races = parse_pdf_races(
+                  path.read_bytes(),
+                  track,
+                  source_url,
+                  expected_date,
+              )
+              if len(races) != expected_race_count:
+                  raise SystemExit(
+                      f"{filename}: koşu sayısı uyuşmuyor; "
+                      f"beklenen={expected_race_count}, bulunan={len(races)}"
+                  )
+              from tjk_analiz import find_sixfold_starts
+              for race in races:
+                  race_number = race.get("number")
+                  horses = race.get("horses")
+                  if (
+                      not isinstance(race_number, int)
+                      or isinstance(race_number, bool)
+                      or race_number < 1
+                      or not isinstance(horses, list)
+                      or len(horses) < 2
+                  ):
+                      raise SystemExit(
+                          f"{filename}: {race_number}. koşu temel veri doğrulamasını geçemedi"
+                      )
+                  if race.get("data_warning"):
+                      raise SystemExit(
+                          f"{filename}: {race_number}. koşuda veri bütünlüğü uyarısı: "
+                          f"{race['data_warning']}"
+                      )
+                  horse_numbers = []
+                  for horse in horses:
+                      if (
+                          not isinstance(horse, dict)
+                          or not isinstance(horse.get("number"), int)
+                          or isinstance(horse.get("number"), bool)
+                          or horse["number"] < 1
+                          or not str(horse.get("name") or "").strip()
+                      ):
+                          raise SystemExit(
+                              f"{filename}: {race_number}. koşuda bozuk at kaydı"
+                          )
+                      horse_numbers.append(horse["number"])
+                  if len(horse_numbers) != len(set(horse_numbers)):
+                      raise SystemExit(
+                          f"{filename}: {race_number}. koşuda yinelenen at numarası"
+                      )
+                  if not re.fullmatch(r"\d{2}:\d{2}", str(race.get("time") or "")):
+                      raise SystemExit(
+                          f"{filename}: {race_number}. koşuda geçersiz saat"
+                      )
+                  if not re.fullmatch(r"\d{3,4} m", str(race.get("distance") or "")):
+                      raise SystemExit(
+                          f"{filename}: {race_number}. koşuda geçersiz mesafe"
+                      )
+                  if race.get("surface") not in {"Kum", "Çim", "Sentetik"}:
+                      raise SystemExit(
+                          f"{filename}: {race_number}. koşuda geçersiz pist türü"
+                      )
+              sixfold_starts = find_sixfold_starts("", races)
+              if (
+                  expected_sixfold_starts is not None
+                  and sixfold_starts != expected_sixfold_starts
+              ):
+                  raise SystemExit(
+                      f"{filename}: Altılı başlangıçları uyuşmuyor; "
+                      f"beklenen={expected_sixfold_starts}, bulunan={sixfold_starts}"
+                  )
+              print(
+                  f"LIVE_TJK_PDF_PARSE: {filename}: {len(races)} koşu; "
+                  f"at satırları ve yarış metaverisi doğrulandı; "
+                  f"Altılı başlangıçları={sixfold_starts}"
+              )
+              parsed += 1
+          if parsed != len(fixtures):
+              raise SystemExit(
+                  f"LIVE_TJK_PDF_PARSE eksik: beklenen={len(fixtures)}, ayrıştırılan={parsed}"
+              )
+          # Gerçek indirilen PDF'leri binary unit testlerinin beklediği fixture adlarına eşle.
+          import shutil
+          test_fixtures = {
+              "antalya-2026-12-24-pdfozet.pdf": "antalya-pdfozet.pdf",
+              "izmir-2026-12-24-pdfozet.pdf": "izmir-pdfozet.pdf",
+              "bursa-2026-12-25-pdfozet.pdf": "bursa-20261225-pdfozet.pdf",
+          }
+          for source_name, test_name in test_fixtures.items():
+              source_path = root / source_name
+              if source_path.is_file():
+                  shutil.copyfile(source_path, root / test_name)
+          print(f"LIVE_TJK_PDF_PARSE_TOTAL: {parsed} gerçek PDF başarıyla ayrıştırıldı")
+          PY
+
+      - name: TJK resmi yaris sonucu PDF dosyasini indir (bilgi amacli)
+        id: tjk-result-pdf
+        continue-on-error: true
+        run: |
+          python - <<'PY'
+          import os
+          import urllib.request
+
+          url = "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-24/PDFOzetSonuc/GunlukYarisSonuclari/24.12.2026-%C4%B0zmir-GunlukYarisSonuclari-TR.pdf"
+          request = urllib.request.Request(
+              url,
+              headers={"User-Agent": "TJK-Result-PDF-Probe/1.0", "Accept": "application/pdf,*/*;q=0.8"},
+          )
+          try:
+              with urllib.request.urlopen(request, timeout=35) as response:
+                  payload = response.read()
+                  status = response.status
+                  content_type = response.headers.get("Content-Type", "")
+              valid = status == 200 and payload.startswith(b"%PDF-") and len(payload) >= 10_000
+              print(f"result-pdf: status={status}, content_type={content_type}, bytes={len(payload)}, valid={valid}")
+              if valid:
+                  os.makedirs("tjk-pdf-probe", exist_ok=True)
+                  with open("tjk-pdf-probe/izmir-2026-12-24-results.pdf", "wb") as output:
+                      output.write(payload)
+          except Exception as exc:
+              print(f"RESULT_PDF_DOWNLOAD_FAILED: {type(exc).__name__}: {exc}")
+          PY
+          if test -s tjk-pdf-probe/izmir-2026-12-24-results.pdf; then
+            echo "downloaded=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "downloaded=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: TJK resmi sonuc PDF ayrıştırma ve bitiris sirasi kontrolu
+        if: steps.tjk-result-pdf.outputs.downloaded == 'true'
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from tjk_analiz import parse_pdf_race_results
+
+          payload = Path("tjk-pdf-probe/izmir-2026-12-24-results.pdf").read_bytes()
+          results = parse_pdf_race_results(payload, "IZMIR", "24.12.2026")
+          if sorted(results) != list(range(1, 9)):
+              raise SystemExit(f"Beklenen 8 koşu, bulunan: {sorted(results)}")
+
+          expected = {
+              1: [2, 5, 1],
+              2: [2, 1, 3],
+              3: [7, 3, 8],
+              4: [8, 4, 7],
+          }
+          for race_number, expected_first in expected.items():
+              rows = results.get(race_number, [])
+              actual = [row["number"] for row in rows[:3]]
+              if actual != expected_first:
+                  raise SystemExit(
+                      f"{race_number}. koşu ilk üç uyuşmuyor: "
+                      f"beklenen={expected_first}, bulunan={actual}"
+                  )
+          for race_number, rows in results.items():
+              if len(rows) < 2 or [row["position"] for row in rows] != list(range(1, len(rows) + 1)):
+                  raise SystemExit(f"{race_number}. koşu bitiriş sırası eksik/bozuk")
+          print(
+              "LIVE_TJK_RESULT_PDF_PARSE: 8 koşu; "
+              "ilk dört koşunun ilk üç sırası doğrulandı"
+          )
+          PY
+
+      - name: Kocaeli resmi program PDF duzenini dogrula (PDFOzet disi kaynak)
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          import urllib.request
+          import pymupdf as fitz
+          from pathlib import Path
+          from tjk_analiz import normalize
+
+          url = "https://medya-cdn.tjk.org/resmiprogram/2026/20261110-resmi-program-Kocaeli.pdf"
+          request = urllib.request.Request(
+              url,
+              headers={"User-Agent": "TJK-Official-Program-Probe/1.0", "Accept": "application/pdf,*/*;q=0.8"},
+          )
+          with urllib.request.urlopen(request, timeout=35) as response:
+              payload = response.read()
+              if response.status != 200 or not payload.startswith(b"%PDF-") or len(payload) < 10_000:
+                  raise SystemExit("Kocaeli resmi program PDF ikili dosya doğrulaması başarısız")
+          Path("tjk-official-program-probe").mkdir(exist_ok=True)
+          Path("tjk-official-program-probe/kocaeli-2026-11-10-resmiprogram.pdf").write_bytes(payload)
+
+          with fitz.open(stream=payload, filetype="pdf") as document:
+              text = "\n".join(page.get_text() for page in document)
+          normalized = normalize(text).lower()
+          if "10 kasim 2026" not in normalized or "kocaeli" not in normalized:
+              raise SystemExit("Kocaeli resmi program PDF tarih/hipodrom doğrulaması başarısız")
+
+          race_sections = text.count("SONUÇ:")
+          if race_sections != 9:
+              raise SystemExit(f"Kocaeli resmi program koşu bölümü sayısı beklenenden farklı: {race_sections}")
+
+          marker_checks = {
+              "birinci 6'li ganyan bu kosudan baslar": r"\b1\s+4\s+yk\.\s+araplar\s*/\s*handikap\s*-\s*17",
+              "ikinci 6'li ganyan bu kosudan baslar": r"\b4\s+4\s+yk\.\s+araplar\s*/\s*handikap\s*-\s*15",
+          }
+          for marker_text, expected_race_header in marker_checks.items():
+              if normalized.count(marker_text) != 1:
+                  raise SystemExit(f"Kocaeli resmi program Altılı işareti tekil değil: {marker_text}")
+              marker_position = normalized.find(marker_text)
+              context = normalized[max(0, marker_position - 500):marker_position]
+              if not re.search(expected_race_header, context):
+                  raise SystemExit(
+                      f"Kocaeli resmi program Altılı başlangıç koşusu doğrulanamadı: {marker_text}"
+                  )
+          print(f"KOCAELI_OFFICIAL_PROGRAM_SMOKE: {race_sections} koşu bölümü; Altılı başlangıçları=[1, 4]; bytes={len(payload)}")
+          PY
+
+      - name: Kocaeli resmi program PDF artifact'ini sakla
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: tjk-kocaeli-official-program-probe
+          path: tjk-official-program-probe/*.pdf
+          if-no-files-found: ignore
+          retention-days: 1
+
+      - name: Tum birim testlerini calistir
+        run: python -m unittest discover -s tests -v
+
+      - name: Indirilen resmi PDF fixture'larini artifact olarak sakla
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: tjk-pdf-binary-probe
+          path: tjk-pdf-probe/*.pdf
+          if-no-files-found: ignore
+          retention-days: 1

@@ -30,19 +30,59 @@ def number(value, digits=2):
         return "-"
 
 
+def split_telegram_message(message, max_units=3900):
+    """Split text below Telegram's limit using UTF-16 code units.
+
+    Telegram's message/entity offsets use UTF-16 units. Counting Python
+    characters alone can underestimate emoji-heavy messages. Prefer line
+    boundaries, but hard-split unusually long single lines without losing text.
+    """
+    if not isinstance(message, str):
+        raise TypeError("Telegram mesaji metin olmali.")
+    if (
+        not isinstance(max_units, int)
+        or isinstance(max_units, bool)
+        or max_units < 1
+    ):
+        raise ValueError("Telegram mesaj siniri pozitif tam sayi olmali.")
+
+    chunks = []
+    start = 0
+    while start < len(message):
+        units = 0
+        end = start
+        while end < len(message):
+            char_units = 2 if ord(message[end]) > 0xFFFF else 1
+            if units + char_units > max_units:
+                break
+            units += char_units
+            end += 1
+
+        if end == len(message):
+            chunks.append(message[start:end])
+            break
+
+        # Prefer a nearby newline; include it in the preceding chunk so
+        # joining the chunks reproduces the original message byte-for-byte.
+        newline = message.rfind("\n", start + 1, end)
+        if newline >= start + min(1000, max_units // 2):
+            end = newline + 1
+
+        # A single astral character cannot exceed a positive limit of one
+        # UTF-16 unit only if it is two units; reject that impossible case.
+        if end == start:
+            raise ValueError("Mesaj siniri tek bir Unicode karakterinden kucuk.")
+        chunks.append(message[start:end])
+        start = end
+
+    return chunks
+
+
 def telegram_send(token, chat_id, message):
     if not token or not chat_id:
         raise RuntimeError("Telegram token veya chat ID eksik.")
     url = f"https://api.telegram.org/bot{token}/sendMessage"
-    chunks = []
-    while len(message) > 3900:
-        split_at = message.rfind("\n", 0, 3900)
-        if split_at < 1000:
-            split_at = 3900
-        chunks.append(message[:split_at])
-        message = message[split_at:].lstrip()
-    if message:
-        chunks.append(message)
+    chunks = split_telegram_message(message)
     for chunk in chunks:
         payload = urllib.parse.urlencode({
             "chat_id": chat_id,
@@ -54,6 +94,43 @@ def telegram_send(token, chat_id, message):
             result = json.loads(response.read().decode("utf-8"))
         if not result.get("ok"):
             raise RuntimeError("Telegram API mesaj gonderimini onaylamadi.")
+
+
+def validate_scan_freshness(data, now=None, max_age_seconds=45 * 60):
+    """Reject stale or malformed scanner snapshots before auxiliary reports."""
+    if not isinstance(data, dict):
+        raise RuntimeError("Kripto tarama snapshot'i nesne olmali.")
+    raw_timestamp = data.get("generated_at")
+    if not isinstance(raw_timestamp, str) or not raw_timestamp.strip():
+        raise RuntimeError("Kripto tarama snapshot'inda generated_at yok.")
+    try:
+        generated_at = datetime.fromisoformat(raw_timestamp)
+    except ValueError as exc:
+        raise RuntimeError("Kripto tarama snapshot tarihi okunamadi.") from exc
+    if generated_at.tzinfo is None or generated_at.utcoffset() is None:
+        raise RuntimeError("Kripto tarama snapshot tarihi saat dilimi icermiyor.")
+
+    current = now or datetime.now(timezone.utc)
+    if current.tzinfo is None or current.utcoffset() is None:
+        raise ValueError("now parametresi saat dilimli olmali.")
+    age_seconds = (
+        current.astimezone(timezone.utc)
+        - generated_at.astimezone(timezone.utc)
+    ).total_seconds()
+    if age_seconds > max_age_seconds:
+        raise RuntimeError(
+            f"Kripto tarama verisi eski ({int(age_seconds // 60)} dakika); "
+            "yardimci rapor gonderilmedi."
+        )
+    if age_seconds < -300:
+        raise RuntimeError(
+            "Kripto tarama tarihi gelecekte; yardimci rapor gonderilmedi."
+        )
+    if not isinstance(data.get("approved_candidates"), list):
+        raise RuntimeError("Kripto snapshot aday listesi gecersiz.")
+    if not isinstance(data.get("portfolio"), dict):
+        raise RuntimeError("Kripto snapshot portfoy verisi gecersiz.")
+    return data
 
 
 def fetch_news():
@@ -207,7 +284,7 @@ def main():
     if not os.path.exists(DATA_FILE):
         raise FileNotFoundError(f"{DATA_FILE} bulunamadi; once scanner.py calismali.")
     with open(DATA_FILE, "r", encoding="utf-8") as file:
-        data = json.load(file)
+        data = validate_scan_freshness(json.load(file))
 
     now = datetime.now(timezone.utc)
     today_key = now.strftime("%Y-%m-%d")
