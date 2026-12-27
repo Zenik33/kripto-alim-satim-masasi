@@ -611,6 +611,21 @@ class CryptoScannerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "kimligi uyusmuyor"):
             scanner.normalize_state(state)
 
+    def test_normalize_state_rejects_invalid_strategy_version(self):
+        state = scanner.default_state()
+        state["positions"]["TESTUSDT"] = {
+            "symbol": "TESTUSDT",
+            "quantity": 0.1,
+            "cost": 10.0,
+            "entry_price": 100.0,
+            "stop": 90.0,
+            "target": 120.0,
+            "highest_price": 100.0,
+            "strategy_version": ["9", "12"],
+        }
+        with self.assertRaises(ValueError):
+            scanner.normalize_state(state)
+
     def test_normalize_state_rejects_invalid_stop_type(self):
         state = scanner.default_state()
         state["positions"]["TESTUSDT"] = {
@@ -808,6 +823,10 @@ class CryptoScannerTests(unittest.TestCase):
         self.assertTrue(opened)
         self.assertIn("TESTUSDT", state["positions"])
         self.assertEqual(state["positions"]["TESTUSDT"]["stop_type"], "STOP")
+        self.assertEqual(
+            state["positions"]["TESTUSDT"]["strategy_version"],
+            scanner.VERSION,
+        )
         self.assertEqual(
             state["positions"]["TESTUSDT"]["last_managed_candle_time"],
             scanner.initial_last_managed_candle_time(
@@ -1077,6 +1096,27 @@ class CryptoScannerTests(unittest.TestCase):
             places=8,
         )
 
+    def test_performance_statistics_separates_strategy_versions(self):
+        state = scanner.default_state()
+        state["closed_trades"] = [
+            {"net_pnl": 1.0, "strategy_version": scanner.VERSION},
+            {"net_pnl": -0.5, "strategy_version": scanner.VERSION},
+            {"net_pnl": 0.2},
+        ]
+        state["realized_pnl_total"] = 0.7
+
+        stats = scanner.performance_statistics(state)
+
+        current = stats["by_version"][scanner.VERSION]
+        legacy = stats["by_version"]["legacy_unversioned"]
+        self.assertEqual(current["total"], 2)
+        self.assertEqual(current["wins"], 1)
+        self.assertEqual(current["losses"], 1)
+        self.assertEqual(current["net"], 0.5)
+        self.assertEqual(current["profit_factor"], 2.0)
+        self.assertEqual(legacy["total"], 1)
+        self.assertEqual(legacy["net"], 0.2)
+
     def test_performance_statistics_counts_candle_data_warning_trades(self):
         state = scanner.default_state()
         state["closed_trades"] = [
@@ -1100,6 +1140,7 @@ class CryptoScannerTests(unittest.TestCase):
             "cost": 20.0,
             "opened": "2026-12-23T12:00:00+00:00",
             "management_warning": "15m mum verisinde 1 mumluk zaman boslugu.",
+            "strategy_version": "9.12",
         }
         with patch("scanner.timestamp", return_value="2026-12-23T13:00:00+00:00"):
             self.assertTrue(
@@ -1109,6 +1150,7 @@ class CryptoScannerTests(unittest.TestCase):
             state["closed_trades"][0]["execution_warning"],
             "15m mum verisinde 1 mumluk zaman boslugu.",
         )
+        self.assertEqual(state["closed_trades"][0]["strategy_version"], "9.12")
 
     def test_real_orders_remain_disabled(self):
         self.assertFalse(scanner.REAL_ORDERS_ENABLED)
