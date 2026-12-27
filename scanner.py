@@ -448,6 +448,7 @@ def get_klines_since(symbol, interval, start_time, max_pages=PAPER_EXIT_MAX_PAGE
             or isinstance(page[0].get("time"), bool)
             or not isinstance(page[0].get("time"), int)
             or page[0]["time"] < cursor
+            or page[0]["time"] % PAPER_EXIT_INTERVAL_MS != 0
         ):
             raise ValueError("Mum verisi istenen baslangictan once.")
         if candles and page[0]["time"] <= candles[-1]["time"]:
@@ -458,6 +459,7 @@ def get_klines_since(symbol, interval, start_time, max_pages=PAPER_EXIT_MAX_PAGE
                 not isinstance(candle, dict)
                 or isinstance(candle.get("time"), bool)
                 or not isinstance(candle.get("time"), int)
+                or candle["time"] % PAPER_EXIT_INTERVAL_MS != 0
             ):
                 raise ValueError("Mum verisi zamani gecersiz.")
             if previous_time is not None and candle["time"] <= previous_time:
