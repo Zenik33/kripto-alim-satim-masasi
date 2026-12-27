@@ -27,6 +27,8 @@ import concurrent.futures
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
+from telegram_archive import append_sent_message
+
 def save_report_archive(report):
     """Telegram'a gonderilen raporun aynisini GitHub arsivine kaydeder."""
     os.makedirs("reports/crypto", exist_ok=True)
@@ -2519,7 +2521,7 @@ def telegram_send(message):
 
     success = True
 
-    for chunk in chunks:
+    for chunk_index, chunk in enumerate(chunks, 1):
         payload = urllib.parse.urlencode({
             "chat_id": chat_id,
             "text": chunk,
@@ -2551,6 +2553,18 @@ def telegram_send(message):
                     else "API cevabi sozluk formatinda degil"
                 )
                 raise RuntimeError(f"Telegram API mesaji kabul etmedi: {description}")
+            sent_result = telegram_result.get("result", {})
+            sent_at = sent_result.get("date") if isinstance(sent_result, dict) else None
+            sent_at = datetime.fromtimestamp(sent_at, timezone.utc).isoformat() if isinstance(sent_at, (int, float)) else None
+            append_sent_message(
+                "reports/crypto/telegram_messages.jsonl",
+                "Masa Tarayici",
+                chunk,
+                sent_result.get("message_id") if isinstance(sent_result, dict) else None,
+                sent_at,
+                chunk_index,
+                len(chunks),
+            )
 
         except Exception as error:
             success = False
