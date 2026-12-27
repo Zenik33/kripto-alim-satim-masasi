@@ -158,5 +158,24 @@ class TJKPDFBinaryTests(unittest.TestCase):
         self.assertTrue(races[2]["sixfold_start"])
 
 
+    def test_izmir_resmiprogram_binary_parses_turkish_track_and_current_layout(self):
+        pdf = self.read_fixture("izmir-resmiprogram.pdf")
+        source_url = (
+            "https://medya-cdn.tjk.org/resmiprogram/2026/"
+            "20261227-resmi-program-%C4%B0zmir.pdf"
+        )
+        races = parse_pdf_races(pdf, "IZMIR", source_url, "27.12.2026")
+        self.assertEqual([race["number"] for race in races], list(range(1, 9)))
+        self.assertEqual(races[0]["time"], "14:30")
+        self.assertEqual(races[0]["distance"], "1600 m")
+        self.assertEqual(races[0]["surface"], "Kum")
+        first = next(horse for horse in races[0]["horses"] if horse["number"] == 1)
+        self.assertEqual(first["name"], "ALTIN KÜPELİ")
+        self.assertEqual(first["hp"], 8.0)
+        self.assertEqual(first["form"], [9, 9, 9])
+        self.assertTrue(races[0]["sixfold_start"])
+        self.assertTrue(races[2]["sixfold_start"])
+
+
 if __name__ == "__main__":
     unittest.main()
