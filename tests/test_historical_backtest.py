@@ -1,0 +1,124 @@
+import unittest
+from unittest.mock import patch
+
+import historical_backtest
+import scanner
+
+
+class HistoricalBacktestTests(unittest.TestCase):
+    def test_net_return_includes_round_trip_fee_and_slippage(self):
+        result = historical_backtest.net_return_percent(100.0, 100.0)
+        expected = (
+            (1 - scanner.SLIPPAGE_RATE)
+            * (1 - scanner.FEE_RATE)
+            / (
+                (1 + scanner.SLIPPAGE_RATE)
+                * (1 + scanner.FEE_RATE)
+            )
+            - 1
+        ) * 100
+        self.assertAlmostEqual(result, expected, places=10)
+        self.assertLess(result, 0)
+
+    def test_summary_reports_sample_size_and_profit_factor(self):
+        stats = historical_backtest.summarize_returns([1.0, -0.5, 0.0])
+        self.assertEqual(stats["count"], 3)
+        self.assertEqual(stats["wins"], 1)
+        self.assertEqual(stats["losses"], 1)
+        self.assertAlmostEqual(stats["win_rate"], 33.33, places=2)
+        self.assertEqual(stats["profit_factor"], 2.0)
+        self.assertEqual(stats["sample_strength"], "yetersiz")
+
+    def test_backtest_uses_only_closed_timeframes_and_enters_next_candle(self):
+        four_ms = historical_backtest.FOUR_HOUR_MS
+        day_ms = historical_backtest.DAY_MS
+        week_ms = historical_backtest.WEEK_MS
+        base = (1_800_000_000_000 // week_ms) * week_ms
+
+        def candles(start, interval, count, price_step=0.1):
+            return [
+                {
+                    "time": start + index * interval,
+                    "open": 100.0,
+                    "high": 102.0,
+                    "low": 99.0,
+                    "close": 100.0 + index * price_step,
+                    "volume": 1000.0,
+                }
+                for index in range(count)
+            ]
+
+        daily = candles(base - 100 * day_ms, day_ms, 150)
+        four_hour = candles(base, four_ms, 70)
+        weekly = candles(base - 60 * week_ms, week_ms, 80)
+        btc = candles(base - 100 * four_ms, four_ms, 120)
+
+        analyzed_windows = []
+
+        def fake_analyze_timeframe(window):
+            analyzed_windows.append(window)
+            return {
+                "valid": True,
+                "score": 80.0,
+                "price": window[-1]["close"],
+                "atr": 1.0,
+                "volume_ratio": 1.2,
+                "atr_percent": 1.0,
+                "extension": 0.5,
+                "rsi": 55.0,
+            }
+
+        signal = {
+            "shadow_candidate": True,
+            "approved": True,
+            "score": 80.0,
+            "shadow_reason": "Onayli AL adayi",
+        }
+
+        with patch.object(
+            scanner, "analyze_timeframe", side_effect=fake_analyze_timeframe
+        ), patch.object(
+            scanner, "analyze_symbol_from_timeframes", return_value=signal
+        ), patch.object(
+            scanner, "classify_btc_market_regime", return_value="bull_normal_vol"
+        ):
+            observations = historical_backtest.backtest_symbol(
+                "TESTUSDT",
+                daily,
+                four_hour,
+                weekly,
+                btc,
+            )
+
+        self.assertEqual(len(observations), 15 * 3)
+        self.assertEqual(
+            {item["market_regime"] for item in observations},
+            {"bull_normal_vol"},
+        )
+        self.assertTrue(all(item["kind"] == "approved" for item in observations))
+        self.assertTrue(all(item["score_band"] == "80+" for item in observations))
+
+        # First signal is index 49. The first three indicator calls are
+        # daily, 4h and weekly; none may contain a candle closing in the future.
+        signal_time = four_hour[49]["time"] + four_ms
+        daily_window, four_window, weekly_window = analyzed_windows[:3]
+        self.assertLessEqual(daily_window[-1]["time"] + day_ms, signal_time)
+        self.assertEqual(four_window[-1]["time"] + four_ms, signal_time)
+        self.assertLessEqual(weekly_window[-1]["time"] + week_ms, signal_time)
+
+        # Entry is the next 4h open, not the signal candle close.
+        first_4h_observation = next(
+            item for item in observations if item["horizon"] == "4h"
+        )
+        expected_return = historical_backtest.net_return_percent(
+            four_hour[50]["open"],
+            four_hour[50]["close"],
+        )
+        self.assertAlmostEqual(
+            first_4h_observation["net_return_pct"],
+            round(expected_return, 6),
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
