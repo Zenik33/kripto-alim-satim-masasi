@@ -12,7 +12,6 @@ class TelegramMessageChunkTests(unittest.TestCase):
         message = ("🏇📈🙂" * 1700) + "\n" + ("Türkçe rapor: " * 700)
         for splitter in (
             scanner.split_telegram_message,
-            scanner.split_telegram_message,
             auxiliary_bots.split_telegram_message,
             tjk_auxiliary_bots.split_telegram_message,
         ):
@@ -40,7 +39,6 @@ class TelegramMessageChunkTests(unittest.TestCase):
 
     def test_empty_message_returns_no_chunks(self):
         self.assertEqual(scanner.split_telegram_message(""), [])
-        self.assertEqual(scanner.split_telegram_message(""), [])
         self.assertEqual(auxiliary_bots.split_telegram_message(""), [])
         self.assertEqual(tjk_auxiliary_bots.split_telegram_message(""), [])
 
@@ -54,6 +52,8 @@ class TelegramMessageChunkTests(unittest.TestCase):
                 with self.subTest(splitter=splitter.__module__, limit=limit):
                     with self.assertRaises(ValueError):
                         splitter("message", limit)
+        with self.assertRaises(ValueError):
+            scanner.split_telegram_message("🚀", 1)
 
     def test_crypto_snapshot_freshness_accepts_current_data(self):
         now = datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc)
