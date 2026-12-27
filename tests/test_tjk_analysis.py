@@ -783,6 +783,58 @@ class TJKAnalysisTests(unittest.TestCase):
 
 
 
+    def test_sixfold_aggregation_rejects_tampered_published_evaluation(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import (
+            aggregate_sixfold_coupon_results,
+            evaluate_prediction_snapshot,
+        )
+
+        now = datetime(2026, 12, 23, 18, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        snapshot = {
+            "race_number": 1,
+            "horses": [
+                {"number": 1, "name": "ALPHA"},
+                {"number": 2, "name": "BETA"},
+            ],
+            "sixfold_legs": [{
+                "coupon_number": 1,
+                "start_number": 1,
+                "race_number": 1,
+                "selected_numbers": [2],
+            }],
+        }
+        finish_order = [
+            {"position": 1, "number": 1, "name": "ALPHA"},
+            {"position": 2, "number": 2, "name": "BETA"},
+        ]
+        evaluation = evaluate_prediction_snapshot(
+            snapshot, finish_order, archive_race_number=1
+        )
+        self.assertIsNotNone(evaluation)
+        tampered = dict(evaluation)
+        tampered["winner_number"] = 2
+        snapshot["published_result"] = {
+            "finish_order": finish_order,
+            "evaluation": tampered,
+        }
+
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            with open(os.path.join(directory, "01.json"), "w", encoding="utf-8") as file:
+                json.dump(snapshot, file)
+
+            summaries = aggregate_sixfold_coupon_results(
+                "ankara", now, root=root
+            )
+            self.assertEqual(summaries, [])
+
+
     def test_sixfold_aggregation_waits_for_all_six_races(self):
         import json
         import os
