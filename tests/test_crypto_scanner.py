@@ -536,6 +536,21 @@ class CryptoScannerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "kimligi uyusmuyor"):
             scanner.normalize_state(state)
 
+    def test_normalize_state_rejects_invalid_position_management_warning(self):
+        state = scanner.default_state()
+        state["positions"]["TESTUSDT"] = {
+            "symbol": "TESTUSDT",
+            "quantity": 0.1,
+            "cost": 10.0,
+            "entry_price": 100.0,
+            "stop": 90.0,
+            "target": 120.0,
+            "highest_price": 100.0,
+            "management_warning": ["not", "text"],
+        }
+        with self.assertRaises(ValueError):
+            scanner.normalize_state(state)
+
     def test_normalize_state_rejects_invalid_candle_checkpoint(self):
         for value in (True, False, -1, 1.5, "123"):
             with self.subTest(value=value):
@@ -969,6 +984,26 @@ class CryptoScannerTests(unittest.TestCase):
             closed_snapshot["equity"],
             100.0 + state["realized_pnl_total"],
             places=8,
+        )
+
+    def test_close_position_preserves_execution_data_warning(self):
+        state = scanner.default_state()
+        state["cash"] = 80.0
+        state["positions"]["TESTUSDT"] = {
+            "symbol": "TESTUSDT",
+            "entry_price": 100.0,
+            "quantity": 0.004,
+            "cost": 20.0,
+            "opened": "2026-12-23T12:00:00+00:00",
+            "management_warning": "15m mum verisinde 1 mumluk zaman boslugu.",
+        }
+        with patch("scanner.timestamp", return_value="2026-12-23T13:00:00+00:00"):
+            self.assertTrue(
+                scanner.close_position(state, "TESTUSDT", 101.0, "STOP", 50.0)
+            )
+        self.assertEqual(
+            state["closed_trades"][0]["execution_warning"],
+            "15m mum verisinde 1 mumluk zaman boslugu.",
         )
 
     def test_real_orders_remain_disabled(self):
