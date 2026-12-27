@@ -96,6 +96,7 @@ class PerformanceAnalyticsTests(unittest.TestCase):
     def test_shadow_statistics_separates_pending_from_corrupt_measurements(self):
         state = {
             "shadow": [
+                {"kind": "approved"},
                 {"kind": "approved", "measurements": {}},
                 {"kind": "approved", "measurements": {"4h": {}}},
                 {"kind": "approved", "measurements": {"4h": {"status": "measured"}}},
@@ -105,10 +106,10 @@ class PerformanceAnalyticsTests(unittest.TestCase):
             ]
         }
         stats = scanner.shadow_statistics(state)["4h"]
-        self.assertEqual(stats["pending"], 1)
+        self.assertEqual(stats["pending"], 2)
         self.assertEqual(stats["invalid"], 4)
         self.assertEqual(stats["missed"], 1)
-        self.assertEqual(stats["cohorts"]["approved"]["pending"], 1)
+        self.assertEqual(stats["cohorts"]["approved"]["pending"], 2)
         self.assertEqual(stats["cohorts"]["approved"]["invalid"], 2)
         self.assertEqual(stats["cohorts"]["rejected_near_miss"]["invalid"], 2)
 
