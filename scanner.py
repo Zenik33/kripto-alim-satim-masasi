@@ -2400,6 +2400,13 @@ def performance_statistics(state):
 
     return {
         "total": total,
+        "execution_warning_trades": sum(
+            1
+            for trade in trades
+            if isinstance(trade, dict)
+            and isinstance(trade.get("execution_warning"), str)
+            and bool(trade.get("execution_warning").strip())
+        ),
         "wins": wins,
         "losses": loss_count,
         "breakeven": total - wins - loss_count,
@@ -2627,6 +2634,7 @@ def build_report(
         "Not: Kapanis bazli dusus, acik pozisyon ici dususu kapsamaz.",
         f"Islem basina sonuc: {performance['average']:+.4f} TL",
         f"Toplam gerceklesmis sonuc: {performance['net']:+.2f} TL",
+        f"Mum verisi uyarili kapanan islem: {performance['execution_warning_trades']}",
         "-" * 40,
         "ACIK POZISYONLAR",
     ]
