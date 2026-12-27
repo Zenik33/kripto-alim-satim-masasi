@@ -2652,6 +2652,52 @@ class TJKAnalysisTests(unittest.TestCase):
             self.assertIn("İlk tahminin veri güveni kırılımı", report)
             self.assertIn("kazanma olasılığı değildir", report)
 
+    def test_historical_performance_segments_by_surface_and_distance(self):
+        import json
+        import os
+        import tempfile
+        from tjk_analiz import aggregate_prediction_performance, format_prediction_performance
+
+        with tempfile.TemporaryDirectory() as root:
+            fixtures = [
+                (1, "Çim", "1000 m", 1),
+                (2, "Kum", "1400 m", 2),
+                (3, "Sentetik", "1800 m", 3),
+                (4, "Çim", "2200 m", None),
+                (5, "Belirsiz", "bilinmiyor", 1),
+            ]
+            directory = os.path.join(root, "2026-12-23", "ankara")
+            os.makedirs(directory)
+            for race, surface, distance, rank in fixtures:
+                snapshot = {
+                    "race_number": race,
+                    "surface": surface,
+                    "distance": distance,
+                    "published_result": {
+                        "evaluation": {
+                            "winner_number": 1,
+                            "winner_prediction_rank": rank,
+                            "ordered_pair": None,
+                        }
+                    },
+                }
+                with open(os.path.join(directory, f"{race:02d}.json"), "w", encoding="utf-8") as file:
+                    json.dump(snapshot, file)
+
+            metrics = aggregate_prediction_performance(root)
+            overall = metrics["overall"]
+            self.assertEqual(overall["evaluated_races"], 5)
+            self.assertEqual(overall["surface_cohorts"]["Çim"]["sample"], 2)
+            self.assertEqual(overall["surface_cohorts"]["Kum"]["top3_hits"], 1)
+            self.assertEqual(overall["surface_cohorts"]["Sentetik"]["top1_hits"], 0)
+            self.assertEqual(overall["distance_cohorts"]["<1200 m"]["sample"], 1)
+            self.assertEqual(overall["distance_cohorts"]["1200–1599 m"]["sample"], 1)
+            self.assertEqual(overall["distance_cohorts"]["1600–1999 m"]["sample"], 1)
+            self.assertEqual(overall["distance_cohorts"]["≥2000 m"]["top3_hits"], 0)
+            report = "\n".join(format_prediction_performance(metrics))
+            self.assertIn("Pist türü kırılımı:", report)
+            self.assertIn("Mesafe kırılımı:", report)
+
     def test_performance_report_warns_about_very_small_samples(self):
         lines = format_prediction_performance({
             "overall": {"evaluated_races": 4},
