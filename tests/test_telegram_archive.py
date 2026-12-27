@@ -5,7 +5,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
-from telegram_archive import append_sent_message, archive_sent_message_safely
+from telegram_archive import append_sent_message, archive_sent_message_safely, telegram_message_metadata
 
 
 class TelegramArchiveTests(unittest.TestCase):
@@ -116,6 +116,27 @@ class TelegramArchiveTests(unittest.TestCase):
             self.assertEqual(len(records), 1000)
             self.assertEqual(records[0]["text"], "old-2")
             self.assertEqual(records[-1]["text"], "latest")
+
+
+    def test_extracts_valid_telegram_message_metadata(self):
+        message_id, sent_at = telegram_message_metadata({
+            "ok": True,
+            "result": {"message_id": 42, "date": 1798401600},
+        })
+        self.assertEqual(message_id, 42)
+        self.assertTrue(sent_at.endswith("+00:00"))
+
+    def test_malformed_telegram_metadata_never_raises(self):
+        for response in (
+            None,
+            {},
+            {"result": None},
+            {"result": []},
+            {"result": {"message_id": True, "date": True}},
+            {"result": {"message_id": -1, "date": 10 ** 100}},
+        ):
+            with self.subTest(response=response):
+                self.assertEqual(telegram_message_metadata(response), (None, None))
 
 
 if __name__ == "__main__":
