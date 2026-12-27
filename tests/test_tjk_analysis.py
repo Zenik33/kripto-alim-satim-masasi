@@ -2660,19 +2660,20 @@ class TJKAnalysisTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as root:
             fixtures = [
-                (1, "Çim", "1000 m", 1),
-                (2, "Kum", "1400 m", 2),
-                (3, "Sentetik", "1800 m", 3),
-                (4, "Çim", "2200 m", None),
-                (5, "Belirsiz", "bilinmiyor", 1),
+                (1, "Çim", "1000 m", "Maiden", 1),
+                (2, "Kum", "1400 m", "Handikap 15", 2),
+                (3, "Sentetik", "1800 m", "Şartlı 4", 3),
+                (4, "Çim", "2200 m", "Maiden", None),
+                (5, "Belirsiz", "bilinmiyor", "", 1),
             ]
             directory = os.path.join(root, "2026-12-23", "ankara")
             os.makedirs(directory)
-            for race, surface, distance, rank in fixtures:
+            for race, surface, distance, race_type, rank in fixtures:
                 snapshot = {
                     "race_number": race,
                     "surface": surface,
                     "distance": distance,
+                    "race_type": race_type,
                     "published_result": {
                         "evaluation": {
                             "winner_number": 1,
@@ -2694,9 +2695,12 @@ class TJKAnalysisTests(unittest.TestCase):
             self.assertEqual(overall["distance_cohorts"]["1200–1599 m"]["sample"], 1)
             self.assertEqual(overall["distance_cohorts"]["1600–1999 m"]["sample"], 1)
             self.assertEqual(overall["distance_cohorts"]["≥2000 m"]["top3_hits"], 0)
+            self.assertEqual(overall["race_type_cohorts"]["Maiden"]["sample"], 2)
+            self.assertEqual(overall["race_type_cohorts"]["Handikap 15"]["top3_hits"], 1)
             report = "\n".join(format_prediction_performance(metrics))
             self.assertIn("Pist türü kırılımı:", report)
             self.assertIn("Mesafe kırılımı:", report)
+            self.assertIn("Yarış sınıfı kırılımı:", report)
 
     def test_performance_report_warns_about_very_small_samples(self):
         lines = format_prediction_performance({
