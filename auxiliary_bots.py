@@ -12,7 +12,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 
-from telegram_archive import append_sent_message
+from telegram_archive import archive_sent_message_safely
 
 DATA_FILE = "reports/crypto/latest_scan.json"
 HEADERS = {"User-Agent": "Masa-Auxiliary-Bots/1.0"}
@@ -98,7 +98,7 @@ def telegram_send(token, chat_id, message, bot_name='Kripto Yardimci Bot'):
             raise RuntimeError("Telegram API mesaj gonderimini onaylamadi.")
         sent_at = result.get("result", {}).get("date")
         sent_at = datetime.fromtimestamp(sent_at, timezone.utc).isoformat() if isinstance(sent_at, (int, float)) else None
-        append_sent_message("reports/crypto/telegram_messages.jsonl", bot_name, chunk, result.get("result", {}).get("message_id"), sent_at, chunk_index, len(chunks))
+        archive_sent_message_safely("reports/crypto/telegram_messages.jsonl", bot_name, chunk, result.get("result", {}).get("message_id"), sent_at, chunk_index, len(chunks))
 
 
 def validate_scan_freshness(data, now=None, max_age_seconds=45 * 60):
