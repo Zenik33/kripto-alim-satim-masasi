@@ -57,47 +57,181 @@ class CryptoScannerTests(unittest.TestCase):
                 saved = json.load(file)
             self.assertEqual(saved["cash"], scanner.STARTING_BALANCE)
 
-    def test_manage_positions_does_not_mutate_position_when_close_is_rejected(self):
+    def _paper_position_state(self, stop=95.0, target=120.0, highest=100.0, last_managed=None):
         state = scanner.default_state()
-        state["positions"]["TESTUSDT"] = {
+        position = {
             "symbol": "TESTUSDT",
             "entry_price": 100.0,
             "quantity": 0.004,
             "cost": 20.0,
-            "stop": 99.0,
-            "target": 120.0,
-            "highest_price": 105.0,
+            "stop": stop,
+            "target": target,
+            "highest_price": highest,
             "opened": "2026-12-23T12:00:00+00:00",
         }
-        before = repr(state)
-        with patch.object(scanner, "get_current_price", return_value=98.0), patch.object(
-            scanner, "close_position", return_value=False
-        ), patch.object(scanner, "save_state"):
+        if last_managed is not None:
+            position["last_managed_candle_time"] = last_managed
+        state["positions"]["TESTUSDT"] = position
+        return state
+
+    def _paper_candle(self, candle_time, open_price, high, low, close):
+        return {
+            "time": candle_time,
+            "open": float(open_price),
+            "high": float(high),
+            "low": float(low),
+            "close": float(close),
+            "volume": 1000.0,
+        }
+
+    def _run_paper_manage(self, state, candle, close_result=True):
+        now_ms = candle["time"] + scanner.PAPER_EXIT_INTERVAL_MS + 1000
+        with patch.object(
+            scanner, "get_klines_since", return_value=[candle]
+        ), patch.object(
+            scanner, "close_position", return_value=close_result
+        ) as close, patch.object(
+            scanner, "save_state"
+        ), patch.object(
+            scanner.time, "time", return_value=now_ms / 1000
+        ):
             changed = scanner.manage_positions(state, 50.0)
+        return changed, close
+
+    def test_manage_positions_does_not_mutate_position_when_close_is_rejected(self):
+        candle_time = (
+            1_800_000_000_000 // scanner.PAPER_EXIT_INTERVAL_MS
+        ) * scanner.PAPER_EXIT_INTERVAL_MS
+        state = self._paper_position_state(
+            stop=99.0,
+            highest=105.0,
+            last_managed=candle_time - scanner.PAPER_EXIT_INTERVAL_MS,
+        )
+        candle = self._paper_candle(candle_time, 100, 101, 98, 100)
+        before = repr(state)
+
+        changed, close = self._run_paper_manage(state, candle, close_result=False)
 
         self.assertFalse(changed)
         self.assertEqual(repr(state), before)
+        close.assert_called_once_with(state, "TESTUSDT", 99.0, "STOP", 50.0)
 
-    def test_manage_positions_updates_trailing_stop_only_after_valid_price(self):
-        state = scanner.default_state()
-        state["positions"]["TESTUSDT"] = {
-            "symbol": "TESTUSDT",
-            "entry_price": 100.0,
-            "quantity": 0.004,
-            "cost": 20.0,
-            "stop": 95.0,
-            "target": 120.0,
-            "highest_price": 100.0,
-            "opened": "2026-12-23T12:00:00+00:00",
-        }
-        with patch.object(scanner, "get_current_price", return_value=104.0), patch.object(
-            scanner, "save_state"
-        ):
-            changed = scanner.manage_positions(state, 50.0)
+    def test_manage_positions_closes_intrabar_stop_even_when_close_recovers(self):
+        candle_time = (
+            1_800_000_000_000 // scanner.PAPER_EXIT_INTERVAL_MS
+        ) * scanner.PAPER_EXIT_INTERVAL_MS
+        state = self._paper_position_state(
+            stop=95.0,
+            last_managed=candle_time - scanner.PAPER_EXIT_INTERVAL_MS,
+        )
+        candle = self._paper_candle(candle_time, 100, 108, 94, 104)
+
+        changed, close = self._run_paper_manage(state, candle)
 
         self.assertTrue(changed)
-        self.assertEqual(state["positions"]["TESTUSDT"]["highest_price"], 104.0)
-        self.assertAlmostEqual(state["positions"]["TESTUSDT"]["stop"], 101.92)
+        close.assert_called_once_with(state, "TESTUSDT", 95.0, "STOP", 50.0)
+
+    def test_manage_positions_fills_intrabar_target_at_target_price(self):
+        candle_time = (
+            1_800_000_000_000 // scanner.PAPER_EXIT_INTERVAL_MS
+        ) * scanner.PAPER_EXIT_INTERVAL_MS
+        state = self._paper_position_state(
+            stop=95.0,
+            target=110.0,
+            last_managed=candle_time - scanner.PAPER_EXIT_INTERVAL_MS,
+        )
+        candle = self._paper_candle(candle_time, 100, 112, 98, 104)
+
+        changed, close = self._run_paper_manage(state, candle)
+
+        self.assertTrue(changed)
+        close.assert_called_once_with(state, "TESTUSDT", 110.0, "HEDEF", 50.0)
+
+    def test_manage_positions_resolves_same_candle_stop_and_target_pessimistically(self):
+        candle_time = (
+            1_800_000_000_000 // scanner.PAPER_EXIT_INTERVAL_MS
+        ) * scanner.PAPER_EXIT_INTERVAL_MS
+        state = self._paper_position_state(
+            stop=95.0,
+            target=110.0,
+            last_managed=candle_time - scanner.PAPER_EXIT_INTERVAL_MS,
+        )
+        candle = self._paper_candle(candle_time, 100, 112, 94, 105)
+
+        changed, close = self._run_paper_manage(state, candle)
+
+        self.assertTrue(changed)
+        close.assert_called_once_with(state, "TESTUSDT", 95.0, "STOP", 50.0)
+
+    def test_manage_positions_uses_gap_open_below_stop_as_fill_price(self):
+        candle_time = (
+            1_800_000_000_000 // scanner.PAPER_EXIT_INTERVAL_MS
+        ) * scanner.PAPER_EXIT_INTERVAL_MS
+        state = self._paper_position_state(
+            stop=95.0,
+            last_managed=candle_time - scanner.PAPER_EXIT_INTERVAL_MS,
+        )
+        candle = self._paper_candle(candle_time, 93, 96, 92, 94)
+
+        changed, close = self._run_paper_manage(state, candle)
+
+        self.assertTrue(changed)
+        close.assert_called_once_with(state, "TESTUSDT", 93.0, "STOP", 50.0)
+
+    def test_manage_positions_updates_trailing_stop_from_closed_candle_high(self):
+        candle_time = (
+            1_800_000_000_000 // scanner.PAPER_EXIT_INTERVAL_MS
+        ) * scanner.PAPER_EXIT_INTERVAL_MS
+        state = self._paper_position_state(
+            stop=95.0,
+            highest=100.0,
+            last_managed=candle_time - scanner.PAPER_EXIT_INTERVAL_MS,
+        )
+        candle = self._paper_candle(candle_time, 100, 104, 102.5, 103)
+
+        changed, close = self._run_paper_manage(state, candle)
+
+        self.assertTrue(changed)
+        close.assert_not_called()
+        position = state["positions"]["TESTUSDT"]
+        self.assertEqual(position["highest_price"], 104.0)
+        self.assertAlmostEqual(position["stop"], 101.92)
+        self.assertEqual(position["last_managed_candle_time"], candle_time)
+
+    def test_manage_positions_closes_new_trailing_stop_hit_inside_same_candle(self):
+        candle_time = (
+            1_800_000_000_000 // scanner.PAPER_EXIT_INTERVAL_MS
+        ) * scanner.PAPER_EXIT_INTERVAL_MS
+        state = self._paper_position_state(
+            stop=95.0,
+            highest=100.0,
+            last_managed=candle_time - scanner.PAPER_EXIT_INTERVAL_MS,
+        )
+        candle = self._paper_candle(candle_time, 100, 104, 101.5, 102)
+
+        changed, close = self._run_paper_manage(state, candle)
+
+        self.assertTrue(changed)
+        close.assert_called_once_with(
+            state, "TESTUSDT", 101.92, "TRAILING_STOP", 50.0
+        )
+
+    def test_manage_positions_does_not_reprocess_a_managed_candle(self):
+        candle_time = (
+            1_800_000_000_000 // scanner.PAPER_EXIT_INTERVAL_MS
+        ) * scanner.PAPER_EXIT_INTERVAL_MS
+        state = self._paper_position_state(
+            stop=95.0,
+            last_managed=candle_time,
+        )
+        candle = self._paper_candle(candle_time, 100, 108, 94, 104)
+        before = repr(state)
+
+        changed, close = self._run_paper_manage(state, candle)
+
+        self.assertFalse(changed)
+        close.assert_not_called()
+        self.assertEqual(repr(state), before)
 
     def test_get_klines_uses_only_closed_and_valid_candles(self):
         rows = [
