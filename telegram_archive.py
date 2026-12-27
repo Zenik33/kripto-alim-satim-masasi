@@ -116,3 +116,26 @@ def archive_sent_message_safely(*args, **kwargs):
         # a duplicate send on retry, so preserve delivery success and warn loudly.
         print(f"TELEGRAM ARSIV UYARISI: mesaj gonderildi ancak arsivlenemedi ({type(exc).__name__}: {exc})")
         return False
+
+
+
+def telegram_message_metadata(api_response):
+    """Return safe message ID and UTC timestamp from a Telegram send response."""
+    if not isinstance(api_response, dict):
+        return None, None
+    result = api_response.get("result")
+    if not isinstance(result, dict):
+        return None, None
+
+    message_id = result.get("message_id")
+    if not isinstance(message_id, int) or isinstance(message_id, bool) or message_id < 1:
+        message_id = None
+
+    sent_at = None
+    raw_date = result.get("date")
+    if isinstance(raw_date, (int, float)) and not isinstance(raw_date, bool):
+        try:
+            sent_at = datetime.fromtimestamp(raw_date, timezone.utc).isoformat()
+        except (OverflowError, OSError, ValueError):
+            sent_at = None
+    return message_id, sent_at
