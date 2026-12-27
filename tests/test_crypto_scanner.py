@@ -233,6 +233,73 @@ class CryptoScannerTests(unittest.TestCase):
         close.assert_not_called()
         self.assertEqual(repr(state), before)
 
+    def test_get_klines_passes_start_time_to_binance(self):
+        with patch("scanner.api_get", return_value=[]) as api, patch(
+            "scanner.time.time", return_value=10.0
+        ):
+            candles = scanner.get_klines(
+                "TESTUSDT",
+                "15m",
+                limit=10,
+                start_time=123456,
+            )
+
+        self.assertEqual(candles, [])
+        api.assert_called_once_with(
+            "/api/v3/klines",
+            {
+                "symbol": "TESTUSDT",
+                "interval": "15m",
+                "limit": 10,
+                "startTime": 123456,
+            },
+        )
+
+    def test_get_klines_since_paginates_without_overlapping_candles(self):
+        start = 1_800_000_000_000
+        first_page = [
+            {
+                "time": start + index * scanner.PAPER_EXIT_INTERVAL_MS,
+                "open": 100.0,
+                "high": 101.0,
+                "low": 99.0,
+                "close": 100.0,
+                "volume": 10.0,
+            }
+            for index in range(scanner.PAPER_EXIT_CANDLE_LIMIT)
+        ]
+        second_candle = {
+            "time": first_page[-1]["time"] + scanner.PAPER_EXIT_INTERVAL_MS,
+            "open": 100.0,
+            "high": 101.0,
+            "low": 99.0,
+            "close": 100.0,
+            "volume": 10.0,
+        }
+        with patch.object(
+            scanner,
+            "get_klines",
+            side_effect=[first_page, [second_candle]],
+        ) as get:
+            candles = scanner.get_klines_since(
+                "TESTUSDT",
+                "15m",
+                start,
+                max_pages=2,
+            )
+
+        self.assertEqual(len(candles), scanner.PAPER_EXIT_CANDLE_LIMIT + 1)
+        self.assertEqual(
+            get.call_args_list[1].kwargs["start_time"],
+            second_candle["time"],
+        )
+
+    def test_get_klines_since_rejects_invalid_start_time(self):
+        for value in (True, False, -1, "123"):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    scanner.get_klines_since("TESTUSDT", "15m", value)
+
     def test_get_klines_uses_only_closed_and_valid_candles(self):
         rows = [
             [1000, "10", "12", "9", "11", "100", 1999],
@@ -314,6 +381,23 @@ class CryptoScannerTests(unittest.TestCase):
         }
         with self.assertRaisesRegex(ValueError, "kimligi uyusmuyor"):
             scanner.normalize_state(state)
+
+    def test_normalize_state_rejects_invalid_candle_checkpoint(self):
+        for value in (True, False, -1, 1.5, "123"):
+            with self.subTest(value=value):
+                state = scanner.default_state()
+                state["positions"]["TESTUSDT"] = {
+                    "symbol": "TESTUSDT",
+                    "quantity": 0.1,
+                    "cost": 10.0,
+                    "entry_price": 100.0,
+                    "stop": 90.0,
+                    "target": 120.0,
+                    "highest_price": 100.0,
+                    "last_managed_candle_time": value,
+                }
+                with self.assertRaises(ValueError):
+                    scanner.normalize_state(state)
 
     def test_normalize_state_rejects_non_positive_position_management_prices(self):
         for field in ("stop", "target", "highest_price"):
