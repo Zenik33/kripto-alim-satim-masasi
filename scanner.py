@@ -1960,7 +1960,11 @@ def shadow_statistics(state):
             reason = str(item.get("rejection_reason") or (
                 "Onayli AL adayi" if kind == "approved" else "Bilinmeyen red nedeni"
             ))[:100]
+            has_measurements_field = "measurements" in item
             measurements = item.get("measurements")
+            malformed_measurements_container = (
+                has_measurements_field and not isinstance(measurements, dict)
+            )
             has_measurement = (
                 isinstance(measurements, dict) and horizon in measurements
             )
@@ -1990,7 +1994,7 @@ def shadow_statistics(state):
                 market_regimes.setdefault(regime, []).append(value)
                 continue
 
-            if not has_measurement:
+            if not has_measurement and not malformed_measurements_container:
                 total_pending += 1
                 if known_kind:
                     cohorts[kind]["pending"] += 1
