@@ -96,6 +96,43 @@ def telegram_send(token, chat_id, message):
             raise RuntimeError("Telegram API mesaj gonderimini onaylamadi.")
 
 
+def validate_scan_freshness(data, now=None, max_age_seconds=45 * 60):
+    """Reject stale or malformed scanner snapshots before auxiliary reports."""
+    if not isinstance(data, dict):
+        raise RuntimeError("Kripto tarama snapshot'i nesne olmali.")
+    raw_timestamp = data.get("generated_at")
+    if not isinstance(raw_timestamp, str) or not raw_timestamp.strip():
+        raise RuntimeError("Kripto tarama snapshot'inda generated_at yok.")
+    try:
+        generated_at = datetime.fromisoformat(raw_timestamp)
+    except ValueError as exc:
+        raise RuntimeError("Kripto tarama snapshot tarihi okunamadi.") from exc
+    if generated_at.tzinfo is None or generated_at.utcoffset() is None:
+        raise RuntimeError("Kripto tarama snapshot tarihi saat dilimi icermiyor.")
+
+    current = now or datetime.now(timezone.utc)
+    if current.tzinfo is None or current.utcoffset() is None:
+        raise ValueError("now parametresi saat dilimli olmali.")
+    age_seconds = (
+        current.astimezone(timezone.utc)
+        - generated_at.astimezone(timezone.utc)
+    ).total_seconds()
+    if age_seconds > max_age_seconds:
+        raise RuntimeError(
+            f"Kripto tarama verisi eski ({int(age_seconds // 60)} dakika); "
+            "yardimci rapor gonderilmedi."
+        )
+    if age_seconds < -300:
+        raise RuntimeError(
+            "Kripto tarama tarihi gelecekte; yardimci rapor gonderilmedi."
+        )
+    if not isinstance(data.get("approved_candidates"), list):
+        raise RuntimeError("Kripto snapshot aday listesi gecersiz.")
+    if not isinstance(data.get("portfolio"), dict):
+        raise RuntimeError("Kripto snapshot portfoy verisi gecersiz.")
+    return data
+
+
 def fetch_news():
     url = "https://www.coindesk.com/arc/outboundfeeds/rss/"
     request = urllib.request.Request(url, headers=HEADERS)
@@ -247,7 +284,7 @@ def main():
     if not os.path.exists(DATA_FILE):
         raise FileNotFoundError(f"{DATA_FILE} bulunamadi; once scanner.py calismali.")
     with open(DATA_FILE, "r", encoding="utf-8") as file:
-        data = json.load(file)
+        data = validate_scan_freshness(json.load(file))
 
     now = datetime.now(timezone.utc)
     today_key = now.strftime("%Y-%m-%d")
