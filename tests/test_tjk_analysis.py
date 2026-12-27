@@ -2713,7 +2713,7 @@ class TJKAnalysisTests(unittest.TestCase):
             "tracks": {},
         })
         report = "\n".join(lines)
-        self.assertIn("Kazanan ilk sıradaki tahminde: 1/4 (%25.0; %4.6-%70.0 %95 güven aralığı)", report)
+        self.assertIn("Kazanan ilk sıradaki tahminde: 1/4 (%25.0; %4.6-%69.9 %95 güven aralığı)", report)
         self.assertIn("Kazanan ilk 3 tahminde: 3/4 (%75.0;", report)
         self.assertIn("Kazanan ilk 5 tahminde: 4/4 (%100.0;", report)
     def test_performance_report_warns_about_very_small_samples(self):
