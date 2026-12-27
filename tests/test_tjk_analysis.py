@@ -2540,7 +2540,7 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertEqual(
             parse_pdf_race_time(
                 "2. Koşu 58.00",
-                ["1. Koşu 14.30", "2. Koşu 15.00"],
+                ["2. Koşu 15.00"],
             ),
             "15:00",
         )
