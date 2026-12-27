@@ -87,7 +87,6 @@ jobs:
 
       - name: Durum ve rapor arsivini kaydet
         if: always() && github.event_name != 'pull_request'
-        if: always()
         run: |
           git config user.name "TJK Analiz Bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
