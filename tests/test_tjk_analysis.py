@@ -2702,6 +2702,20 @@ class TJKAnalysisTests(unittest.TestCase):
             self.assertIn("Mesafe kırılımı:", report)
             self.assertIn("Yarış sınıfı kırılımı:", report)
 
+    def test_performance_report_includes_wilson_intervals_for_hit_rates(self):
+        lines = format_prediction_performance({
+            "overall": {
+                "evaluated_races": 4,
+                "top1_hits": 1,
+                "top3_hits": 3,
+                "top5_hits": 4,
+            },
+            "tracks": {},
+        })
+        report = "\n".join(lines)
+        self.assertIn("Kazanan ilk sıradaki tahminde: 1/4 (%25.0; %4.6-%70.0 %95 güven aralığı)", report)
+        self.assertIn("Kazanan ilk 3 tahminde: 3/4 (%75.0;", report)
+        self.assertIn("Kazanan ilk 5 tahminde: 4/4 (%100.0;", report)
     def test_performance_report_warns_about_very_small_samples(self):
         lines = format_prediction_performance({
             "overall": {"evaluated_races": 4},
