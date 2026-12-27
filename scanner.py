@@ -44,6 +44,7 @@ def save_report_archive(report):
 
 
 VERSION = "9.12"
+STRATEGY_VERSION = "v7.3"
 ISTANBUL_TZ = ZoneInfo("Europe/Istanbul")
 
 BASE_URL = "https://data-api.binance.vision"
@@ -1501,7 +1502,7 @@ def open_position(state, signal, usdttry, equity):
         "cost": amount_tl,
         "stop": stop,
         "stop_type": "STOP",
-        "strategy_version": VERSION,
+        "strategy_version": STRATEGY_VERSION,
         "target": target,
         "opened": opened_at,
         "entry_score": score,
@@ -2694,11 +2695,11 @@ def build_report(
         f"Toplam gerceklesmis sonuc: {performance['net']:+.2f} TL",
         f"Mum verisi uyarili kapanan islem: {performance['execution_warning_trades']}",
         (
-            f"v{VERSION} kohortu: henuz kapanmis islem yok."
-            if not performance["by_version"].get(VERSION)
+            f"Strateji {STRATEGY_VERSION} kohortu: henuz kapanmis islem yok."
+            if not performance["by_version"].get(STRATEGY_VERSION)
             else (
-                f"v{VERSION} kohortu: "
-                f"{performance['by_version'][VERSION]['total']} kapanan | "
+                f"Strateji {STRATEGY_VERSION} kohortu: "
+                f"{performance['by_version'][STRATEGY_VERSION]['total']} kapanan | "
                 f"basari %{performance['by_version'][VERSION]['win_rate']:.1f} | "
                 f"PF {performance['by_version'][VERSION]['profit_factor'] if performance['by_version'][VERSION]['profit_factor'] is not None else '-'} | "
                 f"beklenti {performance['by_version'][VERSION]['expectancy']:+.3f} TL/islem | "
