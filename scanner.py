@@ -1518,6 +1518,7 @@ def open_position(state, signal, usdttry, equity):
         "amount": amount_tl,
         "quantity": quantity,
         "execution_price": execution_price,
+        "strategy_version": VERSION,
         "currency": "TRY",
         "time": opened_at,
     })
@@ -1615,6 +1616,9 @@ def close_position(state, symbol, price, reason, usdttry):
         "amount": proceeds,
         "pnl": pnl,
         "quantity": quantity,
+        "strategy_version": position.get(
+            "strategy_version", "legacy_unversioned"
+        ),
         "currency": "TRY",
         "time": closed_at,
     }
