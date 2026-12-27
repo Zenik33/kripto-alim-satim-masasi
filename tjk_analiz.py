@@ -3030,7 +3030,7 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
             sixfold_marker_blocks = []
             for block in page_blocks:
                 block_text = normalize(block[4]).lower()
-                if re.search(r"6\\s*['’]?\\s*li\\s+ganyan\\s+bu\\s+kosudan\\s+baslar", block_text):
+                if re.search(r"6\s*['’]?\s*li\s+ganyan\s+bu\s+kosudan\s+baslar", block_text):
                     sixfold_marker_blocks.append(block[:4])
 
             for table in tables:
@@ -3041,7 +3041,7 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                 table_bbox = table.bbox
                 race_header = clean_text(rows[0][0])
                 race_match = re.search(
-                    r"(\\d{1,2})\\s*\\.\\s*kosu\\b",
+                    r"(\d{1,2})\s*\.\s*kosu\b",
                     normalize(race_header).lower(),
                 )
                 race_block = None
@@ -3053,7 +3053,7 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                     for block in page_blocks:
                         block_text = clean_text(block[4])
                         block_match = re.search(
-                            r"(\\d{1,2})\\s*\\.\\s*kosu\\b",
+                            r"(\d{1,2})\s*\.\s*kosu\b",
                             normalize(block_text).lower(),
                         )
                         if (
@@ -3077,7 +3077,7 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                 for block in page_blocks:
                     block_text = clean_text(block[4])
                     block_match = re.search(
-                        r"(\\d{1,2})\\s*\\.\\s*kosu\\b",
+                        r"(\d{1,2})\s*\.\s*kosu\b",
                         normalize(block_text).lower(),
                     )
                     if (
@@ -3107,7 +3107,7 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                 if not metadata:
                     metadata = race_header
                 normalized_metadata = normalize(metadata).lower()
-                distance_match = re.search(r"\\b(\\d{3,4})\\s*m\\b", normalized_metadata)
+                distance_match = re.search(r"\b(\d{3,4})\s*m\b", normalized_metadata)
                 surface_match = re.search(r"(sentetik|kum|cim)", normalized_metadata)
                 surface = ""
                 if surface_match:
