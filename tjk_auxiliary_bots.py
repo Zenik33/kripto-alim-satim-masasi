@@ -19,19 +19,59 @@ SUPPORTED_TRACK_NAMES = frozenset({
 })
 
 
+def split_telegram_message(message, max_units=3900):
+    """Split text below Telegram's limit using UTF-16 code units.
+
+    Telegram's message/entity offsets use UTF-16 units. Counting Python
+    characters alone can underestimate emoji-heavy messages. Prefer line
+    boundaries, but hard-split unusually long single lines without losing text.
+    """
+    if not isinstance(message, str):
+        raise TypeError("Telegram mesaji metin olmali.")
+    if (
+        not isinstance(max_units, int)
+        or isinstance(max_units, bool)
+        or max_units < 1
+    ):
+        raise ValueError("Telegram mesaj siniri pozitif tam sayi olmali.")
+
+    chunks = []
+    start = 0
+    while start < len(message):
+        units = 0
+        end = start
+        while end < len(message):
+            char_units = 2 if ord(message[end]) > 0xFFFF else 1
+            if units + char_units > max_units:
+                break
+            units += char_units
+            end += 1
+
+        if end == len(message):
+            chunks.append(message[start:end])
+            break
+
+        # Prefer a nearby newline; include it in the preceding chunk so
+        # joining the chunks reproduces the original message byte-for-byte.
+        newline = message.rfind("\\n", start + 1, end)
+        if newline >= start + min(1000, max_units // 2):
+            end = newline + 1
+
+        # A single astral character cannot exceed a positive limit of one
+        # UTF-16 unit only if it is two units; reject that impossible case.
+        if end == start:
+            raise ValueError("Mesaj siniri tek bir Unicode karakterinden kucuk.")
+        chunks.append(message[start:end])
+        start = end
+
+    return chunks
+
+
 def telegram_send(token, chat_id, message):
     if not token or not chat_id:
         raise RuntimeError("Telegram token veya chat ID eksik.")
     url = f"https://api.telegram.org/bot{token}/sendMessage"
-    chunks = []
-    while len(message) > 3900:
-        split_at = message.rfind("\n", 0, 3900)
-        if split_at < 1000:
-            split_at = 3900
-        chunks.append(message[:split_at])
-        message = message[split_at:].lstrip()
-    if message:
-        chunks.append(message)
+    chunks = split_telegram_message(message)
     for chunk in chunks:
         payload = urlencode({
             "chat_id": chat_id,
