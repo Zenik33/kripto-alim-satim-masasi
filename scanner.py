@@ -1699,7 +1699,7 @@ def manage_positions(state, usdttry):
                     gap_bars = max(
                         1,
                         (candle_time - expected_candle_time)
-                        // PAPER_EXIT_INTERVAL_MS + 1,
+                        // PAPER_EXIT_INTERVAL_MS,
                     )
                     warning = (
                         f"15m mum verisinde {gap_bars} mumluk zaman boslugu; "
