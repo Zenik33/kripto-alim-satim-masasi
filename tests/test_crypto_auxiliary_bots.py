@@ -68,6 +68,7 @@ class ShadowPerformanceReportTests(unittest.TestCase):
     def test_helper_reports_include_regime_and_shadow_performance(self):
         data = {
             "approved_candidates": [],
+            "strategy_version": "v7.3",
             "market_regime": "bear_high_vol",
             "shadow_statistics": {
                 "4h": {"count": 8, "win_rate": 37.5, "average": -0.65,
@@ -83,6 +84,7 @@ class ShadowPerformanceReportTests(unittest.TestCase):
                 "portfolio": {"performance": {}, "initial_balance": 100,
                               "cash": 100, "realized_pnl_total": 0},
             })
+        self.assertIn("Strateji: v7.3", sent[0][0])
         self.assertIn("BTC piyasa rejimi: bear_high_vol", sent[0][0])
         self.assertIn("Golge 4h: 8 olcum", sent[0][0])
         self.assertIn("Golge 4h: 8 olcum", sent[1][0])

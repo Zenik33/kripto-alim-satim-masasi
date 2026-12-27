@@ -1,7 +1,7 @@
 
 # -*- coding: utf-8 -*-
 # ============================================================
-# MASA TARAYICI 9.11
+# MASA TARAYICI 9.12
 # BINANCE SPOT | TL BAZLI SANAL ISLEM
 # GUVENLI PORTFOY MUHASEBESI
 # STATE YEDEKLEME VE ATOMIK KAYIT
@@ -43,7 +43,8 @@ def save_report_archive(report):
 
 
 
-VERSION = "9.11"
+VERSION = "9.12"
+STRATEGY_VERSION = "v7.3"
 ISTANBUL_TZ = ZoneInfo("Europe/Istanbul")
 
 BASE_URL = "https://data-api.binance.vision"
@@ -116,7 +117,7 @@ EXCLUDED_BASES = {
 EXCLUDED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR")
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 MASA-Scanner/9.11",
+    "User-Agent": "Mozilla/5.0 MASA-Scanner/9.12",
     "Accept": "application/json",
 }
 
@@ -1013,6 +1014,14 @@ def normalize_state(state):
             warning = position["management_warning"]
             if not isinstance(warning, str) or len(warning) > 200:
                 raise ValueError(f"{symbol}: mum yonetim uyarisi gecersiz.")
+        if "strategy_version" in position:
+            strategy_version = position["strategy_version"]
+            if (
+                not isinstance(strategy_version, str)
+                or not strategy_version.strip()
+                or len(strategy_version) > 32
+            ):
+                raise ValueError(f"{symbol}: strateji surumu gecersiz.")
         if "stop_type" in position and position["stop_type"] not in (
             "STOP", "TRAILING_STOP"
         ):
@@ -1493,6 +1502,7 @@ def open_position(state, signal, usdttry, equity):
         "cost": amount_tl,
         "stop": stop,
         "stop_type": "STOP",
+        "strategy_version": STRATEGY_VERSION,
         "target": target,
         "opened": opened_at,
         "entry_score": score,
@@ -1509,6 +1519,7 @@ def open_position(state, signal, usdttry, equity):
         "amount": amount_tl,
         "quantity": quantity,
         "execution_price": execution_price,
+        "strategy_version": STRATEGY_VERSION,
         "currency": "TRY",
         "time": opened_at,
     })
@@ -1596,6 +1607,9 @@ def close_position(state, symbol, price, reason, usdttry):
         "currency": "TRY",
         "usdttry_at_close": usdttry,
         "execution_warning": position.get("management_warning", ""),
+        "strategy_version": position.get(
+            "strategy_version", "legacy_unversioned"
+        ),
     }
     ledger_record = {
         "type": "CLOSE",
@@ -1603,6 +1617,9 @@ def close_position(state, symbol, price, reason, usdttry):
         "amount": proceeds,
         "pnl": pnl,
         "quantity": quantity,
+        "strategy_version": position.get(
+            "strategy_version", "legacy_unversioned"
+        ),
         "currency": "TRY",
         "time": closed_at,
     }
@@ -2375,6 +2392,41 @@ def shadow_statistics(state):
 def performance_statistics(state):
     trades = state["closed_trades"]
     pnl_values = [safe_float(x.get("net_pnl")) for x in trades]
+
+    by_version = {}
+    for trade in trades:
+        version = trade.get("strategy_version")
+        if not isinstance(version, str) or not version.strip():
+            version = "legacy_unversioned"
+        pnl = safe_float(trade.get("net_pnl"))
+        version_stats = by_version.setdefault(
+            version,
+            {"total": 0, "wins": 0, "losses": 0, "net": 0.0, "gross_profit": 0.0, "gross_loss": 0.0},
+        )
+        version_stats["total"] += 1
+        version_stats["net"] += pnl
+        if pnl > 0:
+            version_stats["wins"] += 1
+            version_stats["gross_profit"] += pnl
+        elif pnl < 0:
+            version_stats["losses"] += 1
+            version_stats["gross_loss"] += abs(pnl)
+
+    for version_stats in by_version.values():
+        count = version_stats["total"]
+        gross_loss_by_version = version_stats.pop("gross_loss")
+        gross_profit_by_version = version_stats.pop("gross_profit")
+        version_stats["win_rate"] = (
+            version_stats["wins"] / count * 100 if count else 0.0
+        )
+        version_stats["profit_factor"] = (
+            gross_profit_by_version / gross_loss_by_version
+            if gross_loss_by_version > 0
+            else None
+        )
+        version_stats["expectancy"] = (
+            version_stats["net"] / count if count else 0.0
+        )
     profits = [value for value in pnl_values if value > 0]
     losses = [value for value in pnl_values if value < 0]
 
@@ -2406,6 +2458,7 @@ def performance_statistics(state):
 
     return {
         "total": total,
+        "by_version": by_version,
         "execution_warning_trades": sum(
             1
             for trade in trades
@@ -2641,6 +2694,23 @@ def build_report(
         f"Islem basina sonuc: {performance['average']:+.4f} TL",
         f"Toplam gerceklesmis sonuc: {performance['net']:+.2f} TL",
         f"Mum verisi uyarili kapanan islem: {performance['execution_warning_trades']}",
+        (
+            f"Strateji {STRATEGY_VERSION} kohortu: henuz kapanmis islem yok."
+            if not performance["by_version"].get(STRATEGY_VERSION)
+            else (
+                f"Strateji {STRATEGY_VERSION} kohortu: "
+                f"{performance['by_version'][STRATEGY_VERSION]['total']} kapanan | "
+                f"basari %{performance['by_version'][STRATEGY_VERSION]['win_rate']:.1f} | "
+                f"PF {performance['by_version'][STRATEGY_VERSION]['profit_factor'] if performance['by_version'][STRATEGY_VERSION]['profit_factor'] is not None else '-'} | "
+                f"beklenti {performance['by_version'][STRATEGY_VERSION]['expectancy']:+.3f} TL/islem | "
+                f"net {performance['by_version'][STRATEGY_VERSION]['net']:+.2f} TL"
+            )
+        ),
+        (
+            "Versiyonu kaydedilmemis gecmis islemler: "
+            f"{performance['by_version'].get('legacy_unversioned', {}).get('total', 0)} | "
+            f"net {performance['by_version'].get('legacy_unversioned', {}).get('net', 0.0):+.2f} TL"
+        ),
         "-" * 40,
         "ACIK POZISYONLAR",
     ]
@@ -3169,6 +3239,7 @@ def run_scan():
     machine_snapshot = {
         "generated_at": timestamp(),
         "version": VERSION,
+        "strategy_version": STRATEGY_VERSION,
         "usdttry": usdttry,
         "market_regime": btc_market_regime,
         "shadow_statistics": shadow_stats,

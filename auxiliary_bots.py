@@ -296,6 +296,7 @@ def shadow_performance_lines(data):
 def report_supheci(token, chat_id, data):
     candidates = data.get("approved_candidates", [])
     lines = ["\U0001f50e MASA SUPHECI | Sinyal denetimi"]
+    lines.append(f"Strateji: {data.get('strategy_version', 'unknown')}")
     lines.append(f"BTC piyasa rejimi: {data.get('market_regime', 'unknown')}")
     lines.extend(shadow_performance_lines(data))
     if not candidates:
