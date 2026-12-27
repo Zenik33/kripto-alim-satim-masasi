@@ -1361,18 +1361,16 @@ def format_prediction_performance(metrics):
             lines.append(title)
             for label, cohort in sorted(cohorts.items()):
                 lines.append(
-                    f"- {label}: ilk 1 {cohort['top1_hits']}/{cohort['sample']}; "
-                    f"ilk 3 {cohort['top3_hits']}/{cohort['sample']}"
+                    f"- {label}: ilk 1 {ratio(cohort['top1_hits'], cohort['sample'])}; "
+                    f"ilk 3 {ratio(cohort['top3_hits'], cohort['sample'])}"
                 )
     if metrics.get("tracks"):
         lines.append("Hipodrom kırılımı:")
         for track, values in metrics["tracks"].items():
             lines.append(
-                f"- {track.upper()}: {values.get('evaluated_races', 0)} koşu; "
-                f"ilk 3 {values.get('top3_hits', 0)}/"
-                f"{values.get('evaluated_races', 0)}; "
-                f"Altılı ayak {values.get('sixfold_leg_hits', 0)}/"
-                f"{values.get('sixfold_leg_sample', 0)}"
+                f"- {track.upper()}: "
+                f"ilk 3 {ratio(values.get('top3_hits', 0), values.get('evaluated_races', 0))}; "
+                f"Altılı ayak {ratio(values.get('sixfold_leg_hits', 0), values.get('sixfold_leg_sample', 0))}"
             )
     return lines
 
