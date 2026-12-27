@@ -2461,6 +2461,14 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertEqual(len(scored), 2)
         self.assertTrue(all(isinstance(horse["score"], float) for horse in scored))
 
+    def test_horse_name_removes_repeated_pdf_number_punctuation(self):
+        from tjk_analiz import parse_horse_name
+
+        self.assertEqual(parse_horse_name("14-) ROYAL PRYTANIA"), "ROYAL PRYTANIA")
+        self.assertEqual(parse_horse_name("13.) PRINCESS DİDİ"), "PRINCESS DİDİ")
+        self.assertEqual(parse_horse_name("1.ÇEŞME KALESİ"), "ÇEŞME KALESİ")
+
+
     def test_embedded_number_layout_accepts_official_son_deger_header(self):
         from bs4 import BeautifulSoup
         from tjk_analiz import is_horse_table, parse_horse_row
@@ -2525,6 +2533,26 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertEqual(by_number[1]["weight"], 59.5)
         self.assertEqual(by_number[1]["hp"], 74.0)
         self.assertEqual(by_number[1]["form"], [5, 3, 7, 0, 0, 0])
+
+    def test_pdf_race_time_rejects_out_of_range_clock_values(self):
+        from tjk_analiz import parse_pdf_race_time
+
+        self.assertEqual(parse_pdf_race_time("2. Koşu 14.58"), "14:58")
+        self.assertEqual(parse_pdf_race_time("2. Koşu 17:45"), "17:45")
+        self.assertEqual(parse_pdf_race_time("2. Koşu 58.00"), "")
+        self.assertEqual(parse_pdf_race_time("2. Koşu 25:70"), "")
+
+    def test_pdf_race_time_uses_matching_nearby_heading_when_table_header_is_bad(self):
+        from tjk_analiz import parse_pdf_race_time
+
+        self.assertEqual(
+            parse_pdf_race_time(
+                "2. Koşu 58.00",
+                ["2. Koşu 15.00"],
+            ),
+            "15:00",
+        )
+
 
     def test_official_tjk_pdf_summary_table_layout_is_parsed_as_race(self):
         from tjk_analiz import parse_races
