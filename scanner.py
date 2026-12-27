@@ -1,7 +1,7 @@
 
 # -*- coding: utf-8 -*-
 # ============================================================
-# MASA TARAYICI 9.9
+# MASA TARAYICI 9.11
 # BINANCE SPOT | TL BAZLI SANAL ISLEM
 # GUVENLI PORTFOY MUHASEBESI
 # STATE YEDEKLEME VE ATOMIK KAYIT
@@ -43,7 +43,7 @@ def save_report_archive(report):
 
 
 
-VERSION = "9.10"
+VERSION = "9.11"
 ISTANBUL_TZ = ZoneInfo("Europe/Istanbul")
 
 BASE_URL = "https://data-api.binance.vision"
@@ -116,7 +116,7 @@ EXCLUDED_BASES = {
 EXCLUDED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR")
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 MASA-Scanner/9.10",
+    "User-Agent": "Mozilla/5.0 MASA-Scanner/9.11",
     "Accept": "application/json",
 }
 
