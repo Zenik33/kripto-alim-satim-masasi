@@ -1858,7 +1858,7 @@ def shadow_statistics(state):
             return None
         return value
 
-    def summarize(values, pending, missed):
+    def summarize(values, pending, missed, invalid=0):
         ordered = sorted(values)
         count = len(ordered)
         wins = sum(1 for value in ordered if value > 0)
@@ -1916,6 +1916,7 @@ def shadow_statistics(state):
             "count": count,
             "pending": pending,
             "missed": missed,
+            "invalid": invalid,
             "wins": wins,
             "losses": len(losses),
             "win_rate": win_rate * 100 if win_rate is not None else None,
@@ -1932,14 +1933,15 @@ def shadow_statistics(state):
     for horizon in SHADOW_HORIZONS:
         values = []
         cohorts = {
-            "approved": {"values": [], "pending": 0, "missed": 0},
-            "rejected_near_miss": {"values": [], "pending": 0, "missed": 0},
+            "approved": {"values": [], "pending": 0, "missed": 0, "invalid": 0},
+            "rejected_near_miss": {"values": [], "pending": 0, "missed": 0, "invalid": 0},
         }
         score_bands = {}
         rejection_reasons = {}
         market_regimes = {}
         total_pending = 0
         total_missed = 0
+        total_invalid = 0
         invalid_kind_records = 0
 
         for item in items:
@@ -1987,15 +1989,25 @@ def shadow_statistics(state):
                 market_regimes.setdefault(regime, []).append(value)
                 continue
 
-            total_pending += 1
-            if known_kind:
-                cohorts[kind]["pending"] += 1
+            if measurement is None:
+                total_pending += 1
+                if known_kind:
+                    cohorts[kind]["pending"] += 1
+            else:
+                # Bozuk/yarim olcum kayitlarini bekleyen veri gibi gostermek,
+                # olcum kuyrugunu ve orneklem guvenini yapay olarak sisirir.
+                total_invalid += 1
+                if known_kind:
+                    cohorts[kind]["invalid"] += 1
 
-        result[horizon] = summarize(values, total_pending, total_missed)
+        result[horizon] = summarize(
+            values, total_pending, total_missed, total_invalid
+        )
         result[horizon]["invalid_kind_records"] = invalid_kind_records
         result[horizon]["cohorts"] = {
             kind: summarize(
-                cohort["values"], cohort["pending"], cohort["missed"]
+                cohort["values"], cohort["pending"], cohort["missed"],
+                cohort["invalid"]
             )
             for kind, cohort in cohorts.items()
         }
