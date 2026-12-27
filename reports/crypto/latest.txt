@@ -1,5 +1,5 @@
 MASA TARAYICI 9.10
-Saat: 2026-12-27 20:39 UTC
+Saat: 2026-12-27 20:50 UTC
 Piyasa: Binance Spot USDT pariteleri
 USDT/TRY kuru: 51.5300
 Portfoy para birimi: TL
@@ -57,7 +57,7 @@ Islem basina sonuc: -0.1331 TL
 Toplam gerceklesmis sonuc: -3.99 TL
 ----------------------------------------
 ACIK POZISYONLAR
-GOOGLBUSDT: giris 289.25455500 USDT | son 291.47000000 USDT | degisim %+0.77 | maliyet 20.02 TL | deger 20.20 TL
+GOOGLBUSDT: giris 289.25455500 USDT | son 291.43000000 USDT | degisim %+0.75 | maliyet 20.02 TL | deger 20.20 TL
 ESKI DONEM FARKININ ILK KAYITLI DENETIMI
 Denetim tarihi: 2026-12-22T08:56:08.350236+00:00
 O tarihteki nakit: 91.2698 TL
@@ -83,8 +83,8 @@ Gunluk puan yetersiz: 102
 Gunluk hacim filtresi: 14
 4 saatlik hacim filtresi: 7
 4 saatlik oynaklik siniri: 1
-Gunluk oynaklik siniri: 1
 Gunluk: Yetersiz kapanmis mum: 25/50: 1
+Gunluk oynaklik siniri: 1
 Birlesik puan yetersiz: 1
 Gunluk: Yetersiz kapanmis mum: 38/50: 1
 ----------------------------------------
