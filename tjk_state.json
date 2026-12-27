@@ -1,6 +1,6 @@
 {
-  "version": "3.18",
-  "date": "2026-12-27T23:04:25.567112+03:00",
+  "version": "3.19",
+  "date": "2026-12-27T23:38:55.840033+03:00",
   "status": {
     "ADANA": "8 koşu, 94 at okundu. 2 Altılı başlangıcı, 2 kupon oluşturuldu.",
     "ANKARA": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-27/PDFOzet/GunlukYarisProgrami/27.12.2026-Ankara-GunlukYarisProgrami-TR.pdf)",
@@ -554,7 +554,7 @@
       ],
       "strongest_ordered_pair": {
         "race_number": 2,
-        "time": "58:00",
+        "time": "15:00",
         "first": {
           "number": 6,
           "name": "COLEGA",
@@ -580,6 +580,6 @@
       "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-27/PDFOzet/GunlukYarisProgrami/27.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf)"
     }
   },
-  "last_report_fingerprint": "ff4cf17e5cac7ac11e232371aa6976dc139b272af985230d6e85b1f48e21990b",
-  "last_report_sent_at": 1798401877.159202
+  "last_report_fingerprint": "e8f18e6f1d60397630da7a72536abe1e6a572af3060d7ebf0b1fb60b9dee124f",
+  "last_report_sent_at": 1798403946.2318978
 }

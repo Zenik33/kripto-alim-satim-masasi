@@ -1,7 +1,7 @@
-🏇 TJK ANALİZ BOTU v3.18
-Tarih: 27.12.2026 23:04
+🏇 TJK ANALİZ BOTU v3.19
+Tarih: 27.12.2026 23:38
 
-🏇 TJK AT YARIŞI ANALİZİ v3.18
+🏇 TJK AT YARIŞI ANALİZİ v3.19
 Hipodrom: ADANA
 Okunan koşu: 8
 Altılı başlangıçları: 1. koşu, 3. koşu
@@ -142,7 +142,7 @@ Alternatif: 6 CANCANER (puan 65.8)
 📌 Her Altılı için ayrı 100 TL örnek bütçe uygulanır.
 📌 Kaynak: tjkbulten.com; TJK ile resmi bağlantısı olmayan bağımsız bir bülten sitesidir.
 
-🏇 TJK AT YARIŞI ANALİZİ v3.18
+🏇 TJK AT YARIŞI ANALİZİ v3.19
 Hipodrom: IZMIR
 Okunan koşu: 8
 Altılı başlangıçları: 1. koşu, 3. koşu
@@ -160,7 +160,7 @@ Veri kapsamı: 4/8 at ana sıralamaya uygun; 4 at dışarıda (HP eksik/geçersi
 - 5 - KONTES RUHLU K | HP: Veri yok | Form: 6 | Ana seçim dışı
 - 7 - UZUNCA BURÇ K | HP: Veri yok | Form: 8 | Ana seçim dışı
 
-🏁 2. KOŞU | 58:00
+🏁 2. KOŞU | 15:00
 1900 m | Kum
 Veri kapsamı: 6/6 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
 1) 6 - COLEGA | Puan: 63.3 | HP: 92 | Form: 466921 | Veri yeterliliği: %100 | FORM+HP UYGUN
