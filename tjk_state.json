@@ -1,18 +1,61 @@
 {
-  "version": "3.3",
-  "date": "2026-12-27T22:16:30.915088+03:00",
+  "version": "3.17",
+  "date": "2026-12-27T22:58:00.214533+03:00",
   "status": {
-    "ADANA": "Okuma hatası: 403 Client Error: Forbidden for url: https://tjkbulten.com/adana",
-    "ANKARA": "Okuma hatası: 403 Client Error: Forbidden for url: https://tjkbulten.com/ankara",
-    "ANTALYA": "Okuma hatası: 403 Client Error: Forbidden for url: https://tjkbulten.com/antalya",
-    "BURSA": "Okuma hatası: 403 Client Error: Forbidden for url: https://tjkbulten.com/bursa",
-    "ISTANBUL": "Okuma hatası: 403 Client Error: Forbidden for url: https://tjkbulten.com/istanbul",
-    "IZMIR": "Okuma hatası: 403 Client Error: Forbidden for url: https://tjkbulten.com/izmir",
-    "KOCAELI": "Okuma hatası: 403 Client Error: Forbidden for url: https://tjkbulten.com/kocaeli"
+    "ADANA": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (ValueError: PDF program tarihi GG-AA-YYYY biçiminde olmalı)",
+    "ANKARA": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (ValueError: PDF program tarihi GG-AA-YYYY biçiminde olmalı)",
+    "ANTALYA": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (ValueError: PDF program tarihi GG-AA-YYYY biçiminde olmalı)",
+    "BURSA": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (ValueError: PDF program tarihi GG-AA-YYYY biçiminde olmalı)",
+    "ISTANBUL": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (ValueError: PDF program tarihi GG-AA-YYYY biçiminde olmalı)",
+    "IZMIR": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (ValueError: PDF program tarihi GG-AA-YYYY biçiminde olmalı)",
+    "KOCAELI": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (ValueError: PDF program tarihi GG-AA-YYYY biçiminde olmalı)"
   },
   "race_count": 0,
   "horse_count": 0,
-  "track_details": {},
-  "last_report_fingerprint": "ed1ddf38cd1c2d36cc62b99cd7459e1119dcb4922338d2049dc4e7cc0062e8bf",
-  "last_report_sent_at": 1798399049.2382047
+  "track_details": {
+    "ADANA": {
+      "source_kind": "UNAVAILABLE",
+      "source_url": "",
+      "source_error_type": "RuntimeError",
+      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (ValueError: PDF program tarihi GG-AA-YYYY biçiminde olmalı)"
+    },
+    "ANKARA": {
+      "source_kind": "UNAVAILABLE",
+      "source_url": "",
+      "source_error_type": "RuntimeError",
+      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (ValueError: PDF program tarihi GG-AA-YYYY biçiminde olmalı)"
+    },
+    "ANTALYA": {
+      "source_kind": "UNAVAILABLE",
+      "source_url": "",
+      "source_error_type": "RuntimeError",
+      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (ValueError: PDF program tarihi GG-AA-YYYY biçiminde olmalı)"
+    },
+    "BURSA": {
+      "source_kind": "UNAVAILABLE",
+      "source_url": "",
+      "source_error_type": "RuntimeError",
+      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (ValueError: PDF program tarihi GG-AA-YYYY biçiminde olmalı)"
+    },
+    "ISTANBUL": {
+      "source_kind": "UNAVAILABLE",
+      "source_url": "",
+      "source_error_type": "RuntimeError",
+      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (ValueError: PDF program tarihi GG-AA-YYYY biçiminde olmalı)"
+    },
+    "IZMIR": {
+      "source_kind": "UNAVAILABLE",
+      "source_url": "",
+      "source_error_type": "RuntimeError",
+      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (ValueError: PDF program tarihi GG-AA-YYYY biçiminde olmalı)"
+    },
+    "KOCAELI": {
+      "source_kind": "UNAVAILABLE",
+      "source_url": "",
+      "source_error_type": "RuntimeError",
+      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (ValueError: PDF program tarihi GG-AA-YYYY biçiminde olmalı)"
+    }
+  },
+  "last_report_fingerprint": "0248659aebc12154c00962f9a134ef61dcb79b6424a5d6ab0416c85ceabdcf76",
+  "last_report_sent_at": 1798401480.5689528
 }
