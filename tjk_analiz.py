@@ -790,6 +790,21 @@ def aggregate_sixfold_coupon_results(
         if not _is_plain_int(winner) or winner < 1:
             continue
 
+        # Ham bitiris sirasi bulunan yeni arsivlerde kupon ayagi sonucu da
+        # tahmin kaydindan yeniden hesaplanir. Bozulmus evaluation, alti ayak
+        # istatistigine yanlis isabet ekleyemez. Eski ham verisiz arsivler korunur.
+        if isinstance(published, dict) and "finish_order" in published:
+            verified_evaluation = evaluate_prediction_snapshot(
+                snapshot,
+                published.get("finish_order"),
+                archive_race_number=snapshot_race,
+            )
+            if (
+                verified_evaluation is None
+                or verified_evaluation != evaluation
+            ):
+                continue
+
         snapshot_legs = snapshot.get("sixfold_legs", [])
         if not isinstance(snapshot_legs, list):
             continue
