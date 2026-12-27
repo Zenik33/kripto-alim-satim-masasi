@@ -459,7 +459,7 @@ class TJKAnalysisTests(unittest.TestCase):
         ):
             with self.assertRaisesRegex(
                 RuntimeError,
-                r"HTML kaynagi basarisiz.*HTTP 403.*resmi PDF kaynagi da basarisiz.*HTTP 404",
+                r"HTML kaynağı başarısız.*HTTP 403.*resmî PDF kaynağı da başarısız.*HTTP 404",
             ):
                 get_track_program("ADANA", "adana", "27-12-2026")
 
