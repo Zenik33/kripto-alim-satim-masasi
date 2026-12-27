@@ -2371,6 +2371,7 @@ def build_report(
             f"{horizon}: {stats['count']} olcum ({stats['sample_strength']}) | "
             f"Net basari %95 aralik: {shadow_confidence_interval_text(stats)} | "
             f"Bekleyen: {stats['pending']} | Kacirilan: {stats['missed']} | "
+            f"Gecersiz olcum: {stats['invalid']} | "
             f"Basari {shadow_percent(stats['win_rate'])} | "
             f"Net ortalama {shadow_average(stats['average'])} | "
             f"Medyan {shadow_average(stats['median'])} | Kar faktoru {pf}"
@@ -2411,6 +2412,7 @@ def build_report(
                 f"  {label}: {cohort['count']} olcum ({shadow_sample_label(cohort['count'])}) | "
                 f"Basari %95 aralik: {shadow_confidence_interval_text(cohort)} | "
                 f"Bekleyen {cohort['pending']} | Kacirilan {cohort['missed']} | "
+                f"Gecersiz {cohort['invalid']} | "
                 f"Basari {shadow_percent(cohort['win_rate'])} | "
                 f"Ortalama {shadow_average(cohort['average'])}"
             )
