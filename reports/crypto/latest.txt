@@ -1,5 +1,5 @@
 MASA TARAYICI 9.5
-Saat: 2026-12-26 23:04 UTC
+Saat: 2026-12-27 02:37 UTC
 Piyasa: Binance Spot USDT pariteleri
 USDT/TRY kuru: 51.5600
 Portfoy para birimi: TL
@@ -23,7 +23,7 @@ Acik pozisyon maliyeti: 20.02 TL
 Acik pozisyon piyasa degeri: 20.14 TL
 Toplam deger: 91.11 TL
 Toplam sonuc: -8.89 TL
-Gunluk degisim: %+0.03
+Gunluk degisim: %+0.00
 Gunluk zarar kilidi: PASIF
 Pozisyon yonetimi: ACIK
 ----------------------------------------
@@ -50,7 +50,7 @@ Islem basina sonuc: -0.1331 TL
 Toplam gerceklesmis sonuc: -3.99 TL
 ----------------------------------------
 ACIK POZISYONLAR
-GOOGLBUSDT: giris 289.25455500 USDT | son 290.38000000 USDT | degisim %+0.39 | maliyet 20.02 TL | deger 20.14 TL
+GOOGLBUSDT: giris 289.25455500 USDT | son 290.37000000 USDT | degisim %+0.39 | maliyet 20.02 TL | deger 20.14 TL
 ----------------------------------------
 GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)
 4h: 0 olcum | Bekleyen: 0 | Net basari %0.0 | Net ortalama +0.00%
@@ -58,14 +58,15 @@ GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)
 24h: 0 olcum | Bekleyen: 0 | Net basari %0.0 | Net ortalama +0.00%
 ----------------------------------------
 EN COK RED NEDENLERI
-Gunluk puan yetersiz: 101
-Gunluk hacim filtresi: 21
-4 saatlik puan yetersiz: 18
-4 saatlik hacim filtresi: 6
-Gunluk: Yetersiz kapanmis mum: 24/50: 1
-4 saatlik oynaklik siniri: 1
-Gunluk: Yetersiz kapanmis mum: 37/50: 1
-Haftalik puan yetersiz: 1
+Gunluk puan yetersiz: 93
+4 saatlik puan yetersiz: 25
+Gunluk hacim filtresi: 12
+4 saatlik hacim filtresi: 10
+Haftalik puan yetersiz: 4
+4 saatlik oynaklik siniri: 2
+Gunluk oynaklik siniri: 2
+Gunluk: Yetersiz kapanmis mum: 25/50: 1
+Gunluk: Yetersiz kapanmis mum: 38/50: 1
 ----------------------------------------
 GERCEK EMIR: KAPALI
 Baslangic sanal sermayesi: 100 TL
