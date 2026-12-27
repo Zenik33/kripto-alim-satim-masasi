@@ -1258,9 +1258,25 @@ def format_prediction_performance(metrics):
         ]
 
     def ratio(hits, sample):
-        if not sample:
+        if (
+            not isinstance(sample, int) or isinstance(sample, bool)
+            or sample <= 0 or not isinstance(hits, int)
+            or isinstance(hits, bool) or not 0 <= hits <= sample
+        ):
             return "veri yok (n=0)"
-        return f"{hits}/{sample} (%{100.0 * hits / sample:.1f})"
+        rate = hits / sample
+        z = 1.96
+        denominator = 1 + z * z / sample
+        center = (rate + z * z / (2 * sample)) / denominator
+        margin = z * math.sqrt(
+            rate * (1 - rate) / sample + z * z / (4 * sample * sample)
+        ) / denominator
+        lower = max(0.0, (center - margin) * 100)
+        upper = min(100.0, (center + margin) * 100)
+        return (
+            f"{hits}/{sample} (%{100.0 * rate:.1f}; "
+            f"%{lower:.1f}-%{upper:.1f} %95 güven aralığı)"
+        )
 
     if evaluated < 10:
         sample_note = "⚠️ Çok küçük örneklem: oranlar yalnızca ön gözlemdir."
