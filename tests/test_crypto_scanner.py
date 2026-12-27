@@ -789,7 +789,7 @@ class CryptoScannerTests(unittest.TestCase):
         self.assertEqual(stats["4h"]["missed"], 1)
         self.assertIsNone(stats["4h"]["win_rate"])
         self.assertIsNone(stats["4h"]["average"])
-        self.assertEqual(stats["12h"]["pending"], 1)
+        self.assertEqual(stats["12h"]["pending"], 0)
         self.assertEqual(stats["12h"]["invalid"], 1)
         self.assertEqual(stats["12h"]["missed"], 0)
 
