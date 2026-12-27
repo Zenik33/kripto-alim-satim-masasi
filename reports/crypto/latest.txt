@@ -1,5 +1,5 @@
-MASA TARAYICI 9.11
-Saat: 2026-12-27 21:35 UTC
+MASA TARAYICI 9.12
+Saat: 2026-12-27 21:54 UTC
 Piyasa: Binance Spot USDT pariteleri
 USDT/TRY kuru: 51.5300
 Portfoy para birimi: TL
@@ -20,10 +20,10 @@ SANAL PORTFOY - TL
 Baslangic: 100.00 TL
 Nakit: 70.97 TL
 Acik pozisyon maliyeti: 20.02 TL
-Acik pozisyon piyasa degeri: 20.19 TL
-Toplam deger: 91.16 TL
-Toplam sonuc: -8.84 TL
-Gunluk degisim: %+0.01
+Acik pozisyon piyasa degeri: 20.20 TL
+Toplam deger: 91.17 TL
+Toplam sonuc: -8.83 TL
+Gunluk degisim: %+0.02
 Gunluk zarar kilidi: PASIF
 Pozisyon yonetimi: ACIK
 ----------------------------------------
@@ -31,9 +31,9 @@ PORTFOY MUTABAKATI
 Kapanan islemler net sonucu: -3.99 TL
 Eski donem aciklanamayan fark: -5.0201 TL
 Not: Toplam sonuc eski donem farkini da icerir; islem performansindan ayri degerlendirilmelidir.
-Acik pozisyon gerceklesmemis sonucu: +0.17 TL
-Beklenen portfoy degeri: 91.16 TL
-Gercek portfoy degeri: 91.16 TL
+Acik pozisyon gerceklesmemis sonucu: +0.18 TL
+Beklenen portfoy degeri: 91.17 TL
+Gercek portfoy degeri: 91.17 TL
 Aciklanamayan fark: +0.0000 TL
 Nakit + maliyet mutabakat farki: +0.0000 TL
 Mutabakat: BASARILI
@@ -56,9 +56,11 @@ Not: Kapanis bazli dusus, acik pozisyon ici dususu kapsamaz.
 Islem basina sonuc: -0.1331 TL
 Toplam gerceklesmis sonuc: -3.99 TL
 Mum verisi uyarili kapanan islem: 0
+Strateji v7.3 kohortu: henuz kapanmis islem yok.
+Versiyonu kaydedilmemis gecmis islemler: 30 | net -3.99 TL
 ----------------------------------------
 ACIK POZISYONLAR
-GOOGLBUSDT: giris 289.25455500 USDT | son 291.30000000 USDT | degisim %+0.71 | maliyet 20.02 TL | deger 20.19 TL
+GOOGLBUSDT: giris 289.25455500 USDT | son 291.47000000 USDT | degisim %+0.77 | maliyet 20.02 TL | deger 20.20 TL
 ESKI DONEM FARKININ ILK KAYITLI DENETIMI
 Denetim tarihi: 2026-12-22T08:56:08.350236+00:00
 O tarihteki nakit: 91.2698 TL
@@ -116,8 +118,8 @@ GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)
 ----------------------------------------
 EN COK RED NEDENLERI
 Gunluk puan yetersiz: 102
-4 saatlik puan yetersiz: 21
-Gunluk hacim filtresi: 15
+4 saatlik puan yetersiz: 22
+Gunluk hacim filtresi: 14
 4 saatlik hacim filtresi: 7
 4 saatlik oynaklik siniri: 1
 Gunluk: Yetersiz kapanmis mum: 25/50: 1

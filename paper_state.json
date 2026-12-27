@@ -1,5 +1,5 @@
 {
-  "version": "9.11",
+  "version": "9.12",
   "status": "running",
   "started": "2026-11-19T09:57:17.108801+00:00",
   "deadline": null,
@@ -27,7 +27,7 @@
       "quantity_repaired_9_3": true,
       "quantity_repair_time": "2026-12-22T11:04:16.588457+00:00",
       "quantity_repair_rate": 51.39,
-      "last_managed_candle_time": 1798406100000,
+      "last_managed_candle_time": 1798407000000,
       "stop_type": "STOP"
     }
   },
@@ -5588,7 +5588,7 @@
       "time": "2026-12-23T03:14:57.215142+00:00"
     }
   ],
-  "last_scan": "2026-12-27T21:35:20.874474+00:00",
+  "last_scan": "2026-12-27T21:54:39.175253+00:00",
   "realized_pnl_total": -3.992622561262788,
   "daily": {
     "date": "2026-12-28",

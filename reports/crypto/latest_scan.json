@@ -1,6 +1,7 @@
 {
-  "generated_at": "2026-12-27T21:35:20.029227+00:00",
-  "version": "9.11",
+  "generated_at": "2026-12-27T21:54:38.046069+00:00",
+  "version": "9.12",
+  "strategy_version": "v7.3",
   "usdttry": 51.53,
   "market_regime": "bull_normal_vol",
   "shadow_statistics": {
@@ -877,7 +878,7 @@
         "quantity_repaired_9_3": true,
         "quantity_repair_time": "2026-12-22T11:04:16.588457+00:00",
         "quantity_repair_rate": 51.39,
-        "last_managed_candle_time": 1798406100000,
+        "last_managed_candle_time": 1798407000000,
         "stop_type": "STOP"
       }
     },
@@ -1509,18 +1510,18 @@
     "accounting_frozen": false,
     "snapshot": {
       "cash": 70.96726423347054,
-      "market_value": 20.1923700715975,
+      "market_value": 20.20415415299871,
       "cost_basis": 20.02,
-      "unrealized": 0.17237007159750206,
-      "equity": 91.15963430506804,
+      "unrealized": 0.18415415299871185,
+      "equity": 91.17141838646926,
       "details": [
         {
           "symbol": "GOOGLBUSDT",
-          "price": 291.3,
+          "price": 291.47,
           "quantity": 0.0013451994156695607,
           "cost": 20.02,
-          "value": 20.1923700715975,
-          "unrealized": 0.17237007159750206,
+          "value": 20.20415415299871,
+          "unrealized": 0.18415415299871185,
           "entry_price": 289.254555,
           "price_safe": true,
           "price_warning": ""
@@ -1528,9 +1529,20 @@
       ],
       "anomalies": []
     },
-    "daily_change_percent": 0.007870864459185646,
+    "daily_change_percent": 0.020798745313613948,
     "performance": {
       "total": 30,
+      "by_version": {
+        "legacy_unversioned": {
+          "total": 30,
+          "wins": 11,
+          "losses": 19,
+          "net": -3.992622561262788,
+          "win_rate": 36.666666666666664,
+          "profit_factor": 0.49113558021224785,
+          "expectancy": -0.1330874187087596
+        }
+      },
       "execution_warning_trades": 0,
       "wins": 11,
       "losses": 19,
@@ -1546,8 +1558,8 @@
       "average": -0.1330874187087596
     },
     "reconciliation": {
-      "expected": 91.15963430506804,
-      "actual": 91.15963430506804,
+      "expected": 91.17141838646926,
+      "actual": 91.17141838646926,
       "difference": 0.0,
       "accounting_difference": 0.0,
       "legacy_accounting_adjustment": -5.0201132052666715,
