@@ -1584,58 +1584,187 @@ def close_position(state, symbol, price, reason, usdttry):
 
 
 def manage_positions(state, usdttry):
+    """Manage paper exits from every closed 15m candle, not just its close."""
     changed = False
+    now_ms = int(time.time() * 1000)
+    current_bucket = (now_ms // PAPER_EXIT_INTERVAL_MS) * PAPER_EXIT_INTERVAL_MS
+    latest_expected_candle = current_bucket - PAPER_EXIT_INTERVAL_MS
 
     for symbol in list(state["positions"].keys()):
-        position = state["positions"][symbol]
+        position = state["positions"].get(symbol)
+        if not isinstance(position, dict):
+            log(f"Pozisyon kaydi bozuk: {symbol}")
+            continue
 
         try:
-            price = get_current_price(symbol)
-            safe, warning = check_position_price(position, price)
+            last_managed = position.get("last_managed_candle_time")
+            if last_managed is not None:
+                if (
+                    isinstance(last_managed, bool)
+                    or not isinstance(last_managed, int)
+                    or last_managed < 0
+                ):
+                    raise ValueError("Son yonetilen mum zamani gecersiz.")
+            else:
+                last_managed = initial_last_managed_candle_time(
+                    position.get("opened")
+                )
 
-            if not safe:
+            if last_managed is None:
+                # Eski/bozuk acilis zamani olan pozisyonlarda yalnizca son
+                # kapanmis mum kullanilir; gecmise dair veri uydurulmaz.
                 log(
-                    f"FIYAT ANOMALISI: {symbol} | {warning} | "
-                    "Otomatik kapatma yapilmadi."
+                    f"Pozisyon acilis zamani eksik: {symbol} | "
+                    "Yalnizca son kapanmis mum kontrol edilecek."
+                )
+                candles = get_klines(
+                    symbol,
+                    PAPER_EXIT_INTERVAL,
+                    limit=2,
+                )
+                if not candles:
+                    continue
+                last_managed = candles[-1]["time"] - PAPER_EXIT_INTERVAL_MS
+            else:
+                candles = get_klines_since(
+                    symbol,
+                    PAPER_EXIT_INTERVAL,
+                    last_managed + PAPER_EXIT_INTERVAL_MS,
+                    max_pages=PAPER_EXIT_MAX_PAGES,
+                )
+
+            if not candles:
+                continue
+
+            if (
+                latest_expected_candle - candles[-1]["time"]
+                > PAPER_EXIT_INTERVAL_MS
+            ):
+                log(
+                    f"MUM GECMISI EKSİK: {symbol} | "
+                    "En son kapanmis 15m mum guncel degil; "
+                    "pozisyon yonetimi bu turda atlandi."
                 )
                 continue
 
-            entry = strict_float(position.get("entry_price"), "position.entry_price")
-            old_highest = strict_float(position.get("highest_price"), "position.highest_price")
+            entry = strict_float(
+                position.get("entry_price"),
+                "position.entry_price",
+            )
+            old_highest = strict_float(
+                position.get("highest_price"),
+                "position.highest_price",
+            )
             old_stop = strict_float(position.get("stop"), "position.stop")
             target = strict_float(position.get("target"), "position.target")
             if min(entry, old_highest, old_stop, target) <= 0:
                 raise ValueError("Pozisyon yonetim fiyatlari pozitif olmali")
 
-            new_highest = max(old_highest, price)
-            new_stop = old_stop
-            change = (price - entry) / entry * 100
+            for candle in candles:
+                candle_time = candle.get("time")
+                if (
+                    isinstance(candle_time, bool)
+                    or not isinstance(candle_time, int)
+                    or candle_time <= last_managed
+                ):
+                    continue
 
-            if change >= 3.0:
-                trailing = new_highest * 0.98
-                new_stop = max(old_stop, trailing)
-
-            close_reason = None
-            if price <= new_stop:
-                close_reason = "STOP"
-            elif price >= target:
-                close_reason = "HEDEF"
-
-            if close_reason:
-                if close_position(state, symbol, price, close_reason, usdttry):
-                    changed = True
-                else:
-                    # Kapanis muhasebesi reddedildiyse pozisyonun tepe/stop
-                    # alanlarini da degistirme; tek bir tutarli state koru.
-                    log(
-                        f"Pozisyon kapatma reddedildi: {symbol} | "
-                        "Muhasebe dogrulamasi basarisiz."
+                candle_prices = {}
+                for field in ("open", "high", "low", "close"):
+                    candle_prices[field] = strict_float(
+                        candle.get(field),
+                        f"{symbol}.candle.{field}",
                     )
-                continue
 
-            if new_highest != old_highest or new_stop != old_stop:
-                position["highest_price"] = new_highest
-                position["stop"] = new_stop
+                open_price = candle_prices["open"]
+                high_price = candle_prices["high"]
+                low_price = candle_prices["low"]
+                close_price = candle_prices["close"]
+
+                if (
+                    min(open_price, high_price, low_price, close_price) <= 0
+                    or high_price < max(open_price, close_price, low_price)
+                    or low_price > min(open_price, close_price)
+                ):
+                    raise ValueError("15m mum OHLC tutarsiz")
+
+                safe = True
+                warning = ""
+                for field in ("open", "high", "low", "close"):
+                    safe, warning = check_position_price(
+                        position,
+                        candle_prices[field],
+                    )
+                    if not safe:
+                        break
+                if not safe:
+                    log(
+                        f"FIYAT ANOMALISI: {symbol} | {warning} | "
+                        f"Mum {candle_time}; otomatik kapatma yapilmadi."
+                    )
+                    break
+
+                close_reason = None
+                exit_price = None
+
+                # Gap acilisinda emir seviyesi yerine acilis fiyati kullanilir.
+                if open_price <= old_stop:
+                    close_reason = "STOP"
+                    exit_price = open_price
+                elif open_price >= target:
+                    close_reason = "HEDEF"
+                    exit_price = target
+                elif low_price <= old_stop and high_price >= target:
+                    # Ayni mumda iki seviye de gorulurse stop once varsayilir.
+                    close_reason = "STOP"
+                    exit_price = old_stop
+                elif low_price <= old_stop:
+                    close_reason = "STOP"
+                    exit_price = old_stop
+                elif high_price >= target:
+                    close_reason = "HEDEF"
+                    exit_price = target
+                else:
+                    new_highest = max(old_highest, high_price)
+                    new_stop = old_stop
+                    change = (new_highest - entry) / entry * 100
+
+                    if change >= PAPER_TRAILING_ACTIVATION_PERCENT:
+                        trailing = new_highest * (
+                            1 - PAPER_TRAILING_DISTANCE_PERCENT
+                        )
+                        new_stop = max(old_stop, trailing)
+                        # Yeni trailing stop ayni mumun yuksek seviyesinden
+                        # sonra etkinlesmis olabilir; mum ici sira bilinmedigi
+                        # icin dusuk seviye stopu gorurse konservatif kapat.
+                        if low_price <= new_stop:
+                            close_reason = "TRAILING_STOP"
+                            exit_price = new_stop
+
+                if close_reason:
+                    if close_position(
+                        state,
+                        symbol,
+                        exit_price,
+                        close_reason,
+                        usdttry,
+                    ):
+                        changed = True
+                    else:
+                        log(
+                            f"Pozisyon kapatma reddedildi: {symbol} | "
+                            "Muhasebe dogrulamasi basarisiz."
+                        )
+                    break
+
+                if new_highest != old_highest or new_stop != old_stop:
+                    position["highest_price"] = new_highest
+                    position["stop"] = new_stop
+                    old_highest = new_highest
+                    old_stop = new_stop
+
+                position["last_managed_candle_time"] = candle_time
+                last_managed = candle_time
                 changed = True
 
         except Exception as error:
