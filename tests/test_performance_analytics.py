@@ -59,7 +59,7 @@ class PerformanceAnalyticsTests(unittest.TestCase):
         bullish = scanner.classify_btc_market_regime(candles(100, 1))
         bearish = scanner.classify_btc_market_regime(candles(200, -1))
         volatile = scanner.classify_btc_market_regime(
-            candles(100, 0.1, spread=2.0)
+            candles(100, 0.0, spread=2.0)
         )
         self.assertEqual(bullish, "bull_normal_vol")
         self.assertEqual(bearish, "bear_normal_vol")
