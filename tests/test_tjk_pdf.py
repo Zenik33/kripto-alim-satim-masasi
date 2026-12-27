@@ -2,7 +2,7 @@ import os
 import unittest
 from pathlib import Path
 
-from tjk_analiz import _validate_pdf_race_sequence, parse_pdf_races
+from tjk_analiz import _validate_pdf_race_sequence, find_sixfold_starts, parse_pdf_races
 
 
 FIXTURE_DIR = Path(os.environ.get("TJK_PDF_FIXTURE_DIR", "tjk-pdf-probe"))
