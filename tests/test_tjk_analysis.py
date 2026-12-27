@@ -2979,3 +2979,25 @@ class ResmiprogramMetadataTests(unittest.TestCase):
         distance, surface, _ = extract_pdf_race_metadata("KV-7 / KUM / 1400 m")
         self.assertEqual(distance, "1400 m")
         self.assertEqual(surface, "Kum")
+
+
+class ResmiprogramHorseChunkTests(unittest.TestCase):
+    def test_text_extraction_splits_joined_owner_and_trainer(self):
+        mapped = map_resmiprogram_horse_chunk(
+            1,
+            "KAZANCI",
+            [
+                "8y ka Tamerinoğlu (Kuruş.3136/97) - Lalezar",
+                "60",
+                "(Ap.) M. Göl",
+                "Abdullatif Batmacı O. Taşdemir",
+                "6",
+                "63",
+                "498343",
+                "KG DB GKR",
+            ],
+        )
+        self.assertEqual(mapped[5], "(Ap.) M. Göl")
+        self.assertEqual(mapped[6], "Abdullatif Batmacı")
+        self.assertEqual(mapped[7], "63")
+        self.assertEqual(mapped[10], "498343")
