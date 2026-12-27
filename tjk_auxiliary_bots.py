@@ -14,6 +14,9 @@ from urllib.request import Request, urlopen
 STATE_FILE = "tjk_state.json"
 SCHEDULE_FILE = "reports/tjk/auxiliary_schedule_state.json"
 HEADERS = {"User-Agent": "TJK-Auxiliary-Bots/1.0"}
+SUPPORTED_TRACK_NAMES = frozenset({
+    "ADANA", "ANKARA", "ANTALYA", "BURSA", "ISTANBUL", "IZMIR", "KOCAELI",
+})
 
 
 def telegram_send(token, chat_id, message):
@@ -105,6 +108,12 @@ def validate_state_freshness(state, now=None, max_age_seconds=45 * 60):
         raise RuntimeError("TJK hipodrom durum alanlari gecersiz; yardimci rapor gonderilmedi.")
     if any(not isinstance(name, str) or not isinstance(detail, dict) for name, detail in details.items()):
         raise RuntimeError("TJK hipodrom detaylari gecersiz; yardimci rapor gonderilmedi.")
+    unknown_tracks = (set(statuses) | set(details)) - SUPPORTED_TRACK_NAMES
+    if unknown_tracks:
+        raise RuntimeError(
+            "TJK durum dosyasinda desteklenmeyen hipodrom(lar) var: "
+            + ", ".join(sorted(unknown_tracks))
+        )
     if set(statuses) != set(details):
         raise RuntimeError("TJK hipodrom durum listesi ile detay listesi uyusmuyor.")
 
