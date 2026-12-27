@@ -274,6 +274,28 @@ class CryptoScannerTests(unittest.TestCase):
             state, "TESTUSDT", 101.92, "TRAILING_STOP", 50.0
         )
 
+    def test_manage_positions_persists_warning_for_price_anomaly(self):
+        candle_time = (
+            1_800_000_000_000 // scanner.PAPER_EXIT_INTERVAL_MS
+        ) * scanner.PAPER_EXIT_INTERVAL_MS
+        state = self._paper_position_state(
+            last_managed=candle_time - scanner.PAPER_EXIT_INTERVAL_MS,
+        )
+        candle = self._paper_candle(candle_time, 100, 2500, 99, 100)
+
+        changed, close = self._run_paper_manage(state, candle)
+
+        self.assertTrue(changed)
+        close.assert_not_called()
+        self.assertIn(
+            "fiyat anomalisi",
+            state["positions"]["TESTUSDT"]["management_warning"],
+        )
+        self.assertEqual(
+            state["positions"]["TESTUSDT"]["last_managed_candle_time"],
+            candle_time - scanner.PAPER_EXIT_INTERVAL_MS,
+        )
+
     def test_manage_positions_persists_warning_when_candle_fetch_fails(self):
         candle_time = (
             1_800_000_000_000 // scanner.PAPER_EXIT_INTERVAL_MS
