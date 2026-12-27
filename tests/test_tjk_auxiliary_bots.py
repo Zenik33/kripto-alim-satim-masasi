@@ -5,6 +5,7 @@ from datetime import datetime, timezone, timedelta
 from tjk_auxiliary_bots import (
     message_fingerprint,
     report_haberci,
+    report_supheci,
     should_send_message,
     validate_state_freshness,
 )
@@ -286,6 +287,38 @@ class TJKAuxiliaryBotTests(unittest.TestCase):
         }
         with self.assertRaisesRegex(RuntimeError, "desteklenmeyen hipodrom"):
             validate_state_freshness(state, now=now)
+
+    def test_unpublished_program_is_valid_and_reported_as_information(self):
+        now = datetime(2026, 12, 28, 9, 0, tzinfo=timezone.utc)
+        state = {
+            "date": now.isoformat(),
+            "status": {
+                "ADANA": (
+                    "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); "
+                    "sonraki taramada tekrar denenecek."
+                )
+            },
+            "track_details": {
+                "ADANA": {
+                    "race_count": 0,
+                    "horse_count": 0,
+                    "source_kind": "NOT_PUBLISHED",
+                    "source_url": "",
+                    "sixfold_starts": [],
+                    "coupon_count": 0,
+                    "coupons": [],
+                    "strongest_ordered_pair": None,
+                }
+            },
+        }
+
+        validate_state_freshness(state, now=now)
+        haberci = report_haberci(state)
+        supheci = report_supheci(state)
+
+        self.assertIn("Resmi program PDF'i bulunamadi (404)", haberci)
+        self.assertIn("resmi program PDF'i bulunamadi; tahmin uretilmedi.", supheci)
+        self.assertNotIn("dogrulanmis kosu yok", supheci)
 
     def test_unknown_source_kind_is_rejected(self):
         now = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
