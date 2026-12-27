@@ -1,0 +1,298 @@
+🏇 TJK ANALİZ BOTU v3.19
+Tarih: 27.12.2026 23:44
+
+🏇 TJK AT YARIŞI ANALİZİ v3.19
+Hipodrom: ADANA
+Okunan koşu: 8
+Altılı başlangıçları: 1. koşu, 3. koşu
+
+🏁 1. KOŞU | 17:45
+2000 m | Sentetik
+Veri kapsamı: 9/12 at ana sıralamaya uygun; 3 at dışarıda (HP eksik/geçersiz: 3, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
+1) 6 - TAKEACHANCEONME | Puan: 51.6 | HP: 5 | Form: 042311 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 11 - KING OF PROTI | Puan: 38.3 | HP: 2 | Form: 934383 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 5 - MAMDANI | Puan: 36.0 | HP: 7 | Form: 584102 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 8 - MY SON NADİR | Puan: 34.1 | HP: 2 | Form: 503014 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 1 - DİNAMİT KIZ | Puan: 33.3 | HP: 5 | Form: 281682 | Veri yeterliliği: %100 | FORM+HP UYGUN
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 9 - SAKLIKAPI | HP: 0 | Form: 257494 | Ana seçim dışı
+- 3 - LORD VİDAR | HP: 0 | Form: 775565 | Ana seçim dışı
+- 12 - LITTLE CHIRAL | HP: 0 | Form: 898867 | Ana seçim dışı
+
+🏁 2. KOŞU | 18:30
+1900 m | Sentetik
+Veri kapsamı: 9/9 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
+1) 8 - QUEEN OF ALBANY | Puan: 58.4 | HP: 69 | Form: 462344 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 6 - YÖRÜKÇEM | Puan: 45.9 | HP: 46 | Form: 670324 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 4 - ALTUNCAN | Puan: 45.0 | HP: 57 | Form: 693239 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 3 - O PAPATYA | Puan: 40.5 | HP: 40 | Form: 551307 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 2 - ICE DROPS | Puan: 40.4 | HP: 44 | Form: 702337 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 3. KOŞU | 19:00
+1900 m | Sentetik
+Veri kapsamı: 14/14 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
+1) 5 - İYİMSER | Puan: 62.9 | HP: 57 | Form: 331272 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 1 - EŞAY | Puan: 62.4 | HP: 74 | Form: 412612 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 4 - ÇEŞMEBAŞI | Puan: 52.5 | HP: 61 | Form: 731618 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 8 - SEMENDİN GÜCÜ | Puan: 49.7 | HP: 52 | Form: 423836 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 11 - GÜLÜMSE BİRAZ | Puan: 44.9 | HP: 45 | Form: 643305 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 4. KOŞU | 19:30
+1300 m | Kum
+Veri kapsamı: 5/14 at ana sıralamaya uygun; 9 at dışarıda (HP eksik/geçersiz: 9, form yetersiz: 9; neden sayımları aynı at için çakışabilir).
+1) 14 - WHITE RAIN | Puan: 43.5 | HP: 30 | Form: 543 | Veri yeterliliği: %98 | FORM+HP UYGUN
+2) 1 - THE GAMBARE | Puan: 35.3 | HP: 30 | Form: 2474 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 5 - DISASTER GIRL | Puan: 28.9 | HP: 26 | Form: 628676 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 3 - CAN BALAM | Puan: 25.8 | HP: 18 | Form: 640 | Veri yeterliliği: %98 | FORM+HP UYGUN
+5) 11 - MONSTERA | Puan: 19.4 | HP: 7 | Form: 7009 | Veri yeterliliği: %100 | FORM+HP UYGUN
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 4 - CHARM | HP: Veri yok | Form: 2 | Ana seçim dışı
+- 6 - I AM NO ANGEL | HP: Veri yok | Form: 2 | Ana seçim dışı
+- 2 - ANGEL SHINE | HP: Veri yok | Form: 4 | Ana seçim dışı
+- 8 - LULUAT ALBAHRAYN | HP: Veri yok | Form: 5 | Ana seçim dışı
+- 13 - THAT BLOOD | HP: Veri yok | Form: 0 | Ana seçim dışı
+
+🏁 5. KOŞU | 20:00
+1400 m | Sentetik
+Veri kapsamı: 11/11 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
+1) 9 - MUCİZE HAN | Puan: 73.0 | HP: 95 | Form: 242232 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 10 - AMAN DULO | Puan: 66.7 | HP: 105 | Form: 414320 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 6 - CANCANER | Puan: 65.8 | HP: 99 | Form: 140612 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 5 - TAYYAR BEY | Puan: 63.0 | HP: 72 | Form: 161513 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 8 - KILIÇ KIZI | Puan: 57.3 | HP: 93 | Form: 212774 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 6. KOŞU | 20:30
+1400 m | Kum
+Veri kapsamı: 8/8 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
+1) 2 - THOMAS SHELBY | Puan: 73.2 | HP: 99 | Form: 412212 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 5 - RESTAURADORES | Puan: 65.8 | HP: 84 | Form: 511633 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 8 - KİNG İHSAN | Puan: 62.9 | HP: 74 | Form: 062217 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 4 - LAMBERHURST | Puan: 62.8 | HP: 89 | Form: 321662 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 6 - PINEAL CODE | Puan: 61.8 | HP: 76 | Form: 571344 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 7. KOŞU | 21:00
+1400 m | Sentetik
+Veri kapsamı: 10/11 at ana sıralamaya uygun; 1 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 1; neden sayımları aynı at için çakışabilir).
+1) 1 - SING SCAT | Puan: 66.2 | HP: 64 | Form: 3111 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 8 - SON OF KEREM | Puan: 61.7 | HP: 45 | Form: 5212 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 9 - OĞUZUM | Puan: 59.9 | HP: 40 | Form: 441 | Veri yeterliliği: %98 | FORM+HP UYGUN
+4) 5 - LOLAN BEAUTY | Puan: 58.7 | HP: 58 | Form: 171 | Veri yeterliliği: %98 | FORM+HP UYGUN
+5) 7 - PAPA CLAS | Puan: 54.4 | HP: 42 | Form: 434342 | Veri yeterliliği: %100 | FORM+HP UYGUN
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 11 - VİNİ JR | HP: 44 | Form: 1 | Ana seçim dışı
+
+🏁 8. KOŞU | 21:30
+1300 m | Kum
+Veri kapsamı: 9/15 at ana sıralamaya uygun; 6 at dışarıda (HP eksik/geçersiz: 6, form yetersiz: 6; neden sayımları aynı at için çakışabilir).
+1) 1 - SUBE LA MAREA | Puan: 45.1 | HP: 35 | Form: 206232 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 2 - TALVERA | Puan: 44.1 | HP: 32 | Form: 305233 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 3 - VEKOMA LIGHT | Puan: 41.0 | HP: 32 | Form: 226 | Veri yeterliliği: %98 | FORM+HP UYGUN
+4) 14 - ROYAL PRYTANIA | Puan: 38.6 | HP: 33 | Form: 063429 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 13 - PRINCESS DİDİ | Puan: 38.6 | HP: 28 | Form: 6934 | Veri yeterliliği: %100 | FORM+HP UYGUN
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 6 - BILDIRCIN | HP: Veri yok | Form: 7 | Ana seçim dışı
+- 9 - GRACE OF SUN | HP: Veri yok | Form: 5 | Ana seçim dışı
+- 5 - BED OF ROSES | HP: Veri yok | Form: 0 | Ana seçim dışı
+- 11 - MONEY FAST | HP: Veri yok | Form: 8 | Ana seçim dışı
+- 8 - EOUATI ON | HP: Veri yok | Form: 9 | Ana seçim dışı
+
+🎟️ 1. ALTILI GANYAN
+Başlangıç: 1. koşu
+Gerçek bahis değildir. Bu kuponun bağımsız bütçesi 100 TL'dir.
+1. Ayak (1. koşu): 6-TAKEACHANCEONME (puan 51.6, liderden 0.0 geride)
+2. Ayak (2. koşu): 8-QUEEN OF ALBANY (puan 58.4, liderden 0.0 geride)
+3. Ayak (3. koşu): 5-İYİMSER (puan 62.9, liderden 0.0 geride), 1-EŞAY (puan 62.4, liderden 0.5 geride)
+4. Ayak (4. koşu): 14-WHITE RAIN (puan 43.5, liderden 0.0 geride), 1-THE GAMBARE (puan 35.3, liderden 8.1 geride)
+5. Ayak (5. koşu): 9-MUCİZE HAN (puan 73.0, liderden 0.0 geride), 10-AMAN DULO (puan 66.7, liderden 6.3 geride), 6-CANCANER (puan 65.8, liderden 7.2 geride), 5-TAYYAR BEY (puan 63.0, liderden 10.0 geride)
+6. Ayak (6. koşu): 2-THOMAS SHELBY (puan 73.2, liderden 0.0 geride), 5-RESTAURADORES (puan 65.8, liderden 7.4 geride), 8-KİNG İHSAN (puan 62.9, liderden 10.3 geride), 4-LAMBERHURST (puan 62.8, liderden 10.4 geride), 6-PINEAL CODE (puan 61.8, liderden 11.5 geride)
+Kombinasyon: 80
+Birim fiyat: 1.25 TL
+Bu Altılının bütçesi: 100.00 TL
+Örnek tutar: 100.00 TL
+Kullanılmayan bütçe: 0.00 TL
+
+🎟️ 2. ALTILI GANYAN
+Başlangıç: 3. koşu
+Gerçek bahis değildir. Bu kuponun bağımsız bütçesi 100 TL'dir.
+1. Ayak (3. koşu): 5-İYİMSER (puan 62.9, liderden 0.0 geride), 1-EŞAY (puan 62.4, liderden 0.5 geride), 4-ÇEŞMEBAŞI (puan 52.5, liderden 10.4 geride)
+2. Ayak (4. koşu): 14-WHITE RAIN (puan 43.5, liderden 0.0 geride)
+3. Ayak (5. koşu): 9-MUCİZE HAN (puan 73.0, liderden 0.0 geride)
+4. Ayak (6. koşu): 2-THOMAS SHELBY (puan 73.2, liderden 0.0 geride)
+5. Ayak (7. koşu): 1-SING SCAT (puan 66.2, liderden 0.0 geride), 8-SON OF KEREM (puan 61.7, liderden 4.6 geride), 9-OĞUZUM (puan 59.9, liderden 6.3 geride), 5-LOLAN BEAUTY (puan 58.7, liderden 7.5 geride), 7-PAPA CLAS (puan 54.4, liderden 11.9 geride)
+6. Ayak (8. koşu): 1-SUBE LA MAREA (puan 45.1, liderden 0.0 geride), 2-TALVERA (puan 44.1, liderden 1.0 geride), 3-VEKOMA LIGHT (puan 41.0, liderden 4.1 geride), 14-ROYAL PRYTANIA (puan 38.6, liderden 6.5 geride), 13-PRINCESS DİDİ (puan 38.6, liderden 6.5 geride)
+Kombinasyon: 75
+Birim fiyat: 1.25 TL
+Bu Altılının bütçesi: 100.00 TL
+Örnek tutar: 93.75 TL
+Kullanılmayan bütçe: 6.25 TL
+
+🥇 EN GÜÇLÜ SIRALI İKİLİ
+Koşu: 5. koşu
+1. At: 9 MUCİZE HAN (puan 73.0)
+2. At: 10 AMAN DULO (puan 66.7; ilk atla fark 6.3)
+Alternatif: 6 CANCANER (puan 65.8)
+
+📌 Puanlar kazanma olasılığı değildir.
+📌 Veri yeterliliği puanı, form geçmişi ve HP verisinin kullanılabilirliğini gösterir; kazanma olasılığı değildir.
+📌 Ana sıralama, Altılı ve Sıralı İkili için en az 2 form sonucu ve geçerli HP verisi zorunludur.
+📌 Bu şartı karşılamayan atlar eksik veri nedeniyle ana kupon seçimlerine alınmaz.
+📌 Puanlama şu an yalnızca form ve HP kullanır; jokey, kilo, mesafe ve pist uyumu puana dahil değildir.
+📌 Gerçek bahis oynanmaz; sonuç garantisi yoktur.
+📌 Tek veri kaynağı bulunan atların puanı, tam verili atlarla karşılaştırmada notr 50’ye yaklaştırılır.
+📌 Her Altılı için ayrı 100 TL örnek bütçe uygulanır.
+📌 Kaynak: tjkbulten.com; TJK ile resmi bağlantısı olmayan bağımsız bir bülten sitesidir.
+
+🏇 TJK AT YARIŞI ANALİZİ v3.19
+Hipodrom: IZMIR
+Okunan koşu: 8
+Altılı başlangıçları: 1. koşu, 3. koşu
+
+🏁 1. KOŞU | 14:30
+1600 m | Kum
+Veri kapsamı: 4/8 at ana sıralamaya uygun; 4 at dışarıda (HP eksik/geçersiz: 4, form yetersiz: 4; neden sayımları aynı at için çakışabilir).
+1) 3 - EGE SULTANI K | Puan: 42.1 | HP: 31 | Form: 7632 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 2 - EFSANEVİTAY K | Puan: 32.5 | HP: 25 | Form: 504380 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 8 - YURTHİSAR K | Puan: 24.9 | HP: 11 | Form: 800576 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 1 - ALTIN KÜPELİ K | Puan: 22.3 | HP: 8 | Form: 999 | Veri yeterliliği: %98 | FORM+HP UYGUN
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 6 - PARELİ K | HP: Veri yok | Form: 3 | Ana seçim dışı
+- 4 - İPEKKUM S | HP: Veri yok | Form: 0 | Ana seçim dışı
+- 5 - KONTES RUHLU K | HP: Veri yok | Form: 6 | Ana seçim dışı
+- 7 - UZUNCA BURÇ K | HP: Veri yok | Form: 8 | Ana seçim dışı
+
+🏁 2. KOŞU | 15:00
+1900 m | Kum
+Veri kapsamı: 6/6 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
+1) 6 - COLEGA | Puan: 63.3 | HP: 92 | Form: 466921 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 3 - BAYAN ALTIN | Puan: 61.6 | HP: 88 | Form: 790413 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 2 - ESENGÜR | Puan: 60.4 | HP: 78 | Form: 113731 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 1 - ERGEN | Puan: 58.1 | HP: 71 | Form: 141517 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 4 - ÖZGÜNSULTAN | Puan: 56.0 | HP: 59 | Form: 386231 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 3. KOŞU | 15:30
+2100 m | Kum
+Veri kapsamı: 10/10 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
+1) 6 - COŞKUNTAY | Puan: 53.2 | HP: 52 | Form: 925542 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 8 - NALDÖKEN AĞASI | Puan: 51.2 | HP: 43 | Form: 742302 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 10 - İHTİMAL | Puan: 48.9 | HP: 37 | Form: 636327 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 4 - GÜRSELHAN | Puan: 47.7 | HP: 56 | Form: 353510 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 1 - KAZANCI | Puan: 46.6 | HP: 63 | Form: 498343 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 4. KOŞU | 16:00
+1600 m | Kum
+Veri kapsamı: 6/8 at ana sıralamaya uygun; 2 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 2; neden sayımları aynı at için çakışabilir).
+1) 1 - DARK GLORY | Puan: 62.2 | HP: 56 | Form: 235123 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 3 - DELİ ALPERİN OĞLU | Puan: 60.8 | HP: 49 | Form: 733114 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 2 - EMPEROR | Puan: 55.9 | HP: 55 | Form: 422552 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 6 - GOLDEN BEST | Puan: 54.7 | HP: 39 | Form: 413 | Veri yeterliliği: %88 | FORM+HP UYGUN
+5) 8 - MIO ZIO | Puan: 50.6 | HP: 38 | Form: 6831 | Veri yeterliliği: %93 | FORM+HP UYGUN
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 4 - GALA | HP: 47 | Form: 1 | Ana seçim dışı
+- 7 - RÜZGARIN ESİNTİSİ | HP: 39 | Form: 0 | Ana seçim dışı
+
+🏁 5. KOŞU | 16:30
+1600 m | Kum
+Veri kapsamı: 5/8 at ana sıralamaya uygun; 3 at dışarıda (HP eksik/geçersiz: 3, form yetersiz: 3; neden sayımları aynı at için çakışabilir).
+1) 6 - LAYLA | Puan: 33.9 | HP: 29 | Form: 795625 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 2 - ALYA HANIM | Puan: 30.6 | HP: 11 | Form: 0766 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 8 - YURTKURAN | Puan: 29.0 | HP: 23 | Form: 874940 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 7 - ÖZYÜREK | Puan: 21.6 | HP: 23 | Form: 950093 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 3 - DEMİRİN KILICI | Puan: 20.1 | HP: 13 | Form: 095956 | Veri yeterliliği: %100 | FORM+HP UYGUN
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 1 - ADENYA | HP: Veri yok | Form: 0 | Ana seçim dışı
+- 4 - GÖZTEPELİ KIZ | HP: Veri yok | Form: 9 | Ana seçim dışı
+- 5 - KINIK | HP: Veri yok | Form: 0 | Ana seçim dışı
+
+🏁 6. KOŞU | 17:00
+1600 m | Kum
+Veri kapsamı: 8/8 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
+1) 8 - LAST FORCE | Puan: 56.1 | HP: 6 | Form: 421115 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 6 - CANVELO | Puan: 45.2 | HP: 1 | Form: 223722 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 7 - MIDNIGHT BLUE | Puan: 45.1 | HP: 3 | Form: 432831 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 5 - TEJON MELERO | Puan: 37.0 | HP: 9 | Form: 971482 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 4 - WALTZ WITH DREAMS | Puan: 35.9 | HP: 2 | Form: 056423 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 7. KOŞU | 17:30
+1400 m | Kum
+Veri kapsamı: 9/9 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
+1) 4 - BALANCE OF POWER | Puan: 60.1 | HP: 89 | Form: 315372 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 5 - BOLD REFLECTION | Puan: 56.2 | HP: 57 | Form: 611715 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 2 - GOLD POWER | Puan: 45.7 | HP: 84 | Form: 600845 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 7 - QUANTUM OF SOLACE | Puan: 43.0 | HP: 76 | Form: 973568 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 1 - BARİ | Puan: 36.8 | HP: 64 | Form: 605955 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 8. KOŞU | 18:00
+1600 m | Kum
+Veri kapsamı: 11/11 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
+1) 4 - WAR STORM | Puan: 64.5 | HP: 81 | Form: 263114 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 9 - EAST SONATA | Puan: 60.2 | HP: 77 | Form: 001118 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 11 - BOCCE | Puan: 58.4 | HP: 70 | Form: 466333 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 8 - BLUE REFLECTION | Puan: 55.0 | HP: 77 | Form: 118661 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 2 - VİTE VİTE | Puan: 52.4 | HP: 84 | Form: 746841 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🎟️ 1. ALTILI GANYAN
+Başlangıç: 1. koşu
+Gerçek bahis değildir. Bu kuponun bağımsız bütçesi 100 TL'dir.
+1. Ayak (1. koşu): 3-EGE SULTANI K (puan 42.1, liderden 0.0 geride)
+2. Ayak (2. koşu): 6-COLEGA (puan 63.3, liderden 0.0 geride), 3-BAYAN ALTIN (puan 61.6, liderden 1.7 geride), 2-ESENGÜR (puan 60.4, liderden 2.9 geride), 1-ERGEN (puan 58.1, liderden 5.2 geride), 4-ÖZGÜNSULTAN (puan 56.0, liderden 7.3 geride)
+3. Ayak (3. koşu): 6-COŞKUNTAY (puan 53.2, liderden 0.0 geride), 8-NALDÖKEN AĞASI (puan 51.2, liderden 2.0 geride), 10-İHTİMAL (puan 48.9, liderden 4.4 geride), 4-GÜRSELHAN (puan 47.7, liderden 5.5 geride), 1-KAZANCI (puan 46.6, liderden 6.6 geride)
+4. Ayak (4. koşu): 1-DARK GLORY (puan 62.2, liderden 0.0 geride), 3-DELİ ALPERİN OĞLU (puan 60.8, liderden 1.3 geride), 2-EMPEROR (puan 55.9, liderden 6.3 geride)
+5. Ayak (5. koşu): 6-LAYLA (puan 33.9, liderden 0.0 geride)
+6. Ayak (6. koşu): 8-LAST FORCE (puan 56.1, liderden 0.0 geride)
+Kombinasyon: 75
+Birim fiyat: 1.25 TL
+Bu Altılının bütçesi: 100.00 TL
+Örnek tutar: 93.75 TL
+Kullanılmayan bütçe: 6.25 TL
+
+🎟️ 2. ALTILI GANYAN
+Başlangıç: 3. koşu
+Gerçek bahis değildir. Bu kuponun bağımsız bütçesi 100 TL'dir.
+1. Ayak (3. koşu): 6-COŞKUNTAY (puan 53.2, liderden 0.0 geride), 8-NALDÖKEN AĞASI (puan 51.2, liderden 2.0 geride), 10-İHTİMAL (puan 48.9, liderden 4.4 geride), 4-GÜRSELHAN (puan 47.7, liderden 5.5 geride), 1-KAZANCI (puan 46.6, liderden 6.6 geride)
+2. Ayak (4. koşu): 1-DARK GLORY (puan 62.2, liderden 0.0 geride), 3-DELİ ALPERİN OĞLU (puan 60.8, liderden 1.3 geride)
+3. Ayak (5. koşu): 6-LAYLA (puan 33.9, liderden 0.0 geride), 2-ALYA HANIM (puan 30.6, liderden 3.4 geride), 8-YURTKURAN (puan 29.0, liderden 5.0 geride), 7-ÖZYÜREK (puan 21.6, liderden 12.3 geride)
+4. Ayak (6. koşu): 8-LAST FORCE (puan 56.1, liderden 0.0 geride)
+5. Ayak (7. koşu): 4-BALANCE OF POWER (puan 60.1, liderden 0.0 geride), 5-BOLD REFLECTION (puan 56.2, liderden 3.9 geride)
+6. Ayak (8. koşu): 4-WAR STORM (puan 64.5, liderden 0.0 geride)
+Kombinasyon: 80
+Birim fiyat: 1.25 TL
+Bu Altılının bütçesi: 100.00 TL
+Örnek tutar: 100.00 TL
+Kullanılmayan bütçe: 0.00 TL
+
+🥇 EN GÜÇLÜ SIRALI İKİLİ
+Koşu: 2. koşu
+1. At: 6 COLEGA (puan 63.3)
+2. At: 3 BAYAN ALTIN (puan 61.6; ilk atla fark 1.7)
+Alternatif: 2 ESENGÜR (puan 60.4)
+
+📌 Puanlar kazanma olasılığı değildir.
+📌 Veri yeterliliği puanı, form geçmişi ve HP verisinin kullanılabilirliğini gösterir; kazanma olasılığı değildir.
+📌 Ana sıralama, Altılı ve Sıralı İkili için en az 2 form sonucu ve geçerli HP verisi zorunludur.
+📌 Bu şartı karşılamayan atlar eksik veri nedeniyle ana kupon seçimlerine alınmaz.
+📌 Puanlama şu an yalnızca form ve HP kullanır; jokey, kilo, mesafe ve pist uyumu puana dahil değildir.
+📌 Gerçek bahis oynanmaz; sonuç garantisi yoktur.
+📌 Tek veri kaynağı bulunan atların puanı, tam verili atlarla karşılaştırmada notr 50’ye yaklaştırılır.
+📌 Her Altılı için ayrı 100 TL örnek bütçe uygulanır.
+📌 Kaynak: tjkbulten.com; TJK ile resmi bağlantısı olmayan bağımsız bir bülten sitesidir.
+
+📚 Start öncesi değiştirilemez tahmin kaydı: 0 yeni koşu.
+🎯 Altılı kupon değerlendirmesi: 0 kupon; 0 kuponun 6 ayağı da sonuçlandı.
+🏁 Yarış sonuç sayfasıyla eşleştirilen yeni tahmin: 0 koşu.
+⏳ Sonuç bekleyen: 0 | Süresi dolan, başarı hesabına alınmayan: 0.
+📊 GEÇMİŞ TAHMİN PERFORMANSI
+Henüz sonuçla eşleşen tahmin arşivi yok; başarı oranı hesaplanmadı.
+
+📋 HİPODROM DURUMU
+ADANA: 8 koşu, 94 at okundu. 2 Altılı başlangıcı, 2 kupon oluşturuldu.
+ANKARA: Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-27/PDFOzet/GunlukYarisProgrami/27.12.2026-Ankara-GunlukYarisProgrami-TR.pdf)
+ANTALYA: Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-27/PDFOzet/GunlukYarisProgrami/27.12.2026-Antalya-GunlukYarisProgrami-TR.pdf)
+BURSA: Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-27/PDFOzet/GunlukYarisProgrami/27.12.2026-Bursa-GunlukYarisProgrami-TR.pdf)
+ISTANBUL: Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-27/PDFOzet/GunlukYarisProgrami/27.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf)
+IZMIR: 8 koşu, 68 at okundu. 2 Altılı başlangıcı, 2 kupon oluşturuldu.
+KOCAELI: Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-27/PDFOzet/GunlukYarisProgrami/27.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf)
+
+Toplam doğrulanan koşu: 16
+Toplam okunan at: 162
+
+Bu rapor otomatik veri okumasına dayanır. Programda değişiklik veya koşmaz at bilgisi olabilir.

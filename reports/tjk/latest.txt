@@ -1,5 +1,5 @@
 🏇 TJK ANALİZ BOTU v3.19
-Tarih: 27.12.2026 23:40
+Tarih: 27.12.2026 23:44
 
 🏇 TJK AT YARIŞI ANALİZİ v3.19
 Hipodrom: ADANA
@@ -87,8 +87,8 @@ Veri kapsamı: 9/15 at ana sıralamaya uygun; 6 at dışarıda (HP eksik/geçers
 1) 1 - SUBE LA MAREA | Puan: 45.1 | HP: 35 | Form: 206232 | Veri yeterliliği: %100 | FORM+HP UYGUN
 2) 2 - TALVERA | Puan: 44.1 | HP: 32 | Form: 305233 | Veri yeterliliği: %100 | FORM+HP UYGUN
 3) 3 - VEKOMA LIGHT | Puan: 41.0 | HP: 32 | Form: 226 | Veri yeterliliği: %98 | FORM+HP UYGUN
-4) 14 - ) ROYAL PRYTANIA | Puan: 38.6 | HP: 33 | Form: 063429 | Veri yeterliliği: %100 | FORM+HP UYGUN
-5) 13 - ) PRINCESS DİDİ | Puan: 38.6 | HP: 28 | Form: 6934 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 14 - ROYAL PRYTANIA | Puan: 38.6 | HP: 33 | Form: 063429 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 13 - PRINCESS DİDİ | Puan: 38.6 | HP: 28 | Form: 6934 | Veri yeterliliği: %100 | FORM+HP UYGUN
 ⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
 - 6 - BILDIRCIN | HP: Veri yok | Form: 7 | Ana seçim dışı
 - 9 - GRACE OF SUN | HP: Veri yok | Form: 5 | Ana seçim dışı
@@ -119,7 +119,7 @@ Gerçek bahis değildir. Bu kuponun bağımsız bütçesi 100 TL'dir.
 3. Ayak (5. koşu): 9-MUCİZE HAN (puan 73.0, liderden 0.0 geride)
 4. Ayak (6. koşu): 2-THOMAS SHELBY (puan 73.2, liderden 0.0 geride)
 5. Ayak (7. koşu): 1-SING SCAT (puan 66.2, liderden 0.0 geride), 8-SON OF KEREM (puan 61.7, liderden 4.6 geride), 9-OĞUZUM (puan 59.9, liderden 6.3 geride), 5-LOLAN BEAUTY (puan 58.7, liderden 7.5 geride), 7-PAPA CLAS (puan 54.4, liderden 11.9 geride)
-6. Ayak (8. koşu): 1-SUBE LA MAREA (puan 45.1, liderden 0.0 geride), 2-TALVERA (puan 44.1, liderden 1.0 geride), 3-VEKOMA LIGHT (puan 41.0, liderden 4.1 geride), 14-) ROYAL PRYTANIA (puan 38.6, liderden 6.5 geride), 13-) PRINCESS DİDİ (puan 38.6, liderden 6.5 geride)
+6. Ayak (8. koşu): 1-SUBE LA MAREA (puan 45.1, liderden 0.0 geride), 2-TALVERA (puan 44.1, liderden 1.0 geride), 3-VEKOMA LIGHT (puan 41.0, liderden 4.1 geride), 14-ROYAL PRYTANIA (puan 38.6, liderden 6.5 geride), 13-PRINCESS DİDİ (puan 38.6, liderden 6.5 geride)
 Kombinasyon: 75
 Birim fiyat: 1.25 TL
 Bu Altılının bütçesi: 100.00 TL
