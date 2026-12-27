@@ -1779,6 +1779,7 @@ def manage_positions(state, usdttry):
                 else:
                     new_highest = max(old_highest, high_price)
                     new_stop = old_stop
+                    new_stop_type = stop_type
                     change = (new_highest - entry) / entry * 100
 
                     if change >= PAPER_TRAILING_ACTIVATION_PERCENT:
@@ -1787,13 +1788,12 @@ def manage_positions(state, usdttry):
                         )
                         new_stop = max(old_stop, trailing)
                         if new_stop > old_stop:
-                            position["stop_type"] = "TRAILING_STOP"
-                            stop_type = "TRAILING_STOP"
+                            new_stop_type = "TRAILING_STOP"
                         # Yeni trailing stop ayni mumun yuksek seviyesinden
                         # sonra etkinlesmis olabilir; mum ici sira bilinmedigi
                         # icin dusuk seviye stopu gorurse konservatif kapat.
                         if low_price <= new_stop:
-                            close_reason = "TRAILING_STOP"
+                            close_reason = new_stop_type
                             exit_price = new_stop
 
                 if close_reason:
@@ -1812,11 +1812,17 @@ def manage_positions(state, usdttry):
                         )
                     break
 
-                if new_highest != old_highest or new_stop != old_stop:
+                if (
+                    new_highest != old_highest
+                    or new_stop != old_stop
+                    or new_stop_type != stop_type
+                ):
                     position["highest_price"] = new_highest
                     position["stop"] = new_stop
+                    position["stop_type"] = new_stop_type
                     old_highest = new_highest
                     old_stop = new_stop
+                    stop_type = new_stop_type
 
                 position["last_managed_candle_time"] = candle_time
                 last_managed = candle_time
