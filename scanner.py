@@ -1566,7 +1566,35 @@ def manage_positions(state, usdttry):
 # GOLGE SINYAL TAKIBI
 # ============================================================
 
-def add_shadow_signal(state, signal):
+def classify_btc_market_regime(candles):
+    """Classify closed BTC 4h candles for descriptive shadow cohorts only."""
+    if not isinstance(candles, list) or len(candles) < 60:
+        return "unknown"
+
+    try:
+        closes = [strict_float(row.get("close"), "btc.close") for row in candles]
+        if any(value <= 0 for value in closes):
+            return "unknown"
+        current = closes[-1]
+        fast = ema(closes, 20)
+        slow = ema(closes, 50)
+        atr = calculate_atr(candles, 14)
+        if atr is None or current <= 0:
+            return "unknown"
+        if current > fast > slow:
+            trend = "bull"
+        elif current < fast < slow:
+            trend = "bear"
+        else:
+            trend = "sideways"
+        atr_percent = atr / current * 100
+        volatility = "high_vol" if atr_percent >= 1.5 else "normal_vol"
+        return f"{trend}_{volatility}"
+    except (TypeError, ValueError, OverflowError, KeyError):
+        return "unknown"
+
+
+def add_shadow_signal(state, signal, market_regime="unknown"):
     if not isinstance(state, dict) or not isinstance(signal, dict):
         return False
     if not isinstance(state.get("shadow"), list):
@@ -1633,6 +1661,14 @@ def add_shadow_signal(state, signal):
         "score_band": score_band,
         "kind": kind,
         "rejection_reason": rejection_reason,
+        "market_regime": (
+            market_regime if isinstance(market_regime, str)
+            and market_regime in {
+                "bull_high_vol", "bull_normal_vol",
+                "bear_high_vol", "bear_normal_vol",
+                "sideways_high_vol", "sideways_normal_vol",
+            } else "unknown"
+        ),
         "created": timestamp(),
         "created_epoch": now_epoch,
         "measurements": {},
@@ -1901,6 +1937,7 @@ def shadow_statistics(state):
         }
         score_bands = {}
         rejection_reasons = {}
+        market_regimes = {}
         total_pending = 0
         total_missed = 0
         invalid_kind_records = 0
@@ -1940,6 +1977,14 @@ def shadow_statistics(state):
                     cohorts[kind]["values"].append(value)
                 score_bands.setdefault(band, []).append(value)
                 rejection_reasons.setdefault(reason, []).append(value)
+                regime = item.get("market_regime", "unknown")
+                if not isinstance(regime, str) or regime not in {
+                    "bull_high_vol", "bull_normal_vol",
+                    "bear_high_vol", "bear_normal_vol",
+                    "sideways_high_vol", "sideways_normal_vol",
+                }:
+                    regime = "unknown"
+                market_regimes.setdefault(regime, []).append(value)
                 continue
 
             total_pending += 1
@@ -1964,6 +2009,10 @@ def shadow_statistics(state):
                 rejection_reasons.items(),
                 key=lambda pair: (-len(pair[1]), pair[0])
             )
+        }
+        result[horizon]["market_regimes"] = {
+            regime: summarize(group_values, 0, 0)
+            for regime, group_values in sorted(market_regimes.items())
         }
 
     return result
@@ -2296,6 +2345,13 @@ def build_report(
                 f"{'zarar ornegi yok' if stats['count'] and stats['wins'] == stats['count'] else 'veri yok'}"
             )
         )
+        if stats.get("market_regimes"):
+            lines.append("  BTC PIYASA REJIMI (net ortalama / ornek):")
+            for regime, group in stats["market_regimes"].items():
+                lines.append(
+                    f"    {regime}: {shadow_average(group['average'])} / "
+                    f"{group['count']} (basari {shadow_percent(group['win_rate'])})"
+                )
         if stats["score_bands"]:
             lines.append("  PUAN ARALIGI (net ortalama / ornek):")
             for band, group in stats["score_bands"].items():
@@ -2518,6 +2574,16 @@ def run_scan():
 
     save_state(state)
 
+    log("BTC piyasa rejimi belirleniyor...")
+    try:
+        btc_market_regime = classify_btc_market_regime(
+            get_klines("BTCUSDT", "4h", 100)
+        )
+    except Exception as error:
+        # Rejim verisi yalnizca analiz etiketi; ana taramayi durdurmaz.
+        btc_market_regime = "unknown"
+        log(f"BTC rejimi alinamadi; bilinmiyor olarak kaydedilecek: {error}")
+
     log("Binance Spot sembolleri aliniyor...")
     symbols = get_exchange_symbols()
     log(f"Taranacak sembol: {len(symbols)}")
@@ -2572,7 +2638,7 @@ def run_scan():
     # koşulda sanal/gerçek pozisyon açmaz ve işlem filtrelerini gevşetmez.
     for signal in results:
         if signal.get("shadow_candidate") and safe_float(signal.get("price")) > 0:
-            add_shadow_signal(state, signal)
+            add_shadow_signal(state, signal, btc_market_regime)
 
     # Bu taramada eklenen adaylarin bekleyen sayilari da ayni raporda gorunsun.
     shadow_stats = shadow_statistics(state)
