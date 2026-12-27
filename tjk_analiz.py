@@ -2984,6 +2984,27 @@ def map_resmiprogram_horse_row(raw_row):
     ]
 
 
+def extract_pdf_race_metadata(metadata):
+    """Extract distance and surface from old abbreviations or new METRE labels."""
+    metadata = clean_text(metadata)
+    normalized = normalize(metadata).lower()
+    distance_match = re.search(r"\b(\d{3,4})\s*(?:m|metre)\b", normalized)
+    surface_match = re.search(r"(sentetik|kum|cim)", normalized)
+    surface = ""
+    if surface_match:
+        surface = {
+            "sentetik": "Sentetik",
+            "kum": "Kum",
+            "cim": "Çim",
+        }[surface_match.group(1)]
+    race_type = metadata
+    if distance_match:
+        race_type = metadata[:distance_match.start()].strip(" ,;-")
+    distance = distance_match.group(1) + " m" if distance_match else ""
+    return distance, surface, race_type
+
+
+
 def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
     """
     Resmî TJK PDFOzet/resmiprogram PDF tablolarını PyMuPDF ile okur.
@@ -3106,42 +3127,11 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                     )
                 if not metadata:
                     metadata = race_header
-                normalized_metadata = normalize(metadata).lower()
-                distance_match = re.search(r"\b(\d{3,4})\s*m\b", normalized_metadata)
-                surface_match = re.search(r"(sentetik|kum|cim)", normalized_metadata)
-                surface = ""
-                if surface_match:
-                    surface = {
-                        "sentetik": "Sentetik",
-                        "kum": "Kum",
-                        "cim": "Çim",
-                    }[surface_match.group(1)]
-
-                race_type = metadata
-                if distance_match:
-                    race_type = metadata[:distance_match.start()].strip(" ,;-")
+                distance, surface, race_type = extract_pdf_race_metadata(metadata)
 
                 if race_number in seen_race_numbers:
                     raise ValueError(f"PDF içinde yinelenen koşu tablosu: {race_number}")
                 seen_race_numbers.add(race_number)
-
-                metadata = clean_text(rows[0][2] if len(rows[0]) > 2 else "")
-                if not metadata:
-                    metadata = race_header
-                normalized_metadata = normalize(metadata).lower()
-                distance_match = re.search(r"\b(\d{3,4})\s*m\b", normalized_metadata)
-                surface_match = re.search(r"(sentetik|kum|cim)", normalized_metadata)
-                surface = ""
-                if surface_match:
-                    surface = {
-                        "sentetik": "Sentetik",
-                        "kum": "Kum",
-                        "cim": "Çim",
-                    }[surface_match.group(1)]
-
-                race_type = metadata
-                if distance_match:
-                    race_type = metadata[:distance_match.start()].strip(" ,;-")
 
                 horses = []
                 for raw_row in rows[1:]:
@@ -3203,7 +3193,7 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                 info = {
                     "number": race_number,
                     "time": race_time,
-                    "distance": distance_match.group(1) + " m" if distance_match else "",
+                    "distance": distance,
                     "surface": surface,
                     "race_type": race_type,
                     "expected_horses": None,
