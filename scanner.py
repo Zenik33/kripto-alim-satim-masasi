@@ -443,6 +443,13 @@ def get_klines_since(symbol, interval, start_time, max_pages=PAPER_EXIT_MAX_PAGE
         )
         if not page:
             break
+        if (
+            not isinstance(page[0], dict)
+            or isinstance(page[0].get("time"), bool)
+            or not isinstance(page[0].get("time"), int)
+            or page[0]["time"] < cursor
+        ):
+            raise ValueError("Sayfali mum verisi istenen baslangictan once.")
         if candles and page[0]["time"] <= candles[-1]["time"]:
             raise ValueError("Sayfali mum verisi kronolojik degil.")
         candles.extend(page)
