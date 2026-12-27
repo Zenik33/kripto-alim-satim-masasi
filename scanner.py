@@ -1648,10 +1648,7 @@ def manage_positions(state, usdttry):
             if not candles:
                 continue
 
-            if (
-                latest_expected_candle - candles[-1]["time"]
-                > PAPER_EXIT_INTERVAL_MS
-            ):
+            if candles[-1]["time"] < latest_expected_candle:
                 log(
                     f"MUM GECMISI EKSİK: {symbol} | "
                     "En son kapanmis 15m mum guncel degil; "
