@@ -4809,6 +4809,7 @@ def main():
                 "source_error_message": str(exc)[:1000],
             }
             print(f"{track_name}: {message}")
+            time.sleep(1)
         except Exception as exc:
             error_message = str(exc).strip()
             status[track_name] = (
@@ -4827,6 +4828,7 @@ def main():
             print(
                 f"{track_name} HATA: {exc}"
             )
+            time.sleep(1)
 
     prediction_archive_count = 0
     for track_name, track_slug in TRACKS.items():
