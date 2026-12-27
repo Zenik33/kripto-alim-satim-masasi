@@ -2701,6 +2701,8 @@ class TJKAnalysisTests(unittest.TestCase):
             self.assertIn("Pist türü kırılımı:", report)
             self.assertIn("Mesafe kırılımı:", report)
             self.assertIn("Yarış sınıfı kırılımı:", report)
+            self.assertIn("Çim: ilk 1 1/2 (%50.0;", report)
+            self.assertIn("%9.5-%90.5 %95 güven aralığı", report)
 
     def test_performance_report_includes_wilson_intervals_for_hit_rates(self):
         lines = format_prediction_performance({
