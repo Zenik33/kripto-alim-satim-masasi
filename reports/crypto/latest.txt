@@ -1,7 +1,7 @@
 MASA TARAYICI 9.10
-Saat: 2026-12-27 19:58 UTC
+Saat: 2026-12-27 20:39 UTC
 Piyasa: Binance Spot USDT pariteleri
-USDT/TRY kuru: 51.5400
+USDT/TRY kuru: 51.5300
 Portfoy para birimi: TL
 Puanlar kazanma olasiligi degildir.
 Gercek emir gonderimi kapali.
@@ -20,7 +20,7 @@ SANAL PORTFOY - TL
 Baslangic: 100.00 TL
 Nakit: 70.97 TL
 Acik pozisyon maliyeti: 20.02 TL
-Acik pozisyon piyasa degeri: 20.21 TL
+Acik pozisyon piyasa degeri: 20.20 TL
 Toplam deger: 91.17 TL
 Toplam sonuc: -8.83 TL
 Gunluk degisim: %+0.07
@@ -31,7 +31,7 @@ PORTFOY MUTABAKATI
 Kapanan islemler net sonucu: -3.99 TL
 Eski donem aciklanamayan fark: -5.0201 TL
 Not: Toplam sonuc eski donem farkini da icerir; islem performansindan ayri degerlendirilmelidir.
-Acik pozisyon gerceklesmemis sonucu: +0.19 TL
+Acik pozisyon gerceklesmemis sonucu: +0.18 TL
 Beklenen portfoy degeri: 91.17 TL
 Gercek portfoy degeri: 91.17 TL
 Aciklanamayan fark: +0.0000 TL
@@ -57,7 +57,7 @@ Islem basina sonuc: -0.1331 TL
 Toplam gerceklesmis sonuc: -3.99 TL
 ----------------------------------------
 ACIK POZISYONLAR
-GOOGLBUSDT: giris 289.25455500 USDT | son 291.46000000 USDT | degisim %+0.76 | maliyet 20.02 TL | deger 20.21 TL
+GOOGLBUSDT: giris 289.25455500 USDT | son 291.47000000 USDT | degisim %+0.77 | maliyet 20.02 TL | deger 20.20 TL
 ESKI DONEM FARKININ ILK KAYITLI DENETIMI
 Denetim tarihi: 2026-12-22T08:56:08.350236+00:00
 O tarihteki nakit: 91.2698 TL
@@ -67,25 +67,24 @@ Kayitli fark ile hesap arasindaki fark: +0.000000 TL
 Bu denetim noktasi farkin nerede gorundugunu gosterir; onceki hareketlerin nedenini tek basina kanitlamaz.
 ----------------------------------------
 GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)
-4h: 0 olcum (kesifsel) | Net basari %95 aralik: hesaplanamadi | Bekleyen: 49 | Kacirilan: 0 | Gecersiz olcum: 0 | Basari veri yok | Net ortalama veri yok | Medyan veri yok | Kar faktoru veri yok
+4h: 0 olcum (kesifsel) | Net basari %95 aralik: hesaplanamadi | Bekleyen: 56 | Kacirilan: 0 | Gecersiz olcum: 0 | Basari veri yok | Net ortalama veri yok | Medyan veri yok | Kar faktoru veri yok
   Onayli: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 0 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
-  Reddedilen yakin aday: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 49 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
-12h: 0 olcum (kesifsel) | Net basari %95 aralik: hesaplanamadi | Bekleyen: 49 | Kacirilan: 0 | Gecersiz olcum: 0 | Basari veri yok | Net ortalama veri yok | Medyan veri yok | Kar faktoru veri yok
+  Reddedilen yakin aday: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 56 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
+12h: 0 olcum (kesifsel) | Net basari %95 aralik: hesaplanamadi | Bekleyen: 56 | Kacirilan: 0 | Gecersiz olcum: 0 | Basari veri yok | Net ortalama veri yok | Medyan veri yok | Kar faktoru veri yok
   Onayli: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 0 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
-  Reddedilen yakin aday: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 49 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
-24h: 0 olcum (kesifsel) | Net basari %95 aralik: hesaplanamadi | Bekleyen: 49 | Kacirilan: 0 | Gecersiz olcum: 0 | Basari veri yok | Net ortalama veri yok | Medyan veri yok | Kar faktoru veri yok
+  Reddedilen yakin aday: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 56 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
+24h: 0 olcum (kesifsel) | Net basari %95 aralik: hesaplanamadi | Bekleyen: 56 | Kacirilan: 0 | Gecersiz olcum: 0 | Basari veri yok | Net ortalama veri yok | Medyan veri yok | Kar faktoru veri yok
   Onayli: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 0 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
-  Reddedilen yakin aday: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 49 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
+  Reddedilen yakin aday: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 56 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
 ----------------------------------------
 EN COK RED NEDENLERI
-Gunluk puan yetersiz: 101
-4 saatlik puan yetersiz: 19
-Gunluk hacim filtresi: 17
-4 saatlik hacim filtresi: 6
-4 saatlik oynaklik siniri: 2
+Gunluk puan yetersiz: 102
+4 saatlik puan yetersiz: 22
+Gunluk hacim filtresi: 14
+4 saatlik hacim filtresi: 7
+4 saatlik oynaklik siniri: 1
 Gunluk oynaklik siniri: 1
 Gunluk: Yetersiz kapanmis mum: 25/50: 1
-Haftalik puan yetersiz: 1
 Birlesik puan yetersiz: 1
 Gunluk: Yetersiz kapanmis mum: 38/50: 1
 ----------------------------------------
