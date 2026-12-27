@@ -393,8 +393,32 @@ class CryptoScannerTests(unittest.TestCase):
                 "volume": 10.0,
             }],
         ):
-            with self.assertRaisesRegex(ValueError, "baslangictan once"):
+            with self.assertRaisesRegex(ValueError, "baslangicta eksik"):
                 scanner.get_klines_since("TESTUSDT", "15m", 2000)
+
+    def test_get_klines_since_rejects_internal_time_gaps(self):
+        start = 1_800_000_000_000
+        page = [
+            {
+                "time": start,
+                "open": 100.0,
+                "high": 101.0,
+                "low": 99.0,
+                "close": 100.0,
+                "volume": 10.0,
+            },
+            {
+                "time": start + 2 * scanner.PAPER_EXIT_INTERVAL_MS,
+                "open": 100.0,
+                "high": 101.0,
+                "low": 99.0,
+                "close": 100.0,
+                "volume": 10.0,
+            },
+        ]
+        with patch.object(scanner, "get_klines", return_value=page):
+            with self.assertRaisesRegex(ValueError, "zaman boslugu"):
+                scanner.get_klines_since("TESTUSDT", "15m", start)
 
     def test_get_klines_since_rejects_invalid_start_time(self):
         for value in (True, False, -1, "123"):
