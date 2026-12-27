@@ -2495,18 +2495,63 @@ def official_pdf_program_url(track_name, date_slug):
     )
 
 
+def official_pdf_program_fallback_url(track_name, date_slug):
+    """TJK'nin yeni resmiprogram günlük PDF adresini üretir."""
+    try:
+        race_date = parse_tjk_date_slug(date_slug)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Resmî program tarihi GG-AA-YYYY biçiminde olmalı") from exc
+
+    track_labels = {
+        "ADANA": "Adana",
+        "ANKARA": "Ankara",
+        "ANTALYA": "Antalya",
+        "BURSA": "Bursa",
+        "ISTANBUL": "İstanbul",
+        "IZMIR": "İzmir",
+        "KOCAELI": "Kocaeli",
+    }
+    track_key = normalize(track_name).upper()
+    track_label = track_labels.get(track_key)
+    if not track_label:
+        raise ValueError(f"Resmî PDF için desteklenmeyen hipodrom: {track_name}")
+
+    date_file = race_date.strftime("%Y%m%d")
+    filename = f"{date_file}-resmi-program-{track_label}.pdf"
+    return (
+        "https://medya-cdn.tjk.org/resmiprogram/"
+        f"{race_date.year}/{quote(filename)}"
+    )
+
+
 def get_official_pdf_program(track_name, date_slug):
-    """Resmî PDFOzet dosyasını indirir ve tarih/hipodrom doğrulamasıyla ayrıştırır."""
-    source_url = official_pdf_program_url(track_name, date_slug)
-    response = session.get(source_url, timeout=25)
-    response.raise_for_status()
-    payload = getattr(response, "content", b"")
+    """Eski PDFOzet ve yeni resmiprogram adreslerini sırayla dener."""
+    urls = [
+        official_pdf_program_url(track_name, date_slug),
+        official_pdf_program_fallback_url(track_name, date_slug),
+    ]
     expected_date = parse_tjk_date_slug(date_slug).strftime("%d.%m.%Y")
-    return parse_pdf_races(
-        payload,
-        track_name,
-        source_url,
-        expected_date,
+    failures = []
+
+    for source_url in urls:
+        try:
+            response = session.get(source_url, timeout=25)
+            response.raise_for_status()
+            payload = getattr(response, "content", b"")
+            races = parse_pdf_races(
+                payload,
+                track_name,
+                source_url,
+                expected_date,
+            )
+            if not races:
+                raise ValueError("Resmî PDF içinde doğrulanabilir koşu bulunamadı")
+            return races
+        except Exception as exc:
+            failures.append(f"{source_url}: {type(exc).__name__}: {exc}")
+
+    raise RuntimeError(
+        "Tüm resmî PDF adresleri başarısız: " + " | ".join(failures)
     )
 
 
