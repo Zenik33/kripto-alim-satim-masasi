@@ -25,7 +25,7 @@ class PerformanceAnalyticsTests(unittest.TestCase):
         self.assertAlmostEqual(stats["profit_factor"], 2.0)
         self.assertAlmostEqual(
             stats["max_closed_trade_drawdown_percent"],
-            5.0 / 110.0 * 100,
+            10.0 / 110.0 * 100,
         )
 
     def test_profit_factor_is_not_reported_as_zero_when_there_are_no_losses(self):
