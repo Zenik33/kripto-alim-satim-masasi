@@ -106,7 +106,7 @@ class TelegramArchiveTests(unittest.TestCase):
                         "chunk_index": 1,
                         "chunk_count": 1,
                         "text": f"old-{index}",
-                    }) + "\\n")
+                    }) + "\n")
             append_sent_message(
                 path, "Masa Risk", "latest",
                 now=datetime(2026, 12, 27, 20, 0, tzinfo=timezone.utc),
