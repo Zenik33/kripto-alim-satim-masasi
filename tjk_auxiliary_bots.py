@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from telegram_archive import append_sent_message
+from telegram_archive import archive_sent_message_safely
 
 STATE_FILE = "tjk_state.json"
 SCHEDULE_FILE = "reports/tjk/auxiliary_schedule_state.json"
@@ -87,7 +87,7 @@ def telegram_send(token, chat_id, message, bot_name='TJK Yardimci Bot'):
             raise RuntimeError("Telegram API mesaj gonderimini onaylamadi.")
         sent_at = result.get("result", {}).get("date")
         sent_at = datetime.fromtimestamp(sent_at, timezone.utc).isoformat() if isinstance(sent_at, (int, float)) else None
-        append_sent_message("reports/tjk/telegram_messages.jsonl", bot_name, chunk, result.get("result", {}).get("message_id"), sent_at, chunk_index, len(chunks))
+        archive_sent_message_safely("reports/tjk/telegram_messages.jsonl", bot_name, chunk, result.get("result", {}).get("message_id"), sent_at, chunk_index, len(chunks))
 
 
 def message_fingerprint(message):
