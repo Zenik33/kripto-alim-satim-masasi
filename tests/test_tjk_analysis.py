@@ -52,10 +52,13 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertIn("tum adresler 404", str(context.exception))
 
     def test_track_program_preserves_unpublished_pdf_status_after_html_403(self):
+        response = Mock()
+        response.status_code = 403
+        html_error = requests.HTTPError("403 Client Error", response=response)
         with patch.object(
             tjk_analiz,
             "get_page",
-            side_effect=requests.HTTPError("403 Client Error"),
+            side_effect=html_error,
         ), patch.object(
             tjk_analiz,
             "get_official_pdf_program",
@@ -69,6 +72,23 @@ class TJKAnalysisTests(unittest.TestCase):
                 )
 
         self.assertIn("HTML kaynağı başarısız", str(context.exception))
+
+    def test_track_program_keeps_html_parse_errors_as_real_errors(self):
+        with patch.object(
+            tjk_analiz,
+            "get_page",
+            side_effect=RuntimeError("HTML parse error"),
+        ), patch.object(
+            tjk_analiz,
+            "get_official_pdf_program",
+            side_effect=OfficialProgramNotFoundError("PDF 404"),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "ayristirma sorunu"):
+                tjk_analiz.get_track_program(
+                    "Adana",
+                    "adana",
+                    "28-aralik-2026",
+                )
 
     def test_result_evaluation_accepts_matching_horse_names_with_number_suffix(self):
         snapshot = {
