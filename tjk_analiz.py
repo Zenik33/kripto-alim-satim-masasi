@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ============================================================
-# TJK ANALIZ BOTU v3.18
+# TJK ANALIZ BOTU v3.20
 # v2.4 VERI CEKME VE TELEGRAM YAPISI KORUNDU
 # DUZELTILENLER:
 # - HP yapay min-max normalizasyonu kaldirildi
@@ -1680,7 +1680,7 @@ def save_report_archive(report):
     print(f"TJK raporu arsivlendi: {path}", flush=True)
 
 
-VERSION = "3.19"
+VERSION = "3.20"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
@@ -2524,6 +2524,10 @@ def official_pdf_program_fallback_url(track_name, date_slug):
     )
 
 
+class OfficialProgramNotFoundError(RuntimeError):
+    """Bu hipodrom/tarih icin iki resmi program PDF adresi de 404 dondu."""
+
+
 def get_official_pdf_program(track_name, date_slug):
     """Eski PDFOzet ve yeni resmiprogram adreslerini sırayla dener."""
     urls = [
@@ -2532,6 +2536,7 @@ def get_official_pdf_program(track_name, date_slug):
     ]
     expected_date = parse_tjk_date_slug(date_slug).strftime("%d.%m.%Y")
     failures = []
+    not_found_urls = []
 
     for source_url in urls:
         try:
@@ -2547,8 +2552,19 @@ def get_official_pdf_program(track_name, date_slug):
             if not races:
                 raise ValueError("Resmî PDF içinde doğrulanabilir koşu bulunamadı")
             return races
+        except requests.HTTPError as exc:
+            response = getattr(exc, "response", None)
+            if getattr(response, "status_code", None) == 404:
+                not_found_urls.append(source_url)
+            failures.append(f"{source_url}: {type(exc).__name__}: {exc}")
         except Exception as exc:
             failures.append(f"{source_url}: {type(exc).__name__}: {exc}")
+
+    if len(not_found_urls) == len(urls):
+        raise OfficialProgramNotFoundError(
+            "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): "
+            + " | ".join(not_found_urls)
+        )
 
     raise RuntimeError(
         "Tüm resmî PDF adresleri başarısız: " + " | ".join(failures)
@@ -2575,6 +2591,21 @@ def get_track_program(track_name, track_slug, date_slug):
         if not races:
             raise ValueError("Resmî PDF içinde doğrulanabilir koşu bulunamadı")
         return races, "", races[0].get("source", ""), "PDF"
+    except OfficialProgramNotFoundError as pdf_error:
+        html_response = getattr(html_error, "response", None)
+        html_status = getattr(html_response, "status_code", None)
+        if (
+            isinstance(html_error, requests.HTTPError)
+            and html_status in (403, 404)
+        ):
+            raise OfficialProgramNotFoundError(
+                f"HTML kaynağı HTTP {html_status} döndürdü; {pdf_error}"
+            ) from pdf_error
+        raise RuntimeError(
+            f"HTML kaynağı erişim/ayrıştırma sorunu "
+            f"({type(html_error).__name__}: {html_error}); "
+            f"resmî PDF de bulunamadı ({pdf_error})"
+        ) from pdf_error
     except Exception as pdf_error:
         raise RuntimeError(
             f"HTML kaynağı başarısız ({type(html_error).__name__}: {html_error}); "
@@ -4769,6 +4800,26 @@ def main():
 
             time.sleep(1)
 
+        except OfficialProgramNotFoundError as exc:
+            message = (
+                "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); "
+                "sonraki taramada tekrar denenecek."
+            )
+            status[track_name] = message
+            state_details[track_name] = {
+                "race_count": 0,
+                "horse_count": 0,
+                "source_kind": "NOT_PUBLISHED",
+                "source_url": "",
+                "sixfold_starts": [],
+                "coupon_count": 0,
+                "coupons": [],
+                "strongest_ordered_pair": None,
+                "source_error_type": type(exc).__name__,
+                "source_error_message": str(exc)[:1000],
+            }
+            print(f"{track_name}: {message}")
+            time.sleep(1)
         except Exception as exc:
             error_message = str(exc).strip()
             status[track_name] = (
@@ -4787,6 +4838,7 @@ def main():
             print(
                 f"{track_name} HATA: {exc}"
             )
+            time.sleep(1)
 
     prediction_archive_count = 0
     for track_name, track_slug in TRACKS.items():

@@ -172,7 +172,7 @@ def validate_state_freshness(state, now=None, max_age_seconds=45 * 60):
             raise RuntimeError(f"TJK genel {total_key} alani gecersiz.")
     for name, detail in details.items():
         source_kind = detail.get("source_kind")
-        if source_kind is not None and source_kind not in ("HTML", "PDF", "UNAVAILABLE"):
+        if source_kind is not None and source_kind not in ("HTML", "PDF", "UNAVAILABLE", "NOT_PUBLISHED"):
             raise RuntimeError(f"TJK {name} kaynak turu gecersiz.")
         if "source_url" in detail and not isinstance(detail["source_url"], str):
             raise RuntimeError(f"TJK {name} kaynak adresi gecersiz.")
@@ -294,6 +294,8 @@ def report_haberci(state):
             source_label = "tjkbulten.com"
         elif source_kind == "UNAVAILABLE":
             source_label = "HTML ve resmi PDF kaynaklari basarisiz"
+        elif source_kind == "NOT_PUBLISHED":
+            source_label = "Resmi program PDF'i bulunamadi (404); tekrar denenecek"
         else:
             source_label = "Kaynak dogrulanamadi"
         lines.append(f"{name}: {status} | Kaynak: {source_label}")
@@ -355,7 +357,11 @@ def report_supheci(state):
         if "hata" in str(status).lower() or "okunamad" in str(status).lower() or "doğrulanamad" in str(status).lower():
             warnings.append(f"{name}: kaynak/veri sorunu - {status}")
         if detail:
-            if detail.get("race_count", 0) == 0:
+            if detail.get("source_kind") == "NOT_PUBLISHED":
+                warnings.append(
+                    f"{name}: resmi program PDF'i bulunamadi; tahmin uretilmedi."
+                )
+            elif detail.get("race_count", 0) == 0:
                 warnings.append(f"{name}: dogrulanmis kosu yok")
             if detail.get("sixfold_starts") and not detail.get("coupons"):
                 warnings.append(f"{name}: Altılı baslangici var ancak kupon olusmamis")

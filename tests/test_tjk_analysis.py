@@ -7,6 +7,7 @@ import tjk_analiz
 from tjk_analiz import (
     official_pdf_program_fallback_url,
     get_official_pdf_program,
+    OfficialProgramNotFoundError,
     pdf_program_date_matches,
     map_resmiprogram_horse_row,
     map_resmiprogram_horse_chunk,
@@ -30,6 +31,65 @@ from tjk_analiz import (
 
 
 class TJKAnalysisTests(unittest.TestCase):
+    def test_official_pdf_fetch_classifies_all_404_responses_as_unpublished(self):
+        def not_found_response():
+            response = Mock()
+            response.status_code = 404
+            response.raise_for_status.side_effect = requests.HTTPError(
+                "404 Client Error",
+                response=response,
+            )
+            return response
+
+        with patch.object(
+            tjk_analiz.session,
+            "get",
+            side_effect=[not_found_response(), not_found_response()],
+        ):
+            with self.assertRaises(OfficialProgramNotFoundError) as context:
+                get_official_pdf_program("Adana", "28-aralik-2026")
+
+        self.assertIn("tum adresler 404", str(context.exception))
+
+    def test_track_program_preserves_unpublished_pdf_status_after_html_403(self):
+        response = Mock()
+        response.status_code = 403
+        html_error = requests.HTTPError("403 Client Error", response=response)
+        with patch.object(
+            tjk_analiz,
+            "get_page",
+            side_effect=html_error,
+        ), patch.object(
+            tjk_analiz,
+            "get_official_pdf_program",
+            side_effect=OfficialProgramNotFoundError("PDF 404"),
+        ):
+            with self.assertRaises(OfficialProgramNotFoundError) as context:
+                tjk_analiz.get_track_program(
+                    "Adana",
+                    "adana",
+                    "28-aralik-2026",
+                )
+
+        self.assertIn("HTML kaynağı HTTP 403", str(context.exception))
+
+    def test_track_program_keeps_html_parse_errors_as_real_errors(self):
+        with patch.object(
+            tjk_analiz,
+            "get_page",
+            side_effect=RuntimeError("HTML parse error"),
+        ), patch.object(
+            tjk_analiz,
+            "get_official_pdf_program",
+            side_effect=OfficialProgramNotFoundError("PDF 404"),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "ayrıştırma sorunu"):
+                tjk_analiz.get_track_program(
+                    "Adana",
+                    "adana",
+                    "28-aralik-2026",
+                )
+
     def test_result_evaluation_accepts_matching_horse_names_with_number_suffix(self):
         snapshot = {
             "horses": [
