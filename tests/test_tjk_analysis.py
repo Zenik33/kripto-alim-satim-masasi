@@ -370,6 +370,55 @@ class TJKAnalysisTests(unittest.TestCase):
 
                 self.assertEqual(mocked_get.call_count, 1)
 
+    def test_parse_tjk_date_slug_accepts_live_turkish_month_names(self):
+        from tjk_analiz import parse_tjk_date_slug
+
+        self.assertEqual(
+            parse_tjk_date_slug("27-aralik-2026").strftime("%Y-%m-%d"),
+            "2026-12-27",
+        )
+        self.assertEqual(
+            parse_tjk_date_slug("24-12-2026").strftime("%Y-%m-%d"),
+            "2026-12-24",
+        )
+        for invalid in ("32-aralik-2026", "27-foo-2026", "2026-12-27", None):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                parse_tjk_date_slug(invalid)
+
+    def test_get_official_pdf_program_parses_live_date_slug(self):
+        from unittest.mock import patch
+        from tjk_analiz import get_official_pdf_program
+
+        class FakeResponse:
+            content = b"%PDF-test"
+
+            def raise_for_status(self):
+                return None
+
+        expected = [{"number": 1}]
+        with patch("tjk_analiz.session.get", return_value=FakeResponse()) as get, patch(
+            "tjk_analiz.parse_pdf_races", return_value=expected
+        ) as parse:
+            result = get_official_pdf_program("ADANA", "27-aralik-2026")
+
+        self.assertIs(result, expected)
+        self.assertIn("/2026/2026-12-27/PDFOzet/", get.call_args.args[0])
+        self.assertEqual(parse.call_args.args[3], "27.12.2026")
+
+    def test_official_pdf_program_url_accepts_live_date_slug(self):
+        from tjk_analiz import official_pdf_program_url
+
+        url = official_pdf_program_url("ADANA", "27-aralik-2026")
+        self.assertIn("/2026/2026-12-27/PDFOzet/GunlukYarisProgrami/", url)
+        self.assertIn("27.12.2026-Adana-", url)
+
+    def test_official_pdf_result_url_accepts_live_date_slug(self):
+        from tjk_analiz import official_pdf_result_url
+
+        url = official_pdf_result_url("ADANA", "27-aralik-2026")
+        self.assertIn("/2026/2026-12-27/PDFOzetSonuc/GunlukYarisSonuclari/", url)
+        self.assertIn("27.12.2026-Adana-", url)
+
     def test_official_pdf_program_url_encodes_turkish_track_names(self):
         from tjk_analiz import official_pdf_program_url
 
