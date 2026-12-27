@@ -83,7 +83,7 @@ class TJKAnalysisTests(unittest.TestCase):
             "get_official_pdf_program",
             side_effect=OfficialProgramNotFoundError("PDF 404"),
         ):
-            with self.assertRaisesRegex(RuntimeError, "ayristirma sorunu"):
+            with self.assertRaisesRegex(RuntimeError, "ayrıştırma sorunu"):
                 tjk_analiz.get_track_program(
                     "Adana",
                     "adana",
