@@ -11,6 +11,8 @@ from datetime import datetime, timezone
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+from telegram_archive import archive_sent_message_safely, telegram_message_metadata
+
 STATE_FILE = "tjk_state.json"
 SCHEDULE_FILE = "reports/tjk/auxiliary_schedule_state.json"
 HEADERS = {"User-Agent": "TJK-Auxiliary-Bots/1.0"}
@@ -67,12 +69,12 @@ def split_telegram_message(message, max_units=3900):
     return chunks
 
 
-def telegram_send(token, chat_id, message):
+def telegram_send(token, chat_id, message, bot_name='TJK Yardimci Bot'):
     if not token or not chat_id:
         raise RuntimeError("Telegram token veya chat ID eksik.")
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     chunks = split_telegram_message(message)
-    for chunk in chunks:
+    for chunk_index, chunk in enumerate(chunks, 1):
         payload = urlencode({
             "chat_id": chat_id,
             "text": chunk,
@@ -83,6 +85,8 @@ def telegram_send(token, chat_id, message):
             result = json.loads(response.read().decode("utf-8"))
         if not result.get("ok"):
             raise RuntimeError("Telegram API mesaj gonderimini onaylamadi.")
+        message_id, sent_at = telegram_message_metadata(result)
+        archive_sent_message_safely("reports/tjk/telegram_messages.jsonl", bot_name, chunk, message_id, sent_at, chunk_index, len(chunks))
 
 
 def message_fingerprint(message):
@@ -446,7 +450,7 @@ def main():
             if not should_send_message(schedule, env_name, message):
                 print(f"{label}: ayni icerik daha once gonderilmis; tekrar atlandi.")
                 continue
-            telegram_send(os.getenv(env_name, "").strip(), chat_id, message)
+            telegram_send(os.getenv(env_name, "").strip(), chat_id, message, label)
             print(f"{label}: TJK mesaji gonderildi.")
             schedule["message_hash_" + env_name] = message_fingerprint(message)
             if state_key:
