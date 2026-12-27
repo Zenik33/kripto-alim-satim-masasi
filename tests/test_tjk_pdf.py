@@ -2,7 +2,7 @@ import os
 import unittest
 from pathlib import Path
 
-from tjk_analiz import _validate_pdf_race_sequence, parse_pdf_races
+from tjk_analiz import _validate_pdf_race_sequence, find_sixfold_starts, parse_pdf_races
 
 
 FIXTURE_DIR = Path(os.environ.get("TJK_PDF_FIXTURE_DIR", "tjk-pdf-probe"))
@@ -137,6 +137,56 @@ class TJKPDFBinaryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "beklenen tarih zorunludur"):
             parse_pdf_races(pdf, "Antalya", "fixture.pdf", "")
 
+
+
+    def test_adana_resmiprogram_binary_uses_current_layout_and_long_date(self):
+        pdf = self.read_fixture("adana-resmiprogram.pdf")
+        source_url = (
+            "https://medya-cdn.tjk.org/resmiprogram/2026/"
+            "20261227-resmi-program-Adana.pdf"
+        )
+        races = parse_pdf_races(pdf, "ADANA", source_url, "27.12.2026")
+        self.assertEqual([race["number"] for race in races], list(range(1, 9)))
+        self.assertEqual(races[0]["time"], "17:45")
+        self.assertEqual(races[0]["distance"], "2000 m")
+        self.assertEqual(races[0]["surface"], "Sentetik")
+        first = next(horse for horse in races[0]["horses"] if horse["number"] == 1)
+        self.assertEqual(first["name"], "DİNAMİT KIZ")
+        self.assertEqual(first["hp"], 65.0)
+        self.assertEqual(first["form"], [2, 8, 1, 6, 8, 2])
+        self.assertTrue(races[0]["sixfold_start"])
+        self.assertTrue(races[2]["sixfold_start"])
+
+
+    def test_izmir_resmiprogram_binary_parses_turkish_track_and_current_layout(self):
+        pdf = self.read_fixture("izmir-resmiprogram.pdf")
+        source_url = (
+            "https://medya-cdn.tjk.org/resmiprogram/2026/"
+            "20261227-resmi-program-%C4%B0zmir.pdf"
+        )
+        races = parse_pdf_races(pdf, "IZMIR", source_url, "27.12.2026")
+        self.assertEqual([race["number"] for race in races], list(range(1, 9)))
+        self.assertEqual(races[0]["time"], "14:30")
+        self.assertEqual(races[0]["distance"], "1600 m")
+        self.assertEqual(races[0]["surface"], "Kum")
+        first = next(horse for horse in races[0]["horses"] if horse["number"] == 1)
+        self.assertEqual(first["name"], "ALTIN KÜPELİ")
+        self.assertEqual(first["hp"], 8.0)
+        self.assertEqual(first["form"], [9, 9, 9])
+        self.assertTrue(races[0]["sixfold_start"])
+        self.assertTrue(races[2]["sixfold_start"])
+
+        # Race 6 announces a combined sixfold pool, but it is not a
+        # complete six-race coupon within this eight-race card.
+        self.assertTrue(races[5]["sixfold_start"])
+        self.assertEqual(races[5]["time"], "17:00")
+        self.assertEqual(races[5]["distance"], "1600 m")
+        self.assertEqual(len(races[5]["horses"]), 8)
+        boaz = next(horse for horse in races[5]["horses"] if horse["number"] == 1)
+        self.assertEqual(boaz["name"], "BOAZ")
+        self.assertEqual(boaz["hp"], 74.0)
+        self.assertEqual(boaz["form"], [4, 5, 7, 5, 8, 6])
+        self.assertEqual(find_sixfold_starts("", races), [1, 3])
 
 
 if __name__ == "__main__":

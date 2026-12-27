@@ -2495,18 +2495,63 @@ def official_pdf_program_url(track_name, date_slug):
     )
 
 
+def official_pdf_program_fallback_url(track_name, date_slug):
+    """TJK'nin yeni resmiprogram günlük PDF adresini üretir."""
+    try:
+        race_date = parse_tjk_date_slug(date_slug)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Resmî program tarihi GG-AA-YYYY biçiminde olmalı") from exc
+
+    track_labels = {
+        "ADANA": "Adana",
+        "ANKARA": "Ankara",
+        "ANTALYA": "Antalya",
+        "BURSA": "Bursa",
+        "ISTANBUL": "İstanbul",
+        "IZMIR": "İzmir",
+        "KOCAELI": "Kocaeli",
+    }
+    track_key = normalize(track_name).upper()
+    track_label = track_labels.get(track_key)
+    if not track_label:
+        raise ValueError(f"Resmî PDF için desteklenmeyen hipodrom: {track_name}")
+
+    date_file = race_date.strftime("%Y%m%d")
+    filename = f"{date_file}-resmi-program-{track_label}.pdf"
+    return (
+        "https://medya-cdn.tjk.org/resmiprogram/"
+        f"{race_date.year}/{quote(filename)}"
+    )
+
+
 def get_official_pdf_program(track_name, date_slug):
-    """Resmî PDFOzet dosyasını indirir ve tarih/hipodrom doğrulamasıyla ayrıştırır."""
-    source_url = official_pdf_program_url(track_name, date_slug)
-    response = session.get(source_url, timeout=25)
-    response.raise_for_status()
-    payload = getattr(response, "content", b"")
+    """Eski PDFOzet ve yeni resmiprogram adreslerini sırayla dener."""
+    urls = [
+        official_pdf_program_url(track_name, date_slug),
+        official_pdf_program_fallback_url(track_name, date_slug),
+    ]
     expected_date = parse_tjk_date_slug(date_slug).strftime("%d.%m.%Y")
-    return parse_pdf_races(
-        payload,
-        track_name,
-        source_url,
-        expected_date,
+    failures = []
+
+    for source_url in urls:
+        try:
+            response = session.get(source_url, timeout=25)
+            response.raise_for_status()
+            payload = getattr(response, "content", b"")
+            races = parse_pdf_races(
+                payload,
+                track_name,
+                source_url,
+                expected_date,
+            )
+            if not races:
+                raise ValueError("Resmî PDF içinde doğrulanabilir koşu bulunamadı")
+            return races
+        except Exception as exc:
+            failures.append(f"{source_url}: {type(exc).__name__}: {exc}")
+
+    raise RuntimeError(
+        "Tüm resmî PDF adresleri başarısız: " + " | ".join(failures)
     )
 
 
@@ -2905,11 +2950,479 @@ def parse_pdf_race_time(race_header, nearby_blocks=()):
     return ""
 
 
+def pdf_program_date_matches(document_text, expected_date):
+    """Eski sayısal ve yeni Türkçe uzun tarihli resmî PDF biçimlerini doğrular."""
+    normalized_document = normalize(document_text).lower()
+    normalized_expected = normalize(expected_date).lower()
+    if normalized_expected and normalized_expected in normalized_document:
+        return True
+
+    try:
+        race_date = datetime.strptime(expected_date, "%d.%m.%Y").date()
+    except (TypeError, ValueError):
+        return False
+
+    month_names = (
+        "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+        "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık",
+    )
+    long_date = normalize(
+        f"{race_date.day} {month_names[race_date.month - 1]} {race_date.year}"
+    ).lower()
+    return long_date in normalized_document
+
+
+def map_resmiprogram_horse_row(raw_row):
+    """Map the current official resmiprogram 11-column horse row to parser fields."""
+    if not isinstance(raw_row, (list, tuple)) or len(raw_row) != 11:
+        return None
+    # Official layout: No, At adı, yaş/orijin, kilo, jokey, sahip,
+    # antrenör, start, H.P., Son 6 Y., takı.
+    return [
+        raw_row[0], raw_row[1], raw_row[10], raw_row[2], raw_row[3],
+        raw_row[4], raw_row[5], raw_row[8], "", "", raw_row[9],
+    ]
+
+
+def extract_pdf_race_metadata(metadata):
+    """Extract distance and surface from old abbreviations or new METRE labels."""
+    metadata = clean_text(metadata)
+    normalized = normalize(metadata).lower()
+    distance_match = re.search(r"\b(\d{3,4})\s*(?:m|metre)\b", normalized)
+    surface_match = re.search(r"(sentetik|kum|cim)", normalized)
+    surface = ""
+    if surface_match:
+        surface = {
+            "sentetik": "Sentetik",
+            "kum": "Kum",
+            "cim": "Çim",
+        }[surface_match.group(1)]
+    race_type = metadata
+    if distance_match:
+        race_type = metadata[:distance_match.start()].strip(" ,;-")
+    distance = distance_match.group(1) + " m" if distance_match else ""
+    return distance, surface, race_type
+
+
+
+def resmiprogram_metadata_table_info(table):
+    """Read the small race-header table that precedes a resmiprogram horse table."""
+    rows = table.extract()
+    if not rows or not rows[0] or len(rows[0]) > 5:
+        return None
+
+    race_numbers = []
+    text_parts = []
+    for row in rows:
+        for cell in row:
+            value = clean_text(cell)
+            if not value:
+                continue
+            if re.fullmatch(r"\d{1,2}", value):
+                number = int(value)
+                if 1 <= number <= 15:
+                    race_numbers.append(number)
+            else:
+                text_parts.append(value)
+
+    if not race_numbers:
+        return None
+    return race_numbers[0], clean_text(" ".join(text_parts))
+
+
+def extract_resmiprogram_horse_chunks(page_blocks, table_bbox):
+    """Extract horse records from text blocks overlapping the official horse table."""
+    chunks = []
+    for block in page_blocks:
+        if (
+            len(block) < 5
+            or block[1] < table_bbox[1] - 1
+            or block[3] > table_bbox[3] + 2
+        ):
+            continue
+
+        lines = [
+            clean_text(value)
+            for value in str(block[4]).splitlines()
+            if clean_text(value)
+        ]
+        starts = []
+        for index, line in enumerate(lines[:-1]):
+            match = re.match(r"^(\d{1,2})\s+(.+)$", line)
+            if match and re.match(r"^\d+\s*y\b", lines[index + 1], re.IGNORECASE):
+                starts.append((index, match))
+
+        for start_index, (line_index, match) in enumerate(starts):
+            end_index = (
+                starts[start_index + 1][0]
+                if start_index + 1 < len(starts)
+                else len(lines)
+            )
+            chunks.append((
+                int(match.group(1)),
+                match.group(2).strip(),
+                lines[line_index + 1:end_index],
+            ))
+
+    return chunks
+
+
+def map_resmiprogram_horse_chunk(number, name, lines):
+    """Map a text-extracted official horse record to the common scoring row."""
+    if (
+        not _is_plain_int(number)
+        or not 1 <= number <= 30
+        or not isinstance(name, str)
+        or not name.strip()
+        or not isinstance(lines, (list, tuple))
+        or not lines
+    ):
+        return None
+
+    age = clean_text(lines[0])
+    remaining = [clean_text(value) for value in lines[1:] if clean_text(value)]
+    weight = ""
+
+    # Some PDF rows append the weight to the end of the age/origin line.
+    trailing_weight = re.search(r"\s+(\d{2}(?:[.,]\d)?)$", age)
+    if trailing_weight:
+        try:
+            value = float(trailing_weight.group(1).replace(",", "."))
+            if 40 <= value <= 80:
+                weight = trailing_weight.group(1)
+                age = age[:trailing_weight.start()].strip()
+        except (TypeError, ValueError, OverflowError):
+            pass
+
+    if not weight and remaining and re.fullmatch(r"\d{2}(?:[.,]\d)?", remaining[0]):
+        try:
+            value = float(remaining[0].replace(",", "."))
+            if 40 <= value <= 80:
+                weight = remaining.pop(0)
+        except (TypeError, ValueError, OverflowError):
+            pass
+
+    if len(remaining) < 4:
+        return None
+
+    if (
+        len(remaining) == 6
+        and re.fullmatch(r"\d{1,2}", remaining[2])
+        and 1 <= int(remaining[2]) <= 30
+    ):
+        # PyMuPDF sometimes joins the owner and trainer columns into one
+        # text line. A trainer's initial (e.g. "O. Taşdemir") marks the split.
+        jockey = remaining[0]
+        combined_owner_trainer = remaining[1]
+        split_matches = list(re.finditer(
+            r"\s+((?:[A-ZÇĞİÖŞÜ]\.\s*){1,2}[^ ]+.*)$",
+            combined_owner_trainer,
+        ))
+        if split_matches:
+            split_at = split_matches[-1].start()
+            owner = combined_owner_trainer[:split_at].strip()
+            trainer = combined_owner_trainer[split_at:].strip()
+        else:
+            owner = combined_owner_trainer
+            trainer = ""
+        start = remaining[2]
+        tail = remaining[3:]
+    else:
+        jockey, owner, trainer, start = remaining[:4]
+        tail = remaining[4:]
+
+    if not re.fullmatch(r"\d{1,2}", start):
+        return None
+    if not 1 <= int(start) <= 30:
+        return None
+
+    hp = ""
+    form = ""
+    tack = ""
+    if len(tail) >= 3:
+        hp, form, tack = tail[:3]
+    elif len(tail) == 2:
+        # A missing HP is represented by an omitted line in some PDFs.
+        form, tack = tail
+    elif len(tail) == 1:
+        if re.search(r"\b(?:KG|DB|SK|KUL|SKG|GKR|YP)\b", tail[0], re.IGNORECASE):
+            tack = tail[0]
+        else:
+            form = tail[0]
+
+    return [
+        str(number), name.strip(), tack, age, weight,
+        jockey, owner, hp, "", "", form,
+    ]
+
+
+def extract_resmiprogram_table_horses(rows, surface):
+    """Parse the alternate official layout with column values inside header cells."""
+    if not rows or len(rows) < 2:
+        return []
+
+    name_values = []
+    for cell in rows[0]:
+        lines = [
+            clean_text(value)
+            for value in str(cell or "").splitlines()
+            if clean_text(value)
+        ]
+        if lines and normalize(lines[0]).lower() == "at":
+            name_values = lines[1:]
+            break
+
+    names = []
+    for value in name_values:
+        match = re.match(r"^(\d{1,2})\s+(.+)$", value)
+        if match:
+            names.append((int(match.group(1)), match.group(2).strip()))
+
+    if len(names) < 2:
+        return []
+
+    def column_values(label):
+        target = normalize_header(label)
+        for column_index, cell in enumerate(rows[0]):
+            lines = [
+                clean_text(value)
+                for value in str(cell or "").splitlines()
+                if clean_text(value)
+            ]
+            if not lines or normalize_header(lines[0]) != target:
+                continue
+
+            values = lines[1:]
+            if len(values) >= len(names):
+                return values[:len(names)]
+
+            if column_index < len(rows[1]) and rows[1][column_index]:
+                values = [
+                    clean_text(value)
+                    for value in str(rows[1][column_index]).splitlines()
+                    if clean_text(value)
+                ]
+                if len(values) >= len(names):
+                    return values[:len(names)]
+            return values
+
+        return []
+
+    columns = {
+        "age": column_values("Yaş / Don / Cinsiyet / Orijin"),
+        "weight": column_values("Kilo"),
+        "jockey": column_values("Jokey"),
+        "owner": column_values("Sahip"),
+        "trainer": column_values("Antrenör"),
+        "start": column_values("Start"),
+        "hp": column_values("H.P."),
+        "form": column_values("Son 6 Y."),
+        "tack": column_values("Takı"),
+    }
+
+    horses = []
+    for index, (number, name) in enumerate(names):
+        values = {
+            key: items[index] if index < len(items) else ""
+            for key, items in columns.items()
+        }
+        mapped = [
+            str(number), name, values["tack"], values["age"],
+            values["weight"], values["jockey"], values["owner"],
+            values["hp"], "", "", values["form"],
+        ]
+        row_soup = BeautifulSoup("<tr></tr>", "html.parser")
+        row = row_soup.find("tr")
+        for value in mapped:
+            cell = row_soup.new_tag("td")
+            cell.string = clean_text(value)
+            row.append(cell)
+
+        horse = parse_horse_row(row, [
+            "No", "At İsmi", "Takı", "Yaş", "Kilo", "Jokey",
+            "Sahip", "HP", "KGS", "s20", "Son Değer",
+        ], surface)
+        if horse is None:
+            raise ValueError(
+                f"{number} numaralı atın sütun verileri doğrulanamadı"
+            )
+        horses.append(horse)
+
+    return horses
+
+
+def pdf_race_has_sixfold_start(metadata):
+    """Detect a sixfold start even when another pool is named in between."""
+    normalized = normalize(metadata).lower()
+    return bool(re.search(
+        r"6\s*['’]?\s*li\s+ganyan\b.{0,120}\bbu\s+kosudan\s+baslar",
+        normalized,
+    ))
+
+
+def parse_resmiprogram_document(document, track_name, source_url):
+    """Parse the current official TJK resmiprogram layout without guessing columns."""
+    headers = [
+        "No", "At İsmi", "Takı", "Yaş", "Kilo", "Jokey",
+        "Sahip", "HP", "KGS", "s20", "Son Değer",
+    ]
+    races = []
+
+    for page in document:
+        try:
+            tables = page.find_tables().tables
+        except Exception as exc:
+            raise ValueError(
+                f"Resmî PDF tablo yapısı okunamadı: {type(exc).__name__}"
+            ) from exc
+
+        page_blocks = [
+            block for block in page.get_text("blocks") if len(block) >= 5
+        ]
+
+        for table_index, horse_table in enumerate(tables):
+            rows = horse_table.extract()
+            if not rows or len(rows) < 2 or len(rows[0]) < 12:
+                continue
+
+            table_bbox = horse_table.bbox
+            metadata_candidates = []
+            for previous_table in tables[:table_index]:
+                info = resmiprogram_metadata_table_info(previous_table)
+                if (
+                    info
+                    and previous_table.bbox[3] <= table_bbox[1] + 2
+                    and table_bbox[1] - previous_table.bbox[3] <= 100
+                ):
+                    metadata_candidates.append((
+                        previous_table.bbox[3],
+                        previous_table,
+                        info,
+                    ))
+
+            if not metadata_candidates:
+                continue
+
+            _, metadata_table, (race_number, metadata_text) = max(
+                metadata_candidates,
+                key=lambda item: item[0],
+            )
+
+            if metadata_text.startswith(f"{race_number} "):
+                metadata_text = metadata_text[len(str(race_number)) + 1:]
+
+            context_blocks = [
+                (block[1], clean_text(block[4]))
+                for block in page_blocks
+                if (
+                    block[1] >= metadata_table.bbox[1] - 2
+                    and block[3] <= table_bbox[1] + 2
+                    and clean_text(block[4])
+                )
+            ]
+            metadata = clean_text(
+                " ".join(
+                    [metadata_text]
+                    + [value for _, value in sorted(context_blocks)]
+                )
+            )
+
+            race_time = parse_pdf_race_time(metadata)
+            distance, surface, race_type = extract_pdf_race_metadata(metadata)
+            if not distance or not surface:
+                raise ValueError(
+                    f"{race_number}. koşunun resmî PDF mesafe/pist bilgisi doğrulanamadı"
+                )
+
+            if len(rows[0]) == 12:
+                # Bazı resmiprogram PDF'lerinde her sütunun değerleri
+                # doğrudan başlık hücresinde çok satırlı saklanır.
+                horses = extract_resmiprogram_table_horses(rows, surface)
+            else:
+                horse_chunks = extract_resmiprogram_horse_chunks(
+                    page_blocks,
+                    table_bbox,
+                )
+                if len(horse_chunks) < 2:
+                    raise ValueError(
+                        f"{race_number}. koşuda resmî PDF at satırları bulunamadı"
+                    )
+
+                horses = []
+                for number, name, horse_lines in horse_chunks:
+                    mapped_values = map_resmiprogram_horse_chunk(
+                        number,
+                        name,
+                        horse_lines,
+                    )
+                    if mapped_values is None:
+                        raise ValueError(
+                            f"{race_number}. koşuda {number} numaralı at satırı çözümlenemedi"
+                        )
+
+                    row_soup = BeautifulSoup("<tr></tr>", "html.parser")
+                    row = row_soup.find("tr")
+                    for value in mapped_values:
+                        cell = row_soup.new_tag("td")
+                        cell.string = clean_text(value)
+                        row.append(cell)
+
+                    horse = parse_horse_row(row, headers, surface)
+                    if horse is None:
+                        raise ValueError(
+                            f"{race_number}. koşuda {number} numaralı at güvenle ayrıştırılamadı"
+                        )
+                    horses.append(horse)
+
+            if len(horses) < 2:
+                raise ValueError(
+                    f"{race_number}. koşuda en az iki doğrulanmış at bulunamadı"
+                )
+
+            seen_numbers = set()
+            duplicates = set()
+            unique_horses = []
+            for horse in horses:
+                number = horse["number"]
+                if number in seen_numbers:
+                    duplicates.add(number)
+                    continue
+                seen_numbers.add(number)
+                unique_horses.append(horse)
+
+            sixfold_start = pdf_race_has_sixfold_start(metadata)
+
+            warnings = []
+            if duplicates:
+                warnings.append(
+                    "Tekrarlanan at numarası: "
+                    + ", ".join(str(value) for value in sorted(duplicates))
+                )
+            if not race_time:
+                warnings.append(f"{race_number}. koşu saati doğrulanamadı")
+
+            races.append({
+                "number": race_number,
+                "time": race_time,
+                "distance": distance,
+                "surface": surface,
+                "race_type": race_type,
+                "expected_horses": None,
+                "sixfold_start": sixfold_start,
+                "horses": score_race(unique_horses),
+                "source": source_url,
+                "track": track_name,
+                "data_warning": "; ".join(warnings),
+            })
+
+    races.sort(key=lambda race: race["number"])
+    return _validate_pdf_race_sequence(races)
+
+
 def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
     """
-    Resmî TJK PDFOzet ikili dosyasını PyMuPDF tablo koordinatlarıyla okur.
-    Tarih/hipodrom doğrulanmadan ve 12 sütunlu at satırları eşleşmeden
-    tahmin üretmez; HTML ayrıştırıcısından bağımsız güvenli adaptördür.
+    Resmî TJK PDFOzet/resmiprogram PDF tablolarını PyMuPDF ile okur.
+    Tarih/hipodrom doğrulanmadan ve at satırları eşleşmeden tahmin üretmez.
     """
     if not isinstance(pdf_bytes, (bytes, bytearray)) or not bytes(pdf_bytes).startswith(b"%PDF-"):
         raise ValueError("Kaynak geçerli bir PDF ikili dosyası değil")
@@ -2927,11 +3440,18 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
         page_texts = [page.get_text() for page in document]
         document_text = clean_text(" ".join(page_texts))
         normalized_document = normalize(document_text).lower()
-        if normalize(expected_date).lower() not in normalized_document:
+        if not pdf_program_date_matches(document_text, expected_date):
             raise ValueError("PDF tarihi istenen yarış günüyle eşleşmiyor")
         normalized_track = normalize(track_name).lower()
         if not normalized_track or normalized_track not in normalized_document:
             raise ValueError("PDF hipodrom adı istenen pistle eşleşmiyor")
+
+        if "/resmiprogram/" in source_url:
+            return parse_resmiprogram_document(
+                document,
+                track_name,
+                source_url,
+            )
 
         headers = [
             "No", "At İsmi", "Takı", "Yaş", "Kilo", "Jokey",
@@ -2946,10 +3466,11 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
             except Exception as exc:
                 raise ValueError(f"PDF tablo yapısı okunamadı: {type(exc).__name__}") from exc
 
+            page_blocks = [
+                block for block in page.get_text("blocks") if len(block) >= 5
+            ]
             sixfold_marker_blocks = []
-            for block in page.get_text("blocks"):
-                if len(block) < 5:
-                    continue
+            for block in page_blocks:
                 block_text = normalize(block[4]).lower()
                 if re.search(r"6\s*['’]?\s*li\s+ganyan\s+bu\s+kosudan\s+baslar", block_text):
                     sixfold_marker_blocks.append(block[:4])
@@ -2959,58 +3480,79 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                 if not rows or not rows[0]:
                     continue
 
+                table_bbox = table.bbox
                 race_header = clean_text(rows[0][0])
                 race_match = re.search(
-                    r"(\d{1,2})\s*\.\s*kosu",
+                    r"(\d{1,2})\s*\.\s*kosu\b",
                     normalize(race_header).lower(),
                 )
+                race_block = None
+
+                # Yeni resmiprogram PDF'lerinde koşu başlığı tablo dışında
+                # ayrı metin bloğudur. Tabloya en yakın önceki başlığı kullan.
+                if not race_match and "/resmiprogram/" in source_url:
+                    candidates = []
+                    for block in page_blocks:
+                        block_text = clean_text(block[4])
+                        block_match = re.search(
+                            r"(\d{1,2})\s*\.\s*kosu\b",
+                            normalize(block_text).lower(),
+                        )
+                        if (
+                            block_match
+                            and block[3] <= table_bbox[1] + 2
+                            and table_bbox[1] - block[3] <= 400
+                        ):
+                            candidates.append((block[3], block, block_match))
+                    if candidates:
+                        _, race_block, race_match = max(
+                            candidates, key=lambda item: item[0]
+                        )
+                        race_header = clean_text(race_block[4])
+
                 if not race_match:
                     continue
 
                 race_number = int(race_match.group(1))
-                table_bbox = table.bbox
                 nearby_race_blocks = []
-                for block in page.get_text("blocks"):
-                    if len(block) < 5:
-                        continue
+                context_blocks = []
+                for block in page_blocks:
                     block_text = clean_text(block[4])
                     block_match = re.search(
-                        r"(\d{1,2})\s*\.\s*kosu",
+                        r"(\d{1,2})\s*\.\s*kosu\b",
                         normalize(block_text).lower(),
                     )
                     if (
                         block_match
                         and int(block_match.group(1)) == race_number
                         and block[3] <= table_bbox[1] + 2
-                        and table_bbox[1] - block[3] <= 180
+                        and table_bbox[1] - block[3] <= 400
                     ):
                         nearby_race_blocks.append(block_text)
+                    if (
+                        "/resmiprogram/" in source_url
+                        and race_block is not None
+                        and block[1] >= race_block[1]
+                        and block[3] <= table_bbox[1] + 2
+                    ):
+                        context_blocks.append((block[1], block_text))
 
                 race_time = parse_pdf_race_time(
                     race_header,
                     nearby_race_blocks,
                 )
+                metadata = clean_text(rows[0][2] if len(rows[0]) > 2 else "")
+                if "/resmiprogram/" in source_url and context_blocks:
+                    metadata = clean_text(
+                        " ".join(value for _, value in sorted(context_blocks))
+                    )
+                if not metadata:
+                    metadata = race_header
+                distance, surface, race_type = extract_pdf_race_metadata(metadata)
+
                 if race_number in seen_race_numbers:
                     raise ValueError(f"PDF içinde yinelenen koşu tablosu: {race_number}")
                 seen_race_numbers.add(race_number)
-
-                metadata = clean_text(rows[0][2] if len(rows[0]) > 2 else "")
-                if not metadata:
-                    metadata = race_header
-                normalized_metadata = normalize(metadata).lower()
-                distance_match = re.search(r"\b(\d{3,4})\s*m\b", normalized_metadata)
-                surface_match = re.search(r"(sentetik|kum|cim)", normalized_metadata)
-                surface = ""
-                if surface_match:
-                    surface = {
-                        "sentetik": "Sentetik",
-                        "kum": "Kum",
-                        "cim": "Çim",
-                    }[surface_match.group(1)]
-
-                race_type = metadata
-                if distance_match:
-                    race_type = metadata[:distance_match.start()].strip(" ,;-")
 
                 horses = []
                 for raw_row in rows[1:]:
@@ -3024,8 +3566,10 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                             raw_row[5], raw_row[6], raw_row[7], raw_row[8],
                             raw_row[9], raw_row[10], raw_row[11],
                         ]
+                    elif len(raw_row) == 11 and "/resmiprogram/" in source_url:
+                        mapped_values = map_resmiprogram_horse_row(raw_row)
                     elif len(raw_row) == 11:
-                        # Bazı hipodrom PDF'lerinde boş görsel sütunu yoktur.
+                        # Eski PDFOzet'in boş görsel sütunsuz varyantı.
                         mapped_values = list(raw_row)
                     else:
                         raise ValueError(
@@ -3070,7 +3614,7 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                 info = {
                     "number": race_number,
                     "time": race_time,
-                    "distance": distance_match.group(1) + " m" if distance_match else "",
+                    "distance": distance,
                     "surface": surface,
                     "race_type": race_type,
                     "expected_horses": None,

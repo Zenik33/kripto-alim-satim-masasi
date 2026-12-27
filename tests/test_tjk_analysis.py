@@ -1,6 +1,16 @@
 import unittest
+from unittest.mock import Mock, patch
+
+import requests
+import tjk_analiz
 
 from tjk_analiz import (
+    official_pdf_program_fallback_url,
+    get_official_pdf_program,
+    pdf_program_date_matches,
+    map_resmiprogram_horse_row,
+    map_resmiprogram_horse_chunk,
+    extract_pdf_race_metadata,
     BUDGET_PER_COUPON,
     MAX_COMBINATIONS,
     UNIT_PRICE,
@@ -2870,3 +2880,124 @@ class TJKAnalysisTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OfficialProgramPdfFallbackTests(unittest.TestCase):
+    def test_new_official_program_url_uses_resmiprogram_path(self):
+        self.assertEqual(
+            official_pdf_program_fallback_url("ADANA", "27-12-2026"),
+            "https://medya-cdn.tjk.org/resmiprogram/2026/20261227-resmi-program-Adana.pdf",
+        )
+        self.assertEqual(
+            official_pdf_program_fallback_url("İzmir", "27-12-2026"),
+            "https://medya-cdn.tjk.org/resmiprogram/2026/20261227-resmi-program-%C4%B0zmir.pdf",
+        )
+
+    def test_official_pdf_fetch_uses_new_url_when_legacy_path_fails(self):
+        legacy_failure = requests.HTTPError("404 legacy PDF")
+        response = Mock()
+        response.content = b"%PDF-valid"
+        response.raise_for_status.return_value = None
+        expected_races = [{"number": 1, "horses": [{"number": 1, "name": "TEST"}]}]
+
+        with patch.object(
+            tjk_analiz.session,
+            "get",
+            side_effect=[legacy_failure, response],
+        ) as get, patch.object(
+            tjk_analiz,
+            "parse_pdf_races",
+            return_value=expected_races,
+        ) as parse:
+            result = get_official_pdf_program("ADANA", "27-12-2026")
+
+        self.assertEqual(result, expected_races)
+        self.assertEqual(get.call_count, 2)
+        self.assertIn("/resmiprogram/2026/20261227-resmi-program-Adana.pdf", get.call_args_list[1].args[0])
+        parse.assert_called_once_with(
+            b"%PDF-valid",
+            "ADANA",
+            get.call_args_list[1].args[0],
+            "27.12.2026",
+        )
+
+    def test_official_pdf_fetch_rejects_unparseable_fallback_pdf(self):
+        response = Mock()
+        response.content = b"%PDF-invalid"
+        response.raise_for_status.return_value = None
+        with patch.object(
+            tjk_analiz.session,
+            "get",
+            side_effect=[requests.HTTPError("404 legacy PDF"), response],
+        ), patch.object(
+            tjk_analiz,
+            "parse_pdf_races",
+            side_effect=ValueError("wrong track"),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "Tüm resmî PDF adresleri başarısız"):
+                get_official_pdf_program("ADANA", "27-12-2026")
+
+
+class OfficialProgramPdfDateTests(unittest.TestCase):
+    def test_pdf_date_validation_accepts_numeric_and_turkish_long_dates(self):
+        self.assertTrue(pdf_program_date_matches("Program Tarihi: 27.12.2026", "27.12.2026"))
+        self.assertTrue(pdf_program_date_matches("27 Aralık 2026 Pazar", "27.12.2026"))
+        self.assertTrue(pdf_program_date_matches("27 ARALIK 2026 PAZAR", "27.12.2026"))
+
+    def test_pdf_date_validation_rejects_other_days_and_invalid_expected_dates(self):
+        self.assertFalse(pdf_program_date_matches("28 Aralık 2026 Pazar", "27.12.2026"))
+        self.assertFalse(pdf_program_date_matches("27 Aralık 2026 Pazar", "not-a-date"))
+
+
+class ResmiprogramHorseRowTests(unittest.TestCase):
+    def test_current_official_horse_columns_are_mapped_to_scoring_fields(self):
+        mapped = map_resmiprogram_horse_row([
+            "6", "TAKEACHANCEONME", "3y de / Approve - Mo Name",
+            "56", "M. A. Solmaz", "B. Balkar Balkaroğlu",
+            "Y. Misdik", "5", "55", "042311", "KG DB SKUL",
+        ])
+        self.assertEqual(mapped, [
+            "6", "TAKEACHANCEONME", "KG DB SKUL",
+            "3y de / Approve - Mo Name", "56", "M. A. Solmaz",
+            "B. Balkar Balkaroğlu", "55", "", "", "042311",
+        ])
+
+    def test_current_official_horse_row_rejects_unexpected_columns(self):
+        self.assertIsNone(map_resmiprogram_horse_row(["1", "ONLY TWO"]))
+
+
+class ResmiprogramMetadataTests(unittest.TestCase):
+    def test_distance_and_surface_support_new_metre_wording(self):
+        distance, surface, race_type = extract_pdf_race_metadata(
+            "3 YK. İNGİLİZLER / HANDİKAP - 15 / H1 SENTETİK PİST / 2000 METRE"
+        )
+        self.assertEqual(distance, "2000 m")
+        self.assertEqual(surface, "Sentetik")
+        self.assertIn("HANDİKAP", race_type)
+
+    def test_distance_and_surface_keep_legacy_abbreviated_format(self):
+        distance, surface, _ = extract_pdf_race_metadata("KV-7 / KUM / 1400 m")
+        self.assertEqual(distance, "1400 m")
+        self.assertEqual(surface, "Kum")
+
+
+class ResmiprogramHorseChunkTests(unittest.TestCase):
+    def test_text_extraction_splits_joined_owner_and_trainer(self):
+        mapped = map_resmiprogram_horse_chunk(
+            1,
+            "KAZANCI",
+            [
+                "8y ka Tamerinoğlu (Kuruş.3136/97) - Lalezar",
+                "60",
+                "(Ap.) M. Göl",
+                "Abdullatif Batmacı O. Taşdemir",
+                "6",
+                "63",
+                "498343",
+                "KG DB GKR",
+            ],
+        )
+        self.assertEqual(mapped[5], "(Ap.) M. Göl")
+        self.assertEqual(mapped[6], "Abdullatif Batmacı")
+        self.assertEqual(mapped[7], "63")
+        self.assertEqual(mapped[10], "498343")
