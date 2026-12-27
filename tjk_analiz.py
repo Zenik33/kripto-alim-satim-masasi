@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # ============================================================
-# TJK ANALIZ BOTU v3.17
+# TJK ANALIZ BOTU v3.18
 # v2.4 VERI CEKME VE TELEGRAM YAPISI KORUNDU
 # DUZELTILENLER:
 # - HP yapay min-max normalizasyonu kaldirildi
@@ -12,7 +12,8 @@
 # - Form alaninda yil/blok ayiracli degerler guvenli okunur
 # - Her Altılı icin bagimsiz 100 TL butce
 # - Gercek bahis yoktur
-# - Resmi PDFOzet ikili dosya ayrıştırıcısı eklendi; canlı akışa bağlanmadı
+# - HTML erişimi/ayrıştırması başarısızsa doğrulanmış resmî PDFOzet yedeği kullanılır
+# - Canlı Türkçe tarih slug'ları program ve sonuç PDF adreslerinde desteklenir
 # ============================================================
 
 import os
@@ -1677,7 +1678,7 @@ def save_report_archive(report):
     print(f"TJK raporu arsivlendi: {path}", flush=True)
 
 
-VERSION = "3.17"
+VERSION = "3.18"
 BASE_URL = "https://tjkbulten.com"
 
 TRACKS = {
