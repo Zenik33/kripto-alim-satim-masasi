@@ -138,6 +138,26 @@ def timestamp():
     return now_utc().isoformat()
 
 
+def initial_last_managed_candle_time(opened_at):
+    """Skip the partial 15m candle in which a paper position was opened."""
+    if not isinstance(opened_at, str) or not opened_at.strip():
+        return None
+    try:
+        opened_dt = datetime.fromisoformat(
+            opened_at.strip().replace("Z", "+00:00")
+        )
+        if opened_dt.tzinfo is None:
+            opened_dt = opened_dt.replace(tzinfo=timezone.utc)
+        opened_ms = int(opened_dt.timestamp() * 1000)
+    except (TypeError, ValueError, OverflowError, OSError):
+        return None
+
+    bucket = (opened_ms // PAPER_EXIT_INTERVAL_MS) * PAPER_EXIT_INTERVAL_MS
+    if opened_ms % PAPER_EXIT_INTERVAL_MS == 0:
+        return max(0, bucket - PAPER_EXIT_INTERVAL_MS)
+    return bucket
+
+
 def safe_float(value, default=0.0):
     try:
         result = float(value)
@@ -959,6 +979,17 @@ def normalize_state(state):
         position.setdefault("quantity_unit", "BASE_ASSET")
         position.setdefault("entry_quote", "USDT")
 
+        if "last_managed_candle_time" in position:
+            last_managed = position["last_managed_candle_time"]
+            if (
+                isinstance(last_managed, bool)
+                or not isinstance(last_managed, int)
+                or last_managed < 0
+            ):
+                raise ValueError(
+                    f"{symbol}: son yonetilen mum zamani gecersiz."
+                )
+
         for field in ("stop", "target", "highest_price"):
             position[field] = strict_float(
                 position[field],
@@ -1432,6 +1463,7 @@ def open_position(state, signal, usdttry, equity):
         "opened": opened_at,
         "entry_score": score,
         "highest_price": execution_price,
+        "last_managed_candle_time": initial_last_managed_candle_time(opened_at),
         "currency": "TRY",
         "quantity_unit": "BASE_ASSET",
         "entry_quote": "USDT",
