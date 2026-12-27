@@ -1375,10 +1375,42 @@ def format_prediction_performance(metrics):
     return lines
 
 
+def parse_tjk_date_slug(date_slug):
+    """Hem URL testlerinde kullanılan sayısal tarihi hem canlı Türkçe tarih slug'ını okur."""
+    month_numbers = {
+        "ocak": 1,
+        "subat": 2,
+        "mart": 3,
+        "nisan": 4,
+        "mayis": 5,
+        "haziran": 6,
+        "temmuz": 7,
+        "agustos": 8,
+        "eylul": 9,
+        "ekim": 10,
+        "kasim": 11,
+        "aralik": 12,
+    }
+    if not isinstance(date_slug, str):
+        raise ValueError("TJK tarihi GG-AA-YYYY veya GG-ay-YYYY biçiminde olmalı")
+
+    try:
+        return datetime.strptime(date_slug, "%d-%m-%Y").date()
+    except ValueError:
+        match = re.fullmatch(r"(\\d{1,2})-([a-z]+)-(\\d{4})", date_slug.strip().lower())
+        if not match or match.group(2) not in month_numbers:
+            raise ValueError("TJK tarihi GG-AA-YYYY veya GG-ay-YYYY biçiminde olmalı")
+        day, month_name, year = match.groups()
+        try:
+            return datetime(int(year), month_numbers[month_name], int(day)).date()
+        except ValueError as exc:
+            raise ValueError("TJK tarihi geçerli bir takvim tarihi olmalı") from exc
+
+
 def official_pdf_result_url(track_name, date_slug):
     """TJK resmî günlük sonuç PDF adresini doğrulanmış URL düzeniyle üretir."""
     try:
-        race_date = datetime.strptime(date_slug, "%d-%m-%Y").date()
+        race_date = parse_tjk_date_slug(date_slug)
     except (TypeError, ValueError) as exc:
         raise ValueError("Sonuç PDF tarihi GG-AA-YYYY biçiminde olmalı") from exc
 
@@ -1624,7 +1656,7 @@ def fetch_race_results(track_slug, date_slug, race_number):
     result_url = official_pdf_result_url(track_name, date_slug)
     pdf_response = session.get(result_url, timeout=35)
     pdf_response.raise_for_status()
-    expected_date = datetime.strptime(date_slug, "%d-%m-%Y").strftime("%d.%m.%Y")
+    expected_date = parse_tjk_date_slug(date_slug).strftime("%d.%m.%Y")
     parsed_results = parse_pdf_race_results(
         getattr(pdf_response, "content", b""),
         track_name,
