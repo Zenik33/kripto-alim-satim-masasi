@@ -9,6 +9,7 @@ from tjk_analiz import (
     official_pdf_program_fallback_url,
     get_official_pdf_program,
     pdf_program_date_matches,
+    map_resmiprogram_horse_row,
     BUDGET_PER_COUPON,
     MAX_COMBINATIONS,
     UNIT_PRICE,
@@ -2945,3 +2946,20 @@ class OfficialProgramPdfDateTests(unittest.TestCase):
     def test_pdf_date_validation_rejects_other_days_and_invalid_expected_dates(self):
         self.assertFalse(pdf_program_date_matches("28 Aralık 2026 Pazar", "27.12.2026"))
         self.assertFalse(pdf_program_date_matches("27 Aralık 2026 Pazar", "not-a-date"))
+
+
+class ResmiprogramHorseRowTests(unittest.TestCase):
+    def test_current_official_horse_columns_are_mapped_to_scoring_fields(self):
+        mapped = map_resmiprogram_horse_row([
+            "6", "TAKEACHANCEONME", "3y de / Approve - Mo Name",
+            "56", "M. A. Solmaz", "B. Balkar Balkaroğlu",
+            "Y. Misdik", "5", "55", "042311", "KG DB SKUL",
+        ])
+        self.assertEqual(mapped, [
+            "6", "TAKEACHANCEONME", "KG DB SKUL",
+            "3y de / Approve - Mo Name", "56", "M. A. Solmaz",
+            "B. Balkar Balkaroğlu", "55", "", "", "042311",
+        ])
+
+    def test_current_official_horse_row_rejects_unexpected_columns(self):
+        self.assertIsNone(map_resmiprogram_horse_row(["1", "ONLY TWO"]))
