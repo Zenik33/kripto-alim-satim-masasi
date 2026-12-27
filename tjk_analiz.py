@@ -939,6 +939,11 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
             "conflicted_coupon_groups": set(),
             "race_prediction_records": {},
             "conflicted_race_predictions": set(),
+            "confidence_cohorts": {
+                "low": {"sample": 0, "top1_hits": 0, "top3_hits": 0},
+                "medium": {"sample": 0, "top1_hits": 0, "top3_hits": 0},
+                "high": {"sample": 0, "top1_hits": 0, "top3_hits": 0},
+            },
         }
 
     overall = new_bucket()
@@ -1033,8 +1038,24 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                 # Aynı koşunun kopya arşiv dosyaları Top-N örneklemini
                 # çoğaltmamalı. Çelişkili kopyalarda koşuyu tamamen dışarıda bırak.
                 race_key = (date_name, track_slug, race_number)
+                top_horse = snapshot.get("horses", [])
+                top_confidence = (
+                    top_horse[0].get("data_confidence")
+                    if isinstance(top_horse, list)
+                    and top_horse
+                    and isinstance(top_horse[0], dict)
+                    else None
+                )
+                confidence_band = None
+                if _is_finite_number(top_confidence) and 0 <= top_confidence <= 100:
+                    confidence_band = (
+                        "low" if top_confidence < 50
+                        else "medium" if top_confidence < 75
+                        else "high"
+                    )
                 race_record = (
-                    winner, rank, first_hit, exact_hit, alternative_hit
+                    winner, rank, first_hit, exact_hit, alternative_hit,
+                    confidence_band,
                 )
                 for target in (overall, bucket):
                     previous = target["race_prediction_records"].get(race_key)
@@ -1093,8 +1114,16 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
         for race_record in bucket["race_prediction_records"].values():
             if race_record is None:
                 continue
-            winner, rank, first_hit, exact_hit, alternative_hit = race_record
+            (
+                winner, rank, first_hit, exact_hit, alternative_hit,
+                confidence_band,
+            ) = race_record
             bucket["evaluated_races"] += 1
+            if confidence_band in bucket["confidence_cohorts"]:
+                cohort = bucket["confidence_cohorts"][confidence_band]
+                cohort["sample"] += 1
+                cohort["top1_hits"] += int(rank == 1)
+                cohort["top3_hits"] += int(rank is not None and rank <= 3)
             if rank is not None:
                 if rank == 1:
                     bucket["top1_hits"] += 1
@@ -1150,6 +1179,7 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
         result["sixfold_leg_hits"] = leg_hits
         result["complete_coupons"] = len(coupons)
         result["successful_complete_coupons"] = coupon_hits
+        result["confidence_cohorts"] = bucket["confidence_cohorts"]
         return result
 
     return {
@@ -1192,6 +1222,26 @@ def format_prediction_performance(metrics):
         "Kazanan ilk sıradaki tahminde: " + ratio(overall.get("top1_hits", 0), evaluated),
         "Kazanan ilk 3 tahminde: " + ratio(overall.get("top3_hits", 0), evaluated),
         "Kazanan ilk 5 tahminde: " + ratio(overall.get("top5_hits", 0), evaluated),
+        "İlk tahminin veri güveni kırılımı (ilk 1 / ilk 3):",
+        *[
+            (
+                f"- {label}: veri yok (n=0)"
+                if not overall.get("confidence_cohorts", {}).get(key, {}).get("sample", 0)
+                else (
+                    f"- {label}: ilk 1 "
+                    f"{overall['confidence_cohorts'][key]['top1_hits']}/"
+                    f"{overall['confidence_cohorts'][key]['sample']}; ilk 3 "
+                    f"{overall['confidence_cohorts'][key]['top3_hits']}/"
+                    f"{overall['confidence_cohorts'][key]['sample']}"
+                )
+            )
+            for key, label in (
+                ("low", "düşük (<%50)"),
+                ("medium", "orta (%50–74)"),
+                ("high", "yüksek (≥%75)"),
+            )
+        ],
+        "Not: Veri güveni grupları yalnızca arşivlenmiş ilk tahminin veri yeterliliğini gösterir; kazanma olasılığı değildir.",
         "Sıralı İkili ilk atı kazandı: " + ratio(
             overall.get("pair_first_hits", 0), overall.get("pair_first_sample", 0)
         ),
