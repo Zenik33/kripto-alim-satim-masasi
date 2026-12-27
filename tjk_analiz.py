@@ -2594,12 +2594,34 @@ def get_track_program(track_name, track_slug, date_slug):
     except OfficialProgramNotFoundError as pdf_error:
         html_response = getattr(html_error, "response", None)
         html_status = getattr(html_response, "status_code", None)
+        html_message = str(html_error)
+        wrapped_status = re.search(
+            r"\bHTTP\s+(403|404)\b",
+            html_message,
+            flags=re.IGNORECASE,
+        )
+        html_program_not_found = (
+            "bu tarihte program sayfası bulunamadı" in html_message.lower()
+        )
         if (
-            isinstance(html_error, requests.HTTPError)
-            and html_status in (403, 404)
+            (
+                isinstance(html_error, requests.HTTPError)
+                and html_status in (403, 404)
+            )
+            or wrapped_status is not None
+            or html_program_not_found
         ):
+            status_label = (
+                f"HTTP {html_status}"
+                if html_status in (403, 404)
+                else (
+                    f"HTTP {wrapped_status.group(1)}"
+                    if wrapped_status is not None
+                    else "program sayfası 404"
+                )
+            )
             raise OfficialProgramNotFoundError(
-                f"HTML kaynağı HTTP {html_status} döndürdü; {pdf_error}"
+                f"HTML kaynağı {status_label} döndürdü; {pdf_error}"
             ) from pdf_error
         raise RuntimeError(
             f"HTML kaynağı erişim/ayrıştırma sorunu "

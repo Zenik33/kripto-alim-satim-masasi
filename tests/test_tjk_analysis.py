@@ -73,6 +73,44 @@ class TJKAnalysisTests(unittest.TestCase):
 
         self.assertIn("HTML kaynağı HTTP 403", str(context.exception))
 
+    def test_track_program_classifies_wrapped_http_403_as_unpublished(self):
+        with patch.object(
+            tjk_analiz,
+            "get_page",
+            side_effect=RuntimeError("HTTP 403: Kaynak erisimi reddedildi"),
+        ), patch.object(
+            tjk_analiz,
+            "get_official_pdf_program",
+            side_effect=OfficialProgramNotFoundError("PDF 404"),
+        ):
+            with self.assertRaises(OfficialProgramNotFoundError) as context:
+                tjk_analiz.get_track_program(
+                    "Adana",
+                    "adana",
+                    "28-aralik-2026",
+                )
+
+        self.assertIn("HTML kaynağı HTTP 403", str(context.exception))
+
+    def test_track_program_classifies_missing_html_program_page_as_unpublished(self):
+        with patch.object(
+            tjk_analiz,
+            "get_page",
+            side_effect=RuntimeError("Bu tarihte program sayfası bulunamadı"),
+        ), patch.object(
+            tjk_analiz,
+            "get_official_pdf_program",
+            side_effect=OfficialProgramNotFoundError("PDF 404"),
+        ):
+            with self.assertRaises(OfficialProgramNotFoundError) as context:
+                tjk_analiz.get_track_program(
+                    "Adana",
+                    "adana",
+                    "28-aralik-2026",
+                )
+
+        self.assertIn("program sayfası 404", str(context.exception))
+
     def test_track_program_keeps_html_parse_errors_as_real_errors(self):
         with patch.object(
             tjk_analiz,
