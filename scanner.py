@@ -1519,7 +1519,7 @@ def open_position(state, signal, usdttry, equity):
         "amount": amount_tl,
         "quantity": quantity,
         "execution_price": execution_price,
-        "strategy_version": VERSION,
+        "strategy_version": STRATEGY_VERSION,
         "currency": "TRY",
         "time": opened_at,
     })
