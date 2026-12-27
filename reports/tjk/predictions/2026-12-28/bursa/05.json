@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-28",
+  "track": "bursa",
+  "race_number": 5,
+  "scheduled_start": "2026-12-28T15:00:00+03:00",
+  "captured_at": "2026-12-28T00:10:05.704229+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Bursa-GunlukYarisProgrami-TR.pdf",
+  "surface": "Kum",
+  "distance": "1400 m",
+  "race_type": "Maiden, 2 Yaşlı İngilizler, 57.00 kg",
+  "horses": [
+    {
+      "number": 4,
+      "name": "FLOKI",
+      "score": 42.5,
+      "hp": 26.0,
+      "form": [
+        6,
+        3,
+        4
+      ],
+      "data_confidence": 97.9
+    },
+    {
+      "number": 2,
+      "name": "RAŞAMO",
+      "score": 39.82,
+      "hp": 27.0,
+      "form": [
+        4,
+        5,
+        9,
+        3,
+        5,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "STEEL WINGS",
+      "score": 39.01,
+      "hp": 41.0,
+      "form": [
+        3,
+        2,
+        3,
+        0,
+        2,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 6,
+      "name": "LIVES IN THE SKY",
+      "score": 38.83,
+      "hp": 32.0,
+      "form": [
+        4,
+        0,
+        4,
+        9,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 9,
+      "name": "GOOD LUCK LADY",
+      "score": 30.01,
+      "hp": 13.0,
+      "form": [
+        5,
+        5,
+        5,
+        8
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 7,
+      "name": "RIVIAN GERALT",
+      "score": 26.58,
+      "hp": 18.0,
+      "form": [
+        8,
+        8,
+        5,
+        6,
+        7
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 1,
+      "start_number": 1,
+      "race_number": 5,
+      "selected_numbers": [
+        4
+      ]
+    },
+    {
+      "coupon_number": 2,
+      "start_number": 4,
+      "race_number": 5,
+      "selected_numbers": [
+        4
+      ]
+    }
+  ]
+}

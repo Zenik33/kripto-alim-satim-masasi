@@ -1,336 +1,67 @@
 {
   "version": "3.19",
-  "date": "2026-12-27T23:44:26.361947+03:00",
+  "date": "2026-12-28T00:10:05.704229+03:00",
   "status": {
-    "ADANA": "8 koşu, 94 at okundu. 2 Altılı başlangıcı, 2 kupon oluşturuldu.",
-    "ANKARA": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-27/PDFOzet/GunlukYarisProgrami/27.12.2026-Ankara-GunlukYarisProgrami-TR.pdf)",
-    "ANTALYA": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-27/PDFOzet/GunlukYarisProgrami/27.12.2026-Antalya-GunlukYarisProgrami-TR.pdf)",
-    "BURSA": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-27/PDFOzet/GunlukYarisProgrami/27.12.2026-Bursa-GunlukYarisProgrami-TR.pdf)",
-    "ISTANBUL": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-27/PDFOzet/GunlukYarisProgrami/27.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf)",
-    "IZMIR": "8 koşu, 68 at okundu. 2 Altılı başlangıcı, 2 kupon oluşturuldu.",
-    "KOCAELI": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-27/PDFOzet/GunlukYarisProgrami/27.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf)"
+    "ADANA": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Adana-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.or",
+    "ANKARA": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Ankara-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.o",
+    "ANTALYA": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Antalya-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.",
+    "BURSA": "9 koşu, 96 at okundu. 2 Altılı başlangıcı, 2 kupon oluşturuldu.",
+    "ISTANBUL": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cd",
+    "IZMIR": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.t",
+    "KOCAELI": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk."
   },
-  "race_count": 16,
-  "horse_count": 162,
+  "race_count": 9,
+  "horse_count": 96,
   "track_details": {
     "ADANA": {
-      "race_count": 8,
-      "horse_count": 94,
-      "source_kind": "PDF",
-      "source_url": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-27/PDFOzet/GunlukYarisProgrami/27.12.2026-Adana-GunlukYarisProgrami-TR.pdf",
-      "sixfold_starts": [
-        1,
-        3
-      ],
-      "coupon_count": 2,
-      "coupons": [
-        {
-          "coupon_number": 1,
-          "start_number": 1,
-          "combinations": 80,
-          "cost": 100.0,
-          "remaining": 0.0,
-          "budget": 100.0,
-          "legs": [
-            {
-              "race_number": 1,
-              "horses": [
-                {
-                  "number": 6,
-                  "name": "TAKEACHANCEONME",
-                  "score": 51.61
-                }
-              ]
-            },
-            {
-              "race_number": 2,
-              "horses": [
-                {
-                  "number": 8,
-                  "name": "QUEEN OF ALBANY",
-                  "score": 58.39
-                }
-              ]
-            },
-            {
-              "race_number": 3,
-              "horses": [
-                {
-                  "number": 5,
-                  "name": "İYİMSER",
-                  "score": 62.88
-                },
-                {
-                  "number": 1,
-                  "name": "EŞAY",
-                  "score": 62.35
-                }
-              ]
-            },
-            {
-              "race_number": 4,
-              "horses": [
-                {
-                  "number": 14,
-                  "name": "WHITE RAIN",
-                  "score": 43.48
-                },
-                {
-                  "number": 1,
-                  "name": "THE GAMBARE",
-                  "score": 35.34
-                }
-              ]
-            },
-            {
-              "race_number": 5,
-              "horses": [
-                {
-                  "number": 9,
-                  "name": "MUCİZE HAN",
-                  "score": 73.0
-                },
-                {
-                  "number": 10,
-                  "name": "AMAN DULO",
-                  "score": 66.68
-                },
-                {
-                  "number": 6,
-                  "name": "CANCANER",
-                  "score": 65.76
-                },
-                {
-                  "number": 5,
-                  "name": "TAYYAR BEY",
-                  "score": 62.97
-                }
-              ]
-            },
-            {
-              "race_number": 6,
-              "horses": [
-                {
-                  "number": 2,
-                  "name": "THOMAS SHELBY",
-                  "score": 73.2
-                },
-                {
-                  "number": 5,
-                  "name": "RESTAURADORES",
-                  "score": 65.8
-                },
-                {
-                  "number": 8,
-                  "name": "KİNG İHSAN",
-                  "score": 62.89
-                },
-                {
-                  "number": 4,
-                  "name": "LAMBERHURST",
-                  "score": 62.79
-                },
-                {
-                  "number": 6,
-                  "name": "PINEAL CODE",
-                  "score": 61.75
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "coupon_number": 2,
-          "start_number": 3,
-          "combinations": 75,
-          "cost": 93.75,
-          "remaining": 6.25,
-          "budget": 100.0,
-          "legs": [
-            {
-              "race_number": 3,
-              "horses": [
-                {
-                  "number": 5,
-                  "name": "İYİMSER",
-                  "score": 62.88
-                },
-                {
-                  "number": 1,
-                  "name": "EŞAY",
-                  "score": 62.35
-                },
-                {
-                  "number": 4,
-                  "name": "ÇEŞMEBAŞI",
-                  "score": 52.49
-                }
-              ]
-            },
-            {
-              "race_number": 4,
-              "horses": [
-                {
-                  "number": 14,
-                  "name": "WHITE RAIN",
-                  "score": 43.48
-                }
-              ]
-            },
-            {
-              "race_number": 5,
-              "horses": [
-                {
-                  "number": 9,
-                  "name": "MUCİZE HAN",
-                  "score": 73.0
-                }
-              ]
-            },
-            {
-              "race_number": 6,
-              "horses": [
-                {
-                  "number": 2,
-                  "name": "THOMAS SHELBY",
-                  "score": 73.2
-                }
-              ]
-            },
-            {
-              "race_number": 7,
-              "horses": [
-                {
-                  "number": 1,
-                  "name": "SING SCAT",
-                  "score": 66.25
-                },
-                {
-                  "number": 8,
-                  "name": "SON OF KEREM",
-                  "score": 61.69
-                },
-                {
-                  "number": 9,
-                  "name": "OĞUZUM",
-                  "score": 59.94
-                },
-                {
-                  "number": 5,
-                  "name": "LOLAN BEAUTY",
-                  "score": 58.73
-                },
-                {
-                  "number": 7,
-                  "name": "PAPA CLAS",
-                  "score": 54.37
-                }
-              ]
-            },
-            {
-              "race_number": 8,
-              "horses": [
-                {
-                  "number": 1,
-                  "name": "SUBE LA MAREA",
-                  "score": 45.13
-                },
-                {
-                  "number": 2,
-                  "name": "TALVERA",
-                  "score": 44.1
-                },
-                {
-                  "number": 3,
-                  "name": "VEKOMA LIGHT",
-                  "score": 41.0
-                },
-                {
-                  "number": 14,
-                  "name": "ROYAL PRYTANIA",
-                  "score": 38.65
-                },
-                {
-                  "number": 13,
-                  "name": "PRINCESS DİDİ",
-                  "score": 38.64
-                }
-              ]
-            }
-          ]
-        }
-      ],
-      "strongest_ordered_pair": {
-        "race_number": 5,
-        "time": "20:00",
-        "first": {
-          "number": 9,
-          "name": "MUCİZE HAN",
-          "score": 73.0
-        },
-        "second": {
-          "number": 10,
-          "name": "AMAN DULO",
-          "score": 66.68
-        },
-        "alternative": {
-          "number": 6,
-          "name": "CANCANER",
-          "score": 65.76
-        },
-        "gap": 6.32
-      }
+      "source_kind": "UNAVAILABLE",
+      "source_url": "",
+      "source_error_type": "RuntimeError",
+      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Adana-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Adana-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-Adana.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-Adana.pdf)"
     },
     "ANKARA": {
       "source_kind": "UNAVAILABLE",
       "source_url": "",
       "source_error_type": "RuntimeError",
-      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-27/PDFOzet/GunlukYarisProgrami/27.12.2026-Ankara-GunlukYarisProgrami-TR.pdf)"
+      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Ankara-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Ankara-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-Ankara.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-Ankara.pdf)"
     },
     "ANTALYA": {
       "source_kind": "UNAVAILABLE",
       "source_url": "",
       "source_error_type": "RuntimeError",
-      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-27/PDFOzet/GunlukYarisProgrami/27.12.2026-Antalya-GunlukYarisProgrami-TR.pdf)"
+      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Antalya-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Antalya-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-Antalya.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-Antalya.pdf)"
     },
     "BURSA": {
-      "source_kind": "UNAVAILABLE",
-      "source_url": "",
-      "source_error_type": "RuntimeError",
-      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-27/PDFOzet/GunlukYarisProgrami/27.12.2026-Bursa-GunlukYarisProgrami-TR.pdf)"
-    },
-    "ISTANBUL": {
-      "source_kind": "UNAVAILABLE",
-      "source_url": "",
-      "source_error_type": "RuntimeError",
-      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-27/PDFOzet/GunlukYarisProgrami/27.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf)"
-    },
-    "IZMIR": {
-      "race_count": 8,
-      "horse_count": 68,
+      "race_count": 9,
+      "horse_count": 96,
       "source_kind": "PDF",
-      "source_url": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-27/PDFOzet/GunlukYarisProgrami/27.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
+      "source_url": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Bursa-GunlukYarisProgrami-TR.pdf",
       "sixfold_starts": [
         1,
-        3
+        4
       ],
       "coupon_count": 2,
       "coupons": [
         {
           "coupon_number": 1,
           "start_number": 1,
-          "combinations": 75,
-          "cost": 93.75,
-          "remaining": 6.25,
+          "combinations": 80,
+          "cost": 100.0,
+          "remaining": 0.0,
           "budget": 100.0,
           "legs": [
             {
               "race_number": 1,
               "horses": [
                 {
+                  "number": 9,
+                  "name": "GIPSY THUNDER",
+                  "score": 38.54
+                },
+                {
                   "number": 3,
-                  "name": "EGE SULTANI K",
-                  "score": 42.07
+                  "name": "SHYRKOS",
+                  "score": 37.39
                 }
               ]
             },
@@ -338,29 +69,14 @@
               "race_number": 2,
               "horses": [
                 {
-                  "number": 6,
-                  "name": "COLEGA",
-                  "score": 63.29
-                },
-                {
-                  "number": 3,
-                  "name": "BAYAN ALTIN",
-                  "score": 61.6
-                },
-                {
-                  "number": 2,
-                  "name": "ESENGÜR",
-                  "score": 60.36
-                },
-                {
-                  "number": 1,
-                  "name": "ERGEN",
-                  "score": 58.11
+                  "number": 10,
+                  "name": "TOUCH THE LEONI",
+                  "score": 38.84
                 },
                 {
                   "number": 4,
-                  "name": "ÖZGÜNSULTAN",
-                  "score": 56.0
+                  "name": "EZ ÇEKVARIM",
+                  "score": 38.61
                 }
               ]
             },
@@ -368,29 +84,9 @@
               "race_number": 3,
               "horses": [
                 {
-                  "number": 6,
-                  "name": "COŞKUNTAY",
-                  "score": 53.21
-                },
-                {
-                  "number": 8,
-                  "name": "NALDÖKEN AĞASI",
-                  "score": 51.18
-                },
-                {
-                  "number": 10,
-                  "name": "İHTİMAL",
-                  "score": 48.85
-                },
-                {
-                  "number": 4,
-                  "name": "GÜRSELHAN",
-                  "score": 47.71
-                },
-                {
-                  "number": 1,
-                  "name": "KAZANCI",
-                  "score": 46.56
+                  "number": 2,
+                  "name": "LADY CLASSMAN",
+                  "score": 57.23
                 }
               ]
             },
@@ -398,19 +94,24 @@
               "race_number": 4,
               "horses": [
                 {
-                  "number": 1,
-                  "name": "DARK GLORY",
-                  "score": 62.17
-                },
-                {
-                  "number": 3,
-                  "name": "DELİ ALPERİN OĞLU",
-                  "score": 60.84
+                  "number": 9,
+                  "name": "TARAFINI SEÇ",
+                  "score": 51.84
                 },
                 {
                   "number": 2,
-                  "name": "EMPEROR",
-                  "score": 55.9
+                  "name": "DİNAMİKO",
+                  "score": 50.7
+                },
+                {
+                  "number": 1,
+                  "name": "ALTIN DERYA",
+                  "score": 49.68
+                },
+                {
+                  "number": 4,
+                  "name": "ROSİCAN",
+                  "score": 49.31
                 }
               ]
             },
@@ -418,9 +119,9 @@
               "race_number": 5,
               "horses": [
                 {
-                  "number": 6,
-                  "name": "LAYLA",
-                  "score": 33.94
+                  "number": 4,
+                  "name": "FLOKI",
+                  "score": 42.5
                 }
               ]
             },
@@ -428,9 +129,29 @@
               "race_number": 6,
               "horses": [
                 {
+                  "number": 4,
+                  "name": "BIG HONEY",
+                  "score": 50.44
+                },
+                {
                   "number": 8,
-                  "name": "LAST FORCE",
-                  "score": 56.08
+                  "name": "FEARLESS DRAGON",
+                  "score": 48.47
+                },
+                {
+                  "number": 6,
+                  "name": "SHAWSHANK",
+                  "score": 47.74
+                },
+                {
+                  "number": 1,
+                  "name": "BELLO BOY",
+                  "score": 45.72
+                },
+                {
+                  "number": 5,
+                  "name": "MOMENT SAVER",
+                  "score": 45.16
                 }
               ]
             }
@@ -438,54 +159,34 @@
         },
         {
           "coupon_number": 2,
-          "start_number": 3,
+          "start_number": 4,
           "combinations": 80,
           "cost": 100.0,
           "remaining": 0.0,
           "budget": 100.0,
           "legs": [
             {
-              "race_number": 3,
-              "horses": [
-                {
-                  "number": 6,
-                  "name": "COŞKUNTAY",
-                  "score": 53.21
-                },
-                {
-                  "number": 8,
-                  "name": "NALDÖKEN AĞASI",
-                  "score": 51.18
-                },
-                {
-                  "number": 10,
-                  "name": "İHTİMAL",
-                  "score": 48.85
-                },
-                {
-                  "number": 4,
-                  "name": "GÜRSELHAN",
-                  "score": 47.71
-                },
-                {
-                  "number": 1,
-                  "name": "KAZANCI",
-                  "score": 46.56
-                }
-              ]
-            },
-            {
               "race_number": 4,
               "horses": [
                 {
-                  "number": 1,
-                  "name": "DARK GLORY",
-                  "score": 62.17
+                  "number": 9,
+                  "name": "TARAFINI SEÇ",
+                  "score": 51.84
                 },
                 {
-                  "number": 3,
-                  "name": "DELİ ALPERİN OĞLU",
-                  "score": 60.84
+                  "number": 2,
+                  "name": "DİNAMİKO",
+                  "score": 50.7
+                },
+                {
+                  "number": 1,
+                  "name": "ALTIN DERYA",
+                  "score": 49.68
+                },
+                {
+                  "number": 4,
+                  "name": "ROSİCAN",
+                  "score": 49.31
                 }
               ]
             },
@@ -493,24 +194,9 @@
               "race_number": 5,
               "horses": [
                 {
-                  "number": 6,
-                  "name": "LAYLA",
-                  "score": 33.94
-                },
-                {
-                  "number": 2,
-                  "name": "ALYA HANIM",
-                  "score": 30.57
-                },
-                {
-                  "number": 8,
-                  "name": "YURTKURAN",
-                  "score": 28.96
-                },
-                {
-                  "number": 7,
-                  "name": "ÖZYÜREK",
-                  "score": 21.65
+                  "number": 4,
+                  "name": "FLOKI",
+                  "score": 42.5
                 }
               ]
             },
@@ -518,9 +204,29 @@
               "race_number": 6,
               "horses": [
                 {
+                  "number": 4,
+                  "name": "BIG HONEY",
+                  "score": 50.44
+                },
+                {
                   "number": 8,
-                  "name": "LAST FORCE",
-                  "score": 56.08
+                  "name": "FEARLESS DRAGON",
+                  "score": 48.47
+                },
+                {
+                  "number": 6,
+                  "name": "SHAWSHANK",
+                  "score": 47.74
+                },
+                {
+                  "number": 1,
+                  "name": "BELLO BOY",
+                  "score": 45.72
+                },
+                {
+                  "number": 5,
+                  "name": "MOMENT SAVER",
+                  "score": 45.16
                 }
               ]
             },
@@ -529,13 +235,8 @@
               "horses": [
                 {
                   "number": 4,
-                  "name": "BALANCE OF POWER",
-                  "score": 60.08
-                },
-                {
-                  "number": 5,
-                  "name": "BOLD REFLECTION",
-                  "score": 56.2
+                  "name": "GOLDEN RHYTHM",
+                  "score": 57.25
                 }
               ]
             },
@@ -543,9 +244,29 @@
               "race_number": 8,
               "horses": [
                 {
-                  "number": 4,
-                  "name": "WAR STORM",
-                  "score": 64.47
+                  "number": 8,
+                  "name": "YONCAHAN",
+                  "score": 52.83
+                },
+                {
+                  "number": 7,
+                  "name": "HOLD ON TO LIFE",
+                  "score": 50.87
+                }
+              ]
+            },
+            {
+              "race_number": 9,
+              "horses": [
+                {
+                  "number": 7,
+                  "name": "ÖMERİNOĞLU",
+                  "score": 55.76
+                },
+                {
+                  "number": 11,
+                  "name": "SURERTAY",
+                  "score": 53.34
                 }
               ]
             }
@@ -553,33 +274,45 @@
         }
       ],
       "strongest_ordered_pair": {
-        "race_number": 2,
-        "time": "15:00",
+        "race_number": 9,
+        "time": "17:00",
         "first": {
-          "number": 6,
-          "name": "COLEGA",
-          "score": 63.29
+          "number": 7,
+          "name": "ÖMERİNOĞLU",
+          "score": 55.76
         },
         "second": {
-          "number": 3,
-          "name": "BAYAN ALTIN",
-          "score": 61.6
+          "number": 11,
+          "name": "SURERTAY",
+          "score": 53.34
         },
         "alternative": {
-          "number": 2,
-          "name": "ESENGÜR",
-          "score": 60.36
+          "number": 8,
+          "name": "BAD REFTAR",
+          "score": 50.99
         },
-        "gap": 1.69
+        "gap": 2.42
       }
+    },
+    "ISTANBUL": {
+      "source_kind": "UNAVAILABLE",
+      "source_url": "",
+      "source_error_type": "RuntimeError",
+      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-%C4%B0stanbul.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-%C4%B0stanbul.pdf)"
+    },
+    "IZMIR": {
+      "source_kind": "UNAVAILABLE",
+      "source_url": "",
+      "source_error_type": "RuntimeError",
+      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-%C4%B0zmir.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-%C4%B0zmir.pdf)"
     },
     "KOCAELI": {
       "source_kind": "UNAVAILABLE",
       "source_url": "",
       "source_error_type": "RuntimeError",
-      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-27/PDFOzet/GunlukYarisProgrami/27.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf)"
+      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-Kocaeli.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-Kocaeli.pdf)"
     }
   },
-  "last_report_fingerprint": "52409170d58348d843b7ab102b69096407c746acc997b83ee2f7bb69fbd132f8",
-  "last_report_sent_at": 1798404276.2655642
+  "last_report_fingerprint": "5c56c3f7a19274fb863004a589a0f14156eabf5077081cd8efb7535c44a98455",
+  "last_report_sent_at": 1798405814.9885087
 }

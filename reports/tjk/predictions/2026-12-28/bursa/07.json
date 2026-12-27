@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-28",
+  "track": "bursa",
+  "race_number": 7,
+  "scheduled_start": "2026-12-28T16:00:00+03:00",
+  "captured_at": "2026-12-28T00:10:05.704229+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Bursa-GunlukYarisProgrami-TR.pdf",
+  "surface": "Kum",
+  "distance": "1300 m",
+  "race_type": "ŞARTLI 4/Dişi, 2 Yaşlı İngilizler, 57.00 kg",
+  "horses": [
+    {
+      "number": 4,
+      "name": "GOLDEN RHYTHM",
+      "score": 57.25,
+      "hp": 39.0,
+      "form": [
+        2,
+        4,
+        3,
+        1
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 2,
+      "name": "ARCANE SOVEREIGN",
+      "score": 47.97,
+      "hp": 40.0,
+      "form": [
+        2,
+        4,
+        1,
+        4,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 7,
+      "name": "STEEL HUNTER",
+      "score": 44.85,
+      "hp": 41.0,
+      "form": [
+        6,
+        3,
+        6,
+        1,
+        2,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "MOON ASH",
+      "score": 30.74,
+      "hp": 36.0,
+      "form": [
+        1,
+        6,
+        4,
+        0,
+        7,
+        7
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 2,
+      "start_number": 4,
+      "race_number": 7,
+      "selected_numbers": [
+        4
+      ]
+    }
+  ]
+}

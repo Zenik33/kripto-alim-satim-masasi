@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-28",
+  "track": "bursa",
+  "race_number": 2,
+  "scheduled_start": "2026-12-28T13:30:00+03:00",
+  "captured_at": "2026-12-28T00:10:05.704229+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Bursa-GunlukYarisProgrami-TR.pdf",
+  "surface": "Kum",
+  "distance": "1400 m",
+  "race_type": "Maiden, 2 Yaşlı İngilizler, 57.00 kg",
+  "horses": [
+    {
+      "number": 10,
+      "name": "TOUCH THE LEONI",
+      "score": 38.84,
+      "hp": 27.0,
+      "form": [
+        5,
+        3,
+        9,
+        4,
+        5,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "EZ ÇEKVARIM",
+      "score": 38.61,
+      "hp": 30.0,
+      "form": [
+        5,
+        3,
+        8,
+        5,
+        3,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 12,
+      "name": "WRITE TO TINAS",
+      "score": 22.75,
+      "hp": 8.0,
+      "form": [
+        0,
+        0,
+        7,
+        8
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 11,
+      "name": "WINDS SOUND",
+      "score": 21.92,
+      "hp": 18.0,
+      "form": [
+        4,
+        0,
+        6,
+        8,
+        0,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "AMO ALLER AMOS",
+      "score": 21.67,
+      "hp": 11.0,
+      "form": [
+        6,
+        6,
+        7
+      ],
+      "data_confidence": 97.9
+    },
+    {
+      "number": 5,
+      "name": "LORD OF LIGHT",
+      "score": 18.95,
+      "hp": 14.0,
+      "form": [
+        8,
+        6,
+        8,
+        7,
+        8,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 8,
+      "name": "MAYS ARE OURS",
+      "score": 15.92,
+      "hp": 11.0,
+      "form": [
+        7,
+        9,
+        6,
+        0,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 7,
+      "name": "SİRBARİ",
+      "score": 15.7,
+      "hp": 12.0,
+      "form": [
+        6,
+        5,
+        8,
+        8,
+        0,
+        0
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 1,
+      "start_number": 1,
+      "race_number": 2,
+      "selected_numbers": [
+        10,
+        4
+      ]
+    }
+  ]
+}

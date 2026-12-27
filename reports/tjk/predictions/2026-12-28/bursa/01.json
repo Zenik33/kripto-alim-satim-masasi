@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-28",
+  "track": "bursa",
+  "race_number": 1,
+  "scheduled_start": "2026-12-28T13:00:00+03:00",
+  "captured_at": "2026-12-28T00:10:05.704229+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Bursa-GunlukYarisProgrami-TR.pdf",
+  "surface": "Kum",
+  "distance": "1300 m",
+  "race_type": "ŞARTLI 3, 3 Yaşlı İngilizler, 58.00 kg",
+  "horses": [
+    {
+      "number": 9,
+      "name": "GIPSY THUNDER",
+      "score": 38.54,
+      "hp": 33.0,
+      "form": [
+        4,
+        2,
+        6,
+        0,
+        4,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 3,
+      "name": "SHYRKOS",
+      "score": 37.39,
+      "hp": 43.0,
+      "form": [
+        1,
+        7,
+        5
+      ],
+      "data_confidence": 97.9
+    },
+    {
+      "number": 4,
+      "name": "MEVLÜDE HATUN",
+      "score": 34.06,
+      "hp": 31.0,
+      "form": [
+        4,
+        3,
+        3,
+        5,
+        5,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 6,
+      "name": "KHAN OF THE FOREST",
+      "score": 30.78,
+      "hp": 24.0,
+      "form": [
+        7,
+        5,
+        5,
+        4,
+        8,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 7,
+      "name": "TONYSTARK",
+      "score": 27.91,
+      "hp": 39.0,
+      "form": [
+        0,
+        0
+      ],
+      "data_confidence": 89.1
+    },
+    {
+      "number": 1,
+      "name": "BLUE WAVE",
+      "score": 26.43,
+      "hp": 35.0,
+      "form": [
+        9,
+        8,
+        0,
+        5,
+        6,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 2,
+      "name": "MY HAZEL EYES",
+      "score": 25.43,
+      "hp": 29.0,
+      "form": [
+        6,
+        0,
+        0,
+        0,
+        6,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 8,
+      "name": "EMERY",
+      "score": 22.54,
+      "hp": 25.0,
+      "form": [
+        0,
+        0,
+        9,
+        0,
+        0,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "DIL BAHAR",
+      "score": 16.26,
+      "hp": 6.0,
+      "form": [
+        8,
+        5,
+        0,
+        8,
+        0
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 1,
+      "start_number": 1,
+      "race_number": 1,
+      "selected_numbers": [
+        9,
+        3
+      ]
+    }
+  ]
+}

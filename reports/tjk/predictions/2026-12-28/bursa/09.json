@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-28",
+  "track": "bursa",
+  "race_number": 9,
+  "scheduled_start": "2026-12-28T17:00:00+03:00",
+  "captured_at": "2026-12-28T00:10:05.704229+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Bursa-GunlukYarisProgrami-TR.pdf",
+  "surface": "Kum",
+  "distance": "1400 m",
+  "race_type": "ŞARTLI 5/DHÖW, 4 ve Yukarı Araplar, 58.00 59.00 kg",
+  "horses": [
+    {
+      "number": 7,
+      "name": "ÖMERİNOĞLU",
+      "score": 55.76,
+      "hp": 73.0,
+      "form": [
+        2,
+        1,
+        6,
+        3,
+        7,
+        1
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 11,
+      "name": "SURERTAY",
+      "score": 53.34,
+      "hp": 85.0,
+      "form": [
+        6,
+        3,
+        3,
+        2,
+        8,
+        4
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 8,
+      "name": "BAD REFTAR",
+      "score": 50.99,
+      "hp": 84.0,
+      "form": [
+        7,
+        5,
+        2,
+        1,
+        7,
+        9
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 10,
+      "name": "CANASİLİM",
+      "score": 49.21,
+      "hp": 82.0,
+      "form": [
+        6,
+        6,
+        6,
+        7,
+        4,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 13,
+      "name": "OĞLUM KUTAY",
+      "score": 48.54,
+      "hp": 41.0,
+      "form": [
+        0,
+        9,
+        0,
+        0,
+        2,
+        1
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 9,
+      "name": "BARBUDA",
+      "score": 45.35,
+      "hp": 77.0,
+      "form": [
+        2,
+        5,
+        5,
+        3,
+        9,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 3,
+      "name": "GÜMBÜR ŞAH",
+      "score": 44.97,
+      "hp": 61.0,
+      "form": [
+        9,
+        2,
+        3,
+        8,
+        1,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 6,
+      "name": "ZEMBEREK",
+      "score": 42.91,
+      "hp": 61.0,
+      "form": [
+        1,
+        7,
+        3,
+        7,
+        1,
+        8
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "SAMET EFENDİ",
+      "score": 42.06,
+      "hp": 68.0,
+      "form": [
+        7,
+        1,
+        5,
+        6,
+        0,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 2,
+      "name": "AYDINEFESİ",
+      "score": 40.87,
+      "hp": 82.0,
+      "form": [
+        0,
+        1,
+        1,
+        9,
+        9,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 12,
+      "name": "EL FURAT",
+      "score": 33.19,
+      "hp": 70.0,
+      "form": [
+        0,
+        0,
+        0,
+        0,
+        4,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "GÜROBASI",
+      "score": 33.02,
+      "hp": 72.0,
+      "form": [
+        7,
+        8,
+        0,
+        9,
+        6,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 14,
+      "name": "ŞAH DRAGON",
+      "score": 30.6,
+      "hp": 83.0,
+      "form": [
+        0,
+        0,
+        0,
+        7,
+        0,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "KAPTAN ARAS",
+      "score": 30.53,
+      "hp": 61.0,
+      "form": [
+        2,
+        0,
+        0,
+        7,
+        5,
+        0
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": {
+    "first": 7,
+    "second": 11,
+    "alternative": 8
+  },
+  "sixfold_legs": [
+    {
+      "coupon_number": 2,
+      "start_number": 4,
+      "race_number": 9,
+      "selected_numbers": [
+        7,
+        11
+      ]
+    }
+  ]
+}

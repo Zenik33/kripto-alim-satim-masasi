@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-28",
+  "track": "bursa",
+  "race_number": 8,
+  "scheduled_start": "2026-12-28T16:30:00+03:00",
+  "captured_at": "2026-12-28T00:10:05.704229+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Bursa-GunlukYarisProgrami-TR.pdf",
+  "surface": "Kum",
+  "distance": "1400 m",
+  "race_type": "Maiden, 2 Yaşlı İngilizler, 57.00 kg",
+  "horses": [
+    {
+      "number": 8,
+      "name": "YONCAHAN",
+      "score": 52.83,
+      "hp": 35.0,
+      "form": [
+        3,
+        3,
+        2
+      ],
+      "data_confidence": 97.9
+    },
+    {
+      "number": 7,
+      "name": "HOLD ON TO LIFE",
+      "score": 50.87,
+      "hp": 37.0,
+      "form": [
+        6,
+        2,
+        3,
+        2,
+        2,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 9,
+      "name": "CETRION",
+      "score": 37.03,
+      "hp": 23.0,
+      "form": [
+        6,
+        7,
+        4,
+        4,
+        6,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "MY NOBLE SON",
+      "score": 34.65,
+      "hp": 26.0,
+      "form": [
+        8,
+        9,
+        7,
+        4,
+        4,
+        9
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 11,
+      "name": "DREAM SHIP",
+      "score": 33.64,
+      "hp": 24.0,
+      "form": [
+        4,
+        8,
+        5,
+        5,
+        6,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 2,
+      "name": "BLACK SOVERIGN",
+      "score": 31.87,
+      "hp": 22.0,
+      "form": [
+        5,
+        5,
+        5,
+        5,
+        8,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 6,
+      "name": "TRUST MY POWER",
+      "score": 28.8,
+      "hp": 31.0,
+      "form": [
+        6,
+        5,
+        7,
+        6,
+        6,
+        8
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "SANGARYAN",
+      "score": 28.52,
+      "hp": 30.0,
+      "form": [
+        2,
+        2,
+        7,
+        8,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 3,
+      "name": "KUMKADI ASLANI",
+      "score": 26.17,
+      "hp": 9.0,
+      "form": [
+        6,
+        6,
+        7
+      ],
+      "data_confidence": 97.9
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 2,
+      "start_number": 4,
+      "race_number": 8,
+      "selected_numbers": [
+        8,
+        7
+      ]
+    }
+  ]
+}
