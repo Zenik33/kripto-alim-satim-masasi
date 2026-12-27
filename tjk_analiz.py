@@ -28,7 +28,7 @@ import pymupdf as fitz
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from telegram_archive import archive_sent_message_safely
+from telegram_archive import archive_sent_message_safely, telegram_message_metadata
 from urllib.parse import quote
 from bs4 import BeautifulSoup
 
@@ -3768,18 +3768,12 @@ def telegram_send(message):
                         "Telegram mesaj hatası: " + str(data)
                     )
 
-                sent_result = data.get("result", {})
-                sent_at = sent_result.get("date") if isinstance(sent_result, dict) else None
-                sent_at = (
-                    datetime.fromtimestamp(sent_at, timezone.utc).isoformat()
-                    if isinstance(sent_at, (int, float)) and not isinstance(sent_at, bool)
-                    else None
-                )
+                message_id, sent_at = telegram_message_metadata(data)
                 archive_sent_message_safely(
                     "reports/tjk/telegram_messages.jsonl",
                     "TJK Ana Analiz",
                     chunk,
-                    sent_result.get("message_id") if isinstance(sent_result, dict) else None,
+                    message_id,
                     sent_at,
                     chunk_index,
                     len(chunks),
