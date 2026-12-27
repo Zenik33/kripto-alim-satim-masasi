@@ -10,6 +10,7 @@ from tjk_analiz import (
     get_official_pdf_program,
     pdf_program_date_matches,
     map_resmiprogram_horse_row,
+    extract_pdf_race_metadata,
     BUDGET_PER_COUPON,
     MAX_COMBINATIONS,
     UNIT_PRICE,
@@ -2963,3 +2964,18 @@ class ResmiprogramHorseRowTests(unittest.TestCase):
 
     def test_current_official_horse_row_rejects_unexpected_columns(self):
         self.assertIsNone(map_resmiprogram_horse_row(["1", "ONLY TWO"]))
+
+
+class ResmiprogramMetadataTests(unittest.TestCase):
+    def test_distance_and_surface_support_new_metre_wording(self):
+        distance, surface, race_type = extract_pdf_race_metadata(
+            "3 YK. İNGİLİZLER / HANDİKAP - 15 / H1 SENTETİK PİST / 2000 METRE"
+        )
+        self.assertEqual(distance, "2000 m")
+        self.assertEqual(surface, "Sentetik")
+        self.assertIn("HANDİKAP", race_type)
+
+    def test_distance_and_surface_keep_legacy_abbreviated_format(self):
+        distance, surface, _ = extract_pdf_race_metadata("KV-7 / KUM / 1400 m")
+        self.assertEqual(distance, "1400 m")
+        self.assertEqual(surface, "Kum")
