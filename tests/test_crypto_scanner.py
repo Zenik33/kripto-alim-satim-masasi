@@ -1055,6 +1055,19 @@ class CryptoScannerTests(unittest.TestCase):
             places=8,
         )
 
+    def test_performance_statistics_counts_candle_data_warning_trades(self):
+        state = scanner.default_state()
+        state["closed_trades"] = [
+            {"net_pnl": 1.0, "execution_warning": "mum boslugu"},
+            {"net_pnl": -0.5, "execution_warning": ""},
+            {"net_pnl": 0.2},
+        ]
+        state["realized_pnl_total"] = 0.7
+
+        stats = scanner.performance_statistics(state)
+
+        self.assertEqual(stats["execution_warning_trades"], 1)
+
     def test_close_position_preserves_execution_data_warning(self):
         state = scanner.default_state()
         state["cash"] = 80.0
