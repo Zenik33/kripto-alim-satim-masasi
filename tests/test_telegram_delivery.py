@@ -1,5 +1,7 @@
 import unittest
 
+from datetime import datetime, timezone, timedelta
+
 import auxiliary_bots
 import tjk_auxiliary_bots
 
@@ -45,6 +47,46 @@ class TelegramMessageChunkTests(unittest.TestCase):
                 with self.subTest(splitter=splitter.__module__, limit=limit):
                     with self.assertRaises(ValueError):
                         splitter("message", limit)
+
+    def test_crypto_snapshot_freshness_accepts_current_data(self):
+        now = datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc)
+        data = {
+            "generated_at": (now - timedelta(minutes=10)).isoformat(),
+            "approved_candidates": [],
+            "portfolio": {},
+        }
+        self.assertIs(auxiliary_bots.validate_scan_freshness(data, now), data)
+
+    def test_crypto_snapshot_freshness_rejects_stale_data(self):
+        now = datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc)
+        data = {
+            "generated_at": (now - timedelta(minutes=46)).isoformat(),
+            "approved_candidates": [],
+            "portfolio": {},
+        }
+        with self.assertRaisesRegex(RuntimeError, "eski"):
+            auxiliary_bots.validate_scan_freshness(data, now)
+
+    def test_crypto_snapshot_freshness_rejects_naive_or_future_timestamp(self):
+        now = datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc)
+        base = {"approved_candidates": [], "portfolio": {}}
+        naive = dict(base, generated_at="2026-12-27T11:59:00")
+        future = dict(
+            base,
+            generated_at=(now + timedelta(minutes=6)).isoformat(),
+        )
+        with self.assertRaisesRegex(RuntimeError, "saat dilimi"):
+            auxiliary_bots.validate_scan_freshness(naive, now)
+        with self.assertRaisesRegex(RuntimeError, "gelecekte"):
+            auxiliary_bots.validate_scan_freshness(future, now)
+
+    def test_crypto_snapshot_freshness_rejects_incomplete_payload(self):
+        now = datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc)
+        with self.assertRaisesRegex(RuntimeError, "aday listesi"):
+            auxiliary_bots.validate_scan_freshness({
+                "generated_at": now.isoformat(),
+                "portfolio": {},
+            }, now)
 
 
 if __name__ == "__main__":
