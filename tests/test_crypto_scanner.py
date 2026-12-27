@@ -187,7 +187,7 @@ class CryptoScannerTests(unittest.TestCase):
             highest=100.0,
             last_managed=candle_time - scanner.PAPER_EXIT_INTERVAL_MS,
         )
-        candle = self._paper_candle(candle_time, 100, 104, 102.5, 103)
+        candle = self._paper_candle(candle_time, 103, 104, 102.5, 103.5)
 
         changed, close = self._run_paper_manage(state, candle)
 
@@ -207,7 +207,7 @@ class CryptoScannerTests(unittest.TestCase):
             highest=100.0,
             last_managed=candle_time - scanner.PAPER_EXIT_INTERVAL_MS,
         )
-        candle = self._paper_candle(candle_time, 100, 104, 101.5, 102)
+        candle = self._paper_candle(candle_time, 103, 104, 101.5, 102)
 
         changed, close = self._run_paper_manage(state, candle)
 
@@ -226,7 +226,7 @@ class CryptoScannerTests(unittest.TestCase):
             last_managed=first_time - scanner.PAPER_EXIT_INTERVAL_MS,
         )
         candles = [
-            self._paper_candle(first_time, 100, 104, 102.5, 103),
+            self._paper_candle(first_time, 103, 104, 102.5, 103.5),
             self._paper_candle(
                 first_time + scanner.PAPER_EXIT_INTERVAL_MS,
                 103, 105, 101.0, 102,
