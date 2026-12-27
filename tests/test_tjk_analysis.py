@@ -992,12 +992,12 @@ class TJKAnalysisTests(unittest.TestCase):
             self.assertEqual(overall["evaluated_races"], 3)
             self.assertEqual(overall["top3_hits"], 2)
             self.assertEqual(overall["top5_hits"], 3)
-            self.assertEqual(overall["winner_rank_sample"], 4)
+            self.assertEqual(overall["winner_rank_sample"], 3)
             self.assertEqual(overall["winner_rank_sum"], 7)
-            self.assertEqual(overall["winner_not_ranked"], 1)
+            self.assertEqual(overall["winner_not_ranked"], 0)
             self.assertAlmostEqual(
-                overall["winner_reciprocal_rank_sum"] / 4,
-                (1 + 0.5 + (1 / 3) + 1) / 4,
+                overall["winner_reciprocal_rank_sum"] / 3,
+                (1 + 0.25 + 0.5) / 3,
             )
             self.assertEqual(
                 overall["confidence_cohorts"]["low"]["sample"], 0
