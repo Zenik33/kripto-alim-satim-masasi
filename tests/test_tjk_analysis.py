@@ -71,7 +71,7 @@ class TJKAnalysisTests(unittest.TestCase):
                     "28-aralik-2026",
                 )
 
-        self.assertIn("HTML kaynağı başarısız", str(context.exception))
+        self.assertIn("HTML kaynağı HTTP 403", str(context.exception))
 
     def test_track_program_keeps_html_parse_errors_as_real_errors(self):
         with patch.object(
