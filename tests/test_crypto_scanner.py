@@ -733,6 +733,7 @@ class CryptoScannerTests(unittest.TestCase):
             )
         self.assertTrue(opened)
         self.assertIn("TESTUSDT", state["positions"])
+        self.assertEqual(state["positions"]["TESTUSDT"]["stop_type"], "STOP")
         self.assertEqual(
             state["positions"]["TESTUSDT"]["last_managed_candle_time"],
             scanner.initial_last_managed_candle_time(
