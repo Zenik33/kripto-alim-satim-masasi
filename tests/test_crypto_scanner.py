@@ -293,6 +293,32 @@ class CryptoScannerTests(unittest.TestCase):
         close.assert_not_called()
         self.assertEqual(repr(state), before)
 
+    def test_initial_last_managed_candle_time_skips_only_partial_open_candle(self):
+        exact = "2026-12-25T12:00:00+00:00"
+        partial = "2026-12-25T12:07:30+00:00"
+        exact_ms = int(
+            scanner.datetime.fromisoformat(exact).timestamp() * 1000
+        )
+        partial_ms = int(
+            scanner.datetime.fromisoformat(partial).timestamp() * 1000
+        )
+        exact_bucket = (
+            exact_ms // scanner.PAPER_EXIT_INTERVAL_MS
+        ) * scanner.PAPER_EXIT_INTERVAL_MS
+        partial_bucket = (
+            partial_ms // scanner.PAPER_EXIT_INTERVAL_MS
+        ) * scanner.PAPER_EXIT_INTERVAL_MS
+
+        self.assertEqual(
+            scanner.initial_last_managed_candle_time(exact),
+            exact_bucket - scanner.PAPER_EXIT_INTERVAL_MS,
+        )
+        self.assertEqual(
+            scanner.initial_last_managed_candle_time(partial),
+            partial_bucket,
+        )
+        self.assertIsNone(scanner.initial_last_managed_candle_time("invalid"))
+
     def test_get_klines_passes_start_time_to_binance(self):
         with patch("scanner.api_get", return_value=[]) as api, patch(
             "scanner.time.time", return_value=10.0
@@ -624,6 +650,12 @@ class CryptoScannerTests(unittest.TestCase):
             )
         self.assertTrue(opened)
         self.assertIn("TESTUSDT", state["positions"])
+        self.assertEqual(
+            state["positions"]["TESTUSDT"]["last_managed_candle_time"],
+            scanner.initial_last_managed_candle_time(
+                "2026-12-25T00:00:00+00:00"
+            ),
+        )
 
     def test_open_position_rejects_score_outside_valid_range_without_mutation(self):
         for score in (-0.01, 100.01):
