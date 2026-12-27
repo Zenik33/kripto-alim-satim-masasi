@@ -3105,13 +3105,37 @@ def map_resmiprogram_horse_chunk(number, name, lines):
     if len(remaining) < 4:
         return None
 
-    jockey, owner, trainer, start = remaining[:4]
+    if (
+        len(remaining) == 6
+        and re.fullmatch(r"\d{1,2}", remaining[2])
+        and 1 <= int(remaining[2]) <= 30
+    ):
+        # PyMuPDF sometimes joins the owner and trainer columns into one
+        # text line. A trainer's initial (e.g. "O. Taşdemir") marks the split.
+        jockey = remaining[0]
+        combined_owner_trainer = remaining[1]
+        split_matches = list(re.finditer(
+            r"\s+((?:[A-ZÇĞİÖŞÜ]\.\s*){1,2}[^ ]+.*)$",
+            combined_owner_trainer,
+        ))
+        if split_matches:
+            split_at = split_matches[-1].start()
+            owner = combined_owner_trainer[:split_at].strip()
+            trainer = combined_owner_trainer[split_at:].strip()
+        else:
+            owner = combined_owner_trainer
+            trainer = ""
+        start = remaining[2]
+        tail = remaining[3:]
+    else:
+        jockey, owner, trainer, start = remaining[:4]
+        tail = remaining[4:]
+
     if not re.fullmatch(r"\d{1,2}", start):
         return None
     if not 1 <= int(start) <= 30:
         return None
 
-    tail = remaining[4:]
     hp = ""
     form = ""
     tack = ""
