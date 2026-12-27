@@ -955,6 +955,7 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
             },
             "surface_cohorts": {},
             "distance_cohorts": {},
+            "race_type_cohorts": {},
         }
 
     overall = new_bucket()
@@ -1082,9 +1083,14 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                         else "1600–1999 m" if distance_m < 2000
                         else "≥2000 m"
                     )
+                race_type = snapshot.get("race_type")
+                if not isinstance(race_type, str):
+                    race_type = None
+                else:
+                    race_type = race_type.strip()[:60] or None
                 race_record = (
                     winner, rank, first_hit, exact_hit, alternative_hit,
-                    confidence_band, surface, distance_band,
+                    confidence_band, surface, distance_band, race_type,
                 )
                 for target in (overall, bucket):
                     previous = target["race_prediction_records"].get(race_key)
@@ -1145,7 +1151,7 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                 continue
             (
                 winner, rank, first_hit, exact_hit, alternative_hit,
-                confidence_band, surface, distance_band,
+                confidence_band, surface, distance_band, race_type,
             ) = race_record
             bucket["evaluated_races"] += 1
             if confidence_band in bucket["confidence_cohorts"]:
@@ -1156,6 +1162,7 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
             for cohort_name, cohort_key in (
                 ("surface_cohorts", surface),
                 ("distance_cohorts", distance_band),
+                ("race_type_cohorts", race_type),
             ):
                 if cohort_key is None:
                     continue
@@ -1228,6 +1235,7 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
         result["confidence_cohorts"] = bucket["confidence_cohorts"]
         result["surface_cohorts"] = bucket["surface_cohorts"]
         result["distance_cohorts"] = bucket["distance_cohorts"]
+        result["race_type_cohorts"] = bucket["race_type_cohorts"]
         return result
 
     return {
@@ -1330,6 +1338,7 @@ def format_prediction_performance(metrics):
     for cohort_name, title in (
         ("surface_cohorts", "Pist türü kırılımı:"),
         ("distance_cohorts", "Mesafe kırılımı:"),
+        ("race_type_cohorts", "Yarış sınıfı kırılımı:"),
     ):
         cohorts = overall.get(cohort_name, {})
         if cohorts:
