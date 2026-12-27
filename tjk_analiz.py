@@ -2950,11 +2950,32 @@ def parse_pdf_race_time(race_header, nearby_blocks=()):
     return ""
 
 
+def pdf_program_date_matches(document_text, expected_date):
+    """Eski sayısal ve yeni Türkçe uzun tarihli resmî PDF biçimlerini doğrular."""
+    normalized_document = normalize(document_text).lower()
+    normalized_expected = normalize(expected_date).lower()
+    if normalized_expected and normalized_expected in normalized_document:
+        return True
+
+    try:
+        race_date = datetime.strptime(expected_date, "%d.%m.%Y").date()
+    except (TypeError, ValueError):
+        return False
+
+    month_names = (
+        "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+        "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık",
+    )
+    long_date = normalize(
+        f"{race_date.day} {month_names[race_date.month - 1]} {race_date.year}"
+    ).lower()
+    return long_date in normalized_document
+
+
 def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
     """
-    Resmî TJK PDFOzet ikili dosyasını PyMuPDF tablo koordinatlarıyla okur.
-    Tarih/hipodrom doğrulanmadan ve 12 sütunlu at satırları eşleşmeden
-    tahmin üretmez; HTML ayrıştırıcısından bağımsız güvenli adaptördür.
+    Resmî TJK PDFOzet/resmiprogram PDF tablolarını PyMuPDF ile okur.
+    Tarih/hipodrom doğrulanmadan ve at satırları eşleşmeden tahmin üretmez.
     """
     if not isinstance(pdf_bytes, (bytes, bytearray)) or not bytes(pdf_bytes).startswith(b"%PDF-"):
         raise ValueError("Kaynak geçerli bir PDF ikili dosyası değil")
@@ -2972,7 +2993,7 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
         page_texts = [page.get_text() for page in document]
         document_text = clean_text(" ".join(page_texts))
         normalized_document = normalize(document_text).lower()
-        if normalize(expected_date).lower() not in normalized_document:
+        if not pdf_program_date_matches(document_text, expected_date):
             raise ValueError("PDF tarihi istenen yarış günüyle eşleşmiyor")
         normalized_track = normalize(track_name).lower()
         if not normalized_track or normalized_track not in normalized_document:
