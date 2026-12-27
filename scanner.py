@@ -2131,6 +2131,22 @@ def count_rejections(results):
 # RAPOR
 # ============================================================
 
+def shadow_confidence_interval_text(stats):
+    """Format Wilson 95% bounds while rejecting malformed values."""
+    interval = stats.get("win_rate_ci_95") if isinstance(stats, dict) else None
+    if not isinstance(interval, list) or len(interval) != 2:
+        return "hesaplanamadi"
+    lower, upper = interval
+    if (
+        isinstance(lower, bool) or isinstance(upper, bool)
+        or not isinstance(lower, (int, float))
+        or not isinstance(upper, (int, float))
+        or not math.isfinite(lower) or not math.isfinite(upper)
+        or not 0 <= lower <= upper <= 100
+    ):
+        return "hesaplanamadi"
+    return f"%{lower:.1f}-%{upper:.1f}"
+
 def shadow_sample_label(count):
     """Golge performans kohortlarinin orneklem gucunu acikca etiketle."""
     if isinstance(count, bool) or not isinstance(count, int) or count < 0:
@@ -2330,31 +2346,22 @@ def build_report(
         return f"{value:+.2f}%" if value is not None else "veri yok"
 
     for horizon, stats in shadow_stats.items():
-        ci = stats.get("win_rate_ci_95")
-        ci_text = (
-            f"%{ci[0]:.1f}-%{ci[1]:.1f}"
-            if isinstance(ci, list) and len(ci) == 2
-            else "hesaplanamadi"
+        pf = (
+            f"{stats['profit_factor']:.2f}"
+            if stats["profit_factor"] is not None
+            else (
+                "zarar ornegi yok"
+                if stats["count"] and stats["wins"] == stats["count"]
+                else "veri yok"
+            )
         )
         lines.append(
             f"{horizon}: {stats['count']} olcum ({stats['sample_strength']}) | "
-            f"Net basari %95 aralik: {ci_text} | "
-            f"Bekleyen: {stats['pending']} | "
-            f"Olcum penceresi kacirilan: {stats['missed']} | "
-            f"Net basari {shadow_percent(stats['win_rate'])} | "
+            f"Net basari %95 aralik: {shadow_confidence_interval_text(stats)} | "
+            f"Bekleyen: {stats['pending']} | Kacirilan: {stats['missed']} | "
+            f"Basari {shadow_percent(stats['win_rate'])} | "
             f"Net ortalama {shadow_average(stats['average'])} | "
-            f"Medyan {shadow_average(stats['median'])} | "
-            f"Kar faktoru {stats['profit_factor']:.2f}"
-            if stats["profit_factor"] is not None
-            else (
-                f"{horizon}: {stats['count']} olcum | "
-                f"Bekleyen: {stats['pending']} | "
-                f"Olcum penceresi kacirilan: {stats['missed']} | "
-                f"Net basari {shadow_percent(stats['win_rate'])} | "
-                f"Net ortalama {shadow_average(stats['average'])} | "
-                f"Medyan {shadow_average(stats['median'])} | Kar faktoru "
-                f"{'zarar ornegi yok' if stats['count'] and stats['wins'] == stats['count'] else 'veri yok'}"
-            )
+            f"Medyan {shadow_average(stats['median'])} | Kar faktoru {pf}"
         )
         if stats.get("market_regimes"):
             lines.append("  BTC PIYASA REJIMI (net ortalama / ornek):")
@@ -2386,20 +2393,15 @@ def build_report(
             lines.append(
                 f"  Gecersiz sinyal sinifi: {stats['invalid_kind_records']} kayit (kohort disi)"
             )
-        for label, kind in (
-            ("Onayli", "approved"),
-            ("Reddedilen yakin aday", "rejected_near_miss"),
-        ):
+        for label, kind in (("Onayli", "approved"), ("Reddedilen yakin aday", "rejected_near_miss")):
             cohort = stats["cohorts"][kind]
             lines.append(
-                f"  {label}: {cohort['count']} olcum | "
-                f"Bekleyen {cohort['pending']} | "
-                f"Kacirilan {cohort['missed']} | "
+                f"  {label}: {cohort['count']} olcum ({shadow_sample_label(cohort['count'])}) | "
+                f"Basari %95 aralik: {shadow_confidence_interval_text(cohort)} | "
+                f"Bekleyen {cohort['pending']} | Kacirilan {cohort['missed']} | "
                 f"Basari {shadow_percent(cohort['win_rate'])} | "
-                f"Ortalama {shadow_average(cohort['average'])} | "
-                f"Orneklem {shadow_sample_label(cohort['count'])}"
+                f"Ortalama {shadow_average(cohort['average'])}"
             )
-
     lines.extend([
         "-" * 40,
         "EN COK RED NEDENLERI",
