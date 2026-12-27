@@ -2896,7 +2896,7 @@ def parse_pdf_race_time(race_header, nearby_blocks=()):
     for candidate in candidates:
         normalized = normalize(candidate).lower()
         for match in re.finditer(
-            r"(?<!\\d)(\\d{1,2})[.:](\\d{2})(?!\\d)",
+            r"(?<!\d)(\d{1,2})[.:](\d{2})(?!\d)",
             normalized,
         ):
             hour = int(match.group(1))
@@ -2962,7 +2962,7 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
 
                 race_header = clean_text(rows[0][0])
                 race_match = re.search(
-                    r"(\\d{1,2})\\s*\\.\\s*kosu",
+                    r"(\d{1,2})\s*\.\s*kosu",
                     normalize(race_header).lower(),
                 )
                 if not race_match:
@@ -2976,7 +2976,7 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                         continue
                     block_text = clean_text(block[4])
                     block_match = re.search(
-                        r"(\\d{1,2})\\s*\\.\\s*kosu",
+                        r"(\d{1,2})\s*\.\s*kosu",
                         normalize(block_text).lower(),
                     )
                     if (
