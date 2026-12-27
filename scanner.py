@@ -2819,6 +2819,8 @@ def run_scan():
         "generated_at": timestamp(),
         "version": VERSION,
         "usdttry": usdttry,
+        "market_regime": btc_market_regime,
+        "shadow_statistics": shadow_stats,
         "approved_candidates": approved_candidates,
         "analysis_count": len(results),
         "error_count": len(errors),

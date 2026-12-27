@@ -50,6 +50,9 @@ jobs:
       - name: Kripto tarayici birim testleri
         run: python -m unittest discover -s tests -p 'test_crypto_scanner.py' -v
 
+      - name: Kripto yardimci bot testleri
+        run: python -m unittest discover -s tests -p 'test_crypto_auxiliary_bots.py' -v
+
       - name: Telegram mesaj arsivi testleri
         run: python -m unittest discover -s tests -p 'test_telegram_archive.py' -v
 
