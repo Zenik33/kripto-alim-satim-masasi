@@ -274,6 +274,34 @@ class CryptoScannerTests(unittest.TestCase):
             state, "TESTUSDT", 101.92, "TRAILING_STOP", 50.0
         )
 
+    def test_manage_positions_persists_warning_when_candle_fetch_fails(self):
+        candle_time = (
+            1_800_000_000_000 // scanner.PAPER_EXIT_INTERVAL_MS
+        ) * scanner.PAPER_EXIT_INTERVAL_MS
+        state = self._paper_position_state(
+            last_managed=candle_time - scanner.PAPER_EXIT_INTERVAL_MS,
+        )
+        now_ms = candle_time + scanner.PAPER_EXIT_INTERVAL_MS + 1000
+        with patch.object(
+            scanner,
+            "get_klines_since",
+            side_effect=RuntimeError("HTTP 400"),
+        ), patch.object(
+            scanner, "close_position"
+        ) as close, patch.object(
+            scanner, "save_state"
+        ), patch.object(
+            scanner.time, "time", return_value=now_ms / 1000
+        ):
+            changed = scanner.manage_positions(state, 50.0)
+
+        self.assertTrue(changed)
+        close.assert_not_called()
+        self.assertIn(
+            "mum verisi dogrulanamadi",
+            state["positions"]["TESTUSDT"]["management_warning"],
+        )
+
     def test_manage_positions_persists_warning_for_sparse_candle_history(self):
         candle_time = (
             1_800_000_000_000 // scanner.PAPER_EXIT_INTERVAL_MS
