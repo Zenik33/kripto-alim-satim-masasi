@@ -53,3 +53,15 @@ def append_sent_message(path, bot_name, message, message_id=None, sent_at=None,
             target.write(json.dumps(item, ensure_ascii=False, separators=(",", ":")) + "\n")
     os.replace(temporary, path)
     return record
+
+
+def archive_sent_message_safely(*args, **kwargs):
+    """Best-effort archive after Telegram confirms delivery; never turn delivery into failure."""
+    try:
+        append_sent_message(*args, **kwargs)
+        return True
+    except Exception as exc:
+        # Telegram has already accepted the message. Raising here could trigger
+        # a duplicate send on retry, so preserve delivery success and warn loudly.
+        print(f"TELEGRAM ARSIV UYARISI: mesaj gonderildi ancak arsivlenemedi ({type(exc).__name__}: {exc})")
+        return False
