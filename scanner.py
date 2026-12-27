@@ -1011,6 +1011,10 @@ def normalize_state(state):
             warning = position["management_warning"]
             if not isinstance(warning, str) or len(warning) > 200:
                 raise ValueError(f"{symbol}: mum yonetim uyarisi gecersiz.")
+        if "stop_type" in position and position["stop_type"] not in (
+            "STOP", "TRAILING_STOP"
+        ):
+            raise ValueError(f"{symbol}: stop turu gecersiz.")
 
         for field in ("stop", "target", "highest_price"):
             position[field] = strict_float(
@@ -1486,6 +1490,7 @@ def open_position(state, signal, usdttry, equity):
         "quantity": quantity,
         "cost": amount_tl,
         "stop": stop,
+        "stop_type": "STOP",
         "target": target,
         "opened": opened_at,
         "entry_score": score,
@@ -1685,6 +1690,9 @@ def manage_positions(state, usdttry):
             )
             old_stop = strict_float(position.get("stop"), "position.stop")
             target = strict_float(position.get("target"), "position.target")
+            stop_type = position.get("stop_type", "STOP")
+            if stop_type not in ("STOP", "TRAILING_STOP"):
+                raise ValueError("Pozisyon stop turu gecersiz")
             if min(entry, old_highest, old_stop, target) <= 0:
                 raise ValueError("Pozisyon yonetim fiyatlari pozitif olmali")
 
@@ -1753,14 +1761,14 @@ def manage_positions(state, usdttry):
 
                 # Gap acilisinda emir seviyesi yerine acilis fiyati kullanilir.
                 if open_price <= old_stop:
-                    close_reason = "STOP"
+                    close_reason = stop_type
                     exit_price = open_price
                 elif open_price >= target:
                     close_reason = "HEDEF"
                     exit_price = target
                 elif low_price <= old_stop and high_price >= target:
                     # Ayni mumda iki seviye de gorulurse stop once varsayilir.
-                    close_reason = "STOP"
+                    close_reason = stop_type
                     exit_price = old_stop
                 elif low_price <= old_stop:
                     close_reason = "STOP"
@@ -1778,6 +1786,9 @@ def manage_positions(state, usdttry):
                             1 - PAPER_TRAILING_DISTANCE_PERCENT
                         )
                         new_stop = max(old_stop, trailing)
+                        if new_stop > old_stop:
+                            position["stop_type"] = "TRAILING_STOP"
+                            stop_type = "TRAILING_STOP"
                         # Yeni trailing stop ayni mumun yuksek seviyesinden
                         # sonra etkinlesmis olabilir; mum ici sira bilinmedigi
                         # icin dusuk seviye stopu gorurse konservatif kapat.
