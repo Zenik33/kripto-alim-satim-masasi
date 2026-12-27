@@ -1459,6 +1459,11 @@ def open_position(state, signal, usdttry, equity):
         return False
 
     opened_at = timestamp()
+    last_managed_candle_time = initial_last_managed_candle_time(opened_at)
+    if last_managed_candle_time is None:
+        log(f"Pozisyon acilis zamani dogrulanamadi: {symbol}")
+        return False
+
     state["cash"] = new_cash
     state["positions"][symbol] = {
         "symbol": symbol,
@@ -1470,7 +1475,7 @@ def open_position(state, signal, usdttry, equity):
         "opened": opened_at,
         "entry_score": score,
         "highest_price": execution_price,
-        "last_managed_candle_time": initial_last_managed_candle_time(opened_at),
+        "last_managed_candle_time": last_managed_candle_time,
         "currency": "TRY",
         "quantity_unit": "BASE_ASSET",
         "entry_quote": "USDT",
