@@ -2097,7 +2097,7 @@ def parse_horse_name(value):
     value = clean_text(value)
 
     value = re.sub(
-        r"^\s*\d+\s*[.)-]?\s*",
+        r"^\s*\d+\s*[.)-]*\s*",
         "",
         value
     )
