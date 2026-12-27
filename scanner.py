@@ -2466,6 +2466,45 @@ def build_report(
 # TELEGRAM
 # ============================================================
 
+def split_telegram_message(message, max_units=3900):
+    """Split Telegram text by UTF-16 units without dropping whitespace."""
+    if not isinstance(message, str):
+        raise TypeError("Telegram mesaji metin olmali.")
+    if (
+        not isinstance(max_units, int)
+        or isinstance(max_units, bool)
+        or max_units < 1
+    ):
+        raise ValueError("Telegram mesaj siniri pozitif tam sayi olmali.")
+
+    chunks = []
+    start = 0
+    while start < len(message):
+        units = 0
+        end = start
+        while end < len(message):
+            char_units = 2 if ord(message[end]) > 0xFFFF else 1
+            if units + char_units > max_units:
+                break
+            units += char_units
+            end += 1
+
+        if end == len(message):
+            chunks.append(message[start:end])
+            break
+
+        newline = message.rfind("\n", start + 1, end)
+        if newline >= start + min(1000, max_units // 2):
+            end = newline + 1
+
+        if end == start:
+            raise ValueError("Mesaj siniri tek bir Unicode karakterinden kucuk.")
+        chunks.append(message[start:end])
+        start = end
+
+    return chunks
+
+
 def telegram_send(message):
     token = os.getenv("TELEGRAM_BOT_TOKEN")
     chat_id = os.getenv("TELEGRAM_CHAT_ID")
@@ -2476,19 +2515,7 @@ def telegram_send(message):
 
     url = f"https://api.telegram.org/bot{token}/sendMessage"
 
-    chunks = []
-
-    while len(message) > 3900:
-        split_at = message.rfind("\n", 0, 3900)
-
-        if split_at < 1000:
-            split_at = 3900
-
-        chunks.append(message[:split_at])
-        message = message[split_at:].lstrip()
-
-    if message:
-        chunks.append(message)
+    chunks = split_telegram_message(message)
 
     success = True
 
