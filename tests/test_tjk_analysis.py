@@ -424,6 +424,45 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertEqual(source_kind, "PDF")
         pdf_fetch.assert_called_once_with("ADANA", "24-12-2026")
 
+    def test_get_track_program_falls_back_for_every_supported_track(self):
+        from unittest.mock import patch
+        from tjk_analiz import TRACKS, get_track_program
+
+        for track_name, track_slug in TRACKS.items():
+            with self.subTest(track=track_name), patch(
+                "tjk_analiz.get_page",
+                side_effect=RuntimeError("HTTP 403: Kaynak erisimi reddedildi"),
+            ), patch(
+                "tjk_analiz.get_official_pdf_program",
+                return_value=[{"number": 1, "source": "official-pdf"}],
+            ) as pdf_fetch:
+                races, html, source_url, source_kind = get_track_program(
+                    track_name, track_slug, "27-12-2026"
+                )
+
+            self.assertEqual(len(races), 1)
+            self.assertEqual(html, "")
+            self.assertEqual(source_url, "official-pdf")
+            self.assertEqual(source_kind, "PDF")
+            pdf_fetch.assert_called_once_with(track_name, "27-12-2026")
+
+    def test_get_track_program_explains_when_both_sources_fail(self):
+        from unittest.mock import patch
+        from tjk_analiz import get_track_program
+
+        with patch(
+            "tjk_analiz.get_page",
+            side_effect=RuntimeError("HTTP 403: HTML erisimi reddedildi"),
+        ), patch(
+            "tjk_analiz.get_official_pdf_program",
+            side_effect=RuntimeError("HTTP 404: Resmi PDF bulunamadi"),
+        ):
+            with self.assertRaisesRegex(
+                RuntimeError,
+                r"HTML kaynagi basarisiz.*HTTP 403.*resmi PDF kaynagi da basarisiz.*HTTP 404",
+            ):
+                get_track_program("ADANA", "adana", "27-12-2026")
+
     def test_get_track_program_keeps_html_as_primary_source(self):
         from unittest.mock import patch
         from tjk_analiz import get_track_program
