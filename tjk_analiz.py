@@ -2592,9 +2592,19 @@ def get_track_program(track_name, track_slug, date_slug):
             raise ValueError("Resmî PDF içinde doğrulanabilir koşu bulunamadı")
         return races, "", races[0].get("source", ""), "PDF"
     except OfficialProgramNotFoundError as pdf_error:
-        raise OfficialProgramNotFoundError(
-            f"HTML kaynağı başarısız ({type(html_error).__name__}: {html_error}); "
-            f"{pdf_error}"
+        html_response = getattr(html_error, "response", None)
+        html_status = getattr(html_response, "status_code", None)
+        if (
+            isinstance(html_error, requests.HTTPError)
+            and html_status in (403, 404)
+        ):
+            raise OfficialProgramNotFoundError(
+                f"HTML kaynağı HTTP {html_status} döndürdü; {pdf_error}"
+            ) from pdf_error
+        raise RuntimeError(
+            f"HTML kaynağı erişim/ayrıştırma sorunu "
+            f"({type(html_error).__name__}: {html_error}); "
+            f"resmî PDF de bulunamadı ({pdf_error})"
         ) from pdf_error
     except Exception as pdf_error:
         raise RuntimeError(
