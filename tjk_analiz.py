@@ -1116,14 +1116,15 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                 bucket["conflicted_coupon_groups"].add(coupon_key)
                 continue
             winner, selected_numbers, hit = record
-            leg_sample += 1
-            leg_hits += int(hit)
             coupons_by_key.setdefault(coupon_key, {})[leg_key[4]] = hit
 
         coupons = []
         for coupon_key, legs in coupons_by_key.items():
             if coupon_key in bucket["conflicted_coupon_groups"]:
                 continue
+            # Celiskili kupon grubunun hicbir ayagi isabet orneklemine girmez.
+            leg_sample += len(legs)
+            leg_hits += sum(1 for hit in legs.values() if hit)
             race_numbers = sorted(legs)
             start_number = coupon_key[2]
             expected_start = (
