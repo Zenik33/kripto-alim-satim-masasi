@@ -290,9 +290,15 @@ class CryptoScannerTests(unittest.TestCase):
         ):
             changed = scanner.manage_positions(state, 50.0)
 
-        self.assertFalse(changed)
+        self.assertTrue(changed)
         close.assert_not_called()
-        self.assertEqual(repr(state), before)
+        position = state["positions"]["TESTUSDT"]
+        self.assertIn("guncel degil", position["management_warning"])
+        self.assertEqual(
+            position["last_managed_candle_time"],
+            candle_time - scanner.PAPER_EXIT_INTERVAL_MS,
+        )
+        self.assertNotEqual(repr(state), before)
 
     def test_manage_positions_does_not_reprocess_a_managed_candle(self):
         candle_time = (
