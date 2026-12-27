@@ -8,6 +8,7 @@ import tjk_analiz
 from tjk_analiz import (
     official_pdf_program_fallback_url,
     get_official_pdf_program,
+    pdf_program_date_matches,
     BUDGET_PER_COUPON,
     MAX_COMBINATIONS,
     UNIT_PRICE,
@@ -2933,3 +2934,14 @@ class OfficialProgramPdfFallbackTests(unittest.TestCase):
         ):
             with self.assertRaisesRegex(RuntimeError, "Tüm resmî PDF adresleri başarısız"):
                 get_official_pdf_program("ADANA", "27-12-2026")
+
+
+class OfficialProgramPdfDateTests(unittest.TestCase):
+    def test_pdf_date_validation_accepts_numeric_and_turkish_long_dates(self):
+        self.assertTrue(pdf_program_date_matches("Program Tarihi: 27.12.2026", "27.12.2026"))
+        self.assertTrue(pdf_program_date_matches("27 Aralık 2026 Pazar", "27.12.2026"))
+        self.assertTrue(pdf_program_date_matches("27 ARALIK 2026 PAZAR", "27.12.2026"))
+
+    def test_pdf_date_validation_rejects_other_days_and_invalid_expected_dates(self):
+        self.assertFalse(pdf_program_date_matches("28 Aralık 2026 Pazar", "27.12.2026"))
+        self.assertFalse(pdf_program_date_matches("27 Aralık 2026 Pazar", "not-a-date"))
