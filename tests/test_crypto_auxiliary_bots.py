@@ -1,0 +1,57 @@
+import unittest
+from unittest.mock import patch
+
+import auxiliary_bots
+
+
+class ShadowPerformanceReportTests(unittest.TestCase):
+    def test_shadow_performance_lines_show_net_results_and_sample_size(self):
+        data = {"shadow_statistics": {
+            "4h": {"count": 12, "win_rate": 58.3333, "average": 0.42,
+                   "pending": 7, "sample_strength": "kesifsel"},
+            "12h": {"count": 4, "win_rate": 25.0, "average": -0.31,
+                    "pending": 2, "sample_strength": "kesifsel"},
+        }}
+        lines = auxiliary_bots.shadow_performance_lines(data)
+        self.assertEqual(len(lines), 2)
+        self.assertIn("4h: 12 olcum", lines[0])
+        self.assertIn("net basari %58.33", lines[0])
+        self.assertIn("ortalama net %0.42", lines[0])
+        self.assertIn("bekleyen 7", lines[0])
+
+    def test_shadow_performance_lines_ignore_malformed_horizon_data(self):
+        self.assertEqual(
+            auxiliary_bots.shadow_performance_lines({
+                "shadow_statistics": {
+                    "4h": "broken",
+                    "12h": {"count": True, "win_rate": None, "average": None},
+                }
+            }),
+            ["Golge 12h: 0 olcum | net basari %- | ortalama net %- | bekleyen 0 | orneklem belirsiz"],
+        )
+
+    def test_helper_reports_include_regime_and_shadow_performance(self):
+        data = {
+            "approved_candidates": [],
+            "market_regime": "bear_high_vol",
+            "shadow_statistics": {
+                "4h": {"count": 8, "win_rate": 37.5, "average": -0.65,
+                       "pending": 3, "sample_strength": "kesifsel"}
+            },
+        }
+        sent = []
+        with patch.object(auxiliary_bots, "telegram_send",
+                          side_effect=lambda t, c, m, n: sent.append((m, n))):
+            auxiliary_bots.report_supheci("token", "chat", data)
+            auxiliary_bots.report_gunlukcu("token", "chat", {
+                **data,
+                "portfolio": {"performance": {}, "initial_balance": 100,
+                              "cash": 100, "realized_pnl_total": 0},
+            })
+        self.assertIn("BTC piyasa rejimi: bear_high_vol", sent[0][0])
+        self.assertIn("Golge 4h: 8 olcum", sent[0][0])
+        self.assertIn("Golge 4h: 8 olcum", sent[1][0])
+
+
+if __name__ == "__main__":
+    unittest.main()
