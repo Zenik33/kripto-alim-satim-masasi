@@ -86,5 +86,12 @@ class TelegramArchiveTests(unittest.TestCase):
             )
 
 
+    def test_lock_file_is_not_written_into_reports_directory(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = os.path.join(root, "messages.jsonl")
+            append_sent_message(path, "Masa Risk", "message")
+            self.assertFalse(os.path.exists(path + ".lock"))
+
+
 if __name__ == "__main__":
     unittest.main()
