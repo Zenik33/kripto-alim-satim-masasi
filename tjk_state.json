@@ -1,14 +1,14 @@
 {
-  "version": "3.19",
-  "date": "2026-12-28T00:10:05.704229+03:00",
+  "version": "3.20",
+  "date": "2026-12-28T00:46:36.453624+03:00",
   "status": {
-    "ADANA": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Adana-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.or",
-    "ANKARA": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Ankara-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.o",
-    "ANTALYA": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Antalya-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.",
+    "ADANA": "Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Adana-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram",
+    "ANKARA": "Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Ankara-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogra",
+    "ANTALYA": "Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Antalya-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogr",
     "BURSA": "9 koşu, 96 at okundu. 2 Altılı başlangıcı, 2 kupon oluşturuldu.",
-    "ISTANBUL": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cd",
-    "IZMIR": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.t",
-    "KOCAELI": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk."
+    "ISTANBUL": "Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resm",
+    "IZMIR": "Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmipr",
+    "KOCAELI": "Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogr"
   },
   "race_count": 9,
   "horse_count": 96,
@@ -17,19 +17,19 @@
       "source_kind": "UNAVAILABLE",
       "source_url": "",
       "source_error_type": "RuntimeError",
-      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Adana-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Adana-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-Adana.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-Adana.pdf)"
+      "source_error_message": "HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Adana-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-Adana.pdf)"
     },
     "ANKARA": {
       "source_kind": "UNAVAILABLE",
       "source_url": "",
       "source_error_type": "RuntimeError",
-      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Ankara-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Ankara-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-Ankara.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-Ankara.pdf)"
+      "source_error_message": "HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Ankara-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-Ankara.pdf)"
     },
     "ANTALYA": {
       "source_kind": "UNAVAILABLE",
       "source_url": "",
       "source_error_type": "RuntimeError",
-      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Antalya-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Antalya-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-Antalya.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-Antalya.pdf)"
+      "source_error_message": "HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Antalya-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-Antalya.pdf)"
     },
     "BURSA": {
       "race_count": 9,
@@ -298,21 +298,21 @@
       "source_kind": "UNAVAILABLE",
       "source_url": "",
       "source_error_type": "RuntimeError",
-      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-%C4%B0stanbul.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-%C4%B0stanbul.pdf)"
+      "source_error_message": "HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-%C4%B0stanbul.pdf)"
     },
     "IZMIR": {
       "source_kind": "UNAVAILABLE",
       "source_url": "",
       "source_error_type": "RuntimeError",
-      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-%C4%B0zmir.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-%C4%B0zmir.pdf)"
+      "source_error_message": "HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-%C4%B0zmir.pdf)"
     },
     "KOCAELI": {
       "source_kind": "UNAVAILABLE",
       "source_url": "",
       "source_error_type": "RuntimeError",
-      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-Kocaeli.pdf: HTTPError: 404 Client Error: Not Found for url: https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-Kocaeli.pdf)"
+      "source_error_message": "HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-Kocaeli.pdf)"
     }
   },
-  "last_report_fingerprint": "5c56c3f7a19274fb863004a589a0f14156eabf5077081cd8efb7535c44a98455",
-  "last_report_sent_at": 1798405814.9885087
+  "last_report_fingerprint": "3e8e0d54bfab721d17fdc41aebc44bf5456a122c76ec10fc6937a4b1a5452a1e",
+  "last_report_sent_at": 1798408011.0158544
 }
