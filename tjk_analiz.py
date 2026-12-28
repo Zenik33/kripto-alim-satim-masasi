@@ -773,12 +773,17 @@ def aggregate_sixfold_coupon_results(
             continue
         snapshot_race_present = "race_number" in snapshot
         snapshot_race = snapshot.get("race_number")
+        filename_race = os.path.splitext(filename)[0]
+        filename_race = int(filename_race) if filename_race.isdigit() else None
         if (
-            (
+            not _is_plain_int(filename_race)
+            or filename_race < 1
+            or (
                 snapshot_race_present
                 and (
                     not _is_plain_int(snapshot_race)
                     or snapshot_race < 1
+                    or snapshot_race != filename_race
                 )
             )
             or ("track" in snapshot and snapshot.get("track") != track_slug)
@@ -786,12 +791,10 @@ def aggregate_sixfold_coupon_results(
         ):
             continue
 
-        # Eski arsivlerde race_number bulunmayabilir; dosya adi da
-        # kosu kimliginin geriye donuk kaynagi olarak kullanilir. Ham sonuc
-        # dogrulamasi, kupon ayaklari degerlendirilmeden once bu kimlikle yapilmali.
+        # Eski arsivlerde race_number bulunmayabilir; dosya adi kimlik kaynagidir.
+        # Yeni arsivlerde de snapshot kimligi dosya adi ile birebir eslesmelidir.
         if not snapshot_race_present:
-            filename_race = os.path.splitext(filename)[0]
-            snapshot_race = int(filename_race) if filename_race.isdigit() else None
+            snapshot_race = filename_race
 
         published = snapshot.get("published_result")
         evaluation = (
@@ -1008,11 +1011,23 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                 # Snapshot kimligi olmayan eski kayitlarda dosya adi kosu
                 # numarasini tasir. Ham sonuc dogrulamasinda da ayni kimligi kullan.
                 race_number = snapshot.get("race_number")
-                if not _is_plain_int(race_number):
-                    filename_race = os.path.splitext(filename)[0]
-                    race_number = int(filename_race) if filename_race.isdigit() else None
-                if not _is_plain_int(race_number) or race_number < 1:
+                filename_race = os.path.splitext(filename)[0]
+                filename_race = int(filename_race) if filename_race.isdigit() else None
+                if (
+                    not _is_plain_int(filename_race)
+                    or filename_race < 1
+                    or (
+                        "race_number" in snapshot
+                        and (
+                            not _is_plain_int(race_number)
+                            or race_number < 1
+                            or race_number != filename_race
+                        )
+                    )
+                ):
                     continue
+                if "race_number" not in snapshot:
+                    race_number = filename_race
 
                 published = snapshot.get("published_result")
                 evaluation = published.get("evaluation") if isinstance(published, dict) else None
