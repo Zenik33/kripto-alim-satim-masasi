@@ -61,7 +61,7 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_telegram_archive.py' -v
 
   tarama:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
