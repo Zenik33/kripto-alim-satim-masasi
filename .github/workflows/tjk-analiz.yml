@@ -17,7 +17,10 @@ on:
   pull_request:
     paths:
       - 'tjk_analiz.py'
+      - 'tjk_auxiliary_bots.py'
       - 'telegram_archive.py'
+      - 'tests/test_tjk_analysis.py'
+      - 'tests/test_tjk_auxiliary_bots.py'
       - 'tests/test_telegram_archive.py'
       - 'tests/test_tjk_main_telegram_archive.py'
       - '.github/workflows/tjk-analiz.yml'
