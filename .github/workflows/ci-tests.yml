@@ -7,6 +7,16 @@ on:
   pull_request:
     branches:
       - main
+    paths:
+      - 'tjk_analiz.py'
+      - 'tjk_auxiliary_bots.py'
+      - 'telegram_archive.py'
+      - 'tests/test_tjk_analysis.py'
+      - 'tests/test_tjk_auxiliary_bots.py'
+      - 'tests/test_telegram_archive.py'
+      - 'tests/test_tjk_main_telegram_archive.py'
+      - 'tjk-requirements.txt'
+      - '.github/workflows/ci-tests.yml'
   workflow_dispatch:
 
 permissions:
