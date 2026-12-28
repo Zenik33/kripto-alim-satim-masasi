@@ -110,7 +110,9 @@ def summarize_returns(values):
     }
 
 
-def _closed_candle_end_times(candles, interval_ms):
+def _closed_candle_end_times(
+    candles, interval_ms, alignment_offset_ms=0
+):
     end_times = []
     previous = None
     for candle in candles:
@@ -121,7 +123,7 @@ def _closed_candle_end_times(candles, interval_ms):
             isinstance(candle_time, bool)
             or not isinstance(candle_time, int)
             or candle_time < 0
-            or candle_time % interval_ms != 0
+            or candle_time % interval_ms != alignment_offset_ms
         ):
             raise ValueError("Backtest mum zamani gecersiz.")
         close_time = candle_time + interval_ms
@@ -148,7 +150,11 @@ def backtest_symbol(symbol, daily, four_hour, weekly, btc_four_hour):
 
     daily_ends = _closed_candle_end_times(daily, DAY_MS)
     four_ends = _closed_candle_end_times(four_hour, FOUR_HOUR_MS)
-    weekly_ends = _closed_candle_end_times(weekly, WEEK_MS)
+    # Binance UTC weekly klines open on Monday 00:00, which is
+    # four days after the Unix epoch's Thursday weekday anchor.
+    weekly_ends = _closed_candle_end_times(
+        weekly, WEEK_MS, alignment_offset_ms=4 * DAY_MS
+    )
     btc_ends = _closed_candle_end_times(btc_four_hour, FOUR_HOUR_MS)
 
     observations = []
