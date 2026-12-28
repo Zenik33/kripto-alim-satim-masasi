@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-28T16:33:21.213722+00:00",
+  "generated_at": "2026-12-28T19:13:58.624717+00:00",
   "version": "9.12",
   "strategy_version": "v7.3",
-  "usdttry": 51.58,
+  "usdttry": 51.6,
   "market_regime": "sideways_normal_vol",
   "shadow_statistics": {
     "4h": {
       "count": 8,
-      "pending": 19,
+      "pending": 20,
       "missed": 101,
       "invalid": 0,
       "wins": 0,
@@ -43,7 +43,7 @@
         },
         "rejected_near_miss": {
           "count": 8,
-          "pending": 19,
+          "pending": 20,
           "missed": 101,
           "invalid": 0,
           "wins": 0,
@@ -99,7 +99,7 @@
         },
         "65-69": {
           "count": 0,
-          "pending": 6,
+          "pending": 7,
           "missed": 24,
           "invalid": 0,
           "wins": 0,
@@ -168,7 +168,7 @@
       "rejection_reasons": {
         "Gunluk puan yetersiz": {
           "count": 6,
-          "pending": 6,
+          "pending": 7,
           "missed": 38,
           "invalid": 0,
           "wins": 0,
@@ -355,7 +355,7 @@
         },
         "sideways_normal_vol": {
           "count": 0,
-          "pending": 19,
+          "pending": 20,
           "missed": 0,
           "invalid": 0,
           "wins": 0,
@@ -373,7 +373,7 @@
     },
     "12h": {
       "count": 57,
-      "pending": 36,
+      "pending": 37,
       "missed": 35,
       "invalid": 0,
       "wins": 8,
@@ -409,7 +409,7 @@
         },
         "rejected_near_miss": {
           "count": 57,
-          "pending": 36,
+          "pending": 37,
           "missed": 35,
           "invalid": 0,
           "wins": 8,
@@ -468,7 +468,7 @@
         },
         "65-69": {
           "count": 8,
-          "pending": 9,
+          "pending": 10,
           "missed": 13,
           "invalid": 0,
           "wins": 0,
@@ -543,7 +543,7 @@
       "rejection_reasons": {
         "Gunluk puan yetersiz": {
           "count": 28,
-          "pending": 11,
+          "pending": 12,
           "missed": 11,
           "invalid": 0,
           "wins": 4,
@@ -748,7 +748,7 @@
         },
         "sideways_normal_vol": {
           "count": 0,
-          "pending": 19,
+          "pending": 20,
           "missed": 0,
           "invalid": 0,
           "wins": 0,
@@ -766,7 +766,7 @@
     },
     "24h": {
       "count": 0,
-      "pending": 128,
+      "pending": 129,
       "missed": 0,
       "invalid": 0,
       "wins": 0,
@@ -799,7 +799,7 @@
         },
         "rejected_near_miss": {
           "count": 0,
-          "pending": 128,
+          "pending": 129,
           "missed": 0,
           "invalid": 0,
           "wins": 0,
@@ -849,7 +849,7 @@
         },
         "65-69": {
           "count": 0,
-          "pending": 30,
+          "pending": 31,
           "missed": 0,
           "invalid": 0,
           "wins": 0,
@@ -915,7 +915,7 @@
       "rejection_reasons": {
         "Gunluk puan yetersiz": {
           "count": 0,
-          "pending": 50,
+          "pending": 51,
           "missed": 0,
           "invalid": 0,
           "wins": 0,
@@ -1093,7 +1093,7 @@
         },
         "sideways_normal_vol": {
           "count": 0,
-          "pending": 19,
+          "pending": 20,
           "missed": 0,
           "invalid": 0,
           "wins": 0,
@@ -1139,7 +1139,7 @@
         "quantity_repaired_9_3": true,
         "quantity_repair_time": "2026-12-22T11:04:16.588457+00:00",
         "quantity_repair_rate": 51.39,
-        "last_managed_candle_time": 1798474500000,
+        "last_managed_candle_time": 1798483500000,
         "stop_type": "STOP"
       }
     },
@@ -1771,18 +1771,18 @@
     "accounting_frozen": false,
     "snapshot": {
       "cash": 70.96726423347054,
-      "market_value": 20.035030167143127,
+      "market_value": 20.160799586511153,
       "cost_basis": 20.02,
-      "unrealized": 0.015030167143127215,
-      "equity": 91.00229440061366,
+      "unrealized": 0.14079958651115376,
+      "equity": 91.12806381998169,
       "details": [
         {
           "symbol": "GOOGLBUSDT",
-          "price": 288.75,
+          "price": 290.45,
           "quantity": 0.0013451994156695607,
           "cost": 20.02,
-          "value": 20.035030167143127,
-          "unrealized": 0.015030167143127215,
+          "value": 20.160799586511153,
+          "unrealized": 0.14079958651115376,
           "entry_price": 289.254555,
           "price_safe": true,
           "price_warning": ""
@@ -1790,7 +1790,7 @@
       ],
       "anomalies": []
     },
-    "daily_change_percent": -0.1647409386316552,
+    "daily_change_percent": -0.026763949729272818,
     "performance": {
       "total": 30,
       "by_version": {
@@ -1819,8 +1819,8 @@
       "average": -0.1330874187087596
     },
     "reconciliation": {
-      "expected": 91.00229440061366,
-      "actual": 91.00229440061366,
+      "expected": 91.12806381998169,
+      "actual": 91.12806381998169,
       "difference": 0.0,
       "accounting_difference": 0.0,
       "legacy_accounting_adjustment": -5.0201132052666715,
