@@ -282,30 +282,26 @@ def _walk_forward_periods(rows):
     development_end = signal_times[first_cut]
     validation_end = signal_times[second_cut]
 
-    boundaries = {
-        "development": (None, development_end),
-        "validation": (development_end, validation_end),
-        "holdout": (validation_end, None),
-    }
     result = {}
-    for name, (lower, upper) in boundaries.items():
+    for name in ("development", "validation", "holdout"):
         if name == "development":
             selected_times = signal_times[:first_cut + 1]
+            selected_rows = [
+                item for item in rows
+                if item["signal_time"] <= development_end
+            ]
         elif name == "validation":
             selected_times = signal_times[first_cut + 1:second_cut + 1]
+            selected_rows = [
+                item for item in rows
+                if development_end < item["signal_time"] <= validation_end
+            ]
         else:
             selected_times = signal_times[second_cut + 1:]
-
-        selected_rows = [
-            item for item in rows
-            if (
-                (lower is None or item["signal_time"] > lower)
-                and item["signal_time"] <= upper
-                if upper is not None
-            )
-        ] if name != "holdout" else [
-            item for item in rows if item["signal_time"] > validation_end
-        ]
+            selected_rows = [
+                item for item in rows
+                if item["signal_time"] > validation_end
+            ]
         by_kind = {}
         for kind in ("approved", "rejected_near_miss"):
             by_kind[kind] = summarize_returns([
