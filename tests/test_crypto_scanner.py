@@ -1437,17 +1437,17 @@ class CryptoScannerTests(unittest.TestCase):
             "symbols": [
                 {"symbol": "AAAUSDT", "baseAsset": "AAA", "quoteAsset": "USDT",
                  "status": "TRADING", "isSpotTradingAllowed": True},
-                {"symbol": "BBBUSDT", "baseAsset": "BBB", "quoteAsset": "USDT",
+                {"symbol": "ZZZUSDT", "baseAsset": "ZZZ", "quoteAsset": "USDT",
                  "status": "TRADING", "isSpotTradingAllowed": True},
             ]
         }
         tickers = [
             {"symbol": "AAAUSDT", "quoteVolume": "10"},
-            {"symbol": "BBBUSDT", "quoteVolume": "20"},
+            {"symbol": "ZZZUSDT", "quoteVolume": "20"},
         ]
         try:
             with patch("scanner.api_get", side_effect=[exchange, tickers]):
-                self.assertEqual(scanner.get_exchange_symbols(), ["BBBUSDT"])
+                self.assertEqual(scanner.get_exchange_symbols(), ["ZZZUSDT"])
         finally:
             scanner.MAX_SYMBOLS_TO_ANALYZE = old_limit
 
