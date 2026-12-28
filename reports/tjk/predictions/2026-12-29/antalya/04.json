@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "track": "antalya",
+  "race_number": 4,
+  "scheduled_start": "2026-12-29T19:00:00+03:00",
+  "captured_at": "2026-12-29T00:07:55.112292+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
+  "surface": "Sentetik",
+  "distance": "1500 m",
+  "race_type": "Maiden/DHÖW, 3 Yaşlı Araplar, 57.00 kg",
+  "horses": [
+    {
+      "number": 1,
+      "name": "ZOR AĞA",
+      "score": 42.51,
+      "hp": 29.0,
+      "form": [
+        6,
+        4,
+        3,
+        8,
+        4,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 10,
+      "name": "EDEPLİ",
+      "score": 41.57,
+      "hp": 28.0,
+      "form": [
+        9,
+        5,
+        2,
+        0,
+        5,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 12,
+      "name": "YAĞMUR ECE",
+      "score": 37.99,
+      "hp": 28.0,
+      "form": [
+        0,
+        0,
+        7,
+        0,
+        5,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 11,
+      "name": "SAADIN CEVHERİ",
+      "score": 32.11,
+      "hp": 25.0,
+      "form": [
+        0,
+        3,
+        8,
+        3,
+        0,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "MERDÜMGİRİZ",
+      "score": 31.51,
+      "hp": 24.0,
+      "form": [
+        9,
+        6,
+        6,
+        4,
+        5,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 3,
+      "name": "KANDIRALI",
+      "score": 29.85,
+      "hp": 25.0,
+      "form": [
+        7,
+        9,
+        4,
+        3,
+        7,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 8,
+      "name": "BUZLUBADEM",
+      "score": 27.82,
+      "hp": 24.0,
+      "form": [
+        3,
+        4,
+        0,
+        9,
+        3,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 7,
+      "name": "ÇİLDUTAY",
+      "score": 27.0,
+      "hp": 31.0,
+      "form": [
+        8,
+        9,
+        7,
+        5,
+        4,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 6,
+      "name": "YIRTIL REHA",
+      "score": 25.37,
+      "hp": 14.0,
+      "form": [
+        8,
+        0,
+        7,
+        5,
+        8
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "PLOMARİ",
+      "score": 16.9,
+      "hp": 9.0,
+      "form": [
+        9,
+        8,
+        0,
+        9,
+        7,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 2,
+      "name": "ACAR ÇOCUK",
+      "score": 14.72,
+      "hp": 8.0,
+      "form": [
+        7,
+        0,
+        9,
+        6,
+        0
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 1,
+      "start_number": 1,
+      "race_number": 4,
+      "selected_numbers": [
+        1,
+        10
+      ]
+    },
+    {
+      "coupon_number": 2,
+      "start_number": 4,
+      "race_number": 4,
+      "selected_numbers": [
+        1,
+        10
+      ]
+    }
+  ]
+}

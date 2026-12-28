@@ -1,0 +1,251 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "track": "antalya",
+  "race_number": 5,
+  "scheduled_start": "2026-12-29T19:30:00+03:00",
+  "captured_at": "2026-12-29T00:07:55.112292+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
+  "surface": "Sentetik",
+  "distance": "1700 m",
+  "race_type": "Handikap 15 /H1, 3 Yaşlı İngilizler, kg",
+  "horses": [
+    {
+      "number": 3,
+      "name": "TAŞDEMİR HAN",
+      "score": 47.12,
+      "hp": 56.0,
+      "form": [
+        7,
+        3,
+        8,
+        5,
+        2,
+        4
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "ÇAPGUR",
+      "score": 46.82,
+      "hp": 58.0,
+      "form": [
+        2,
+        3,
+        4,
+        2,
+        4,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "JOYOUS GIRL",
+      "score": 46.74,
+      "hp": 42.0,
+      "form": [
+        9,
+        8,
+        9,
+        2,
+        1,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 11,
+      "name": "NATIONAL HERO",
+      "score": 46.69,
+      "hp": 37.0,
+      "form": [
+        3,
+        0,
+        0,
+        2,
+        5,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 8,
+      "name": "RHYTHMOFTHESTARS",
+      "score": 45.64,
+      "hp": 38.0,
+      "form": [
+        9,
+        7,
+        4,
+        0,
+        4,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 2,
+      "name": "MILLENNIUM FALCON",
+      "score": 43.16,
+      "hp": 56.0,
+      "form": [
+        2,
+        3,
+        3,
+        6,
+        5,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 6,
+      "name": "KAFKAS CEYLANI",
+      "score": 40.95,
+      "hp": 40.0,
+      "form": [
+        6,
+        9,
+        8,
+        0,
+        1,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 7,
+      "name": "SERREŞ",
+      "score": 39.43,
+      "hp": 40.0,
+      "form": [
+        0,
+        0,
+        5,
+        4,
+        4,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 10,
+      "name": "DENİZ LARA",
+      "score": 34.19,
+      "hp": 38.0,
+      "form": [
+        0,
+        5,
+        3,
+        4,
+        0,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 9,
+      "name": "YOU AND ME",
+      "score": 33.54,
+      "hp": 38.0,
+      "form": [
+        5,
+        7,
+        9,
+        0,
+        5,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "LORD SENTINEL",
+      "score": 32.84,
+      "hp": 44.0,
+      "form": [
+        7,
+        8,
+        0,
+        0,
+        3,
+        9
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 13,
+      "name": "SOSAN",
+      "score": 31.17,
+      "hp": 30.0,
+      "form": [
+        0,
+        6,
+        0,
+        6,
+        6,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 12,
+      "name": "SENSEİ BAHA",
+      "score": 28.93,
+      "hp": 33.0,
+      "form": [
+        8,
+        8,
+        8,
+        0,
+        6,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 14,
+      "name": "HUAYRA",
+      "score": 21.86,
+      "hp": 27.0,
+      "form": [
+        0,
+        9,
+        7,
+        9,
+        0,
+        0
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 1,
+      "start_number": 1,
+      "race_number": 5,
+      "selected_numbers": [
+        3,
+        1,
+        5,
+        11,
+        8
+      ]
+    },
+    {
+      "coupon_number": 2,
+      "start_number": 4,
+      "race_number": 5,
+      "selected_numbers": [
+        3,
+        1,
+        5,
+        11,
+        8
+      ]
+    }
+  ]
+}

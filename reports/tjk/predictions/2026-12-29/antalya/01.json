@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "track": "antalya",
+  "race_number": 1,
+  "scheduled_start": "2026-12-29T17:15:00+03:00",
+  "captured_at": "2026-12-29T00:07:55.112292+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
+  "surface": "Sentetik",
+  "distance": "1500 m",
+  "race_type": "Maiden/DHÖW, 3 Yaşlı Araplar, 57.00 kg",
+  "horses": [
+    {
+      "number": 8,
+      "name": "ATAKÖY GÜZELİ K",
+      "score": 44.0,
+      "hp": 28.0,
+      "form": [
+        7,
+        7,
+        4,
+        6,
+        3,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 12,
+      "name": "NİLPERİ K",
+      "score": 43.87,
+      "hp": 30.0,
+      "form": [
+        4,
+        9,
+        3,
+        9,
+        6,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "MUKATOVİÇ K",
+      "score": 43.24,
+      "hp": 33.0,
+      "form": [
+        4,
+        8,
+        4,
+        4,
+        2,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 11,
+      "name": "MISRADA K",
+      "score": 29.79,
+      "hp": 19.0,
+      "form": [
+        9,
+        8,
+        3,
+        4,
+        5,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "KRAL KARAKAŞ K",
+      "score": 27.08,
+      "hp": 13.0,
+      "form": [
+        0,
+        5,
+        6
+      ],
+      "data_confidence": 97.9
+    },
+    {
+      "number": 6,
+      "name": "SÜLEYMAN AĞA D",
+      "score": 24.1,
+      "hp": 16.0,
+      "form": [
+        7,
+        7,
+        6,
+        0,
+        5,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 2,
+      "name": "ALTIN MÜHÜR K",
+      "score": 22.6,
+      "hp": 13.0,
+      "form": [
+        8,
+        9,
+        9,
+        0,
+        8,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 7,
+      "name": "YEŞİL BEY K",
+      "score": 18.44,
+      "hp": 7.0,
+      "form": [
+        0,
+        9,
+        0
+      ],
+      "data_confidence": 97.9
+    },
+    {
+      "number": 9,
+      "name": "GÜLENYAR K",
+      "score": 17.65,
+      "hp": 10.0,
+      "form": [
+        8,
+        0,
+        0,
+        0,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "SONEJDER K",
+      "score": 14.78,
+      "hp": 7.0,
+      "form": [
+        0,
+        0,
+        0,
+        5,
+        0
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 1,
+      "start_number": 1,
+      "race_number": 1,
+      "selected_numbers": [
+        8,
+        12,
+        1
+      ]
+    }
+  ]
+}

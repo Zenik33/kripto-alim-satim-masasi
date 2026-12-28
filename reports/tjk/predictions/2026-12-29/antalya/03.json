@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "track": "antalya",
+  "race_number": 3,
+  "scheduled_start": "2026-12-29T18:30:00+03:00",
+  "captured_at": "2026-12-29T00:07:55.112292+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
+  "surface": "Sentetik",
+  "distance": "1300 m",
+  "race_type": "ŞARTLI 5, 3 ve Yukarı İngilizler, 59.00 60.00 60.00kg",
+  "horses": [
+    {
+      "number": 2,
+      "name": "CONSULTANT",
+      "score": 68.91,
+      "hp": 94.0,
+      "form": [
+        3,
+        8,
+        2,
+        3,
+        1,
+        1
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 3,
+      "name": "SHEER FORCE",
+      "score": 51.25,
+      "hp": 64.0,
+      "form": [
+        6,
+        2,
+        6,
+        5,
+        3,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "SMART CHILDREN",
+      "score": 48.74,
+      "hp": 87.0,
+      "form": [
+        3,
+        4,
+        0,
+        9,
+        3,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "PRENSES YAZ",
+      "score": 46.42,
+      "hp": 69.0,
+      "form": [
+        2,
+        3,
+        8,
+        6,
+        4,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "RUSHMORE",
+      "score": 38.17,
+      "hp": 72.0,
+      "form": [
+        7,
+        5,
+        9,
+        0,
+        6,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 6,
+      "name": "SHADOW MASTER",
+      "score": 34.4,
+      "hp": 34.0,
+      "form": [
+        0,
+        8,
+        6,
+        0,
+        0,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 7,
+      "name": "SON OF LIGHT",
+      "score": 32.29,
+      "hp": 26.0,
+      "form": [
+        2,
+        0,
+        5,
+        7,
+        5,
+        7
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 1,
+      "start_number": 1,
+      "race_number": 3,
+      "selected_numbers": [
+        2
+      ]
+    }
+  ]
+}

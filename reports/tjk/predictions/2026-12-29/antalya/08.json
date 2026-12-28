@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "track": "antalya",
+  "race_number": 8,
+  "scheduled_start": "2026-12-29T21:00:00+03:00",
+  "captured_at": "2026-12-29T00:07:55.112292+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
+  "surface": "Sentetik",
+  "distance": "1500 m",
+  "race_type": "Maiden/DHÖW, 3 Yaşlı Araplar, 57.00 kg",
+  "horses": [
+    {
+      "number": 1,
+      "name": "MALATYA ÇAPKINI",
+      "score": 42.07,
+      "hp": 30.0,
+      "form": [
+        2,
+        7,
+        5,
+        3,
+        2,
+        4
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 2,
+      "name": "SERSİ",
+      "score": 40.79,
+      "hp": 34.0,
+      "form": [
+        0,
+        8,
+        2,
+        0,
+        2,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "KÜÇÜK ŞOVALYE",
+      "score": 40.59,
+      "hp": 28.0,
+      "form": [
+        9,
+        3,
+        3,
+        4,
+        6,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 8,
+      "name": "HATUNUM SULTAN",
+      "score": 31.71,
+      "hp": 27.0,
+      "form": [
+        8,
+        9,
+        3,
+        7,
+        8
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 7,
+      "name": "TUGUNTAY",
+      "score": 28.73,
+      "hp": 16.0,
+      "form": [
+        0,
+        8,
+        0,
+        9,
+        4,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 11,
+      "name": "KIZIM NİA",
+      "score": 28.33,
+      "hp": 13.0,
+      "form": [
+        0,
+        0,
+        8,
+        4
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 9,
+      "name": "İVECEN",
+      "score": 24.89,
+      "hp": 21.0,
+      "form": [
+        0,
+        3,
+        8,
+        0,
+        7,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 10,
+      "name": "KARUK GÜZELİ",
+      "score": 24.17,
+      "hp": 13.0,
+      "form": [
+        4,
+        7,
+        9
+      ],
+      "data_confidence": 97.9
+    },
+    {
+      "number": 6,
+      "name": "ONCANONBEŞ",
+      "score": 13.37,
+      "hp": 9.0,
+      "form": [
+        0,
+        7,
+        0,
+        9
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 2,
+      "start_number": 4,
+      "race_number": 8,
+      "selected_numbers": [
+        1,
+        2
+      ]
+    }
+  ]
+}
