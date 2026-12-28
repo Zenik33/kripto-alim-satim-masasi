@@ -107,7 +107,7 @@ class HistoricalBacktestTests(unittest.TestCase):
             {},
         )
         self.assertIn("holdout rejim", historical_backtest.render_text_report(
-            historical_backtest.build_report([], 0, 0, [], tested_symbols=[])
+            historical_backtest.build_report([], 0, 0, [], [])
         ))
 
     def test_summary_reports_sample_size_and_profit_factor(self):
