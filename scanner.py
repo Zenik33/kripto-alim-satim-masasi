@@ -2569,6 +2569,39 @@ def count_rejections(results):
     )
 
 
+def excluded_open_position_symbols(state):
+    """Report legacy holdings excluded from the current crypto-only buy universe."""
+    positions = state.get("positions", {}) if isinstance(state, dict) else {}
+    if not isinstance(positions, dict):
+        return []
+
+    excluded = []
+    for key, position in positions.items():
+        raw_symbol = (
+            position.get("symbol")
+            if isinstance(position, dict) and isinstance(position.get("symbol"), str)
+            else key
+        )
+        if not isinstance(raw_symbol, str):
+            continue
+        symbol = raw_symbol.strip().upper()
+        if not symbol.endswith("USDT") or len(symbol) <= 4:
+            continue
+        base = symbol[:-4]
+        is_excluded = (
+            base in EXCLUDED_BASES
+            or any(base.endswith(suffix) for suffix in EXCLUDED_SUFFIXES)
+            or (
+                base.endswith("B")
+                and base not in CRYPTO_BASES_ENDING_B
+            )
+        )
+        if is_excluded:
+            excluded.append(symbol)
+
+    return sorted(set(excluded))
+
+
 # ============================================================
 # RAPOR
 # ============================================================
@@ -2768,6 +2801,16 @@ def build_report(
             f"deger {item['value']:.2f} TL"
             f"{warning}"
         )
+
+    excluded_holdings = excluded_open_position_symbols(state)
+    if excluded_holdings:
+        lines.extend([
+            "MEVCUT POZISYON EVREN UYARISI",
+            "Yeni alim evreninden dislanan mevcut/legacy pozisyon: "
+            + ", ".join(excluded_holdings),
+            "Bu pozisyon otomatik silinmez veya miktari duzeltilmez; "
+            "mevcut cikis/risk yonetimi korunur.",
+        ])
 
     management_warnings = [
         f"{symbol}: {position.get('management_warning')}"
