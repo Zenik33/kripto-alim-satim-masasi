@@ -1,6 +1,6 @@
 {
   "version": "3.20",
-  "date": "2026-12-28T23:11:37.574961+03:00",
+  "date": "2026-12-28T23:58:44.232616+03:00",
   "status": {
     "ADANA": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
     "ANKARA": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
@@ -349,6 +349,6 @@
       "source_error_message": "HTML kaynağı HTTP 403 döndürdü; Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-28/PDFOzet/GunlukYarisProgrami/28.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261228-resmi-program-Kocaeli.pdf"
     }
   },
-  "last_report_fingerprint": "244901694303b6ea123bea10596fd8a9b0e9a0d2c45e88edc38d7d77011b8c2a",
-  "last_report_sent_at": 1798488357.1473346
+  "last_report_fingerprint": "c8d4bc45fc1717464ff26372aa9283c2982856a8c4986332b5bc08cc7a755f48",
+  "last_report_sent_at": 1798491538.4573185
 }

@@ -1,5 +1,5 @@
 🏇 TJK ANALİZ BOTU v3.20
-Tarih: 28.12.2026 23:11
+Tarih: 28.12.2026 23:58
 
 🏇 TJK AT YARIŞI ANALİZİ v3.20
 Hipodrom: BURSA
@@ -149,11 +149,12 @@ Alternatif: 8 BAD REFTAR (puan 51.0)
 📌 Veri yeterliliği puanı, form geçmişi ve HP verisinin kullanılabilirliğini gösterir; kazanma olasılığı değildir.
 📌 Ana sıralama, Altılı ve Sıralı İkili için en az 2 form sonucu ve geçerli HP verisi zorunludur.
 📌 Bu şartı karşılamayan atlar eksik veri nedeniyle ana kupon seçimlerine alınmaz.
-📌 Puanlama şu an yalnızca form ve HP kullanır; jokey, kilo, mesafe ve pist uyumu puana dahil değildir.
+📌 Puanlama: form %55, HP %35, kilo %10. Geçerli kilo verisi yoksa kalan ağırlıklar yeniden dağıtılır.
+📌 Jokey, mesafe ve pist uyumu şu an puana dahil değildir.
 📌 Gerçek bahis oynanmaz; sonuç garantisi yoktur.
 📌 Tek veri kaynağı bulunan atların puanı, tam verili atlarla karşılaştırmada notr 50’ye yaklaştırılır.
 📌 Her Altılı için ayrı 100 TL örnek bütçe uygulanır.
-📌 Kaynak: tjkbulten.com; TJK ile resmi bağlantısı olmayan bağımsız bir bülten sitesidir.
+📌 Kaynak: TJK resmi günlük yarış programı PDF'i.
 
 📚 Start öncesi değiştirilemez tahmin kaydı: 0 yeni koşu.
 🎯 Altılı kupon değerlendirmesi: 2 kupon; 2 kuponun 6 ayağı da sonuçlandı.
