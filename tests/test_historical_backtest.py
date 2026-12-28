@@ -57,6 +57,12 @@ class HistoricalBacktestTests(unittest.TestCase):
             self.assertEqual(periods["development"]["count"], 12)
             self.assertEqual(periods["validation"]["count"], 4)
             self.assertEqual(periods["holdout"]["count"], 4)
+            self.assertEqual(
+                periods["holdout"]["clustered_confidence"]["by_kind"][
+                    "rejected_near_miss"
+                ]["status"],
+                "insufficient_clusters",
+            )
             for period_name in ("development", "validation", "holdout"):
                 self.assertEqual(
                     set(periods[period_name]["by_symbol"]),
@@ -290,6 +296,63 @@ class HistoricalBacktestTests(unittest.TestCase):
         )
 
         self.assertEqual(observations, [])
+
+    def test_clustered_bootstrap_groups_symbols_by_signal_timestamp(self):
+        rows = []
+        base = 1_800_000_000_000
+        for index in range(100):
+            value = -0.8 if index % 3 == 0 else 0.6
+            for symbol in ("AAAUSDT", "BBBUSDT", "CCCUSDT"):
+                rows.append({
+                    "signal_time": base + index * historical_backtest.FOUR_HOUR_MS,
+                    "symbol": symbol,
+                    "net_return_pct": value,
+                })
+
+        first = historical_backtest.clustered_bootstrap_summary(rows)
+        second = historical_backtest.clustered_bootstrap_summary(rows)
+
+        self.assertEqual(first, second)
+        self.assertEqual(first["status"], "estimated")
+        self.assertEqual(first["observations"], 300)
+        self.assertEqual(first["unique_signal_timestamps"], 100)
+        self.assertEqual(first["block_timestamps"], 42)
+        self.assertEqual(first["bootstrap_samples"], 500)
+        self.assertEqual(first["average_net_pct_ci_95"], second["average_net_pct_ci_95"])
+        self.assertEqual(first["win_rate_ci_95"], second["win_rate_ci_95"])
+        self.assertLess(first["average_net_pct_ci_95"][0], 0)
+        self.assertGreater(first["average_net_pct_ci_95"][1], 0)
+
+    def test_clustered_bootstrap_refuses_too_few_independent_timestamps(self):
+        base = 1_800_000_000_000
+        rows = [
+            {
+                "signal_time": base + index * historical_backtest.FOUR_HOUR_MS,
+                "net_return_pct": 0.5,
+            }
+            for index in range(19)
+        ]
+
+        result = historical_backtest.clustered_bootstrap_summary(rows)
+
+        self.assertEqual(result["status"], "insufficient_clusters")
+        self.assertIsNone(result["average_net_pct_ci_95"])
+        self.assertEqual(result["bootstrap_samples"], 0)
+
+    def test_clustered_bootstrap_does_not_bridge_missing_time_gaps(self):
+        base = 1_800_000_000_000
+        rows = [
+            {
+                "signal_time": base + index * 2 * historical_backtest.FOUR_HOUR_MS,
+                "net_return_pct": 0.5,
+            }
+            for index in range(60)
+        ]
+
+        result = historical_backtest.clustered_bootstrap_summary(rows)
+
+        self.assertEqual(result["status"], "insufficient_clusters")
+        self.assertIsNone(result["win_rate_ci_95"])
 
     def test_backtest_uses_only_closed_timeframes_and_enters_next_candle(self):
         four_ms = historical_backtest.FOUR_HOUR_MS
