@@ -114,6 +114,22 @@ EXCLUDED_BASES = {
     "LUSD", "GUSD", "RLUSD", "USD1", "XUSD",
 }
 
+# Binance bStocks are tokenized securities backed by listed equities/ETFs,
+# not crypto assets. Keep them out of this crypto-only Spot universe.
+# Source list is maintained from Binance's official bStocks market listing.
+EXCLUDED_BSTOCKS = {
+    "AAOIB", "AAPLB", "AMATB", "AMDB", "AMCB", "AMZNB", "ARMB",
+    "ASMLB", "ASTSB", "AVGOB", "BABAB", "BEB", "BMNRB", "CBRSB",
+    "COHRB", "COINB", "CRCLB", "CRDOB", "CYPHB", "DELLB", "DRAMB",
+    "EWYB", "FLNCB", "FWDIB", "GLWB", "GOOGLB", "GSB", "HPEB",
+    "HOODB", "IBMB", "INTCB", "IRENB", "JPMB", "KUAISHOUB", "LLYB",
+    "LITEB", "MARVLB", "MEITUANB", "METAB", "MRVLB", "MSTRB", "MUB",
+    "NBISB", "NFLXB", "NOKB", "NVDAB", "NVDLB", "PDDB", "PLTRB",
+    "PYPLB", "QCOMB", "QQQB", "RKLBB", "SECZB", "SHAZB", "SMCIB",
+    "SMHB", "SNDKB", "SOXLB", "SOXSB", "SPCXB", "SPYB", "TENCENTB",
+    "TSLAB", "TSMB", "USDEB", "WDCB", "WENB", "ZMB",
+}
+
 EXCLUDED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR")
 
 HEADERS = {
@@ -291,7 +307,7 @@ def get_exchange_symbols():
         if not base or not symbol or not symbol.endswith("USDT"):
             continue
 
-        if base in EXCLUDED_BASES:
+        if base in EXCLUDED_BASES or base in EXCLUDED_BSTOCKS:
             continue
 
         if any(base.endswith(x) for x in EXCLUDED_SUFFIXES):
