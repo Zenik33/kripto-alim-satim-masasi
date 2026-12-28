@@ -22,10 +22,18 @@ DAY_MS = 24 * 60 * 60 * 1000
 WEEK_MS = 7 * DAY_MS
 HORIZONS = {"4h": 1, "12h": 3, "24h": 6}
 MAX_BACKTEST_SYMBOLS = 20
-FOUR_HOUR_LIMIT = 1000
-DAILY_LIMIT = 200
-WEEKLY_LIMIT = 100
+PAGE_LIMIT = 1000
+MAX_HISTORY_PAGES = 5
+BACKTEST_LOOKBACK_DAYS = 365
+FOUR_HOUR_WARMUP_DAYS = 14
+DAILY_WARMUP_DAYS = 70
+WEEKLY_WARMUP_DAYS = 370
 MIN_TIMEFRAME_CANDLES = 50
+INTERVAL_MS = {
+    "4h": FOUR_HOUR_MS,
+    "1d": DAY_MS,
+    "1w": WEEK_MS,
+}
 
 
 def score_band(score):
@@ -139,6 +147,68 @@ def is_contiguous(candles, interval_ms):
         right["time"] - left["time"] == interval_ms
         for left, right in zip(candles, candles[1:])
     )
+
+
+def fetch_historical_candles(symbol, interval, history_days, warmup_days):
+    """Fetch a bounded multi-page closed-candle history from Binance Spot."""
+    if interval not in INTERVAL_MS:
+        raise ValueError("Backtest zaman dilimi desteklenmiyor.")
+    if (
+        isinstance(history_days, bool)
+        or not isinstance(history_days, int)
+        or history_days <= 0
+        or isinstance(warmup_days, bool)
+        or not isinstance(warmup_days, int)
+        or warmup_days < 0
+    ):
+        raise ValueError("Backtest tarih araligi gecersiz.")
+
+    interval_ms = INTERVAL_MS[interval]
+    start_time = max(
+        0,
+        int(
+            time.time() * 1000
+            - (history_days + warmup_days) * DAY_MS
+        ),
+    )
+    candles = []
+
+    for page_index in range(MAX_HISTORY_PAGES):
+        page = scanner.get_klines(
+            symbol,
+            interval,
+            PAGE_LIMIT,
+            start_time=start_time,
+        )
+        if not page:
+            break
+        if not isinstance(page, list):
+            raise ValueError("Backtest mum sayfasi liste degil.")
+
+        if candles:
+            last_time = candles[-1]["time"]
+            page = [
+                candle for candle in page
+                if isinstance(candle, dict)
+                and isinstance(candle.get("time"), int)
+                and candle["time"] > last_time
+            ]
+        if not page:
+            break
+
+        candles.extend(page)
+        if len(page) < PAGE_LIMIT:
+            break
+
+        next_start = page[-1]["time"] + interval_ms
+        if next_start <= start_time:
+            raise ValueError("Backtest sayfalama zamani ilerlemiyor.")
+        start_time = next_start
+
+        if page_index + 1 < MAX_HISTORY_PAGES:
+            time.sleep(0.1)
+
+    return candles
 
 
 def backtest_symbol(symbol, daily, four_hour, weekly, btc_four_hour):
@@ -341,7 +411,14 @@ def _walk_forward_periods(rows):
     return result
 
 
-def build_report(observations, symbols_requested, symbols_tested, tested_symbols, failures):
+def build_report(
+    observations,
+    symbols_requested,
+    symbols_tested,
+    tested_symbols,
+    failures,
+    history_days=BACKTEST_LOOKBACK_DAYS,
+):
     by_horizon = {}
     for horizon in HORIZONS:
         horizon_rows = [
@@ -385,6 +462,7 @@ def build_report(observations, symbols_requested, symbols_tested, tested_symbols
         "symbols_requested": symbols_requested,
         "symbols_tested": symbols_tested,
         "tested_symbols": tested_symbols,
+        "history_days": history_days,
         "failed_symbols": failures,
         "observation_count": len(observations),
         "signal_time_range_utc": (
@@ -424,6 +502,8 @@ def build_report(observations, symbols_requested, symbols_tested, tested_symbols
                 "4s/12s/24s gözlemleri ve aynı zaman damgasındaki pariteler bağımsız değildir; örneklem sayısı bağımsız işlem sayısı olarak yorumlanmamalıdır.",
                 "Kronolojik geliştirme/doğrulama/ayrılmış dönemler yalnızca dönem kararlılığını incelemek içindir; parametreler otomatik ayarlanmaz.",
                 "Sonuclara bakarak esikler otomatik degistirilmez.",
+                "Guncel sembol evreniyle 365 gunluk tarihsel mumlar "
+                "kullanilir; indikatorler icin ek warm-up gecmisi cekilir.",
             ],
         },
         "by_horizon": by_horizon,
@@ -435,6 +515,7 @@ def render_text_report(report):
         f"MASA HISTORICAL SIGNAL BACKTEST | {report['strategy_version']}",
         f"Tarayici surumu: {report['scanner_version']}",
         f"Tarih: {report['generated_at']}",
+        f"Gecmis: {report.get('history_days', BACKTEST_LOOKBACK_DAYS)} gun",
         (
             f"Sembol: {report['symbols_tested']}/"
             f"{report['symbols_requested']} | "
@@ -519,7 +600,12 @@ def run_backtest():
     if not symbols:
         raise RuntimeError("Backtest icin uygun Spot sembolu bulunamadi.")
 
-    btc_four_hour = scanner.get_klines("BTCUSDT", "4h", FOUR_HOUR_LIMIT)
+    btc_four_hour = fetch_historical_candles(
+        "BTCUSDT",
+        "4h",
+        BACKTEST_LOOKBACK_DAYS,
+        FOUR_HOUR_WARMUP_DAYS,
+    )
     if len(btc_four_hour) < 60:
         raise RuntimeError("BTC 4s backtest verisi yetersiz.")
 
@@ -529,11 +615,15 @@ def run_backtest():
     tested = 0
     for index, symbol in enumerate(symbols, start=1):
         try:
-            daily = scanner.get_klines(symbol, "1d", DAILY_LIMIT)
-            four_hour = scanner.get_klines(
-                symbol, "4h", FOUR_HOUR_LIMIT
+            daily = fetch_historical_candles(
+                symbol, "1d", BACKTEST_LOOKBACK_DAYS, DAILY_WARMUP_DAYS
             )
-            weekly = scanner.get_klines(symbol, "1w", WEEKLY_LIMIT)
+            four_hour = fetch_historical_candles(
+                symbol, "4h", BACKTEST_LOOKBACK_DAYS, FOUR_HOUR_WARMUP_DAYS
+            )
+            weekly = fetch_historical_candles(
+                symbol, "1w", BACKTEST_LOOKBACK_DAYS, WEEKLY_WARMUP_DAYS
+            )
             symbol_observations = backtest_symbol(
                 symbol,
                 daily,
