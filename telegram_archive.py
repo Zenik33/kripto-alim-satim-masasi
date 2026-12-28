@@ -9,6 +9,8 @@ from datetime import datetime, timedelta, timezone
 
 ARCHIVE_LIMIT = 1000
 ARCHIVE_MAX_AGE_DAYS = 30
+ARCHIVE_MAX_MESSAGE_BYTES = 64 * 1024
+ARCHIVE_MAX_BOT_NAME_LENGTH = 128
 
 
 @contextmanager
@@ -45,8 +47,12 @@ def append_sent_message(path, bot_name, message, message_id=None, sent_at=None,
     """Append one confirmed Telegram send; retain bounded, recent JSONL records."""
     if not isinstance(bot_name, str) or not bot_name.strip():
         raise ValueError("Bot adi zorunludur.")
+    if len(bot_name.strip()) > ARCHIVE_MAX_BOT_NAME_LENGTH:
+        raise ValueError("Bot adi cok uzun.")
     if not isinstance(message, str) or not message:
         raise ValueError("Arsivlenecek mesaj bos olamaz.")
+    if len(message.encode("utf-8")) > ARCHIVE_MAX_MESSAGE_BYTES:
+        raise ValueError("Arsivlenecek mesaj boyutu siniri asiyor.")
     if not isinstance(chunk_index, int) or isinstance(chunk_index, bool) or chunk_index < 1:
         raise ValueError("Parca numarasi gecersiz.")
     if not isinstance(chunk_count, int) or isinstance(chunk_count, bool) or chunk_count < chunk_index:
