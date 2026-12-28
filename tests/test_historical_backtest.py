@@ -111,6 +111,34 @@ class HistoricalBacktestTests(unittest.TestCase):
             historical_backtest.build_report([], 0, 0, [], [])
         ))
 
+    def test_sample_strength_uses_unique_signal_timestamps_not_raw_rows(self):
+        base = 1_800_000_000_000
+        correlated_rows = [
+            {
+                "signal_time": base + index * historical_backtest.FOUR_HOUR_MS,
+                "net_return_pct": 0.2 if index % 2 else -0.1,
+            }
+            for index in range(10)
+            for _ in range(40)
+        ]
+        summary = historical_backtest.summarize_observations(correlated_rows)
+        self.assertEqual(summary["count"], 400)
+        self.assertEqual(summary["unique_signal_timestamps"], 10)
+        self.assertEqual(summary["sample_strength"], "yetersiz")
+
+        diversified_rows = [
+            {
+                "signal_time": base + index * historical_backtest.FOUR_HOUR_MS,
+                "net_return_pct": 0.2 if index % 2 else -0.1,
+            }
+            for index in range(120)
+            for _ in range(3)
+        ]
+        diversified = historical_backtest.summarize_observations(diversified_rows)
+        self.assertEqual(diversified["count"], 360)
+        self.assertEqual(diversified["unique_signal_timestamps"], 120)
+        self.assertEqual(diversified["sample_strength"], "orta")
+
     def test_summary_reports_sample_size_and_profit_factor(self):
         stats = historical_backtest.summarize_returns([1.0, -0.5, 0.0])
         self.assertEqual(stats["count"], 3)
