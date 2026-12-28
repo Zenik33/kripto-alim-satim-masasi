@@ -42,7 +42,7 @@ class TJKAuxiliaryBotTests(unittest.TestCase):
             "status": {"ADANA": "8 kosu okundu."},
             "track_details": {"ADANA": {"source_kind": "PDF"}},
         })
-        self.assertIn("ADANA: 8 kosu okundu. | Kaynak: TJK resmi PDFOzet", message)
+        self.assertIn("ADANA: 8 kosu okundu. | Kaynak: TJK resmi PDF", message)
         self.assertNotIn("Kaynak: tjkbulten.com", message)
 
     def test_haberci_reports_html_source_per_track(self):
@@ -66,7 +66,7 @@ class TJKAuxiliaryBotTests(unittest.TestCase):
             }},
         })
         self.assertIn(
-            "ADANA: Kaynaklara erişildi ancak doğrulanabilir koşu bulunamadı. | Kaynak: TJK resmi PDFOzet",
+            "ADANA: Kaynaklara erişildi ancak doğrulanabilir koşu bulunamadı. | Kaynak: TJK resmi PDF",
             message,
         )
 

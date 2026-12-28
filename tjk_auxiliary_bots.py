@@ -289,7 +289,7 @@ def report_haberci(state):
     for name, status, detail in track_items(state):
         source_kind = detail.get("source_kind") if isinstance(detail, dict) else None
         if source_kind == "PDF":
-            source_label = "TJK resmi PDFOzet"
+            source_label = "TJK resmi PDF"
         elif source_kind == "HTML":
             source_label = "tjkbulten.com"
         elif source_kind == "UNAVAILABLE":
