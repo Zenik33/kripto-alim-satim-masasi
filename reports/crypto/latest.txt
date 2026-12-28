@@ -1,5 +1,5 @@
 MASA TARAYICI 9.12
-Saat: 2026-12-28 09:22 UTC
+Saat: 2026-12-28 10:51 UTC
 Piyasa: Binance Spot USDT pariteleri
 USDT/TRY kuru: 51.5700
 Portfoy para birimi: TL
@@ -20,10 +20,10 @@ SANAL PORTFOY - TL
 Baslangic: 100.00 TL
 Nakit: 70.97 TL
 Acik pozisyon maliyeti: 20.02 TL
-Acik pozisyon piyasa degeri: 20.01 TL
-Toplam deger: 90.98 TL
-Toplam sonuc: -9.02 TL
-Gunluk degisim: %-0.19
+Acik pozisyon piyasa degeri: 19.99 TL
+Toplam deger: 90.95 TL
+Toplam sonuc: -9.05 TL
+Gunluk degisim: %-0.22
 Gunluk zarar kilidi: PASIF
 Pozisyon yonetimi: ACIK
 ----------------------------------------
@@ -31,9 +31,9 @@ PORTFOY MUTABAKATI
 Kapanan islemler net sonucu: -3.99 TL
 Eski donem aciklanamayan fark: -5.0201 TL
 Not: Toplam sonuc eski donem farkini da icerir; islem performansindan ayri degerlendirilmelidir.
-Acik pozisyon gerceklesmemis sonucu: -0.01 TL
-Beklenen portfoy degeri: 90.98 TL
-Gercek portfoy degeri: 90.98 TL
+Acik pozisyon gerceklesmemis sonucu: -0.03 TL
+Beklenen portfoy degeri: 90.95 TL
+Gercek portfoy degeri: 90.95 TL
 Aciklanamayan fark: +0.0000 TL
 Nakit + maliyet mutabakat farki: +0.0000 TL
 Mutabakat: BASARILI
@@ -60,7 +60,7 @@ Strateji v7.3 kohortu: henuz kapanmis islem yok.
 Versiyonu kaydedilmemis gecmis islemler: 30 | net -3.99 TL
 ----------------------------------------
 ACIK POZISYONLAR
-GOOGLBUSDT: giris 289.25455500 USDT | son 288.49000000 USDT | degisim %-0.26 | maliyet 20.02 TL | deger 20.01 TL
+GOOGLBUSDT: giris 289.25455500 USDT | son 288.12000000 USDT | degisim %-0.39 | maliyet 20.02 TL | deger 19.99 TL
 ESKI DONEM FARKININ ILK KAYITLI DENETIMI
 Denetim tarihi: 2026-12-22T08:56:08.350236+00:00
 O tarihteki nakit: 91.2698 TL
@@ -123,8 +123,8 @@ GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)
   Reddedilen yakin aday: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 109 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
 ----------------------------------------
 EN COK RED NEDENLERI
-Gunluk puan yetersiz: 106
-4 saatlik puan yetersiz: 33
+Gunluk puan yetersiz: 105
+4 saatlik puan yetersiz: 34
 4 saatlik hacim filtresi: 3
 Gunluk oynaklik siniri: 2
 Gunluk hacim filtresi: 2
