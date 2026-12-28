@@ -27,7 +27,7 @@
       "quantity_repaired_9_3": true,
       "quantity_repair_time": "2026-12-22T11:04:16.588457+00:00",
       "quantity_repair_rate": 51.39,
-      "last_managed_candle_time": 1798407000000,
+      "last_managed_candle_time": 1798418700000,
       "stop_type": "STOP"
     }
   },
@@ -4882,7 +4882,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877472+00:00",
       "created_epoch": 1798401524.8774593,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980976117982,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.808982+00:00"
+        }
+      }
     },
     {
       "symbol": "BNBUSDT",
@@ -4894,7 +4902,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877495+00:00",
       "created_epoch": 1798401524.8774927,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980966846148,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.808996+00:00"
+        }
+      }
     },
     {
       "symbol": "BTCUSDT",
@@ -4906,7 +4922,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877505+00:00",
       "created_epoch": 1798401524.8775022,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980964197053,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809010+00:00"
+        }
+      }
     },
     {
       "symbol": "UNIUSDT",
@@ -4918,7 +4942,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877519+00:00",
       "created_epoch": 1798401524.8775103,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980961945322,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809016+00:00"
+        }
+      }
     },
     {
       "symbol": "UUSDT",
@@ -4930,7 +4962,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877530+00:00",
       "created_epoch": 1798401524.8775263,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980957508087,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809044+00:00"
+        }
+      }
     },
     {
       "symbol": "HOMEUSDT",
@@ -4942,7 +4982,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877538+00:00",
       "created_epoch": 1798401524.877536,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980954792764,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809049+00:00"
+        }
+      }
     },
     {
       "symbol": "LTCUSDT",
@@ -4954,7 +5002,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877546+00:00",
       "created_epoch": 1798401524.8775437,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980952673489,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809054+00:00"
+        }
+      }
     },
     {
       "symbol": "BIGTIMEUSDT",
@@ -4966,7 +5022,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877552+00:00",
       "created_epoch": 1798401524.8775504,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980950819121,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809058+00:00"
+        }
+      }
     },
     {
       "symbol": "LINKUSDT",
@@ -4978,7 +5042,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877559+00:00",
       "created_epoch": 1798401524.8775568,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980949030982,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809062+00:00"
+        }
+      }
     },
     {
       "symbol": "SOXLBUSDT",
@@ -4990,7 +5062,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877565+00:00",
       "created_epoch": 1798401524.8775635,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980947176615,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809066+00:00"
+        }
+      }
     },
     {
       "symbol": "DYMUSDT",
@@ -5002,7 +5082,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877572+00:00",
       "created_epoch": 1798401524.8775694,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980945520931,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809070+00:00"
+        }
+      }
     },
     {
       "symbol": "PIXELUSDT",
@@ -5014,7 +5102,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877579+00:00",
       "created_epoch": 1798401524.8775766,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.19998094353411,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809073+00:00"
+        }
+      }
     },
     {
       "symbol": "PSGUSDT",
@@ -5026,7 +5122,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877587+00:00",
       "created_epoch": 1798401524.877584,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.19998094148106,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809077+00:00"
+        }
+      }
     },
     {
       "symbol": "CFGUSDT",
@@ -5038,7 +5142,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877595+00:00",
       "created_epoch": 1798401524.8775916,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980939361784,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809081+00:00"
+        }
+      }
     },
     {
       "symbol": "ALGOUSDT",
@@ -5050,7 +5162,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877602+00:00",
       "created_epoch": 1798401524.8775992,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980937242508,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809085+00:00"
+        }
+      }
     },
     {
       "symbol": "NVDABUSDT",
@@ -5062,7 +5182,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877610+00:00",
       "created_epoch": 1798401524.8776066,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980935189459,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809092+00:00"
+        }
+      }
     },
     {
       "symbol": "BELUSDT",
@@ -5074,7 +5202,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877618+00:00",
       "created_epoch": 1798401524.8776143,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980933070183,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809096+00:00"
+        }
+      }
     },
     {
       "symbol": "MSTRBUSDT",
@@ -5086,7 +5222,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877626+00:00",
       "created_epoch": 1798401524.8776228,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980930685997,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809100+00:00"
+        }
+      }
     },
     {
       "symbol": "MEMEUSDT",
@@ -5098,7 +5242,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877634+00:00",
       "created_epoch": 1798401524.8776307,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980928500493,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809104+00:00"
+        }
+      }
     },
     {
       "symbol": "HOLOUSDT",
@@ -5110,7 +5262,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877642+00:00",
       "created_epoch": 1798401524.8776383,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980926381217,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809121+00:00"
+        }
+      }
     },
     {
       "symbol": "CRCLBUSDT",
@@ -5122,7 +5282,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877650+00:00",
       "created_epoch": 1798401524.8776464,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980924129486,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809128+00:00"
+        }
+      }
     },
     {
       "symbol": "ALTUSDT",
@@ -5134,7 +5302,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877658+00:00",
       "created_epoch": 1798401524.8776548,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980921811528,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809132+00:00"
+        }
+      }
     },
     {
       "symbol": "BIOUSDT",
@@ -5146,7 +5322,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877667+00:00",
       "created_epoch": 1798401524.8776627,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980919626024,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809136+00:00"
+        }
+      }
     },
     {
       "symbol": "XAIUSDT",
@@ -5158,7 +5342,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877675+00:00",
       "created_epoch": 1798401524.877671,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980917308066,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809139+00:00"
+        }
+      }
     },
     {
       "symbol": "ORCAUSDT",
@@ -5170,7 +5362,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877684+00:00",
       "created_epoch": 1798401524.8776798,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980914857653,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809143+00:00"
+        }
+      }
     },
     {
       "symbol": "AEROUSDT",
@@ -5182,7 +5382,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877713+00:00",
       "created_epoch": 1798401524.8776886,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.19998091240724,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809147+00:00"
+        }
+      }
     },
     {
       "symbol": "牛来USDT",
@@ -5194,7 +5402,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877728+00:00",
       "created_epoch": 1798401524.8777235,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980902738042,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809150+00:00"
+        }
+      }
     },
     {
       "symbol": "NIGHTUSDT",
@@ -5206,7 +5422,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877739+00:00",
       "created_epoch": 1798401524.8777337,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980899890264,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809154+00:00"
+        }
+      }
     },
     {
       "symbol": "AIGENSYNUSDT",
@@ -5218,7 +5442,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877748+00:00",
       "created_epoch": 1798401524.8777428,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.1999808973736235,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809158+00:00"
+        }
+      }
     },
     {
       "symbol": "BARUSDT",
@@ -5230,7 +5462,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877758+00:00",
       "created_epoch": 1798401524.877752,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980894790755,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809162+00:00"
+        }
+      }
     },
     {
       "symbol": "HYPERUSDT",
@@ -5242,7 +5482,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877768+00:00",
       "created_epoch": 1798401524.8777623,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980891942978,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809165+00:00"
+        }
+      }
     },
     {
       "symbol": "BEAMXUSDT",
@@ -5254,7 +5502,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877778+00:00",
       "created_epoch": 1798401524.877773,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980888962745,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809169+00:00"
+        }
+      }
     },
     {
       "symbol": "FOGOUSDT",
@@ -5266,7 +5522,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877788+00:00",
       "created_epoch": 1798401524.8777828,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980886247423,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809173+00:00"
+        }
+      }
     },
     {
       "symbol": "ALLOUSDT",
@@ -5278,7 +5542,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877798+00:00",
       "created_epoch": 1798401524.8777928,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980883465873,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809176+00:00"
+        }
+      }
     },
     {
       "symbol": "RUNEUSDT",
@@ -5290,7 +5562,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877809+00:00",
       "created_epoch": 1798401524.8778028,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980880684323,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809180+00:00"
+        }
+      }
     },
     {
       "symbol": "ANIMEUSDT",
@@ -5302,7 +5582,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877819+00:00",
       "created_epoch": 1798401524.877813,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980877836546,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809185+00:00"
+        }
+      }
     },
     {
       "symbol": "MARSCOINUSDT",
@@ -5314,7 +5602,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877829+00:00",
       "created_epoch": 1798401524.8778229,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980875121223,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809188+00:00"
+        }
+      }
     },
     {
       "symbol": "BARDUSDT",
@@ -5326,7 +5622,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877840+00:00",
       "created_epoch": 1798401524.8778338,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980872074763,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809192+00:00"
+        }
+      }
     },
     {
       "symbol": "NOTUSDT",
@@ -5338,7 +5642,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877851+00:00",
       "created_epoch": 1798401524.8778453,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980868895849,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809197+00:00"
+        }
+      }
     },
     {
       "symbol": "币安人生USDT",
@@ -5350,7 +5662,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877863+00:00",
       "created_epoch": 1798401524.8778563,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980865849389,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809202+00:00"
+        }
+      }
     },
     {
       "symbol": "CHIPUSDT",
@@ -5362,7 +5682,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877874+00:00",
       "created_epoch": 1798401524.8778675,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980862736702,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809206+00:00"
+        }
+      }
     },
     {
       "symbol": "MORPHOUSDT",
@@ -5374,7 +5702,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877886+00:00",
       "created_epoch": 1798401524.8778794,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980859425333,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809210+00:00"
+        }
+      }
     },
     {
       "symbol": "SENTUSDT",
@@ -5386,7 +5722,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877897+00:00",
       "created_epoch": 1798401524.87789,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980856445101,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809214+00:00"
+        }
+      }
     },
     {
       "symbol": "SPCXBUSDT",
@@ -5398,7 +5742,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877909+00:00",
       "created_epoch": 1798401524.877902,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980853133732,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809218+00:00"
+        }
+      }
     },
     {
       "symbol": "STRAXUSDT",
@@ -5410,7 +5762,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877921+00:00",
       "created_epoch": 1798401524.8779137,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.19998084988859,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809221+00:00"
+        }
+      }
     },
     {
       "symbol": "ARUSDT",
@@ -5422,7 +5782,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877934+00:00",
       "created_epoch": 1798401524.877926,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980846444766,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809225+00:00"
+        }
+      }
     },
     {
       "symbol": "WBTCUSDT",
@@ -5434,7 +5802,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877946+00:00",
       "created_epoch": 1798401524.877938,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980843133397,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809229+00:00"
+        }
+      }
     },
     {
       "symbol": "QQQBUSDT",
@@ -5446,7 +5822,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877958+00:00",
       "created_epoch": 1798401524.8779497,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980839888255,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809233+00:00"
+        }
+      }
     },
     {
       "symbol": "PENDLEUSDT",
@@ -5458,7 +5842,15 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T19:58:44.877970+00:00",
       "created_epoch": 1798401524.8779624,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 5.199980836378203,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-28T01:10:44.809237+00:00"
+        }
+      }
     },
     {
       "symbol": "ZECUSDT",
@@ -5470,7 +5862,20 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T20:39:51.321907+00:00",
       "created_epoch": 1798403991.3218913,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 797.0,
+          "change_percent": -3.3939393939393945,
+          "net_change_percent": -3.683323499599056,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 4.514857522779041,
+          "delay_minutes": 30.891451366742437,
+          "measured": "2026-12-28T01:10:46.020307+00:00",
+          "measured_epoch": 1798420244.8089733
+        }
+      }
     },
     {
       "symbol": "STRKUSDT",
@@ -5482,7 +5887,20 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T20:39:51.321950+00:00",
       "created_epoch": 1798403991.3219447,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.05774,
+          "change_percent": -5.88427057864711,
+          "net_change_percent": -6.16619488045842,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 4.514857507944107,
+          "delay_minutes": 30.89145047664644,
+          "measured": "2026-12-28T01:10:46.020328+00:00",
+          "measured_epoch": 1798420244.8089733
+        }
+      }
     },
     {
       "symbol": "ENAUSDT",
@@ -5494,7 +5912,20 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T20:39:51.321961+00:00",
       "created_epoch": 1798403991.3219547,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.1264,
+          "change_percent": -3.658536585365852,
+          "net_change_percent": -3.947128088355234,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 4.514857505162557,
+          "delay_minutes": 30.891450309753434,
+          "measured": "2026-12-28T01:10:46.020332+00:00",
+          "measured_epoch": 1798420244.8089733
+        }
+      }
     },
     {
       "symbol": "TRXUSDT",
@@ -5506,7 +5937,20 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T20:39:51.321989+00:00",
       "created_epoch": 1798403991.3219845,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.2862,
+          "change_percent": -0.1743983257760727,
+          "net_change_percent": -0.47342658840477947,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 4.514857496884134,
+          "delay_minutes": 30.891449813048037,
+          "measured": "2026-12-28T01:10:46.020338+00:00",
+          "measured_epoch": 1798420244.8089733
+        }
+      }
     },
     {
       "symbol": "INITUSDT",
@@ -5518,7 +5962,20 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T20:39:51.322025+00:00",
       "created_epoch": 1798403991.3220198,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.25645,
+          "change_percent": 0.05852516582131838,
+          "net_change_percent": -0.2412008206963634,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 4.514857487082481,
+          "delay_minutes": 30.891449224948868,
+          "measured": "2026-12-28T01:10:46.020342+00:00",
+          "measured_epoch": 1798420244.8089733
+        }
+      }
     },
     {
       "symbol": "QNTUSDT",
@@ -5530,7 +5987,20 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T20:39:51.322049+00:00",
       "created_epoch": 1798403991.322044,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 116.7,
+          "change_percent": -2.080886054707169,
+          "net_change_percent": -2.3742034204943585,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 4.514857480393515,
+          "delay_minutes": 30.89144882361092,
+          "measured": "2026-12-28T01:10:46.020345+00:00",
+          "measured_epoch": 1798420244.8089733
+        }
+      }
     },
     {
       "symbol": "ALICEUSDT",
@@ -5542,7 +6012,20 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T20:39:51.322105+00:00",
       "created_epoch": 1798403991.3221004,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.0822,
+          "change_percent": -2.9515938606847723,
+          "net_change_percent": -3.2423030153706733,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 4.514857464697626,
+          "delay_minutes": 30.891447881857577,
+          "measured": "2026-12-28T01:10:46.020347+00:00",
+          "measured_epoch": 1798420244.8089733
+        }
+      }
     },
     {
       "symbol": "TSLABUSDT",
@@ -5554,6 +6037,439 @@
       "market_regime": "bull_normal_vol",
       "created": "2026-12-27T21:05:27.277645+00:00",
       "created_epoch": 1798405527.27763,
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 391.79,
+          "change_percent": -0.3611301848884716,
+          "net_change_percent": -0.6595990909746496,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 4.088203150894906,
+          "delay_minutes": 5.292189053694383,
+          "measured": "2026-12-28T01:10:46.020351+00:00",
+          "measured_epoch": 1798420244.8089733
+        }
+      }
+    },
+    {
+      "symbol": "BTCUSDT",
+      "entry_price": 49282.2,
+      "score": 66.5,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk hacim filtresi",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.591855+00:00",
+      "created_epoch": 1798420310.5918174,
+      "measurements": {}
+    },
+    {
+      "symbol": "ZECUSDT",
+      "entry_price": 795.7,
+      "score": 65.2,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.591892+00:00",
+      "created_epoch": 1798420310.5918763,
+      "measurements": {}
+    },
+    {
+      "symbol": "ETHUSDT",
+      "entry_price": 1578.97,
+      "score": 66.7,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk hacim filtresi",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.591911+00:00",
+      "created_epoch": 1798420310.5918994,
+      "measurements": {}
+    },
+    {
+      "symbol": "UUSDT",
+      "entry_price": 1.00061,
+      "score": 67.2,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik puan yetersiz",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.591929+00:00",
+      "created_epoch": 1798420310.591917,
+      "measurements": {}
+    },
+    {
+      "symbol": "HOMEUSDT",
+      "entry_price": 0.0092,
+      "score": 67.4,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk oynaklik siniri",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.591946+00:00",
+      "created_epoch": 1798420310.5919342,
+      "measurements": {}
+    },
+    {
+      "symbol": "TAOUSDT",
+      "entry_price": 182.0,
+      "score": 57.5,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.591964+00:00",
+      "created_epoch": 1798420310.591951,
+      "measurements": {}
+    },
+    {
+      "symbol": "PROMUSDT",
+      "entry_price": 4.357,
+      "score": 63.1,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk oynaklik siniri",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.591984+00:00",
+      "created_epoch": 1798420310.591972,
+      "measurements": {}
+    },
+    {
+      "symbol": "NVDABUSDT",
+      "entry_price": 141.94,
+      "score": 66.0,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk hacim filtresi",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592002+00:00",
+      "created_epoch": 1798420310.5919888,
+      "measurements": {}
+    },
+    {
+      "symbol": "EULUSDT",
+      "entry_price": 0.71,
+      "score": 57.5,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592053+00:00",
+      "created_epoch": 1798420310.592007,
+      "measurements": {}
+    },
+    {
+      "symbol": "PIXELUSDT",
+      "entry_price": 0.00257,
+      "score": 63.1,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik hacim filtresi",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592085+00:00",
+      "created_epoch": 1798420310.592064,
+      "measurements": {}
+    },
+    {
+      "symbol": "DYMUSDT",
+      "entry_price": 0.00866,
+      "score": 65.8,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik hacim filtresi",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592111+00:00",
+      "created_epoch": 1798420310.592095,
+      "measurements": {}
+    },
+    {
+      "symbol": "ALGOUSDT",
+      "entry_price": 0.1025,
+      "score": 58.9,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik puan yetersiz",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592134+00:00",
+      "created_epoch": 1798420310.592118,
+      "measurements": {}
+    },
+    {
+      "symbol": "BELUSDT",
+      "entry_price": 0.08,
+      "score": 64.1,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik oynaklik siniri",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592155+00:00",
+      "created_epoch": 1798420310.5921404,
+      "measurements": {}
+    },
+    {
+      "symbol": "ZILUSDT",
+      "entry_price": 0.001101,
+      "score": 56.0,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592177+00:00",
+      "created_epoch": 1798420310.5921638,
+      "measurements": {}
+    },
+    {
+      "symbol": "MSTRBUSDT",
+      "entry_price": 65.46,
+      "score": 64.75,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk hacim filtresi",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592196+00:00",
+      "created_epoch": 1798420310.5921836,
+      "measurements": {}
+    },
+    {
+      "symbol": "BIOUSDT",
+      "entry_price": 0.01338,
+      "score": 58.6,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "EMA20 uzama siniri",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592215+00:00",
+      "created_epoch": 1798420310.5922012,
+      "measurements": {}
+    },
+    {
+      "symbol": "HOLOUSDT",
+      "entry_price": 0.0339,
+      "score": 57.0,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik hacim filtresi",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592235+00:00",
+      "created_epoch": 1798420310.5922208,
+      "measurements": {}
+    },
+    {
+      "symbol": "DIAUSDT",
+      "entry_price": 0.1556,
+      "score": 71.0,
+      "score_band": "70-74",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk oynaklik siniri",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592254+00:00",
+      "created_epoch": 1798420310.5922406,
+      "measurements": {}
+    },
+    {
+      "symbol": "PSGUSDT",
+      "entry_price": 0.261,
+      "score": 67.6,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik hacim filtresi",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592274+00:00",
+      "created_epoch": 1798420310.5922585,
+      "measurements": {}
+    },
+    {
+      "symbol": "BEAMXUSDT",
+      "entry_price": 0.003447,
+      "score": 61.5,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Haftalik puan yetersiz",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592292+00:00",
+      "created_epoch": 1798420310.5922785,
+      "measurements": {}
+    },
+    {
+      "symbol": "牛来USDT",
+      "entry_price": 0.03618,
+      "score": 68.5,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk hacim filtresi",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592310+00:00",
+      "created_epoch": 1798420310.5922964,
+      "measurements": {}
+    },
+    {
+      "symbol": "NIGHTUSDT",
+      "entry_price": 0.03914,
+      "score": 65.12,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592329+00:00",
+      "created_epoch": 1798420310.5923152,
+      "measurements": {}
+    },
+    {
+      "symbol": "CFGUSDT",
+      "entry_price": 0.0612,
+      "score": 76.25,
+      "score_band": "75-79",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk oynaklik siniri",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592349+00:00",
+      "created_epoch": 1798420310.5923343,
+      "measurements": {}
+    },
+    {
+      "symbol": "ALLOUSDT",
+      "entry_price": 0.177,
+      "score": 55.9,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592369+00:00",
+      "created_epoch": 1798420310.5923533,
+      "measurements": {}
+    },
+    {
+      "symbol": "ORCAUSDT",
+      "entry_price": 1.034,
+      "score": 67.0,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik hacim filtresi",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592392+00:00",
+      "created_epoch": 1798420310.592374,
+      "measurements": {}
+    },
+    {
+      "symbol": "RUNEUSDT",
+      "entry_price": 0.48,
+      "score": 66.4,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik hacim filtresi",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592412+00:00",
+      "created_epoch": 1798420310.5923965,
+      "measurements": {}
+    },
+    {
+      "symbol": "AIGENSYNUSDT",
+      "entry_price": 0.01214,
+      "score": 61.38,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592433+00:00",
+      "created_epoch": 1798420310.5924187,
+      "measurements": {}
+    },
+    {
+      "symbol": "SPCXBUSDT",
+      "entry_price": 155.3,
+      "score": 65.75,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592453+00:00",
+      "created_epoch": 1798420310.592438,
+      "measurements": {}
+    },
+    {
+      "symbol": "ALICEUSDT",
+      "entry_price": 0.0818,
+      "score": 56.0,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Haftalik puan yetersiz",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592472+00:00",
+      "created_epoch": 1798420310.592457,
+      "measurements": {}
+    },
+    {
+      "symbol": "币安人生USDT",
+      "entry_price": 0.5517,
+      "score": 61.3,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592494+00:00",
+      "created_epoch": 1798420310.592479,
+      "measurements": {}
+    },
+    {
+      "symbol": "NOTUSDT",
+      "entry_price": 0.000279,
+      "score": 56.1,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk hacim filtresi",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592514+00:00",
+      "created_epoch": 1798420310.592499,
+      "measurements": {}
+    },
+    {
+      "symbol": "STRAXUSDT",
+      "entry_price": 0.00581,
+      "score": 70.1,
+      "score_band": "70-74",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk oynaklik siniri",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592536+00:00",
+      "created_epoch": 1798420310.5925202,
+      "measurements": {}
+    },
+    {
+      "symbol": "SENTUSDT",
+      "entry_price": 0.02786,
+      "score": 70.37,
+      "score_band": "70-74",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk hacim filtresi",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592563+00:00",
+      "created_epoch": 1798420310.5925405,
+      "measurements": {}
+    },
+    {
+      "symbol": "GOOGLBUSDT",
+      "entry_price": 290.67,
+      "score": 59.5,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592585+00:00",
+      "created_epoch": 1798420310.592568,
+      "measurements": {}
+    },
+    {
+      "symbol": "BANKUSDT",
+      "entry_price": 0.0134,
+      "score": 59.8,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "bull_normal_vol",
+      "created": "2026-12-28T01:11:50.592606+00:00",
+      "created_epoch": 1798420310.592591,
       "measurements": {}
     }
   ],
@@ -5588,7 +6504,7 @@
       "time": "2026-12-23T03:14:57.215142+00:00"
     }
   ],
-  "last_scan": "2026-12-27T21:54:39.175253+00:00",
+  "last_scan": "2026-12-28T01:11:51.843777+00:00",
   "realized_pnl_total": -3.992622561262788,
   "daily": {
     "date": "2026-12-28",
