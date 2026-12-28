@@ -70,6 +70,10 @@ class HistoricalBacktestTests(unittest.TestCase):
                     set(periods[period_name]["by_market_regime"]),
                     {"bull_normal_vol"},
                 )
+                self.assertEqual(
+                    set(periods[period_name]["by_rejection_reason"]),
+                    {"Test"},
+                )
             self.assertLess(
                 periods["development"]["last_signal_time_utc"],
                 periods["validation"]["first_signal_time_utc"],
