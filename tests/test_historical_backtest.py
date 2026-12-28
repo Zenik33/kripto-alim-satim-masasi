@@ -57,6 +57,19 @@ class HistoricalBacktestTests(unittest.TestCase):
             self.assertEqual(periods["development"]["count"], 12)
             self.assertEqual(periods["validation"]["count"], 4)
             self.assertEqual(periods["holdout"]["count"], 4)
+            for period_name in ("development", "validation", "holdout"):
+                self.assertEqual(
+                    set(periods[period_name]["by_symbol"]),
+                    {"AAAUSDT", "BBBUSDT"},
+                )
+                self.assertEqual(
+                    set(periods[period_name]["by_score_band"]),
+                    {"65-69"},
+                )
+                self.assertEqual(
+                    set(periods[period_name]["by_market_regime"]),
+                    {"bull_normal_vol"},
+                )
             self.assertLess(
                 periods["development"]["last_signal_time_utc"],
                 periods["validation"]["first_signal_time_utc"],
