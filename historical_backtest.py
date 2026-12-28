@@ -270,10 +270,22 @@ def _walk_forward_periods(rows):
         if isinstance(item.get("signal_time"), int)
     })
     if not signal_times:
+        empty = summarize_returns([])
+        empty_period = {
+            "first_signal_time_utc": None,
+            "last_signal_time_utc": None,
+            "signal_timestamps": 0,
+            "count": 0,
+            "overall": empty,
+            "by_kind": {
+                "approved": empty,
+                "rejected_near_miss": empty,
+            },
+        }
         return {
-            "development": {"count": 0, "by_kind": {}},
-            "validation": {"count": 0, "by_kind": {}},
-            "holdout": {"count": 0, "by_kind": {}},
+            "development": dict(empty_period),
+            "validation": dict(empty_period),
+            "holdout": dict(empty_period),
         }
 
     first_cut = max(1, int(len(signal_times) * 0.60)) - 1
@@ -460,6 +472,21 @@ def render_text_report(report):
                 f"{win_rate} | {average} | {profit_factor} | "
                 f"{stats['sample_strength']}"
             )
+
+        holdout = data["chronological_periods"]["holdout"]["overall"]
+        holdout_average = (
+            f"%{holdout['average_net_pct']:+.3f}"
+            if holdout["average_net_pct"] is not None else "-"
+        )
+        holdout_pf = (
+            f"{holdout['profit_factor']:.2f}"
+            if holdout["profit_factor"] is not None else "-"
+        )
+        lines.append(
+            f"{horizon} | Son dönem holdout | {holdout['count']} | "
+            f"- | {holdout_average} | {holdout_pf} | "
+            f"{holdout['sample_strength']}"
+        )
 
     lines.extend(["", "YONTEM SINIRLARI"])
     lines.extend(f"- {item}" for item in report["methodology"]["limitations"])
