@@ -180,6 +180,18 @@ def clustered_bootstrap_summary(
     timestamp_count = len(signal_times)
     observation_count = sum(len(grouped[value]) for value in signal_times)
     block_ms = block_days * DAY_MS
+    calendar_block_count = len({
+        signal_time // block_ms for signal_time in signal_times
+    })
+    max_gap_hours = (
+        max(
+            (
+                right - left
+                for left, right in zip(signal_times, signal_times[1:])
+            ),
+            default=0,
+        ) / (60 * 60 * 1000)
+    )
     empty = {
         "method": (
             f"{block_days}-day moving calendar-block bootstrap; "
@@ -188,6 +200,8 @@ def clustered_bootstrap_summary(
         "status": "insufficient_clusters",
         "observations": observation_count,
         "unique_signal_timestamps": timestamp_count,
+        "calendar_blocks": calendar_block_count,
+        "max_signal_gap_hours": round(max_gap_hours, 2),
         "block_days": block_days,
         "bootstrap_samples": 0,
         "average_net_pct_ci_95": None,
@@ -195,6 +209,7 @@ def clustered_bootstrap_summary(
     }
     if (
         timestamp_count < 20
+        or calendar_block_count < 3
         or signal_times[-1] - signal_times[0] < 3 * block_ms
     ):
         return empty
@@ -251,6 +266,8 @@ def clustered_bootstrap_summary(
         "status": "estimated",
         "observations": observation_count,
         "unique_signal_timestamps": timestamp_count,
+        "calendar_blocks": calendar_block_count,
+        "max_signal_gap_hours": round(max_gap_hours, 2),
         "block_days": block_days,
         "bootstrap_samples": len(average_samples),
         "average_net_pct_ci_95": [
