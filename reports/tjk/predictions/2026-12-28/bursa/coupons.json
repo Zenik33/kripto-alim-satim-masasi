@@ -2,6 +2,27 @@
   "schema_version": 1,
   "date": "2026-12-28",
   "track": "bursa",
-  "updated_at": "2026-12-28T05:49:00.037553+03:00",
-  "coupons": []
+  "updated_at": "2026-12-28T13:28:17.979419+03:00",
+  "coupons": [
+    {
+      "start_number": 1,
+      "coupon_number": 1,
+      "evaluated_legs": 1,
+      "hit_legs": 1,
+      "missed_legs": 0,
+      "complete": false,
+      "all_legs_hit": null,
+      "legs": [
+        {
+          "race_number": 1,
+          "winner": 3,
+          "selected_numbers": [
+            3,
+            9
+          ],
+          "hit": true
+        }
+      ]
+    }
+  ]
 }

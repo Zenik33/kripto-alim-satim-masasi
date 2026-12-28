@@ -1,5 +1,5 @@
 🏇 TJK ANALİZ BOTU v3.20
-Tarih: 28.12.2026 05:49
+Tarih: 28.12.2026 13:28
 
 🏇 TJK AT YARIŞI ANALİZİ v3.20
 Hipodrom: BURSA
@@ -156,11 +156,36 @@ Alternatif: 8 BAD REFTAR (puan 51.0)
 📌 Kaynak: tjkbulten.com; TJK ile resmi bağlantısı olmayan bağımsız bir bülten sitesidir.
 
 📚 Start öncesi değiştirilemez tahmin kaydı: 0 yeni koşu.
-🎯 Altılı kupon değerlendirmesi: 0 kupon; 0 kuponun 6 ayağı da sonuçlandı.
-🏁 Yarış sonuç sayfasıyla eşleştirilen yeni tahmin: 0 koşu.
+🎯 Altılı kupon değerlendirmesi: 1 kupon; 0 kuponun 6 ayağı da sonuçlandı.
+🏁 Yarış sonuç sayfasıyla eşleştirilen yeni tahmin: 1 koşu.
 ⏳ Sonuç bekleyen: 0 | Süresi dolan, başarı hesabına alınmayan: 0.
 📊 GEÇMİŞ TAHMİN PERFORMANSI
-Henüz sonuçla eşleşen tahmin arşivi yok; başarı oranı hesaplanmadı.
+⚠️ Çok küçük örneklem: oranlar yalnızca ön gözlemdir.
+Sonuçla eşleşen koşu: 1
+Kazanan ilk sıradaki tahminde: 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
+Kazanan ilk 3 tahminde: 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
+Kazanan ilk 5 tahminde: 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
+Kazanan tahmin listesinde yok: 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
+Listelenen kazananların ortalama tahmin sırası: 2.00 (n=1)
+Ortalama ters sıra puanı (MRR): 0.500 (n=1)
+İlk tahminin veri güveni kırılımı (ilk 1 / ilk 3):
+- düşük (<%50): veri yok (n=0)
+- orta (%50–74): veri yok (n=0)
+- yüksek (≥%75): ilk 1 0/1; ilk 3 1/1
+Not: Veri güveni grupları yalnızca arşivlenmiş ilk tahminin veri yeterliliğini gösterir; kazanma olasılığı değildir.
+Sıralı İkili ilk atı kazandı: veri yok (n=0)
+Sıralı İkili tam sıra tuttu: veri yok (n=0)
+Alternatif at ikinci oldu: veri yok (n=0)
+Altılı ayak isabeti: 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
+Tamamlanan Altılı kupon başarısı: veri yok (n=0)
+Pist türü kırılımı:
+- Kum: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
+Mesafe kırılımı:
+- 1200–1599 m: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
+Yarış sınıfı kırılımı:
+- ŞARTLI 3, 3 Yaşlı İngilizler, 58.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
+Hipodrom kırılımı:
+- BURSA: ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı); Altılı ayak 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
 
 📋 HİPODROM DURUMU
 ADANA: Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.
