@@ -4036,7 +4036,8 @@ def format_report(
     races,
     sixfold_starts,
     coupons,
-    pair
+    pair,
+    source_kind=None,
 ):
     lines = []
 
@@ -4312,7 +4313,10 @@ def format_report(
         "📌 Bu şartı karşılamayan atlar eksik veri nedeniyle ana kupon seçimlerine alınmaz."
     )
     lines.append(
-        "📌 Puanlama şu an yalnızca form ve HP kullanır; jokey, kilo, mesafe ve pist uyumu puana dahil değildir."
+        "📌 Puanlama: form %55, HP %35, kilo %10. Geçerli kilo verisi yoksa kalan ağırlıklar yeniden dağıtılır."
+    )
+    lines.append(
+        "📌 Jokey, mesafe ve pist uyumu şu an puana dahil değildir."
     )
 
     lines.append(
@@ -4327,9 +4331,13 @@ def format_report(
         "📌 Her Altılı için ayrı 100 TL örnek bütçe uygulanır."
     )
 
-    lines.append(
-        "📌 Kaynak: tjkbulten.com; TJK ile resmi bağlantısı olmayan bağımsız bir bülten sitesidir."
-    )
+    if source_kind == "PDF":
+        source_text = "📌 Kaynak: TJK resmi günlük yarış programı PDF'i."
+    elif source_kind == "HTML":
+        source_text = "📌 Kaynak: tjkbulten.com; TJK ile resmi bağlantısı olmayan bağımsız bir bülten sitesidir."
+    else:
+        source_text = "📌 Kaynak türü rapor kaydında doğrulanamadı."
+    lines.append(source_text)
 
     return "\n".join(lines)
 
@@ -4766,7 +4774,8 @@ def main():
                 valid_races,
                 sixfold_starts,
                 coupons,
-                pair
+                pair,
+                source_kind=source_kind,
             )
 
             report_parts.append(report)
