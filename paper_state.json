@@ -27,7 +27,7 @@
       "quantity_repaired_9_3": true,
       "quantity_repair_time": "2026-12-22T11:04:16.588457+00:00",
       "quantity_repair_rate": 51.39,
-      "last_managed_candle_time": 1798446600000,
+      "last_managed_candle_time": 1798447500000,
       "stop_type": "STOP"
     }
   },
@@ -6721,6 +6721,18 @@
           "delay_minutes": 5.292189053694383,
           "measured": "2026-12-28T01:10:46.020351+00:00",
           "measured_epoch": 1798420244.8089733
+        },
+        "12h": {
+          "status": "measured",
+          "price": 385.07,
+          "change_percent": -2.070140637318478,
+          "net_change_percent": -2.3634901910758677,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 12,
+          "actual_elapsed_hours": 12.111610986524157,
+          "delay_minutes": 6.6966591914494344,
+          "measured": "2026-12-28T09:12:10.025113+00:00",
+          "measured_epoch": 1798449129.0771816
         }
       }
     },
@@ -7660,7 +7672,7 @@
       "time": "2026-12-23T03:14:57.215142+00:00"
     }
   ],
-  "last_scan": "2026-12-28T08:55:56.271769+00:00",
+  "last_scan": "2026-12-28T09:12:54.278236+00:00",
   "realized_pnl_total": -3.992622561262788,
   "daily": {
     "date": "2026-12-28",

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T08:55:55.386336+00:00",
+  "generated_at": "2026-12-28T09:12:53.155952+00:00",
   "version": "9.12",
   "strategy_version": "v7.3",
   "usdttry": 51.57,
@@ -356,21 +356,21 @@
       }
     },
     "12h": {
-      "count": 56,
-      "pending": 53,
+      "count": 57,
+      "pending": 52,
       "missed": 0,
       "invalid": 0,
       "wins": 8,
-      "losses": 48,
-      "win_rate": 14.285714285714285,
+      "losses": 49,
+      "win_rate": 14.035087719298245,
       "win_rate_ci_95": [
-        7.42070004258528,
-        25.736167420851526
+        7.2871892271282865,
+        25.3247078958928
       ],
       "sample_strength": "sinirli",
-      "average": -3.823528098977608,
-      "median": -4.94109688940167,
-      "profit_factor": 0.1445955382681063,
+      "average": -3.7979133988389813,
+      "median": -4.8142880019593,
+      "profit_factor": 0.14324300972259219,
       "best": 15.217553571603371,
       "worst": -11.114514668674946,
       "invalid_kind_records": 0,
@@ -392,21 +392,21 @@
           "worst": null
         },
         "rejected_near_miss": {
-          "count": 56,
-          "pending": 53,
+          "count": 57,
+          "pending": 52,
           "missed": 0,
           "invalid": 0,
           "wins": 8,
-          "losses": 48,
-          "win_rate": 14.285714285714285,
+          "losses": 49,
+          "win_rate": 14.035087719298245,
           "win_rate_ci_95": [
-            7.42070004258528,
-            25.736167420851526
+            7.2871892271282865,
+            25.3247078958928
           ],
           "sample_strength": "sinirli",
-          "average": -3.823528098977608,
-          "median": -4.94109688940167,
-          "profit_factor": 0.1445955382681063,
+          "average": -3.7979133988389813,
+          "median": -4.8142880019593,
+          "profit_factor": 0.14324300972259219,
           "best": 15.217553571603371,
           "worst": -11.114514668674946
         }
@@ -489,23 +489,23 @@
           "worst": -7.311450406807351
         },
         "75-79": {
-          "count": 1,
-          "pending": 2,
+          "count": 2,
+          "pending": 1,
           "missed": 0,
           "invalid": 0,
           "wins": 1,
-          "losses": 0,
-          "win_rate": 100.0,
+          "losses": 1,
+          "win_rate": 50.0,
           "win_rate_ci_95": [
-            20.654329147389294,
-            100.0
+            9.452865480086615,
+            90.54713451991339
           ],
           "sample_strength": "kesifsel",
-          "average": 0.0866130381891983,
-          "median": 0.0866130381891983,
-          "profit_factor": null,
+          "average": -1.1384385764433347,
+          "median": -1.1384385764433347,
+          "profit_factor": 0.036646243981140365,
           "best": 0.0866130381891983,
-          "worst": 0.0866130381891983
+          "worst": -2.3634901910758677
         },
         "80+": {
           "count": 0,
@@ -545,21 +545,21 @@
           "worst": -11.114514668674946
         },
         "Gunluk hacim filtresi": {
-          "count": 16,
-          "pending": 10,
+          "count": 17,
+          "pending": 9,
           "missed": 0,
           "invalid": 0,
           "wins": 2,
-          "losses": 14,
-          "win_rate": 12.5,
+          "losses": 15,
+          "win_rate": 11.76470588235294,
           "win_rate_ci_95": [
-            3.4976749337057136,
-            36.02333143674828
+            3.287908001292092,
+            34.33684249770991
           ],
           "sample_strength": "kesifsel",
-          "average": -4.128046930594831,
-          "median": -4.3505118950904755,
-          "profit_factor": 0.003126985026635996,
+          "average": -4.024249475329009,
+          "median": -4.171757084179362,
+          "profit_factor": 0.0030192808492931415,
           "best": 0.12056826971795775,
           "worst": -7.515439547860514
         },
@@ -696,21 +696,21 @@
       },
       "market_regimes": {
         "bull_normal_vol": {
-          "count": 56,
-          "pending": 36,
+          "count": 57,
+          "pending": 35,
           "missed": 0,
           "invalid": 0,
           "wins": 8,
-          "losses": 48,
-          "win_rate": 14.285714285714285,
+          "losses": 49,
+          "win_rate": 14.035087719298245,
           "win_rate_ci_95": [
-            7.42070004258528,
-            25.736167420851526
+            7.2871892271282865,
+            25.3247078958928
           ],
           "sample_strength": "sinirli",
-          "average": -3.823528098977608,
-          "median": -4.94109688940167,
-          "profit_factor": 0.1445955382681063,
+          "average": -3.7979133988389813,
+          "median": -4.8142880019593,
+          "profit_factor": 0.14324300972259219,
           "best": 15.217553571603371,
           "worst": -11.114514668674946
         },
@@ -1091,7 +1091,7 @@
         "quantity_repaired_9_3": true,
         "quantity_repair_time": "2026-12-22T11:04:16.588457+00:00",
         "quantity_repair_rate": 51.39,
-        "last_managed_candle_time": 1798446600000,
+        "last_managed_candle_time": 1798447500000,
         "stop_type": "STOP"
       }
     },
@@ -1723,18 +1723,18 @@
     "accounting_frozen": false,
     "snapshot": {
       "cash": 70.96726423347054,
-      "market_value": 20.006865726977253,
+      "market_value": 19.990216462849396,
       "cost_basis": 20.02,
-      "unrealized": -0.013134273022746612,
-      "equity": 90.9741299604478,
+      "unrealized": -0.029783537150603223,
+      "equity": 90.95748069631995,
       "details": [
         {
           "symbol": "GOOGLBUSDT",
-          "price": 288.4,
+          "price": 288.16,
           "quantity": 0.0013451994156695607,
           "cost": 20.02,
-          "value": 20.006865726977253,
-          "unrealized": -0.013134273022746612,
+          "value": 19.990216462849396,
+          "unrealized": -0.029783537150603223,
           "entry_price": 289.254555,
           "price_safe": true,
           "price_warning": ""
@@ -1742,7 +1742,7 @@
       ],
       "anomalies": []
     },
-    "daily_change_percent": -0.19563910662618386,
+    "daily_change_percent": -0.21390439991722635,
     "performance": {
       "total": 30,
       "by_version": {
@@ -1771,9 +1771,9 @@
       "average": -0.1330874187087596
     },
     "reconciliation": {
-      "expected": 90.9741299604478,
-      "actual": 90.9741299604478,
-      "difference": 0.0,
+      "expected": 90.95748069631993,
+      "actual": 90.95748069631995,
+      "difference": 1.4210854715202004e-14,
       "accounting_difference": 0.0,
       "legacy_accounting_adjustment": -5.0201132052666715,
       "ok": true
