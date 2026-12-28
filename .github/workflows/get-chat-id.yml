@@ -3,15 +3,19 @@ name: Telegram Grup Kimligi
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   get-chat-id:
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
       - name: Kodu indir
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Python kur
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
