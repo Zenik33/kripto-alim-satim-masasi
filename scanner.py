@@ -109,9 +109,9 @@ REAL_ORDERS_ENABLED = False
 
 EXCLUDED_BASES = {
     "USDC", "USDT", "BUSD", "TUSD", "FDUSD",
-    "USDP", "DAI", "USDE", "USDS", "PYUSD",
+    "USDP", "DAI", "USDE", "USDS", "PYUSD", "U",
     "EURC", "USTC", "BFUSD", "USDD", "FRAX",
-    "LUSD", "GUSD", "RLUSD", "USD1", "XUSD",
+    "LUSD", "GUSD", "RLUSD", "USD1", "XUSD", "RWUSD",
 }
 
 # Binance bStocks are tokenized securities, not crypto assets. Binance
