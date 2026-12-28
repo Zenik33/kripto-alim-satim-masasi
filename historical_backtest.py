@@ -205,6 +205,7 @@ def clustered_bootstrap_summary(
         "block_days": block_days,
         "bootstrap_samples": 0,
         "average_net_pct_ci_95": None,
+        "median_net_pct_ci_95": None,
         "win_rate_ci_95": None,
     }
     if (
@@ -223,6 +224,7 @@ def clustered_bootstrap_summary(
 
     rng = random.Random(seed)
     average_samples = []
+    median_samples = []
     win_samples = []
     target_timestamps = timestamp_count
 
@@ -230,6 +232,7 @@ def clustered_bootstrap_summary(
         total_return = 0.0
         total_wins = 0
         total_count = 0
+        sampled_values = []
         sampled_timestamps = 0
 
         while sampled_timestamps < target_timestamps:
@@ -244,10 +247,12 @@ def clustered_bootstrap_summary(
                 total_return += sum(values)
                 total_wins += sum(value > 0 for value in values)
                 total_count += len(values)
+                sampled_values.extend(values)
             sampled_timestamps += take
 
         if total_count:
             average_samples.append(total_return / total_count)
+            median_samples.append(statistics.median(sampled_values))
             win_samples.append(total_wins / total_count * 100)
 
     if len(average_samples) < 100:
@@ -273,6 +278,10 @@ def clustered_bootstrap_summary(
         "average_net_pct_ci_95": [
             percentile(average_samples, 0.025),
             percentile(average_samples, 0.975),
+        ],
+        "median_net_pct_ci_95": [
+            percentile(median_samples, 0.025),
+            percentile(median_samples, 0.975),
         ],
         "win_rate_ci_95": [
             percentile(win_samples, 0.025),
@@ -828,13 +837,22 @@ def render_text_report(report):
         ]["by_market_regime"]
         for regime, confidence in sorted(holdout_regimes.items()):
             interval = confidence["average_net_pct_ci_95"]
+            median_interval = confidence["median_net_pct_ci_95"]
             if interval is None:
                 interval_text = "yetersiz zaman-kumesi"
             else:
                 interval_text = f"%{interval[0]:+.3f} .. %{interval[1]:+.3f}"
+            if median_interval is None:
+                median_interval_text = "yetersiz zaman-kumesi"
+            else:
+                median_interval_text = (
+                    f"%{median_interval[0]:+.3f} .. "
+                    f"%{median_interval[1]:+.3f}"
+                )
             lines.append(
                 f"{horizon} holdout rejim {regime} ortalama net GA95: "
-                f"{interval_text} | N={confidence['observations']} | "
+                f"{interval_text} | medyan GA95: {median_interval_text} | "
+                f"N={confidence['observations']} | "
                 f"zaman damgasi={confidence['unique_signal_timestamps']}"
             )
 
