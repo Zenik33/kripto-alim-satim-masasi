@@ -106,7 +106,7 @@ class HistoricalBacktestTests(unittest.TestCase):
             periods["holdout"]["clustered_confidence"]["by_market_regime"],
             {},
         )
-        self.assertIn("holdout rejim", historical_backtest.render_text_report(
+        self.assertIn("BLOK BOOTSTRAP", historical_backtest.render_text_report(
             historical_backtest.build_report([], 0, 0, [], [])
         ))
 
