@@ -12,6 +12,15 @@ on:
       - 'tests/test_telegram_archive.py'
       - 'tests/test_crypto_scanner.py'
       - '.github/workflows/scanner.yml'
+  pull_request:
+    paths:
+      - 'scanner.py'
+      - 'auxiliary_bots.py'
+      - 'telegram_archive.py'
+      - 'tests/test_crypto_scanner.py'
+      - 'tests/test_crypto_auxiliary_bots.py'
+      - 'tests/test_telegram_archive.py'
+      - '.github/workflows/scanner.yml'
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
@@ -33,7 +42,6 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          ref: main
 
       - name: Python kur
         uses: actions/setup-python@v7
@@ -57,6 +65,7 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_telegram_archive.py' -v
 
       - name: Kripto tarayıcıyı çalıştır
+        if: github.event_name != 'pull_request'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -70,11 +79,13 @@ jobs:
           python auxiliary_bots.py
 
       - name: Git kimliğini ayarla
+        if: github.event_name != 'pull_request'
         run: |
           git config user.name "Kripto Tarayici"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Sanal işlem kayıtlarını kaydet
+        if: github.event_name != 'pull_request'
         run: |
           git add paper_state.json reports/crypto
           if ! git diff --cached --quiet; then
@@ -84,6 +95,7 @@ jobs:
           fi
 
       - name: GitHub değişikliklerini al ve gönder
+        if: github.event_name != 'pull_request'
         run: |
           for attempt in 1 2 3 4 5; do
             git fetch origin main
