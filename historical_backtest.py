@@ -211,12 +211,26 @@ def fetch_historical_candles(symbol, interval, history_days, warmup_days):
     return candles
 
 
-def backtest_symbol(symbol, daily, four_hour, weekly, btc_four_hour):
+def backtest_symbol(
+    symbol,
+    daily,
+    four_hour,
+    weekly,
+    btc_four_hour,
+    evaluation_start_ms=None,
+):
     """Replay closed 4h signals and measure forward 4h/12h/24h net returns."""
     if not all(isinstance(items, list) for items in (
         daily, four_hour, weekly, btc_four_hour
     )):
         raise ValueError("Backtest mum serileri liste olmali.")
+
+    if evaluation_start_ms is not None and (
+        isinstance(evaluation_start_ms, bool)
+        or not isinstance(evaluation_start_ms, int)
+        or evaluation_start_ms < 0
+    ):
+        raise ValueError("Backtest degerlendirme baslangici gecersiz.")
 
     daily_ends = _closed_candle_end_times(daily, DAY_MS)
     four_ends = _closed_candle_end_times(four_hour, FOUR_HOUR_MS)
@@ -232,6 +246,11 @@ def backtest_symbol(symbol, daily, four_hour, weekly, btc_four_hour):
     for index in range(MIN_TIMEFRAME_CANDLES - 1, len(four_hour) - 6):
         signal_candle = four_hour[index]
         signal_time = four_ends[index]
+        if (
+            evaluation_start_ms is not None
+            and signal_time < evaluation_start_ms
+        ):
+            continue
 
         daily_end = bisect_right(daily_ends, signal_time)
         weekly_end = bisect_right(weekly_ends, signal_time)
@@ -600,6 +619,9 @@ def run_backtest():
     if not symbols:
         raise RuntimeError("Backtest icin uygun Spot sembolu bulunamadi.")
 
+    evaluation_start_ms = int(
+        time.time() * 1000 - BACKTEST_LOOKBACK_DAYS * DAY_MS
+    )
     btc_four_hour = fetch_historical_candles(
         "BTCUSDT",
         "4h",
@@ -630,6 +652,7 @@ def run_backtest():
                 four_hour,
                 weekly,
                 btc_four_hour,
+                evaluation_start_ms=evaluation_start_ms,
             )
             observations.extend(symbol_observations)
             tested_symbols.append(symbol)
