@@ -373,6 +373,7 @@ def _walk_forward_periods(rows):
             "by_market_regime": {},
             "by_score_band": {},
             "by_symbol": {},
+            "by_rejection_reason": {},
         }
         return {
             "development": dict(empty_period),
@@ -436,6 +437,14 @@ def _walk_forward_periods(rows):
                 selected_rows, "score_band"
             ),
             "by_symbol": _group_summaries(selected_rows, "symbol"),
+            "by_rejection_reason": _group_summaries(
+                [
+                    item for item in selected_rows
+                    if item["kind"] == "rejected_near_miss"
+                ],
+                "rejection_reason",
+                limit=10,
+            ),
         }
     return result
 
