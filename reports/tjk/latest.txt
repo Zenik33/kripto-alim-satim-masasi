@@ -1,5 +1,5 @@
 🏇 TJK ANALİZ BOTU v3.20
-Tarih: 29.12.2026 00:41
+Tarih: 29.12.2026 00:07
 
 🏇 TJK AT YARIŞI ANALİZİ v3.20
 Hipodrom: ANTALYA
@@ -13,7 +13,7 @@ Veri kapsamı: 10/12 at ana sıralamaya uygun; 2 at dışarıda (HP eksik/geçer
 2) 12 - NİLPERİ K | Puan: 43.9 | HP: 30 | Form: 493962 | Veri yeterliliği: %100 | FORM+HP UYGUN
 3) 1 - MUKATOVİÇ K | Puan: 43.2 | HP: 33 | Form: 484423 | Veri yeterliliği: %100 | FORM+HP UYGUN
 4) 11 - MISRADA K | Puan: 29.8 | HP: 19 | Form: 983450 | Veri yeterliliği: %100 | FORM+HP UYGUN
-5) 4 - KRAL KARAKAŞ K | Puan: 27.1 | HP: 13 | Form: 056 | Veri yeterliliği: %88 | FORM+HP UYGUN
+5) 4 - KRAL KARAKAŞ K | Puan: 27.1 | HP: 13 | Form: 056 | Veri yeterliliği: %98 | FORM+HP UYGUN
 ⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
 - 10 - LADY HELLA K | HP: Veri yok | Form: 0 | Ana seçim dışı
 - 3 - ÇAKIR AĞAM S | HP: Veri yok | Form: 0 | Ana seçim dışı
@@ -59,18 +59,18 @@ Veri kapsamı: 14/14 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçer
 🏁 6. KOŞU | 20:00
 1400 m | Kum
 Veri kapsamı: 11/11 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
-1) 1 - ADDRESS | Puan: 63.9 | HP: 93 | Form: 211167 | Veri yeterliliği: %90 | FORM+HP UYGUN
-2) 8 - MAXIMUS MAN | Puan: 63.1 | HP: 79 | Form: 681216 | Veri yeterliliği: %90 | FORM+HP UYGUN
-3) 9 - SPEEDTAIL | Puan: 61.1 | HP: 76 | Form: 060511 | Veri yeterliliği: %90 | FORM+HP UYGUN
-4) 7 - GARDAŞOV | Puan: 60.9 | HP: 79 | Form: 322051 | Veri yeterliliği: %90 | FORM+HP UYGUN
-5) 2 - HARDOX | Puan: 59.5 | HP: 90 | Form: 449623 | Veri yeterliliği: %90 | FORM+HP UYGUN
+1) 1 - ADDRESS | Puan: 63.9 | HP: 93 | Form: 211167 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 8 - MAXIMUS MAN | Puan: 63.1 | HP: 79 | Form: 681216 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 9 - SPEEDTAIL | Puan: 61.1 | HP: 76 | Form: 060511 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 7 - GARDAŞOV | Puan: 60.9 | HP: 79 | Form: 322051 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 2 - HARDOX | Puan: 59.5 | HP: 90 | Form: 449623 | Veri yeterliliği: %100 | FORM+HP UYGUN
 
 🏁 7. KOŞU | 20:30
 1400 m | Kum
 Veri kapsamı: 7/7 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
-1) 5 - OHAR | Puan: 63.5 | HP: 72 | Form: 112 | Veri yeterliliği: %88 | FORM+HP UYGUN
+1) 5 - OHAR | Puan: 63.5 | HP: 72 | Form: 112 | Veri yeterliliği: %98 | FORM+HP UYGUN
 2) 7 - ILA ALEYNA | Puan: 63.4 | HP: 53 | Form: 241514 | Veri yeterliliği: %100 | FORM+HP UYGUN
-3) 4 - AĞIZ EFENDİ | Puan: 61.8 | HP: 56 | Form: 211 | Veri yeterliliği: %88 | FORM+HP UYGUN
+3) 4 - AĞIZ EFENDİ | Puan: 61.8 | HP: 56 | Form: 211 | Veri yeterliliği: %98 | FORM+HP UYGUN
 4) 1 - ADAGIA | Puan: 58.5 | HP: 64 | Form: 831251 | Veri yeterliliği: %100 | FORM+HP UYGUN
 5) 6 - EOPARDESS | Puan: 51.4 | HP: 66 | Form: 325188 | Veri yeterliliği: %100 | FORM+HP UYGUN
 
@@ -80,7 +80,7 @@ Veri kapsamı: 9/12 at ana sıralamaya uygun; 3 at dışarıda (HP eksik/geçers
 1) 1 - MALATYA ÇAPKINI | Puan: 42.1 | HP: 30 | Form: 275324 | Veri yeterliliği: %100 | FORM+HP UYGUN
 2) 2 - SERSİ | Puan: 40.8 | HP: 34 | Form: 082022 | Veri yeterliliği: %100 | FORM+HP UYGUN
 3) 5 - KÜÇÜK ŞOVALYE | Puan: 40.6 | HP: 28 | Form: 933463 | Veri yeterliliği: %100 | FORM+HP UYGUN
-4) 8 - HATUNUM SULTAN | Puan: 31.7 | HP: 27 | Form: 89378 | Veri yeterliliği: %97 | FORM+HP UYGUN
+4) 8 - HATUNUM SULTAN | Puan: 31.7 | HP: 27 | Form: 89378 | Veri yeterliliği: %100 | FORM+HP UYGUN
 5) 7 - TUGUNTAY | Puan: 28.7 | HP: 16 | Form: 080945 | Veri yeterliliği: %100 | FORM+HP UYGUN
 ⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
 - 12 - MİNAR KIZI | HP: Veri yok | Form: 0 | Ana seçim dışı
@@ -133,7 +133,7 @@ Koşu: 7. koşu
 Alternatif: 4 AĞIZ EFENDİ (puan 61.8)
 
 📌 Puanlar kazanma olasılığı değildir.
-📌 Veri yeterliliği puanı; form geçmişi, HP ve kilo bileşenlerinin kullanılabilir kapsamını gösterir, kazanma olasılığı değildir.
+📌 Veri yeterliliği puanı, form geçmişi ve HP verisinin kullanılabilirliğini gösterir; kazanma olasılığı değildir.
 📌 Ana sıralama, Altılı ve Sıralı İkili için en az 2 form sonucu ve geçerli HP verisi zorunludur.
 📌 Bu şartı karşılamayan atlar eksik veri nedeniyle ana kupon seçimlerine alınmaz.
 📌 Puanlama: form %55, HP %35, kilo %10. Geçerli kilo verisi yoksa kalan ağırlıklar yeniden dağıtılır.
@@ -143,7 +143,7 @@ Alternatif: 4 AĞIZ EFENDİ (puan 61.8)
 📌 Her Altılı için ayrı 100 TL örnek bütçe uygulanır.
 📌 Kaynak: TJK resmi günlük yarış programı PDF'i.
 
-📚 Start öncesi değiştirilemez tahmin kaydı: 0 yeni koşu.
+📚 Start öncesi değiştirilemez tahmin kaydı: 9 yeni koşu.
 🎯 Altılı kupon değerlendirmesi: 2 kupon; 2 kuponun 6 ayağı da sonuçlandı.
 🏁 Yarış sonuç sayfasıyla eşleştirilen yeni tahmin: 0 koşu.
 ⏳ Sonuç bekleyen: 0 | Süresi dolan, başarı hesabına alınmayan: 0.

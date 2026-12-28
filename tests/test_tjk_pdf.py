@@ -2,13 +2,34 @@ import os
 import unittest
 from pathlib import Path
 
-from tjk_analiz import _validate_pdf_race_sequence, find_sixfold_starts, parse_pdf_races
+from tjk_analiz import (
+    _validate_pdf_race_sequence,
+    find_sixfold_starts,
+    map_pdfozet_horse_row,
+    parse_pdf_races,
+)
 
 
 FIXTURE_DIR = Path(os.environ.get("TJK_PDF_FIXTURE_DIR", "tjk-pdf-probe"))
 
 
 class TJKPDFBinaryTests(unittest.TestCase):
+    def test_pdfozet_row_mapper_supports_legacy_standard_and_trainer_layouts(self):
+        legacy = [str(i) for i in range(11)]
+        standard = ["1", "HORSE", "", "KG", "AGE", "WEIGHT", "JOCKEY", "OWNER", "72", "5", "3", "123456"]
+        with_trainer = ["1", "HORSE", "", "KG", "AGE", "WEIGHT", "JOCKEY", "OWNER", "TRAINER", "72", "5", "3", "123456"]
+
+        self.assertEqual(map_pdfozet_horse_row(legacy), legacy)
+        self.assertEqual(
+            map_pdfozet_horse_row(standard),
+            ["1", "HORSE", "KG", "AGE", "WEIGHT", "JOCKEY", "OWNER", "72", "5", "3", "123456"],
+        )
+        self.assertEqual(
+            map_pdfozet_horse_row(with_trainer),
+            ["1", "HORSE", "KG", "AGE", "WEIGHT", "JOCKEY", "OWNER", "72", "5", "3", "123456"],
+        )
+        self.assertIsNone(map_pdfozet_horse_row(["x"] * 14))
+
     def read_fixture(self, name):
         path = FIXTURE_DIR / name
         if not path.is_file():
