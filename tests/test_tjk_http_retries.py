@@ -7,7 +7,7 @@ class TjkHttpRetryTests(unittest.TestCase):
     def test_retries_only_transient_http_statuses(self):
         self.assertEqual(
             TJK_HTTP_RETRY.status_forcelist,
-            frozenset({429, 500, 502, 503, 504}),
+            (429, 500, 502, 503, 504),
         )
         self.assertNotIn(403, TJK_HTTP_RETRY.status_forcelist)
         self.assertEqual(TJK_HTTP_RETRY.total, 3)
