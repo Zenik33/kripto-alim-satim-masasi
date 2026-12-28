@@ -783,7 +783,6 @@ def aggregate_sixfold_coupon_results(
                 and (
                     not _is_plain_int(snapshot_race)
                     or snapshot_race < 1
-                    or snapshot_race != filename_race
                 )
             )
             or ("track" in snapshot and snapshot.get("track") != track_slug)
@@ -1021,7 +1020,6 @@ def aggregate_prediction_performance(root="reports/tjk/predictions"):
                         and (
                             not _is_plain_int(race_number)
                             or race_number < 1
-                            or race_number != filename_race
                         )
                     )
                 ):
@@ -4535,7 +4533,6 @@ def process_pending_archived_results(
                         and (
                             not _is_plain_int(snapshot_race)
                             or snapshot_race < 1
-                            or snapshot_race != filename_race
                         )
                     )
                     or ("track" in snapshot and snapshot.get("track") != track_slug)
