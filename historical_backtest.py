@@ -145,15 +145,15 @@ def _closed_candle_end_times(
 
 def clustered_bootstrap_summary(
     rows,
-    block_timestamps=42,
+    block_days=7,
     bootstrap_samples=500,
     seed=20261228,
 ):
-    """Moving-block bootstrap clustered by signal time across all symbols."""
+    """Moving calendar-block bootstrap, clustering all symbols at each timestamp."""
     if (
-        isinstance(block_timestamps, bool)
-        or not isinstance(block_timestamps, int)
-        or block_timestamps < 1
+        isinstance(block_days, bool)
+        or not isinstance(block_days, int)
+        or block_days < 1
         or isinstance(bootstrap_samples, bool)
         or not isinstance(bootstrap_samples, int)
         or bootstrap_samples < 100
@@ -179,54 +179,37 @@ def clustered_bootstrap_summary(
     signal_times = sorted(grouped)
     timestamp_count = len(signal_times)
     observation_count = sum(len(grouped[value]) for value in signal_times)
+    block_ms = block_days * DAY_MS
     empty = {
-        "method": "7-day moving-block bootstrap; same signal timestamp is one cross-symbol cluster",
+        "method": (
+            f"{block_days}-day moving calendar-block bootstrap; "
+            "same signal timestamp is one cross-symbol cluster"
+        ),
         "status": "insufficient_clusters",
         "observations": observation_count,
         "unique_signal_timestamps": timestamp_count,
-        "block_timestamps": block_timestamps,
+        "block_days": block_days,
         "bootstrap_samples": 0,
         "average_net_pct_ci_95": None,
         "win_rate_ci_95": None,
     }
-    if timestamp_count < 20:
+    if (
+        timestamp_count < 20
+        or signal_times[-1] - signal_times[0] < 3 * block_ms
+    ):
         return empty
 
-    # Split at missing 4h timestamps. Blocks never bridge a historical gap.
-    segments = []
-    segment_start = 0
-    for index in range(1, timestamp_count):
-        if signal_times[index] - signal_times[index - 1] != FOUR_HOUR_MS:
-            segments.append((segment_start, index))
-            segment_start = index
-    segments.append((segment_start, timestamp_count))
-
-    longest_segment = max((end - start for start, end in segments), default=0)
-    effective_block = min(block_timestamps, longest_segment)
-    if effective_block < 20:
-        return empty
-
-    starts = []
-    for segment_start, segment_end in segments:
-        last_start = segment_end - effective_block
-        starts.extend(range(segment_start, last_start + 1))
-    if not starts:
-        return empty
-
-    cluster_stats = []
-    for signal_time in signal_times:
-        values = grouped[signal_time]
-        cluster_stats.append((
-            sum(values),
-            sum(value > 0 for value in values),
-            len(values),
-        ))
+    # Blocks are calendar windows, not fixed counts of signals. This keeps
+    # sparse candidate timestamps while never joining periods over long gaps.
+    block_ends = []
+    for index, signal_time in enumerate(signal_times):
+        block_end = bisect_right(signal_times, signal_time + block_ms - 1)
+        block_ends.append(max(index + 1, block_end))
 
     rng = random.Random(seed)
     average_samples = []
     win_samples = []
     target_timestamps = timestamp_count
-    blocks_per_sample = math.ceil(target_timestamps / effective_block)
 
     for _ in range(bootstrap_samples):
         total_return = 0.0
@@ -234,20 +217,19 @@ def clustered_bootstrap_summary(
         total_count = 0
         sampled_timestamps = 0
 
-        for _ in range(blocks_per_sample):
-            start = rng.choice(starts)
+        while sampled_timestamps < target_timestamps:
+            start_index = rng.randrange(timestamp_count)
+            end_index = block_ends[start_index]
             take = min(
-                effective_block,
+                end_index - start_index,
                 target_timestamps - sampled_timestamps,
             )
-            for index in range(start, start + take):
-                value_sum, wins, count = cluster_stats[index]
-                total_return += value_sum
-                total_wins += wins
-                total_count += count
+            for index in range(start_index, start_index + take):
+                values = grouped[signal_times[index]]
+                total_return += sum(values)
+                total_wins += sum(value > 0 for value in values)
+                total_count += len(values)
             sampled_timestamps += take
-            if sampled_timestamps >= target_timestamps:
-                break
 
         if total_count:
             average_samples.append(total_return / total_count)
@@ -262,11 +244,14 @@ def clustered_bootstrap_summary(
         return round(ordered[index], 5)
 
     return {
-        "method": "7-day moving-block bootstrap; same signal timestamp is one cross-symbol cluster",
+        "method": (
+            f"{block_days}-day moving calendar-block bootstrap; "
+            "same signal timestamp is one cross-symbol cluster"
+        ),
         "status": "estimated",
         "observations": observation_count,
         "unique_signal_timestamps": timestamp_count,
-        "block_timestamps": effective_block,
+        "block_days": block_days,
         "bootstrap_samples": len(average_samples),
         "average_net_pct_ci_95": [
             percentile(average_samples, 0.025),
@@ -503,6 +488,13 @@ def _walk_forward_periods(rows):
             "signal_timestamps": 0,
             "count": 0,
             "overall": empty,
+            "clustered_confidence": {
+                "overall": clustered_bootstrap_summary([]),
+                "by_kind": {
+                    "approved": clustered_bootstrap_summary([]),
+                    "rejected_near_miss": clustered_bootstrap_summary([]),
+                },
+            },
             "by_kind": {
                 "approved": empty,
                 "rejected_near_miss": empty,
