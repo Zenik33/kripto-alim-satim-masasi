@@ -1,0 +1,19 @@
+MASA HISTORICAL SIGNAL BACKTEST | v7.3
+Tarayici surumu: 9.12
+Tarih: 2026-12-28T08:57:37.587489+00:00
+Sembol: 20/20 | Gozlem: 10329
+Veri araligi UTC: 2026-08-01T00:00:00+00:00 - 2026-12-27T08:00:00+00:00
+
+Ufuk | Grup | N | Basari | Ortalama net | PF | Orneklem
+4h | Onayli | 1 | %0.0 | %-1.898 | 0.00 | yetersiz
+4h | Reddedilen yakin aday | 3442 | %37.5 | %-0.279 | 0.68 | guclu
+12h | Onayli | 1 | %100.0 | %+0.194 | - | yetersiz
+12h | Reddedilen yakin aday | 3442 | %41.7 | %-0.089 | 0.93 | guclu
+24h | Onayli | 1 | %0.0 | %-11.920 | 0.00 | yetersiz
+24h | Reddedilen yakin aday | 3442 | %42.3 | %+0.191 | 1.10 | guclu
+
+YONTEM SINIRLARI
+- Guncel sembol evreni gecmis survivorship bias tasir.
+- Portfoy boyutu, eszamanli pozisyon siniri ve stop/hedef yurutmesi simule edilmez.
+- Bu bir sinyal yonu arastirmasidir; gercek portfoy getirisi veya karlilik garantisi degildir.
+- Sonuclara bakarak esikler otomatik degistirilmez.

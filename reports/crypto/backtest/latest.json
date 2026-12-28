@@ -1,0 +1,905 @@
+{
+  "generated_at": "2026-12-28T08:57:37.587489+00:00",
+  "scanner_version": "9.12",
+  "strategy_version": "v7.3",
+  "symbols_requested": 20,
+  "symbols_tested": 20,
+  "tested_symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "ZECUSDT",
+    "XRPUSDT",
+    "NEARUSDT",
+    "BNBUSDT",
+    "SOXLBUSDT",
+    "ENAUSDT",
+    "PUMPUSDT",
+    "DOGEUSDT",
+    "UUSDT",
+    "UNIUSDT",
+    "HYPEUSDT",
+    "STRKUSDT",
+    "TAOUSDT",
+    "HOMEUSDT",
+    "ADAUSDT",
+    "LTCUSDT",
+    "NVDABUSDT"
+  ],
+  "failed_symbols": [],
+  "observation_count": 10329,
+  "signal_time_range_utc": {
+    "first": "2026-08-01T00:00:00+00:00",
+    "last": "2026-12-27T08:00:00+00:00"
+  },
+  "methodology": {
+    "universe": "Runin yapildigi tarihteki en likit USDT Spot pariteleri; gecmise donuk evren degildir.",
+    "signal": "Her kapanmis 4 saatlik mumdan sonra, o ana kadar kapanmis gunluk/4s/haftalik mumlarla mevcut strateji filtreleri.",
+    "entry": "Sinyal mumundan sonraki 4 saatlik mumun acilisi.",
+    "exit": "Giris mumunun 4s, 12s ve 24s sonraki kapanisi.",
+    "costs": "Her iki tarafta scanner FEE_RATE ve SLIPPAGE_RATE uygulanir.",
+    "limitations": [
+      "Guncel sembol evreni gecmis survivorship bias tasir.",
+      "Portfoy boyutu, eszamanli pozisyon siniri ve stop/hedef yurutmesi simule edilmez.",
+      "Bu bir sinyal yonu arastirmasidir; gercek portfoy getirisi veya karlilik garantisi degildir.",
+      "Sonuclara bakarak esikler otomatik degistirilmez."
+    ]
+  },
+  "by_horizon": {
+    "4h": {
+      "overall": {
+        "count": 3443,
+        "wins": 1291,
+        "losses": 2152,
+        "win_rate": 37.5,
+        "average_net_pct": -0.27948,
+        "median_net_pct": -0.34131,
+        "profit_factor": 0.6789,
+        "expectancy_pct": -0.27948,
+        "sample_strength": "guclu"
+      },
+      "by_kind": {
+        "approved": {
+          "count": 1,
+          "wins": 0,
+          "losses": 1,
+          "win_rate": 0.0,
+          "average_net_pct": -1.8984,
+          "median_net_pct": -1.8984,
+          "profit_factor": 0.0,
+          "expectancy_pct": -1.8984,
+          "sample_strength": "yetersiz"
+        },
+        "rejected_near_miss": {
+          "count": 3442,
+          "wins": 1291,
+          "losses": 2151,
+          "win_rate": 37.51,
+          "average_net_pct": -0.27901,
+          "median_net_pct": -0.34127,
+          "profit_factor": 0.6793,
+          "expectancy_pct": -0.27901,
+          "sample_strength": "guclu"
+        }
+      },
+      "by_score_band": {
+        "55-59": {
+          "count": 1253,
+          "wins": 470,
+          "losses": 783,
+          "win_rate": 37.51,
+          "average_net_pct": -0.26623,
+          "median_net_pct": -0.32591,
+          "profit_factor": 0.6886,
+          "expectancy_pct": -0.26623,
+          "sample_strength": "guclu"
+        },
+        "60-64": {
+          "count": 967,
+          "wins": 378,
+          "losses": 589,
+          "win_rate": 39.09,
+          "average_net_pct": -0.29331,
+          "median_net_pct": -0.32436,
+          "profit_factor": 0.6774,
+          "expectancy_pct": -0.29331,
+          "sample_strength": "guclu"
+        },
+        "65-69": {
+          "count": 661,
+          "wins": 254,
+          "losses": 407,
+          "win_rate": 38.43,
+          "average_net_pct": -0.18035,
+          "median_net_pct": -0.33504,
+          "profit_factor": 0.782,
+          "expectancy_pct": -0.18035,
+          "sample_strength": "guclu"
+        },
+        "70-74": {
+          "count": 375,
+          "wins": 142,
+          "losses": 233,
+          "win_rate": 37.87,
+          "average_net_pct": -0.23568,
+          "median_net_pct": -0.30588,
+          "profit_factor": 0.6855,
+          "expectancy_pct": -0.23568,
+          "sample_strength": "guclu"
+        },
+        "75-79": {
+          "count": 147,
+          "wins": 40,
+          "losses": 107,
+          "win_rate": 27.21,
+          "average_net_pct": -0.47097,
+          "median_net_pct": -0.62211,
+          "profit_factor": 0.5183,
+          "expectancy_pct": -0.47097,
+          "sample_strength": "orta"
+        },
+        "80+": {
+          "count": 40,
+          "wins": 7,
+          "losses": 33,
+          "win_rate": 17.5,
+          "average_net_pct": -1.70547,
+          "median_net_pct": -1.09374,
+          "profit_factor": 0.0844,
+          "expectancy_pct": -1.70547,
+          "sample_strength": "kesifsel"
+        }
+      },
+      "by_market_regime": {
+        "bull_normal_vol": {
+          "count": 1463,
+          "wins": 525,
+          "losses": 938,
+          "win_rate": 35.89,
+          "average_net_pct": -0.28401,
+          "median_net_pct": -0.33685,
+          "profit_factor": 0.6484,
+          "expectancy_pct": -0.28401,
+          "sample_strength": "guclu"
+        },
+        "sideways_normal_vol": {
+          "count": 915,
+          "wins": 341,
+          "losses": 574,
+          "win_rate": 37.27,
+          "average_net_pct": -0.38659,
+          "median_net_pct": -0.39769,
+          "profit_factor": 0.5795,
+          "expectancy_pct": -0.38659,
+          "sample_strength": "guclu"
+        },
+        "bear_normal_vol": {
+          "count": 512,
+          "wins": 180,
+          "losses": 332,
+          "win_rate": 35.16,
+          "average_net_pct": -0.30544,
+          "median_net_pct": -0.40739,
+          "profit_factor": 0.6632,
+          "expectancy_pct": -0.30544,
+          "sample_strength": "guclu"
+        },
+        "bull_high_vol": {
+          "count": 289,
+          "wins": 131,
+          "losses": 158,
+          "win_rate": 45.33,
+          "average_net_pct": 0.13989,
+          "median_net_pct": -0.09676,
+          "profit_factor": 1.2439,
+          "expectancy_pct": 0.13989,
+          "sample_strength": "orta"
+        },
+        "bear_high_vol": {
+          "count": 156,
+          "wins": 62,
+          "losses": 94,
+          "win_rate": 39.74,
+          "average_net_pct": -0.0926,
+          "median_net_pct": -0.48591,
+          "profit_factor": 0.9325,
+          "expectancy_pct": -0.0926,
+          "sample_strength": "orta"
+        },
+        "sideways_high_vol": {
+          "count": 108,
+          "wins": 52,
+          "losses": 56,
+          "win_rate": 48.15,
+          "average_net_pct": -0.57978,
+          "median_net_pct": -0.06858,
+          "profit_factor": 0.5175,
+          "expectancy_pct": -0.57978,
+          "sample_strength": "orta"
+        }
+      },
+      "by_rejection_reason": {
+        "4 saatlik puan yetersiz": {
+          "count": 809,
+          "wins": 335,
+          "losses": 474,
+          "win_rate": 41.41,
+          "average_net_pct": -0.00302,
+          "median_net_pct": -0.20129,
+          "profit_factor": 0.9961,
+          "expectancy_pct": -0.00302,
+          "sample_strength": "guclu"
+        },
+        "Gunluk hacim filtresi": {
+          "count": 795,
+          "wins": 272,
+          "losses": 523,
+          "win_rate": 34.21,
+          "average_net_pct": -0.38618,
+          "median_net_pct": -0.3365,
+          "profit_factor": 0.5341,
+          "expectancy_pct": -0.38618,
+          "sample_strength": "guclu"
+        },
+        "4 saatlik hacim filtresi": {
+          "count": 590,
+          "wins": 234,
+          "losses": 356,
+          "win_rate": 39.66,
+          "average_net_pct": -0.17216,
+          "median_net_pct": -0.32663,
+          "profit_factor": 0.7643,
+          "expectancy_pct": -0.17216,
+          "sample_strength": "guclu"
+        },
+        "Gunluk puan yetersiz": {
+          "count": 559,
+          "wins": 204,
+          "losses": 355,
+          "win_rate": 36.49,
+          "average_net_pct": -0.56647,
+          "median_net_pct": -0.49165,
+          "profit_factor": 0.4605,
+          "expectancy_pct": -0.56647,
+          "sample_strength": "guclu"
+        },
+        "EMA20 uzama siniri": {
+          "count": 232,
+          "wins": 81,
+          "losses": 151,
+          "win_rate": 34.91,
+          "average_net_pct": -0.44598,
+          "median_net_pct": -0.48493,
+          "profit_factor": 0.5052,
+          "expectancy_pct": -0.44598,
+          "sample_strength": "orta"
+        },
+        "Gunluk oynaklik siniri": {
+          "count": 220,
+          "wins": 90,
+          "losses": 130,
+          "win_rate": 40.91,
+          "average_net_pct": -0.2346,
+          "median_net_pct": -0.6041,
+          "profit_factor": 0.8357,
+          "expectancy_pct": -0.2346,
+          "sample_strength": "orta"
+        },
+        "Haftalik puan yetersiz": {
+          "count": 158,
+          "wins": 48,
+          "losses": 110,
+          "win_rate": 30.38,
+          "average_net_pct": -0.34787,
+          "median_net_pct": -0.37852,
+          "profit_factor": 0.4181,
+          "expectancy_pct": -0.34787,
+          "sample_strength": "orta"
+        },
+        "RSI filtresi": {
+          "count": 35,
+          "wins": 10,
+          "losses": 25,
+          "win_rate": 28.57,
+          "average_net_pct": -0.34212,
+          "median_net_pct": -0.44864,
+          "profit_factor": 0.446,
+          "expectancy_pct": -0.34212,
+          "sample_strength": "kesifsel"
+        },
+        "4 saatlik oynaklik siniri": {
+          "count": 22,
+          "wins": 8,
+          "losses": 14,
+          "win_rate": 36.36,
+          "average_net_pct": -0.17809,
+          "median_net_pct": -0.7373,
+          "profit_factor": 0.8196,
+          "expectancy_pct": -0.17809,
+          "sample_strength": "yetersiz"
+        },
+        "Birlesik puan yetersiz": {
+          "count": 11,
+          "wins": 5,
+          "losses": 6,
+          "win_rate": 45.45,
+          "average_net_pct": 0.04966,
+          "median_net_pct": -0.03982,
+          "profit_factor": 1.0476,
+          "expectancy_pct": 0.04966,
+          "sample_strength": "yetersiz"
+        }
+      }
+    },
+    "12h": {
+      "overall": {
+        "count": 3443,
+        "wins": 1436,
+        "losses": 2007,
+        "win_rate": 41.71,
+        "average_net_pct": -0.08893,
+        "median_net_pct": -0.37614,
+        "profit_factor": 0.9328,
+        "expectancy_pct": -0.08893,
+        "sample_strength": "guclu"
+      },
+      "by_kind": {
+        "approved": {
+          "count": 1,
+          "wins": 1,
+          "losses": 0,
+          "win_rate": 100.0,
+          "average_net_pct": 0.1944,
+          "median_net_pct": 0.1944,
+          "profit_factor": null,
+          "expectancy_pct": 0.1944,
+          "sample_strength": "yetersiz"
+        },
+        "rejected_near_miss": {
+          "count": 3442,
+          "wins": 1435,
+          "losses": 2007,
+          "win_rate": 41.69,
+          "average_net_pct": -0.08902,
+          "median_net_pct": -0.37699,
+          "profit_factor": 0.9327,
+          "expectancy_pct": -0.08902,
+          "sample_strength": "guclu"
+        }
+      },
+      "by_score_band": {
+        "55-59": {
+          "count": 1253,
+          "wins": 532,
+          "losses": 721,
+          "win_rate": 42.46,
+          "average_net_pct": -0.00112,
+          "median_net_pct": -0.34862,
+          "profit_factor": 0.9991,
+          "expectancy_pct": -0.00112,
+          "sample_strength": "guclu"
+        },
+        "60-64": {
+          "count": 967,
+          "wins": 408,
+          "losses": 559,
+          "win_rate": 42.19,
+          "average_net_pct": -0.19557,
+          "median_net_pct": -0.36517,
+          "profit_factor": 0.8588,
+          "expectancy_pct": -0.19557,
+          "sample_strength": "guclu"
+        },
+        "65-69": {
+          "count": 661,
+          "wins": 280,
+          "losses": 381,
+          "win_rate": 42.36,
+          "average_net_pct": 0.0833,
+          "median_net_pct": -0.36593,
+          "profit_factor": 1.0644,
+          "expectancy_pct": 0.0833,
+          "sample_strength": "guclu"
+        },
+        "70-74": {
+          "count": 375,
+          "wins": 158,
+          "losses": 217,
+          "win_rate": 42.13,
+          "average_net_pct": -0.12872,
+          "median_net_pct": -0.33956,
+          "profit_factor": 0.89,
+          "expectancy_pct": -0.12872,
+          "sample_strength": "guclu"
+        },
+        "75-79": {
+          "count": 147,
+          "wins": 48,
+          "losses": 99,
+          "win_rate": 32.65,
+          "average_net_pct": -0.33666,
+          "median_net_pct": -0.89322,
+          "profit_factor": 0.749,
+          "expectancy_pct": -0.33666,
+          "sample_strength": "orta"
+        },
+        "80+": {
+          "count": 40,
+          "wins": 10,
+          "losses": 30,
+          "win_rate": 25.0,
+          "average_net_pct": -1.82463,
+          "median_net_pct": -1.52072,
+          "profit_factor": 0.2602,
+          "expectancy_pct": -1.82463,
+          "sample_strength": "kesifsel"
+        }
+      },
+      "by_market_regime": {
+        "bull_normal_vol": {
+          "count": 1463,
+          "wins": 607,
+          "losses": 856,
+          "win_rate": 41.49,
+          "average_net_pct": -0.10984,
+          "median_net_pct": -0.34239,
+          "profit_factor": 0.9084,
+          "expectancy_pct": -0.10984,
+          "sample_strength": "guclu"
+        },
+        "sideways_normal_vol": {
+          "count": 915,
+          "wins": 397,
+          "losses": 518,
+          "win_rate": 43.39,
+          "average_net_pct": -0.21032,
+          "median_net_pct": -0.3278,
+          "profit_factor": 0.842,
+          "expectancy_pct": -0.21032,
+          "sample_strength": "guclu"
+        },
+        "bear_normal_vol": {
+          "count": 512,
+          "wins": 187,
+          "losses": 325,
+          "win_rate": 36.52,
+          "average_net_pct": -0.31333,
+          "median_net_pct": -0.70911,
+          "profit_factor": 0.8122,
+          "expectancy_pct": -0.31333,
+          "sample_strength": "guclu"
+        },
+        "bull_high_vol": {
+          "count": 289,
+          "wins": 135,
+          "losses": 154,
+          "win_rate": 46.71,
+          "average_net_pct": 0.6613,
+          "median_net_pct": -0.08557,
+          "profit_factor": 1.8285,
+          "expectancy_pct": 0.6613,
+          "sample_strength": "orta"
+        },
+        "bear_high_vol": {
+          "count": 156,
+          "wins": 69,
+          "losses": 87,
+          "win_rate": 44.23,
+          "average_net_pct": 0.47906,
+          "median_net_pct": -0.6529,
+          "profit_factor": 1.2351,
+          "expectancy_pct": 0.47906,
+          "sample_strength": "orta"
+        },
+        "sideways_high_vol": {
+          "count": 108,
+          "wins": 41,
+          "losses": 67,
+          "win_rate": 37.96,
+          "average_net_pct": -0.54152,
+          "median_net_pct": -1.21659,
+          "profit_factor": 0.6748,
+          "expectancy_pct": -0.54152,
+          "sample_strength": "orta"
+        }
+      },
+      "by_rejection_reason": {
+        "4 saatlik puan yetersiz": {
+          "count": 809,
+          "wins": 393,
+          "losses": 416,
+          "win_rate": 48.58,
+          "average_net_pct": 0.43216,
+          "median_net_pct": -0.06557,
+          "profit_factor": 1.3714,
+          "expectancy_pct": 0.43216,
+          "sample_strength": "guclu"
+        },
+        "Gunluk hacim filtresi": {
+          "count": 795,
+          "wins": 313,
+          "losses": 482,
+          "win_rate": 39.37,
+          "average_net_pct": -0.23315,
+          "median_net_pct": -0.37871,
+          "profit_factor": 0.8142,
+          "expectancy_pct": -0.23315,
+          "sample_strength": "guclu"
+        },
+        "4 saatlik hacim filtresi": {
+          "count": 590,
+          "wins": 250,
+          "losses": 340,
+          "win_rate": 42.37,
+          "average_net_pct": 0.08233,
+          "median_net_pct": -0.35564,
+          "profit_factor": 1.0699,
+          "expectancy_pct": 0.08233,
+          "sample_strength": "guclu"
+        },
+        "Gunluk puan yetersiz": {
+          "count": 559,
+          "wins": 195,
+          "losses": 364,
+          "win_rate": 34.88,
+          "average_net_pct": -0.81636,
+          "median_net_pct": -0.78152,
+          "profit_factor": 0.503,
+          "expectancy_pct": -0.81636,
+          "sample_strength": "guclu"
+        },
+        "EMA20 uzama siniri": {
+          "count": 232,
+          "wins": 97,
+          "losses": 135,
+          "win_rate": 41.81,
+          "average_net_pct": -0.19166,
+          "median_net_pct": -0.31956,
+          "profit_factor": 0.8388,
+          "expectancy_pct": -0.19166,
+          "sample_strength": "orta"
+        },
+        "Gunluk oynaklik siniri": {
+          "count": 220,
+          "wins": 97,
+          "losses": 123,
+          "win_rate": 44.09,
+          "average_net_pct": 0.20984,
+          "median_net_pct": -0.56103,
+          "profit_factor": 1.0955,
+          "expectancy_pct": 0.20984,
+          "sample_strength": "orta"
+        },
+        "Haftalik puan yetersiz": {
+          "count": 158,
+          "wins": 58,
+          "losses": 100,
+          "win_rate": 36.71,
+          "average_net_pct": -0.35052,
+          "median_net_pct": -0.55381,
+          "profit_factor": 0.6141,
+          "expectancy_pct": -0.35052,
+          "sample_strength": "orta"
+        },
+        "RSI filtresi": {
+          "count": 35,
+          "wins": 13,
+          "losses": 22,
+          "win_rate": 37.14,
+          "average_net_pct": -0.20896,
+          "median_net_pct": -0.70199,
+          "profit_factor": 0.7863,
+          "expectancy_pct": -0.20896,
+          "sample_strength": "kesifsel"
+        },
+        "4 saatlik oynaklik siniri": {
+          "count": 22,
+          "wins": 10,
+          "losses": 12,
+          "win_rate": 45.45,
+          "average_net_pct": -0.40566,
+          "median_net_pct": -1.45513,
+          "profit_factor": 0.7575,
+          "expectancy_pct": -0.40566,
+          "sample_strength": "yetersiz"
+        },
+        "Birlesik puan yetersiz": {
+          "count": 11,
+          "wins": 5,
+          "losses": 6,
+          "win_rate": 45.45,
+          "average_net_pct": 0.93092,
+          "median_net_pct": -0.45522,
+          "profit_factor": 1.7485,
+          "expectancy_pct": 0.93092,
+          "sample_strength": "yetersiz"
+        }
+      }
+    },
+    "24h": {
+      "overall": {
+        "count": 3443,
+        "wins": 1456,
+        "losses": 1987,
+        "win_rate": 42.29,
+        "average_net_pct": 0.18765,
+        "median_net_pct": -0.55948,
+        "profit_factor": 1.1019,
+        "expectancy_pct": 0.18765,
+        "sample_strength": "guclu"
+      },
+      "by_kind": {
+        "approved": {
+          "count": 1,
+          "wins": 0,
+          "losses": 1,
+          "win_rate": 0.0,
+          "average_net_pct": -11.92044,
+          "median_net_pct": -11.92044,
+          "profit_factor": 0.0,
+          "expectancy_pct": -11.92044,
+          "sample_strength": "yetersiz"
+        },
+        "rejected_near_miss": {
+          "count": 3442,
+          "wins": 1456,
+          "losses": 1986,
+          "win_rate": 42.3,
+          "average_net_pct": 0.19116,
+          "median_net_pct": -0.55939,
+          "profit_factor": 1.104,
+          "expectancy_pct": 0.19116,
+          "sample_strength": "guclu"
+        }
+      },
+      "by_score_band": {
+        "55-59": {
+          "count": 1253,
+          "wins": 550,
+          "losses": 703,
+          "win_rate": 43.89,
+          "average_net_pct": 0.32785,
+          "median_net_pct": -0.47309,
+          "profit_factor": 1.1761,
+          "expectancy_pct": 0.32785,
+          "sample_strength": "guclu"
+        },
+        "60-64": {
+          "count": 967,
+          "wins": 403,
+          "losses": 564,
+          "win_rate": 41.68,
+          "average_net_pct": 0.02066,
+          "median_net_pct": -0.55948,
+          "profit_factor": 1.0109,
+          "expectancy_pct": 0.02066,
+          "sample_strength": "guclu"
+        },
+        "65-69": {
+          "count": 661,
+          "wins": 285,
+          "losses": 376,
+          "win_rate": 43.12,
+          "average_net_pct": 0.41889,
+          "median_net_pct": -0.50829,
+          "profit_factor": 1.2415,
+          "expectancy_pct": 0.41889,
+          "sample_strength": "guclu"
+        },
+        "70-74": {
+          "count": 375,
+          "wins": 155,
+          "losses": 220,
+          "win_rate": 41.33,
+          "average_net_pct": 0.03876,
+          "median_net_pct": -0.63148,
+          "profit_factor": 1.0224,
+          "expectancy_pct": 0.03876,
+          "sample_strength": "guclu"
+        },
+        "75-79": {
+          "count": 147,
+          "wins": 52,
+          "losses": 95,
+          "win_rate": 35.37,
+          "average_net_pct": -0.0175,
+          "median_net_pct": -0.75425,
+          "profit_factor": 0.9906,
+          "expectancy_pct": -0.0175,
+          "sample_strength": "orta"
+        },
+        "80+": {
+          "count": 40,
+          "wins": 11,
+          "losses": 29,
+          "win_rate": 27.5,
+          "average_net_pct": -1.83908,
+          "median_net_pct": -1.74729,
+          "profit_factor": 0.3531,
+          "expectancy_pct": -1.83908,
+          "sample_strength": "kesifsel"
+        }
+      },
+      "by_market_regime": {
+        "bull_normal_vol": {
+          "count": 1463,
+          "wins": 581,
+          "losses": 882,
+          "win_rate": 39.71,
+          "average_net_pct": -0.03382,
+          "median_net_pct": -0.72578,
+          "profit_factor": 0.9802,
+          "expectancy_pct": -0.03382,
+          "sample_strength": "guclu"
+        },
+        "sideways_normal_vol": {
+          "count": 915,
+          "wins": 402,
+          "losses": 513,
+          "win_rate": 43.93,
+          "average_net_pct": -0.11045,
+          "median_net_pct": -0.34358,
+          "profit_factor": 0.9398,
+          "expectancy_pct": -0.11045,
+          "sample_strength": "guclu"
+        },
+        "bear_normal_vol": {
+          "count": 512,
+          "wins": 197,
+          "losses": 315,
+          "win_rate": 38.48,
+          "average_net_pct": 0.24018,
+          "median_net_pct": -0.87765,
+          "profit_factor": 1.1096,
+          "expectancy_pct": 0.24018,
+          "sample_strength": "guclu"
+        },
+        "bull_high_vol": {
+          "count": 289,
+          "wins": 167,
+          "losses": 122,
+          "win_rate": 57.79,
+          "average_net_pct": 1.58412,
+          "median_net_pct": 0.50126,
+          "profit_factor": 2.6569,
+          "expectancy_pct": 1.58412,
+          "sample_strength": "orta"
+        },
+        "bear_high_vol": {
+          "count": 156,
+          "wins": 65,
+          "losses": 91,
+          "win_rate": 41.67,
+          "average_net_pct": 1.68327,
+          "median_net_pct": -1.06084,
+          "profit_factor": 1.5172,
+          "expectancy_pct": 1.68327,
+          "sample_strength": "orta"
+        },
+        "sideways_high_vol": {
+          "count": 108,
+          "wins": 44,
+          "losses": 64,
+          "win_rate": 40.74,
+          "average_net_pct": -0.4331,
+          "median_net_pct": -0.88736,
+          "profit_factor": 0.8173,
+          "expectancy_pct": -0.4331,
+          "sample_strength": "orta"
+        }
+      },
+      "by_rejection_reason": {
+        "4 saatlik puan yetersiz": {
+          "count": 809,
+          "wins": 402,
+          "losses": 407,
+          "win_rate": 49.69,
+          "average_net_pct": 1.0164,
+          "median_net_pct": -0.01647,
+          "profit_factor": 1.6172,
+          "expectancy_pct": 1.0164,
+          "sample_strength": "guclu"
+        },
+        "Gunluk hacim filtresi": {
+          "count": 795,
+          "wins": 307,
+          "losses": 488,
+          "win_rate": 38.62,
+          "average_net_pct": -0.16707,
+          "median_net_pct": -0.67547,
+          "profit_factor": 0.906,
+          "expectancy_pct": -0.16707,
+          "sample_strength": "guclu"
+        },
+        "4 saatlik hacim filtresi": {
+          "count": 590,
+          "wins": 264,
+          "losses": 326,
+          "win_rate": 44.75,
+          "average_net_pct": 0.33637,
+          "median_net_pct": -0.27481,
+          "profit_factor": 1.215,
+          "expectancy_pct": 0.33637,
+          "sample_strength": "guclu"
+        },
+        "Gunluk puan yetersiz": {
+          "count": 559,
+          "wins": 183,
+          "losses": 376,
+          "win_rate": 32.74,
+          "average_net_pct": -1.15916,
+          "median_net_pct": -1.39396,
+          "profit_factor": 0.5194,
+          "expectancy_pct": -1.15916,
+          "sample_strength": "guclu"
+        },
+        "EMA20 uzama siniri": {
+          "count": 232,
+          "wins": 99,
+          "losses": 133,
+          "win_rate": 42.67,
+          "average_net_pct": 0.03724,
+          "median_net_pct": -0.55739,
+          "profit_factor": 1.0224,
+          "expectancy_pct": 0.03724,
+          "sample_strength": "orta"
+        },
+        "Gunluk oynaklik siniri": {
+          "count": 220,
+          "wins": 103,
+          "losses": 117,
+          "win_rate": 46.82,
+          "average_net_pct": 1.69617,
+          "median_net_pct": -0.49742,
+          "profit_factor": 1.5967,
+          "expectancy_pct": 1.69617,
+          "sample_strength": "orta"
+        },
+        "Haftalik puan yetersiz": {
+          "count": 158,
+          "wins": 62,
+          "losses": 96,
+          "win_rate": 39.24,
+          "average_net_pct": -0.15726,
+          "median_net_pct": -0.46469,
+          "profit_factor": 0.8836,
+          "expectancy_pct": -0.15726,
+          "sample_strength": "orta"
+        },
+        "RSI filtresi": {
+          "count": 35,
+          "wins": 14,
+          "losses": 21,
+          "win_rate": 40.0,
+          "average_net_pct": 0.44418,
+          "median_net_pct": -0.44283,
+          "profit_factor": 1.4113,
+          "expectancy_pct": 0.44418,
+          "sample_strength": "kesifsel"
+        },
+        "4 saatlik oynaklik siniri": {
+          "count": 22,
+          "wins": 11,
+          "losses": 11,
+          "win_rate": 50.0,
+          "average_net_pct": 0.62285,
+          "median_net_pct": 0.23214,
+          "profit_factor": 1.46,
+          "expectancy_pct": 0.62285,
+          "sample_strength": "yetersiz"
+        },
+        "Birlesik puan yetersiz": {
+          "count": 11,
+          "wins": 6,
+          "losses": 5,
+          "win_rate": 54.55,
+          "average_net_pct": 1.15503,
+          "median_net_pct": 1.04038,
+          "profit_factor": 1.8267,
+          "expectancy_pct": 1.15503,
+          "sample_strength": "yetersiz"
+        }
+      }
+    }
+  }
+}
