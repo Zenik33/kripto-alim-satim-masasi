@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 import json
 import math
 import os
+import random
 from pathlib import Path
 import statistics
 import time
@@ -140,6 +141,144 @@ def _closed_candle_end_times(
         previous = candle_time
         end_times.append(close_time)
     return end_times
+
+
+def clustered_bootstrap_summary(
+    rows,
+    block_days=7,
+    bootstrap_samples=500,
+    seed=20261228,
+):
+    """Moving calendar-block bootstrap, clustering all symbols at each timestamp."""
+    if (
+        isinstance(block_days, bool)
+        or not isinstance(block_days, int)
+        or block_days < 1
+        or isinstance(bootstrap_samples, bool)
+        or not isinstance(bootstrap_samples, int)
+        or bootstrap_samples < 100
+    ):
+        raise ValueError("Bootstrap ayarlari gecersiz.")
+
+    grouped = defaultdict(list)
+    for item in rows:
+        if not isinstance(item, dict):
+            continue
+        signal_time = item.get("signal_time")
+        value = item.get("net_return_pct")
+        if (
+            isinstance(signal_time, bool)
+            or not isinstance(signal_time, int)
+            or isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)
+        ):
+            continue
+        grouped[signal_time].append(float(value))
+
+    signal_times = sorted(grouped)
+    timestamp_count = len(signal_times)
+    observation_count = sum(len(grouped[value]) for value in signal_times)
+    block_ms = block_days * DAY_MS
+    calendar_block_count = len({
+        signal_time // block_ms for signal_time in signal_times
+    })
+    max_gap_hours = (
+        max(
+            (
+                right - left
+                for left, right in zip(signal_times, signal_times[1:])
+            ),
+            default=0,
+        ) / (60 * 60 * 1000)
+    )
+    empty = {
+        "method": (
+            f"{block_days}-day moving calendar-block bootstrap; "
+            "same signal timestamp is one cross-symbol cluster"
+        ),
+        "status": "insufficient_clusters",
+        "observations": observation_count,
+        "unique_signal_timestamps": timestamp_count,
+        "calendar_blocks": calendar_block_count,
+        "max_signal_gap_hours": round(max_gap_hours, 2),
+        "block_days": block_days,
+        "bootstrap_samples": 0,
+        "average_net_pct_ci_95": None,
+        "win_rate_ci_95": None,
+    }
+    if (
+        timestamp_count < 20
+        or calendar_block_count < 3
+        or signal_times[-1] - signal_times[0] < 3 * block_ms
+    ):
+        return empty
+
+    # Blocks are calendar windows, not fixed counts of signals. This keeps
+    # sparse candidate timestamps while never joining periods over long gaps.
+    block_ends = []
+    for index, signal_time in enumerate(signal_times):
+        block_end = bisect_right(signal_times, signal_time + block_ms - 1)
+        block_ends.append(max(index + 1, block_end))
+
+    rng = random.Random(seed)
+    average_samples = []
+    win_samples = []
+    target_timestamps = timestamp_count
+
+    for _ in range(bootstrap_samples):
+        total_return = 0.0
+        total_wins = 0
+        total_count = 0
+        sampled_timestamps = 0
+
+        while sampled_timestamps < target_timestamps:
+            start_index = rng.randrange(timestamp_count)
+            end_index = block_ends[start_index]
+            take = min(
+                end_index - start_index,
+                target_timestamps - sampled_timestamps,
+            )
+            for index in range(start_index, start_index + take):
+                values = grouped[signal_times[index]]
+                total_return += sum(values)
+                total_wins += sum(value > 0 for value in values)
+                total_count += len(values)
+            sampled_timestamps += take
+
+        if total_count:
+            average_samples.append(total_return / total_count)
+            win_samples.append(total_wins / total_count * 100)
+
+    if len(average_samples) < 100:
+        return empty
+
+    def percentile(values, probability):
+        ordered = sorted(values)
+        index = int((len(ordered) - 1) * probability)
+        return round(ordered[index], 5)
+
+    return {
+        "method": (
+            f"{block_days}-day moving calendar-block bootstrap; "
+            "same signal timestamp is one cross-symbol cluster"
+        ),
+        "status": "estimated",
+        "observations": observation_count,
+        "unique_signal_timestamps": timestamp_count,
+        "calendar_blocks": calendar_block_count,
+        "max_signal_gap_hours": round(max_gap_hours, 2),
+        "block_days": block_days,
+        "bootstrap_samples": len(average_samples),
+        "average_net_pct_ci_95": [
+            percentile(average_samples, 0.025),
+            percentile(average_samples, 0.975),
+        ],
+        "win_rate_ci_95": [
+            percentile(win_samples, 0.025),
+            percentile(win_samples, 0.975),
+        ],
+    }
 
 
 def is_contiguous(candles, interval_ms):
@@ -366,6 +505,13 @@ def _walk_forward_periods(rows):
             "signal_timestamps": 0,
             "count": 0,
             "overall": empty,
+            "clustered_confidence": {
+                "overall": clustered_bootstrap_summary([]),
+                "by_kind": {
+                    "approved": clustered_bootstrap_summary([]),
+                    "rejected_near_miss": clustered_bootstrap_summary([]),
+                },
+            },
             "by_kind": {
                 "approved": empty,
                 "rejected_near_miss": empty,
@@ -414,6 +560,22 @@ def _walk_forward_periods(rows):
                 for item in selected_rows if item["kind"] == kind
             ])
         result[name] = {
+            "clustered_confidence": {
+                "overall": clustered_bootstrap_summary(
+                    selected_rows,
+                    seed=20261228 + sum(ord(char) for char in name),
+                ),
+                "by_kind": {
+                    kind: clustered_bootstrap_summary(
+                        [
+                            item for item in selected_rows
+                            if item["kind"] == kind
+                        ],
+                        seed=20261228 + sum(ord(char) for char in name + kind),
+                    )
+                    for kind in ("approved", "rejected_near_miss")
+                },
+            },
             "first_signal_time_utc": (
                 datetime.fromtimestamp(
                     selected_times[0] / 1000, tz=timezone.utc
@@ -474,6 +636,22 @@ def build_report(
             "overall": summarize_returns([
                 item["net_return_pct"] for item in horizon_rows
             ]),
+            "clustered_confidence": {
+                "overall": clustered_bootstrap_summary(
+                    horizon_rows,
+                    seed=20261228 + sum(ord(char) for char in horizon),
+                ),
+                "by_kind": {
+                    kind: clustered_bootstrap_summary(
+                        [
+                            item for item in horizon_rows
+                            if item["kind"] == kind
+                        ],
+                        seed=20261228 + sum(ord(char) for char in horizon + kind),
+                    )
+                    for kind in ("approved", "rejected_near_miss")
+                },
+            },
             "by_kind": by_kind,
             "by_score_band": _group_summaries(
                 horizon_rows, "score_band"
@@ -606,6 +784,27 @@ def render_text_report(report):
             f"- | {holdout_average} | {holdout_pf} | "
             f"{holdout['sample_strength']}"
         )
+
+    lines.extend([
+        "",
+        "BLOK BOOTSTRAP | 7 gunluk hareketli blok | %95 guven araligi",
+    ])
+    for horizon, data in report["by_horizon"].items():
+        for period_name in ("development", "validation", "holdout"):
+            period = data["chronological_periods"][period_name]
+            confidence = period["clustered_confidence"]["by_kind"][
+                "rejected_near_miss"
+            ]
+            interval = confidence["average_net_pct_ci_95"]
+            if interval is None:
+                interval_text = "yetersiz zaman-kumesi"
+            else:
+                interval_text = f"%{interval[0]:+.3f} .. %{interval[1]:+.3f}"
+            lines.append(
+                f"{horizon} {period_name} yakin-red ortalama net GA95: "
+                f"{interval_text} | zaman damgasi: "
+                f"{confidence['unique_signal_timestamps']}"
+            )
 
     lines.extend(["", "YONTEM SINIRLARI"])
     lines.extend(f"- {item}" for item in report["methodology"]["limitations"])

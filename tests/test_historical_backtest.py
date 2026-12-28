@@ -57,6 +57,12 @@ class HistoricalBacktestTests(unittest.TestCase):
             self.assertEqual(periods["development"]["count"], 12)
             self.assertEqual(periods["validation"]["count"], 4)
             self.assertEqual(periods["holdout"]["count"], 4)
+            self.assertEqual(
+                periods["holdout"]["clustered_confidence"]["by_kind"][
+                    "rejected_near_miss"
+                ]["status"],
+                "insufficient_clusters",
+            )
             for period_name in ("development", "validation", "holdout"):
                 self.assertEqual(
                     set(periods[period_name]["by_symbol"]),
@@ -290,6 +296,85 @@ class HistoricalBacktestTests(unittest.TestCase):
         )
 
         self.assertEqual(observations, [])
+
+    def test_clustered_bootstrap_groups_symbols_by_signal_timestamp(self):
+        rows = []
+        base = 1_800_000_000_000
+        for index in range(300):
+            value = -0.8 if index < 150 else 0.6
+            for symbol in ("AAAUSDT", "BBBUSDT", "CCCUSDT"):
+                rows.append({
+                    "signal_time": base + index * historical_backtest.FOUR_HOUR_MS,
+                    "symbol": symbol,
+                    "net_return_pct": value,
+                })
+
+        first = historical_backtest.clustered_bootstrap_summary(rows)
+        second = historical_backtest.clustered_bootstrap_summary(rows)
+
+        self.assertEqual(first, second)
+        self.assertEqual(first["status"], "estimated")
+        self.assertEqual(first["observations"], 900)
+        self.assertEqual(first["unique_signal_timestamps"], 300)
+        self.assertEqual(first["block_days"], 7)
+        self.assertEqual(first["bootstrap_samples"], 500)
+        self.assertEqual(first["average_net_pct_ci_95"], second["average_net_pct_ci_95"])
+        self.assertEqual(first["win_rate_ci_95"], second["win_rate_ci_95"])
+        self.assertLessEqual(first["average_net_pct_ci_95"][0], first["average_net_pct_ci_95"][1])
+
+    def test_clustered_bootstrap_refuses_too_few_independent_timestamps(self):
+        base = 1_800_000_000_000
+        rows = [
+            {
+                "signal_time": base + index * historical_backtest.FOUR_HOUR_MS,
+                "net_return_pct": 0.5,
+            }
+            for index in range(19)
+        ]
+
+        result = historical_backtest.clustered_bootstrap_summary(rows)
+
+        self.assertEqual(result["status"], "insufficient_clusters")
+        self.assertIsNone(result["average_net_pct_ci_95"])
+        self.assertEqual(result["bootstrap_samples"], 0)
+
+    def test_clustered_bootstrap_accepts_sparse_signals_across_multiple_weeks(self):
+        base = 1_800_000_000_000
+        rows = [
+            {
+                "signal_time": base + index * 8 * 60 * 60 * 1000,
+                "net_return_pct": 0.5 if index % 2 else -0.2,
+            }
+            for index in range(120)
+        ]
+
+        result = historical_backtest.clustered_bootstrap_summary(rows)
+
+        self.assertEqual(result["status"], "estimated")
+        self.assertGreaterEqual(result["calendar_blocks"], 3)
+        self.assertEqual(result["max_signal_gap_hours"], 8.0)
+        self.assertIsNotNone(result["win_rate_ci_95"])
+
+    def test_clustered_bootstrap_does_not_join_across_long_gaps(self):
+        base = 1_800_000_000_000
+        rows = []
+        for index in range(30):
+            rows.append({
+                "signal_time": base + index * historical_backtest.FOUR_HOUR_MS,
+                "net_return_pct": -0.5,
+            })
+        second_segment = base + 19 * historical_backtest.DAY_MS
+        for index in range(30):
+            rows.append({
+                "signal_time": second_segment + index * historical_backtest.FOUR_HOUR_MS,
+                "net_return_pct": 0.5,
+            })
+
+        result = historical_backtest.clustered_bootstrap_summary(rows)
+
+        self.assertEqual(result["status"], "estimated")
+        self.assertGreaterEqual(result["calendar_blocks"], 3)
+        self.assertGreater(result["max_signal_gap_hours"], 24 * 7)
 
     def test_backtest_uses_only_closed_timeframes_and_enters_next_candle(self):
         four_ms = historical_backtest.FOUR_HOUR_MS
