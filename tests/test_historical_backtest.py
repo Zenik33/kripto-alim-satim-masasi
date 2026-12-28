@@ -166,7 +166,7 @@ class HistoricalBacktestTests(unittest.TestCase):
 
         daily = candles(base - 100 * day_ms, day_ms, 150)
         four_hour = candles(base, four_ms, 70)
-        weekly = candles(base - 60 * week_ms, week_ms, 80)
+        weekly = candles(base - 60 * week_ms + 4 * day_ms, week_ms, 80)
         btc = candles(base - 100 * four_ms, four_ms, 120)
 
         analyzed_windows = []
