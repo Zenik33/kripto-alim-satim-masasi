@@ -1790,6 +1790,39 @@ class TJKAnalysisTests(unittest.TestCase):
         )
 
 
+    def test_report_describes_actual_scoring_components_and_source(self):
+        race = {
+            "number": 1,
+            "time": "12:00",
+            "distance": "1200 m",
+            "surface": "Kum",
+            "horses": [{
+                "number": 1,
+                "name": "TEST HORSE",
+                "score": 60.0,
+                "hp": 50,
+                "form": [1, 2],
+                "weight": 56.0,
+                "data_confidence": 90.0,
+            }],
+        }
+        official_pdf = format_report(
+            "TEST", [race], [], [], None, source_kind="PDF"
+        )
+        self.assertIn("form %55, HP %35, kilo %10", official_pdf)
+        self.assertIn("Jokey, mesafe ve pist uyumu", official_pdf)
+        self.assertIn("TJK resmi günlük yarış programı PDF'i", official_pdf)
+        self.assertNotIn("yalnızca form ve HP", official_pdf)
+
+        independent_html = format_report(
+            "TEST", [race], [], [], None, source_kind="HTML"
+        )
+        self.assertIn("tjkbulten.com", independent_html)
+        self.assertIn("resmi bağlantısı olmayan bağımsız", independent_html)
+
+        unknown = format_report("TEST", [race], [], [], None)
+        self.assertIn("Kaynak türü rapor kaydında doğrulanamadı", unknown)
+
     def test_historical_sixfold_aggregation_uses_prediction_date(self):
         import json
         import os
