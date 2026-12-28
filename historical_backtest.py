@@ -485,19 +485,45 @@ def backtest_symbol(
     return observations
 
 
+def summarize_observations(observations):
+    """Summarize returns while grading sample strength by independent timestamps."""
+    rows = list(observations)
+    summary = summarize_returns([
+        item["net_return_pct"] for item in rows
+    ])
+    timestamps = {
+        item.get("signal_time")
+        for item in rows
+        if isinstance(item.get("signal_time"), int)
+        and not isinstance(item.get("signal_time"), bool)
+    }
+    independent_count = len(timestamps)
+    summary["unique_signal_timestamps"] = independent_count
+    if independent_count < 30:
+        summary["sample_strength"] = "yetersiz"
+    elif independent_count < 100:
+        summary["sample_strength"] = "kesifsel"
+    elif independent_count < 300:
+        summary["sample_strength"] = "orta"
+    else:
+        summary["sample_strength"] = "guclu"
+    return summary
+
+
 def _group_summaries(observations, field, limit=None):
     groups = defaultdict(list)
     for item in observations:
-        groups[str(item.get(field) or "unknown")].append(
-            item["net_return_pct"]
-        )
+        groups[str(item.get(field) or "unknown")].append(item)
     ordered = sorted(
         groups.items(),
         key=lambda pair: (-len(pair[1]), pair[0]),
     )
     if limit is not None:
         ordered = ordered[:limit]
-    return {key: summarize_returns(values) for key, values in ordered}
+    return {
+        key: summarize_observations(rows)
+        for key, rows in ordered
+    }
 
 
 def _walk_forward_periods(rows):
@@ -507,7 +533,7 @@ def _walk_forward_periods(rows):
         if isinstance(item.get("signal_time"), int)
     })
     if not signal_times:
-        empty = summarize_returns([])
+        empty = summarize_observations([])
         empty_period = {
             "first_signal_time_utc": None,
             "last_signal_time_utc": None,
@@ -565,9 +591,8 @@ def _walk_forward_periods(rows):
             ]
         by_kind = {}
         for kind in ("approved", "rejected_near_miss"):
-            by_kind[kind] = summarize_returns([
-                item["net_return_pct"]
-                for item in selected_rows if item["kind"] == kind
+            by_kind[kind] = summarize_observations([
+                item for item in selected_rows if item["kind"] == kind
             ])
         result[name] = {
             "clustered_confidence": {
@@ -614,9 +639,7 @@ def _walk_forward_periods(rows):
             ),
             "signal_timestamps": len(selected_times),
             "count": len(selected_rows),
-            "overall": summarize_returns([
-                item["net_return_pct"] for item in selected_rows
-            ]),
+            "overall": summarize_observations(selected_rows),
             "by_kind": by_kind,
             "by_market_regime": _group_summaries(
                 selected_rows, "market_regime"
@@ -652,16 +675,12 @@ def build_report(
         ]
         by_kind = {}
         for kind in ("approved", "rejected_near_miss"):
-            by_kind[kind] = summarize_returns([
-                item["net_return_pct"]
-                for item in horizon_rows
-                if item["kind"] == kind
+            by_kind[kind] = summarize_observations([
+                item for item in horizon_rows if item["kind"] == kind
             ])
 
         by_horizon[horizon] = {
-            "overall": summarize_returns([
-                item["net_return_pct"] for item in horizon_rows
-            ]),
+            "overall": summarize_observations(horizon_rows),
             "clustered_confidence": {
                 "overall": clustered_bootstrap_summary(
                     horizon_rows,
@@ -770,7 +789,7 @@ def render_text_report(report):
             if report["signal_time_range_utc"] else "Veri araligi: olcum yok"
         ),
         "",
-        "Ufuk | Grup | N | Basari | Ortalama net | PF | Orneklem",
+        "Ufuk | Grup | Gozlem | Zaman kumesi | Basari | Ortalama net | PF | Orneklem",
     ]
     for horizon, data in report["by_horizon"].items():
         for kind, label in (
@@ -792,6 +811,7 @@ def render_text_report(report):
             )
             lines.append(
                 f"{horizon} | {label} | {stats['count']} | "
+                f"{stats.get('unique_signal_timestamps', 0)} | "
                 f"{win_rate} | {average} | {profit_factor} | "
                 f"{stats['sample_strength']}"
             )
@@ -807,6 +827,7 @@ def render_text_report(report):
         )
         lines.append(
             f"{horizon} | Son dönem holdout | {holdout['count']} | "
+            f"{holdout.get('unique_signal_timestamps', 0)} | "
             f"- | {holdout_average} | {holdout_pf} | "
             f"{holdout['sample_strength']}"
         )
