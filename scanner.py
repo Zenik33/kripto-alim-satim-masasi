@@ -1424,6 +1424,8 @@ def open_position(state, signal, usdttry, equity):
     if (
         base_asset in EXCLUDED_BASES
         or any(base_asset.endswith(suffix) for suffix in EXCLUDED_SUFFIXES)
+        # Binance bStocks gibi tokenize menkul kiymetler kripto evrenine girmez.
+        or (base_asset.endswith("B") and base_asset not in CRYPTO_BASES_ENDING_B)
     ):
         return False
 
