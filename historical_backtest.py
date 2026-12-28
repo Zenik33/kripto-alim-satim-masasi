@@ -25,9 +25,10 @@ MAX_BACKTEST_SYMBOLS = 20
 PAGE_LIMIT = 1000
 MAX_HISTORY_PAGES = 5
 BACKTEST_LOOKBACK_DAYS = 365
-FOUR_HOUR_WARMUP_DAYS = 14
-DAILY_WARMUP_DAYS = 70
-WEEKLY_WARMUP_DAYS = 370
+LIVE_INDICATOR_LOOKBACK_CANDLES = 100
+FOUR_HOUR_WARMUP_DAYS = 21
+DAILY_WARMUP_DAYS = 110
+WEEKLY_WARMUP_DAYS = 720
 MIN_TIMEFRAME_CANDLES = 50
 INTERVAL_MS = {
     "4h": FOUR_HOUR_MS,
@@ -492,6 +493,12 @@ def build_report(
         "symbols_tested": symbols_tested,
         "tested_symbols": tested_symbols,
         "history_days": history_days,
+        "indicator_warmup_days": {
+            "4h": FOUR_HOUR_WARMUP_DAYS,
+            "1d": DAILY_WARMUP_DAYS,
+            "1w": WEEKLY_WARMUP_DAYS,
+        },
+        "indicator_lookback_candles": LIVE_INDICATOR_LOOKBACK_CANDLES,
         "failed_symbols": failures,
         "observation_count": len(observations),
         "signal_time_range_utc": (
@@ -531,8 +538,9 @@ def build_report(
                 "4s/12s/24s gözlemleri ve aynı zaman damgasındaki pariteler bağımsız değildir; örneklem sayısı bağımsız işlem sayısı olarak yorumlanmamalıdır.",
                 "Kronolojik geliştirme/doğrulama/ayrılmış dönemler yalnızca dönem kararlılığını incelemek içindir; parametreler otomatik ayarlanmaz.",
                 "Sonuclara bakarak esikler otomatik degistirilmez.",
-                "Guncel sembol evreniyle 365 gunluk tarihsel mumlar "
-                "kullanilir; indikatorler icin ek warm-up gecmisi cekilir.",
+                "Canli tarayicidaki 100 mumluk indikatör penceresi "
+                "için 4s/1g/1h warm-up verisi değerlendirme döneminden ayrı "
+                "tutulur.",
             ],
         },
         "by_horizon": by_horizon,
