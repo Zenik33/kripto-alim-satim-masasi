@@ -2,7 +2,7 @@
   "schema_version": 1,
   "date": "2026-12-28",
   "track": "bursa",
-  "updated_at": "2026-12-28T19:32:22.099103+03:00",
+  "updated_at": "2026-12-28T20:08:52.200016+03:00",
   "coupons": [
     {
       "start_number": 1,
@@ -75,11 +75,11 @@
     {
       "start_number": 4,
       "coupon_number": 2,
-      "evaluated_legs": 5,
-      "hit_legs": 2,
+      "evaluated_legs": 6,
+      "hit_legs": 3,
       "missed_legs": 3,
-      "complete": false,
-      "all_legs_hit": null,
+      "complete": true,
+      "all_legs_hit": false,
       "legs": [
         {
           "race_number": 4,
@@ -128,6 +128,15 @@
             8
           ],
           "hit": false
+        },
+        {
+          "race_number": 9,
+          "winner": 11,
+          "selected_numbers": [
+            7,
+            11
+          ],
+          "hit": true
         }
       ]
     }
