@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T09:24:01.901021+00:00",
+  "generated_at": "2026-12-28T10:10:17.160671+00:00",
   "scanner_version": "9.12",
   "strategy_version": "v7.3",
   "symbols_requested": 20,
@@ -12,14 +12,14 @@
     "XRPUSDT",
     "NEARUSDT",
     "BNBUSDT",
-    "ENAUSDT",
     "PUMPUSDT",
+    "ENAUSDT",
     "DOGEUSDT",
-    "UNIUSDT",
     "HYPEUSDT",
+    "UNIUSDT",
     "STRKUSDT",
-    "TAOUSDT",
     "HOMEUSDT",
+    "TAOUSDT",
     "ADAUSDT",
     "LTCUSDT",
     "SUIUSDT",
@@ -61,6 +61,58 @@
         "profit_factor": 0.6145,
         "expectancy_pct": -0.30273,
         "sample_strength": "guclu"
+      },
+      "clustered_confidence": {
+        "overall": {
+          "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+          "status": "estimated",
+          "observations": 8426,
+          "unique_signal_timestamps": 1793,
+          "calendar_blocks": 53,
+          "max_signal_gap_hours": 180.0,
+          "block_days": 7,
+          "bootstrap_samples": 500,
+          "average_net_pct_ci_95": [
+            -0.37888,
+            -0.21844
+          ],
+          "win_rate_ci_95": [
+            32.57531,
+            36.73981
+          ]
+        },
+        "by_kind": {
+          "approved": {
+            "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+            "status": "insufficient_clusters",
+            "observations": 1,
+            "unique_signal_timestamps": 1,
+            "calendar_blocks": 1,
+            "max_signal_gap_hours": 0.0,
+            "block_days": 7,
+            "bootstrap_samples": 0,
+            "average_net_pct_ci_95": null,
+            "win_rate_ci_95": null
+          },
+          "rejected_near_miss": {
+            "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+            "status": "estimated",
+            "observations": 8425,
+            "unique_signal_timestamps": 1793,
+            "calendar_blocks": 53,
+            "max_signal_gap_hours": 180.0,
+            "block_days": 7,
+            "bootstrap_samples": 500,
+            "average_net_pct_ci_95": [
+              -0.37976,
+              -0.1988
+            ],
+            "win_rate_ci_95": [
+              32.79136,
+              36.94796
+            ]
+          }
+        }
       },
       "by_kind": {
         "approved": {
@@ -435,6 +487,58 @@
       },
       "chronological_periods": {
         "development": {
+          "clustered_confidence": {
+            "overall": {
+              "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+              "status": "estimated",
+              "observations": 4454,
+              "unique_signal_timestamps": 1075,
+              "calendar_blocks": 33,
+              "max_signal_gap_hours": 180.0,
+              "block_days": 7,
+              "bootstrap_samples": 500,
+              "average_net_pct_ci_95": [
+                -0.39308,
+                -0.22489
+              ],
+              "win_rate_ci_95": [
+                31.44527,
+                35.68474
+              ]
+            },
+            "by_kind": {
+              "approved": {
+                "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+                "status": "insufficient_clusters",
+                "observations": 0,
+                "unique_signal_timestamps": 0,
+                "calendar_blocks": 0,
+                "max_signal_gap_hours": 0.0,
+                "block_days": 7,
+                "bootstrap_samples": 0,
+                "average_net_pct_ci_95": null,
+                "win_rate_ci_95": null
+              },
+              "rejected_near_miss": {
+                "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+                "status": "estimated",
+                "observations": 4454,
+                "unique_signal_timestamps": 1075,
+                "calendar_blocks": 33,
+                "max_signal_gap_hours": 180.0,
+                "block_days": 7,
+                "bootstrap_samples": 500,
+                "average_net_pct_ci_95": [
+                  -0.40539,
+                  -0.22185
+                ],
+                "win_rate_ci_95": [
+                  31.21951,
+                  35.92437
+                ]
+              }
+            }
+          },
           "first_signal_time_utc": "2025-12-28T12:00:00+00:00",
           "last_signal_time_utc": "2026-08-06T08:00:00+00:00",
           "signal_timestamps": 1075,
@@ -924,6 +1028,58 @@
           }
         },
         "validation": {
+          "clustered_confidence": {
+            "overall": {
+              "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+              "status": "estimated",
+              "observations": 2844,
+              "unique_signal_timestamps": 359,
+              "calendar_blocks": 9,
+              "max_signal_gap_hours": 20.0,
+              "block_days": 7,
+              "bootstrap_samples": 500,
+              "average_net_pct_ci_95": [
+                -0.36765,
+                -0.00273
+              ],
+              "win_rate_ci_95": [
+                32.71672,
+                40.83439
+              ]
+            },
+            "by_kind": {
+              "approved": {
+                "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+                "status": "insufficient_clusters",
+                "observations": 0,
+                "unique_signal_timestamps": 0,
+                "calendar_blocks": 0,
+                "max_signal_gap_hours": 0.0,
+                "block_days": 7,
+                "bootstrap_samples": 0,
+                "average_net_pct_ci_95": null,
+                "win_rate_ci_95": null
+              },
+              "rejected_near_miss": {
+                "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+                "status": "estimated",
+                "observations": 2844,
+                "unique_signal_timestamps": 359,
+                "calendar_blocks": 9,
+                "max_signal_gap_hours": 20.0,
+                "block_days": 7,
+                "bootstrap_samples": 500,
+                "average_net_pct_ci_95": [
+                  -0.34969,
+                  0.00641
+                ],
+                "win_rate_ci_95": [
+                  32.39304,
+                  40.882
+                ]
+              }
+            }
+          },
           "first_signal_time_utc": "2026-08-06T12:00:00+00:00",
           "last_signal_time_utc": "2026-10-06T04:00:00+00:00",
           "signal_timestamps": 359,
@@ -1413,6 +1569,58 @@
           }
         },
         "holdout": {
+          "clustered_confidence": {
+            "overall": {
+              "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+              "status": "estimated",
+              "observations": 1128,
+              "unique_signal_timestamps": 359,
+              "calendar_blocks": 13,
+              "max_signal_gap_hours": 132.0,
+              "block_days": 7,
+              "bootstrap_samples": 500,
+              "average_net_pct_ci_95": [
+                -0.70766,
+                -0.28415
+              ],
+              "win_rate_ci_95": [
+                30.8204,
+                40.59072
+              ]
+            },
+            "by_kind": {
+              "approved": {
+                "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+                "status": "insufficient_clusters",
+                "observations": 1,
+                "unique_signal_timestamps": 1,
+                "calendar_blocks": 1,
+                "max_signal_gap_hours": 0.0,
+                "block_days": 7,
+                "bootstrap_samples": 0,
+                "average_net_pct_ci_95": null,
+                "win_rate_ci_95": null
+              },
+              "rejected_near_miss": {
+                "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+                "status": "estimated",
+                "observations": 1127,
+                "unique_signal_timestamps": 359,
+                "calendar_blocks": 13,
+                "max_signal_gap_hours": 132.0,
+                "block_days": 7,
+                "bootstrap_samples": 500,
+                "average_net_pct_ci_95": [
+                  -0.71121,
+                  -0.27442
+                ],
+                "win_rate_ci_95": [
+                  30.80709,
+                  40.6734
+                ]
+              }
+            }
+          },
           "first_signal_time_utc": "2026-10-06T08:00:00+00:00",
           "last_signal_time_utc": "2026-12-27T08:00:00+00:00",
           "signal_timestamps": 359,
@@ -2038,6 +2246,58 @@
         "expectancy_pct": -0.24753,
         "sample_strength": "guclu"
       },
+      "clustered_confidence": {
+        "overall": {
+          "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+          "status": "estimated",
+          "observations": 8426,
+          "unique_signal_timestamps": 1793,
+          "calendar_blocks": 53,
+          "max_signal_gap_hours": 180.0,
+          "block_days": 7,
+          "bootstrap_samples": 500,
+          "average_net_pct_ci_95": [
+            -0.49418,
+            0.06291
+          ],
+          "win_rate_ci_95": [
+            36.6782,
+            43.12869
+          ]
+        },
+        "by_kind": {
+          "approved": {
+            "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+            "status": "insufficient_clusters",
+            "observations": 1,
+            "unique_signal_timestamps": 1,
+            "calendar_blocks": 1,
+            "max_signal_gap_hours": 0.0,
+            "block_days": 7,
+            "bootstrap_samples": 0,
+            "average_net_pct_ci_95": null,
+            "win_rate_ci_95": null
+          },
+          "rejected_near_miss": {
+            "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+            "status": "estimated",
+            "observations": 8425,
+            "unique_signal_timestamps": 1793,
+            "calendar_blocks": 53,
+            "max_signal_gap_hours": 180.0,
+            "block_days": 7,
+            "bootstrap_samples": 500,
+            "average_net_pct_ci_95": [
+              -0.48203,
+              0.06891
+            ],
+            "win_rate_ci_95": [
+              36.87081,
+              43.52247
+            ]
+          }
+        }
+      },
       "by_kind": {
         "approved": {
           "count": 1,
@@ -2411,6 +2671,58 @@
       },
       "chronological_periods": {
         "development": {
+          "clustered_confidence": {
+            "overall": {
+              "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+              "status": "estimated",
+              "observations": 4454,
+              "unique_signal_timestamps": 1075,
+              "calendar_blocks": 33,
+              "max_signal_gap_hours": 180.0,
+              "block_days": 7,
+              "bootstrap_samples": 500,
+              "average_net_pct_ci_95": [
+                -0.59611,
+                -0.10644
+              ],
+              "win_rate_ci_95": [
+                36.04549,
+                42.3968
+              ]
+            },
+            "by_kind": {
+              "approved": {
+                "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+                "status": "insufficient_clusters",
+                "observations": 0,
+                "unique_signal_timestamps": 0,
+                "calendar_blocks": 0,
+                "max_signal_gap_hours": 0.0,
+                "block_days": 7,
+                "bootstrap_samples": 0,
+                "average_net_pct_ci_95": null,
+                "win_rate_ci_95": null
+              },
+              "rejected_near_miss": {
+                "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+                "status": "estimated",
+                "observations": 4454,
+                "unique_signal_timestamps": 1075,
+                "calendar_blocks": 33,
+                "max_signal_gap_hours": 180.0,
+                "block_days": 7,
+                "bootstrap_samples": 500,
+                "average_net_pct_ci_95": [
+                  -0.63923,
+                  -0.08843
+                ],
+                "win_rate_ci_95": [
+                  35.72389,
+                  42.47517
+                ]
+              }
+            }
+          },
           "first_signal_time_utc": "2025-12-28T12:00:00+00:00",
           "last_signal_time_utc": "2026-08-06T08:00:00+00:00",
           "signal_timestamps": 1075,
@@ -2900,6 +3212,58 @@
           }
         },
         "validation": {
+          "clustered_confidence": {
+            "overall": {
+              "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+              "status": "estimated",
+              "observations": 2844,
+              "unique_signal_timestamps": 359,
+              "calendar_blocks": 9,
+              "max_signal_gap_hours": 20.0,
+              "block_days": 7,
+              "bootstrap_samples": 500,
+              "average_net_pct_ci_95": [
+                -0.42085,
+                0.73162
+              ],
+              "win_rate_ci_95": [
+                35.46702,
+                49.40299
+              ]
+            },
+            "by_kind": {
+              "approved": {
+                "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+                "status": "insufficient_clusters",
+                "observations": 0,
+                "unique_signal_timestamps": 0,
+                "calendar_blocks": 0,
+                "max_signal_gap_hours": 0.0,
+                "block_days": 7,
+                "bootstrap_samples": 0,
+                "average_net_pct_ci_95": null,
+                "win_rate_ci_95": null
+              },
+              "rejected_near_miss": {
+                "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+                "status": "estimated",
+                "observations": 2844,
+                "unique_signal_timestamps": 359,
+                "calendar_blocks": 9,
+                "max_signal_gap_hours": 20.0,
+                "block_days": 7,
+                "bootstrap_samples": 500,
+                "average_net_pct_ci_95": [
+                  -0.36071,
+                  0.76469
+                ],
+                "win_rate_ci_95": [
+                  35.87375,
+                  49.82419
+                ]
+              }
+            }
+          },
           "first_signal_time_utc": "2026-08-06T12:00:00+00:00",
           "last_signal_time_utc": "2026-10-06T04:00:00+00:00",
           "signal_timestamps": 359,
@@ -3389,6 +3753,58 @@
           }
         },
         "holdout": {
+          "clustered_confidence": {
+            "overall": {
+              "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+              "status": "estimated",
+              "observations": 1128,
+              "unique_signal_timestamps": 359,
+              "calendar_blocks": 13,
+              "max_signal_gap_hours": 132.0,
+              "block_days": 7,
+              "bootstrap_samples": 500,
+              "average_net_pct_ci_95": [
+                -1.26371,
+                -0.09167
+              ],
+              "win_rate_ci_95": [
+                33.16881,
+                41.77215
+              ]
+            },
+            "by_kind": {
+              "approved": {
+                "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+                "status": "insufficient_clusters",
+                "observations": 1,
+                "unique_signal_timestamps": 1,
+                "calendar_blocks": 1,
+                "max_signal_gap_hours": 0.0,
+                "block_days": 7,
+                "bootstrap_samples": 0,
+                "average_net_pct_ci_95": null,
+                "win_rate_ci_95": null
+              },
+              "rejected_near_miss": {
+                "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+                "status": "estimated",
+                "observations": 1127,
+                "unique_signal_timestamps": 359,
+                "calendar_blocks": 13,
+                "max_signal_gap_hours": 132.0,
+                "block_days": 7,
+                "bootstrap_samples": 500,
+                "average_net_pct_ci_95": [
+                  -1.2627,
+                  -0.11396
+                ],
+                "win_rate_ci_95": [
+                  32.61481,
+                  41.52411
+                ]
+              }
+            }
+          },
           "first_signal_time_utc": "2026-10-06T08:00:00+00:00",
           "last_signal_time_utc": "2026-12-27T08:00:00+00:00",
           "signal_timestamps": 359,
@@ -4014,6 +4430,58 @@
         "expectancy_pct": -0.19542,
         "sample_strength": "guclu"
       },
+      "clustered_confidence": {
+        "overall": {
+          "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+          "status": "estimated",
+          "observations": 8426,
+          "unique_signal_timestamps": 1793,
+          "calendar_blocks": 53,
+          "max_signal_gap_hours": 180.0,
+          "block_days": 7,
+          "bootstrap_samples": 500,
+          "average_net_pct_ci_95": [
+            -0.61123,
+            0.40371
+          ],
+          "win_rate_ci_95": [
+            37.94687,
+            45.69595
+          ]
+        },
+        "by_kind": {
+          "approved": {
+            "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+            "status": "insufficient_clusters",
+            "observations": 1,
+            "unique_signal_timestamps": 1,
+            "calendar_blocks": 1,
+            "max_signal_gap_hours": 0.0,
+            "block_days": 7,
+            "bootstrap_samples": 0,
+            "average_net_pct_ci_95": null,
+            "win_rate_ci_95": null
+          },
+          "rejected_near_miss": {
+            "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+            "status": "estimated",
+            "observations": 8425,
+            "unique_signal_timestamps": 1793,
+            "calendar_blocks": 53,
+            "max_signal_gap_hours": 180.0,
+            "block_days": 7,
+            "bootstrap_samples": 500,
+            "average_net_pct_ci_95": [
+              -0.58772,
+              0.35827
+            ],
+            "win_rate_ci_95": [
+              37.9806,
+              45.1789
+            ]
+          }
+        }
+      },
       "by_kind": {
         "approved": {
           "count": 1,
@@ -4387,6 +4855,58 @@
       },
       "chronological_periods": {
         "development": {
+          "clustered_confidence": {
+            "overall": {
+              "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+              "status": "estimated",
+              "observations": 4454,
+              "unique_signal_timestamps": 1075,
+              "calendar_blocks": 33,
+              "max_signal_gap_hours": 180.0,
+              "block_days": 7,
+              "bootstrap_samples": 500,
+              "average_net_pct_ci_95": [
+                -0.94105,
+                0.02089
+              ],
+              "win_rate_ci_95": [
+                36.54856,
+                46.5514
+              ]
+            },
+            "by_kind": {
+              "approved": {
+                "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+                "status": "insufficient_clusters",
+                "observations": 0,
+                "unique_signal_timestamps": 0,
+                "calendar_blocks": 0,
+                "max_signal_gap_hours": 0.0,
+                "block_days": 7,
+                "bootstrap_samples": 0,
+                "average_net_pct_ci_95": null,
+                "win_rate_ci_95": null
+              },
+              "rejected_near_miss": {
+                "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+                "status": "estimated",
+                "observations": 4454,
+                "unique_signal_timestamps": 1075,
+                "calendar_blocks": 33,
+                "max_signal_gap_hours": 180.0,
+                "block_days": 7,
+                "bootstrap_samples": 500,
+                "average_net_pct_ci_95": [
+                  -0.99637,
+                  0.05878
+                ],
+                "win_rate_ci_95": [
+                  36.5718,
+                  47.08333
+                ]
+              }
+            }
+          },
           "first_signal_time_utc": "2025-12-28T12:00:00+00:00",
           "last_signal_time_utc": "2026-08-06T08:00:00+00:00",
           "signal_timestamps": 1075,
@@ -4876,6 +5396,58 @@
           }
         },
         "validation": {
+          "clustered_confidence": {
+            "overall": {
+              "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+              "status": "estimated",
+              "observations": 2844,
+              "unique_signal_timestamps": 359,
+              "calendar_blocks": 9,
+              "max_signal_gap_hours": 20.0,
+              "block_days": 7,
+              "bootstrap_samples": 500,
+              "average_net_pct_ci_95": [
+                -0.47258,
+                1.5712
+              ],
+              "win_rate_ci_95": [
+                36.21331,
+                51.68041
+              ]
+            },
+            "by_kind": {
+              "approved": {
+                "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+                "status": "insufficient_clusters",
+                "observations": 0,
+                "unique_signal_timestamps": 0,
+                "calendar_blocks": 0,
+                "max_signal_gap_hours": 0.0,
+                "block_days": 7,
+                "bootstrap_samples": 0,
+                "average_net_pct_ci_95": null,
+                "win_rate_ci_95": null
+              },
+              "rejected_near_miss": {
+                "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+                "status": "estimated",
+                "observations": 2844,
+                "unique_signal_timestamps": 359,
+                "calendar_blocks": 9,
+                "max_signal_gap_hours": 20.0,
+                "block_days": 7,
+                "bootstrap_samples": 500,
+                "average_net_pct_ci_95": [
+                  -0.35949,
+                  1.70777
+                ],
+                "win_rate_ci_95": [
+                  37.06395,
+                  51.875
+                ]
+              }
+            }
+          },
           "first_signal_time_utc": "2026-08-06T12:00:00+00:00",
           "last_signal_time_utc": "2026-10-06T04:00:00+00:00",
           "signal_timestamps": 359,
@@ -5365,6 +5937,58 @@
           }
         },
         "holdout": {
+          "clustered_confidence": {
+            "overall": {
+              "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+              "status": "estimated",
+              "observations": 1128,
+              "unique_signal_timestamps": 359,
+              "calendar_blocks": 13,
+              "max_signal_gap_hours": 132.0,
+              "block_days": 7,
+              "bootstrap_samples": 500,
+              "average_net_pct_ci_95": [
+                -1.77018,
+                0.2569
+              ],
+              "win_rate_ci_95": [
+                31.76734,
+                43.78284
+              ]
+            },
+            "by_kind": {
+              "approved": {
+                "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+                "status": "insufficient_clusters",
+                "observations": 1,
+                "unique_signal_timestamps": 1,
+                "calendar_blocks": 1,
+                "max_signal_gap_hours": 0.0,
+                "block_days": 7,
+                "bootstrap_samples": 0,
+                "average_net_pct_ci_95": null,
+                "win_rate_ci_95": null
+              },
+              "rejected_near_miss": {
+                "method": "7-day moving calendar-block bootstrap; same signal timestamp is one cross-symbol cluster",
+                "status": "estimated",
+                "observations": 1127,
+                "unique_signal_timestamps": 359,
+                "calendar_blocks": 13,
+                "max_signal_gap_hours": 132.0,
+                "block_days": 7,
+                "bootstrap_samples": 500,
+                "average_net_pct_ci_95": [
+                  -1.90424,
+                  0.24422
+                ],
+                "win_rate_ci_95": [
+                  30.23256,
+                  44.42191
+                ]
+              }
+            }
+          },
           "first_signal_time_utc": "2026-10-06T08:00:00+00:00",
           "last_signal_time_utc": "2026-12-27T08:00:00+00:00",
           "signal_timestamps": 359,
