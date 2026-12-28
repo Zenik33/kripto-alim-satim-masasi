@@ -1869,6 +1869,8 @@ class TJKAnalysisTests(unittest.TestCase):
                 saved = json.load(file)
             self.assertTrue(saved["published_result"]["evaluation"]["ordered_pair"]["exact_ordered_pair"])
 
+
+
     def test_pending_archived_results_skips_future_and_already_matched(self):
         import json
         import os
@@ -3099,3 +3101,53 @@ class ResmiprogramHorseChunkTests(unittest.TestCase):
         self.assertEqual(mapped[6], "Abdullatif Batmacı")
         self.assertEqual(mapped[7], "63")
         self.assertEqual(mapped[10], "498343")
+
+
+class PredictionArchiveFilenameIdentityTests(unittest.TestCase):
+    def test_aggregators_reject_snapshot_race_number_that_disagrees_with_filename(self):
+        import json
+        import os
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        from tjk_analiz import (
+            aggregate_prediction_performance,
+            aggregate_sixfold_coupon_results,
+        )
+
+        now = datetime(2026, 12, 28, 18, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        snapshot = {
+            "schema_version": 1,
+            "date": "2026-12-28",
+            "track": "ankara",
+            "race_number": 2,
+            "horses": [{"number": 1}],
+            "sixfold_legs": [{
+                "coupon_number": 1,
+                "start_number": 2,
+                "race_number": 2,
+                "selected_numbers": [1],
+            }],
+            "published_result": {
+                "evaluation": {
+                    "winner_number": 1,
+                    "winner_prediction_rank": 1,
+                    "ordered_pair": None,
+                }
+            },
+        }
+
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "2026-12-28", "ankara")
+            os.makedirs(directory)
+            # The record claims to be race 2 but is stored as 01.json.
+            with open(os.path.join(directory, "01.json"), "w", encoding="utf-8") as file:
+                json.dump(snapshot, file)
+
+            performance = aggregate_prediction_performance(root)
+            # Explicit snapshot identity is authoritative for legacy alternate filenames.
+            self.assertEqual(performance["overall"]["evaluated_races"], 1)
+            summaries = aggregate_sixfold_coupon_results("ankara", now, root=root)
+            self.assertEqual(len(summaries), 1)
+            self.assertEqual(summaries[0]["evaluated_legs"], 1)
+            self.assertEqual(summaries[0]["legs"][0]["race_number"], 2)
