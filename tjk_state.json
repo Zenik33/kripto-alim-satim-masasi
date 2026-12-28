@@ -1,6 +1,6 @@
 {
   "version": "3.20",
-  "date": "2026-12-29T00:07:55.112292+03:00",
+  "date": "2026-12-29T00:41:45.855739+03:00",
   "status": {
     "ADANA": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Adana-GunlukYarisProgrami-TR.pdf: ValueError: 5. koşuda beklenmeyen PDF sütun sayısı: 13 | https://medya-c",
     "ANKARA": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
@@ -333,6 +333,6 @@
       "source_error_message": "HTML kaynağı HTTP 403 döndürdü; Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261229-resmi-program-Kocaeli.pdf"
     }
   },
-  "last_report_fingerprint": "1831c47bc722f174240f5b4ad7534af8298310d65c41b5c3c0a166dcb4e81070",
-  "last_report_sent_at": 1798492093.760345
+  "last_report_fingerprint": "6c5e901677f38fb9a7e5272071eb7ca87c06cac3a5aefbfa5716e7614cbaf06d",
+  "last_report_sent_at": 1798494129.3154347
 }
