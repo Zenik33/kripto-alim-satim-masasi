@@ -22,10 +22,18 @@ DAY_MS = 24 * 60 * 60 * 1000
 WEEK_MS = 7 * DAY_MS
 HORIZONS = {"4h": 1, "12h": 3, "24h": 6}
 MAX_BACKTEST_SYMBOLS = 20
-FOUR_HOUR_LIMIT = 1000
-DAILY_LIMIT = 200
-WEEKLY_LIMIT = 100
+PAGE_LIMIT = 1000
+MAX_HISTORY_PAGES = 5
+BACKTEST_LOOKBACK_DAYS = 365
+FOUR_HOUR_WARMUP_DAYS = 14
+DAILY_WARMUP_DAYS = 70
+WEEKLY_WARMUP_DAYS = 370
 MIN_TIMEFRAME_CANDLES = 50
+INTERVAL_MS = {
+    "4h": FOUR_HOUR_MS,
+    "1d": DAY_MS,
+    "1w": WEEK_MS,
+}
 
 
 def score_band(score):
@@ -139,6 +147,68 @@ def is_contiguous(candles, interval_ms):
         right["time"] - left["time"] == interval_ms
         for left, right in zip(candles, candles[1:])
     )
+
+
+def fetch_historical_candles(symbol, interval, history_days, warmup_days):
+    """Fetch a bounded multi-page closed-candle history from Binance Spot."""
+    if interval not in INTERVAL_MS:
+        raise ValueError("Backtest zaman dilimi desteklenmiyor.")
+    if (
+        isinstance(history_days, bool)
+        or not isinstance(history_days, int)
+        or history_days <= 0
+        or isinstance(warmup_days, bool)
+        or not isinstance(warmup_days, int)
+        or warmup_days < 0
+    ):
+        raise ValueError("Backtest tarih araligi gecersiz.")
+
+    interval_ms = INTERVAL_MS[interval]
+    start_time = max(
+        0,
+        int(
+            time.time() * 1000
+            - (history_days + warmup_days) * DAY_MS
+        ),
+    )
+    candles = []
+
+    for page_index in range(MAX_HISTORY_PAGES):
+        page = scanner.get_klines(
+            symbol,
+            interval,
+            PAGE_LIMIT,
+            start_time=start_time,
+        )
+        if not page:
+            break
+        if not isinstance(page, list):
+            raise ValueError("Backtest mum sayfasi liste degil.")
+
+        if candles:
+            last_time = candles[-1]["time"]
+            page = [
+                candle for candle in page
+                if isinstance(candle, dict)
+                and isinstance(candle.get("time"), int)
+                and candle["time"] > last_time
+            ]
+        if not page:
+            break
+
+        candles.extend(page)
+        if len(page) < PAGE_LIMIT:
+            break
+
+        next_start = page[-1]["time"] + interval_ms
+        if next_start <= start_time:
+            raise ValueError("Backtest sayfalama zamani ilerlemiyor.")
+        start_time = next_start
+
+        if page_index + 1 < MAX_HISTORY_PAGES:
+            time.sleep(0.1)
+
+    return candles
 
 
 def backtest_symbol(symbol, daily, four_hour, weekly, btc_four_hour):
@@ -263,7 +333,26 @@ def _group_summaries(observations, field, limit=None):
     return {key: summarize_returns(values) for key, values in ordered}
 
 
-def build_report(observations, symbols_requested, symbols_tested, tested_symbols, failures):
+def build_report(
+    observations,
+    symbols_requested,
+    symbols_tested,
+    tested_symbols,
+    failures,
+    history_days=BACKTEST_LOOKBACK_DAYS,
+):
+    unique_times = sorted({
+        item["signal_time"] for item in observations
+        if isinstance(item.get("signal_time"), int)
+    })
+    split_index = (
+        min(len(unique_times) - 1, max(1, int(len(unique_times) * 0.7)))
+        if len(unique_times) > 1 else 0
+    )
+    out_of_sample_start = (
+        unique_times[split_index] if unique_times else None
+    )
+
     by_horizon = {}
     for horizon in HORIZONS:
         horizon_rows = [
@@ -277,11 +366,39 @@ def build_report(observations, symbols_requested, symbols_tested, tested_symbols
                 if item["kind"] == kind
             ])
 
+        by_period = {}
+        for period in ("in_sample", "out_of_sample"):
+            period_rows = [
+                item for item in horizon_rows
+                if (
+                    out_of_sample_start is not None
+                    and (
+                        item["signal_time"] >= out_of_sample_start
+                        if period == "out_of_sample"
+                        else item["signal_time"] < out_of_sample_start
+                    )
+                )
+            ]
+            by_period[period] = {
+                "overall": summarize_returns([
+                    item["net_return_pct"] for item in period_rows
+                ]),
+                "by_kind": {
+                    kind: summarize_returns([
+                        item["net_return_pct"]
+                        for item in period_rows
+                        if item["kind"] == kind
+                    ])
+                    for kind in ("approved", "rejected_near_miss")
+                },
+            }
+
         by_horizon[horizon] = {
             "overall": summarize_returns([
                 item["net_return_pct"] for item in horizon_rows
             ]),
             "by_kind": by_kind,
+            "by_period": by_period,
             "by_score_band": _group_summaries(
                 horizon_rows, "score_band"
             ),
@@ -305,6 +422,13 @@ def build_report(observations, symbols_requested, symbols_tested, tested_symbols
         "symbols_requested": symbols_requested,
         "symbols_tested": symbols_tested,
         "tested_symbols": tested_symbols,
+        "history_days": history_days,
+        "out_of_sample_start_utc": (
+            datetime.fromtimestamp(
+                out_of_sample_start / 1000, tz=timezone.utc
+            ).isoformat()
+            if out_of_sample_start is not None else None
+        ),
         "failed_symbols": failures,
         "observation_count": len(observations),
         "signal_time_range_utc": (
@@ -342,6 +466,10 @@ def build_report(observations, symbols_requested, symbols_tested, tested_symbols
                 "Bu bir sinyal yonu arastirmasidir; gercek portfoy getirisi "
                 "veya karlilik garantisi degildir.",
                 "Sonuclara bakarak esikler otomatik degistirilmez.",
+                "En eski %70 donem kesif, en yeni %30 donem dokunulmamis "
+                "zaman sirali dogrulama bolumudur.",
+                "Ayni sembolun ard arda sinyalleri ve farkli ufuklar "
+                "birbirinden bagimsiz gozlemler degildir.",
             ],
         },
         "by_horizon": by_horizon,
@@ -353,6 +481,7 @@ def render_text_report(report):
         f"MASA HISTORICAL SIGNAL BACKTEST | {report['strategy_version']}",
         f"Tarayici surumu: {report['scanner_version']}",
         f"Tarih: {report['generated_at']}",
+        f"Gecmis: {report.get('history_days', BACKTEST_LOOKBACK_DAYS)} gun",
         (
             f"Sembol: {report['symbols_tested']}/"
             f"{report['symbols_requested']} | "
@@ -422,7 +551,12 @@ def run_backtest():
     if not symbols:
         raise RuntimeError("Backtest icin uygun Spot sembolu bulunamadi.")
 
-    btc_four_hour = scanner.get_klines("BTCUSDT", "4h", FOUR_HOUR_LIMIT)
+    btc_four_hour = fetch_historical_candles(
+        "BTCUSDT",
+        "4h",
+        BACKTEST_LOOKBACK_DAYS,
+        FOUR_HOUR_WARMUP_DAYS,
+    )
     if len(btc_four_hour) < 60:
         raise RuntimeError("BTC 4s backtest verisi yetersiz.")
 
@@ -432,11 +566,15 @@ def run_backtest():
     tested = 0
     for index, symbol in enumerate(symbols, start=1):
         try:
-            daily = scanner.get_klines(symbol, "1d", DAILY_LIMIT)
-            four_hour = scanner.get_klines(
-                symbol, "4h", FOUR_HOUR_LIMIT
+            daily = fetch_historical_candles(
+                symbol, "1d", BACKTEST_LOOKBACK_DAYS, DAILY_WARMUP_DAYS
             )
-            weekly = scanner.get_klines(symbol, "1w", WEEKLY_LIMIT)
+            four_hour = fetch_historical_candles(
+                symbol, "4h", BACKTEST_LOOKBACK_DAYS, FOUR_HOUR_WARMUP_DAYS
+            )
+            weekly = fetch_historical_candles(
+                symbol, "1w", BACKTEST_LOOKBACK_DAYS, WEEKLY_WARMUP_DAYS
+            )
             symbol_observations = backtest_symbol(
                 symbol,
                 daily,
