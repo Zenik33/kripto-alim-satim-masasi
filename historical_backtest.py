@@ -281,6 +281,9 @@ def _walk_forward_periods(rows):
                 "approved": empty,
                 "rejected_near_miss": empty,
             },
+            "by_market_regime": {},
+            "by_score_band": {},
+            "by_symbol": {},
         }
         return {
             "development": dict(empty_period),
@@ -337,6 +340,13 @@ def _walk_forward_periods(rows):
                 item["net_return_pct"] for item in selected_rows
             ]),
             "by_kind": by_kind,
+            "by_market_regime": _group_summaries(
+                selected_rows, "market_regime"
+            ),
+            "by_score_band": _group_summaries(
+                selected_rows, "score_band"
+            ),
+            "by_symbol": _group_summaries(selected_rows, "symbol"),
         }
     return result
 
