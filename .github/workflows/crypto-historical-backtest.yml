@@ -2,6 +2,13 @@ name: Crypto historical signal backtest
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "scanner.py"
+      - "historical_backtest.py"
+      - ".github/workflows/crypto-historical-backtest.yml"
   schedule:
     - cron: "0 4 * * 1"
 
