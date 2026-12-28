@@ -104,6 +104,47 @@ class HistoricalBacktestTests(unittest.TestCase):
                 alignment_offset_ms=4 * day_ms
             )
 
+    def test_historical_fetch_paginates_without_duplicate_candles(self):
+        interval = historical_backtest.FOUR_HOUR_MS
+        start = (1_800_000_000_000 // interval) * interval
+
+        def candle(index):
+            return {
+                "time": start + index * interval,
+                "open": 100.0,
+                "high": 101.0,
+                "low": 99.0,
+                "close": 100.5,
+                "volume": 1000.0,
+            }
+
+        first_page = [candle(index) for index in range(1000)]
+        second_page = [candle(index) for index in range(1000, 1002)]
+
+        with patch.object(
+            historical_backtest.time, "time", return_value=2_000_000.0
+        ), patch.object(
+            historical_backtest.time, "sleep"
+        ), patch.object(
+            scanner,
+            "get_klines",
+            side_effect=[first_page, second_page],
+        ) as get_klines:
+            candles = historical_backtest.fetch_historical_candles(
+                "TESTUSDT", "4h", history_days=365, warmup_days=14
+            )
+
+        self.assertEqual(len(candles), 1002)
+        self.assertEqual(
+            [item["time"] for item in candles],
+            [start + index * interval for index in range(1002)],
+        )
+        self.assertEqual(get_klines.call_count, 2)
+        self.assertEqual(
+            get_klines.call_args_list[1].kwargs["start_time"],
+            first_page[-1]["time"] + interval,
+        )
+
     def test_backtest_skips_horizons_crossing_missing_candles(self):
         four_ms = historical_backtest.FOUR_HOUR_MS
         day_ms = historical_backtest.DAY_MS
