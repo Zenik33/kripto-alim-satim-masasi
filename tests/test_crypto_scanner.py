@@ -1954,5 +1954,46 @@ class CryptoScannerTests(unittest.TestCase):
         self.assertEqual(repr(state), before)
 
 
+class ExcludedLegacyHoldingTests(unittest.TestCase):
+    def test_flags_tokenized_stock_holding_without_mutating_it(self):
+        state = scanner.default_state()
+        state["positions"]["GOOGLBUSDT"] = {
+            "symbol": "GOOGLBUSDT",
+            "quantity": 0.001,
+            "cost": 20.0,
+        }
+        before = repr(state)
+
+        self.assertEqual(
+            scanner.excluded_open_position_symbols(state),
+            ["GOOGLBUSDT"],
+        )
+        self.assertEqual(repr(state), before)
+
+    def test_keeps_legitimate_crypto_bases_and_flags_leveraged_or_stable_bases(self):
+        state = scanner.default_state()
+        state["positions"] = {
+            "BNBUSDT": {"symbol": "BNBUSDT"},
+            "SHIBUSDT": {"symbol": "SHIBUSDT"},
+            "USDCUSDT": {"symbol": "USDCUSDT"},
+            "BTCUPUSDT": {"symbol": "BTCUPUSDT"},
+        }
+
+        self.assertEqual(
+            scanner.excluded_open_position_symbols(state),
+            ["BTCUPUSDT", "USDCUSDT"],
+        )
+
+    def test_malformed_positions_are_ignored_safely(self):
+        self.assertEqual(
+            scanner.excluded_open_position_symbols({"positions": None}),
+            [],
+        )
+        self.assertEqual(
+            scanner.excluded_open_position_symbols(None),
+            [],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
