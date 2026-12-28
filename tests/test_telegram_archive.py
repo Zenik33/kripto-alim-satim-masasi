@@ -60,6 +60,10 @@ class TelegramArchiveTests(unittest.TestCase):
                 append_sent_message(path, "Bot", "message", message_id=True)
             with self.assertRaises(ValueError):
                 append_sent_message(path, "Bot", "message", sent_at="2026-12-27T20:00:00")
+            with self.assertRaisesRegex(ValueError, "boyutu siniri"):
+                append_sent_message(path, "Bot", "x" * (64 * 1024 + 1))
+            with self.assertRaisesRegex(ValueError, "Bot adi cok uzun"):
+                append_sent_message(path, "B" * 129, "message")
 
     def test_archive_failure_does_not_turn_confirmed_delivery_into_send_failure(self):
         with tempfile.TemporaryDirectory() as root:
