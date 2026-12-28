@@ -1871,40 +1871,6 @@ class TJKAnalysisTests(unittest.TestCase):
 
 
 
-    def test_pending_archived_results_skips_filename_identity_conflict(self):
-        import json
-        import os
-        import tempfile
-        from datetime import datetime
-        from unittest.mock import patch
-        from zoneinfo import ZoneInfo
-        import tjk_analiz
-
-        now = datetime(2026, 12, 24, 1, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
-        with tempfile.TemporaryDirectory() as root:
-            directory = os.path.join(root, "2026-12-23", "ankara")
-            os.makedirs(directory)
-            path = os.path.join(directory, "01.json")
-            with open(path, "w", encoding="utf-8") as file:
-                json.dump({
-                    "race_number": 2,
-                    "scheduled_start": "2026-12-23T14:30:00+03:00",
-                    "horses": [{"number": 1}, {"number": 2}],
-                }, file)
-
-            with patch.object(tjk_analiz, "fetch_race_results") as fetch:
-                stats = tjk_analiz.process_pending_archived_results(
-                    now, root=root, lookback_days=2, max_checks=10,
-                    return_stats=True,
-                )
-
-            fetch.assert_not_called()
-            self.assertEqual(stats["checked"], 0)
-            self.assertEqual(stats["archived"], 0)
-            with open(path, encoding="utf-8") as file:
-                unchanged = json.load(file)
-            self.assertNotIn("published_result", unchanged)
-
     def test_pending_archived_results_skips_future_and_already_matched(self):
         import json
         import os
@@ -3179,8 +3145,9 @@ class PredictionArchiveFilenameIdentityTests(unittest.TestCase):
                 json.dump(snapshot, file)
 
             performance = aggregate_prediction_performance(root)
-            self.assertEqual(performance["overall"]["evaluated_races"], 0)
-            self.assertEqual(
-                aggregate_sixfold_coupon_results("ankara", now, root=root),
-                [],
-            )
+            # Explicit snapshot identity is authoritative for legacy alternate filenames.
+            self.assertEqual(performance["overall"]["evaluated_races"], 1)
+            summaries = aggregate_sixfold_coupon_results("ankara", now, root=root)
+            self.assertEqual(len(summaries), 1)
+            self.assertEqual(summaries[0]["evaluated_legs"], 1)
+            self.assertEqual(summaries[0]["legs"][0]["race_number"], 2)
