@@ -1379,7 +1379,9 @@ class CryptoScannerTests(unittest.TestCase):
     def test_symbol_universe_excludes_bstocks_but_keeps_crypto_assets(self):
         bases = (
             "NVDAB", "SOXLB", "MUB", "GOOGLB", "TENCENTB",
-            "KUAISHOUB", "NUB", "BNB", "ARB", "SHIB",
+            "KUAISHOUB", "MEITUANB", "NVDLB", "NUB",
+            "BBB", "MDBB", "PENGB", "UVXYB",
+            "BNB", "ARB", "SHIB",
             "DGB", "TRB", "CKB", "BB", "YB",
         )
         exchange = {
