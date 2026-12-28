@@ -781,6 +781,7 @@ class CryptoScannerTests(unittest.TestCase):
             "ETHDOWNUSDT",
             "BTCBULLUSDT",
             "BTCBEARUSDT",
+            "GOOGLBUSDT",  # Binance bStock: Spot'ta listeli olsa da kripto degil.
             "USDT",
             "BTC/USDT",
         ):
