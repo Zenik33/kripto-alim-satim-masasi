@@ -1,20 +1,20 @@
 MASA HISTORICAL SIGNAL BACKTEST | v7.3
 Tarayici surumu: 9.12
-Tarih: 2026-12-28T09:11:16.793113+00:00
+Tarih: 2026-12-28T09:18:53.050914+00:00
 Gecmis: 365 gun
-Sembol: 20/20 | Gozlem: 19725
+Sembol: 20/20 | Gozlem: 20706
 Veri araligi UTC: 2025-12-28T12:00:00+00:00 - 2026-12-27T08:00:00+00:00
 
 Ufuk | Grup | N | Basari | Ortalama net | PF | Orneklem
 4h | Onayli | 1 | %0.0 | %-1.898 | 0.00 | yetersiz
-4h | Reddedilen yakin aday | 6574 | %36.5 | %-0.301 | 0.64 | guclu
-4h | Son dönem holdout | 908 | - | %-0.551 | 0.54 | guclu
+4h | Reddedilen yakin aday | 6901 | %36.4 | %-0.305 | 0.64 | guclu
+4h | Son dönem holdout | 924 | - | %-0.557 | 0.53 | guclu
 12h | Onayli | 1 | %100.0 | %+0.194 | - | yetersiz
-12h | Reddedilen yakin aday | 6574 | %40.4 | %-0.244 | 0.81 | guclu
-12h | Son dönem holdout | 908 | - | %-0.808 | 0.59 | guclu
+12h | Reddedilen yakin aday | 6901 | %40.3 | %-0.243 | 0.81 | guclu
+12h | Son dönem holdout | 924 | - | %-0.828 | 0.58 | guclu
 24h | Onayli | 1 | %0.0 | %-11.920 | 0.00 | yetersiz
-24h | Reddedilen yakin aday | 6574 | %41.4 | %-0.184 | 0.90 | guclu
-24h | Son dönem holdout | 908 | - | %-1.053 | 0.64 | guclu
+24h | Reddedilen yakin aday | 6901 | %41.3 | %-0.183 | 0.90 | guclu
+24h | Son dönem holdout | 924 | - | %-1.096 | 0.63 | guclu
 
 YONTEM SINIRLARI
 - Guncel sembol evreni gecmis survivorship bias tasir.
