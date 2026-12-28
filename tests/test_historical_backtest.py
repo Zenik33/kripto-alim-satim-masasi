@@ -20,6 +20,58 @@ class HistoricalBacktestTests(unittest.TestCase):
         self.assertAlmostEqual(result, expected, places=10)
         self.assertLess(result, 0)
 
+    def test_report_includes_symbol_and_chronological_holdout_breakdowns(self):
+        observations = []
+        base = 1_800_000_000_000
+        for index in range(10):
+            for symbol, offset in (("AAAUSDT", 0.1), ("BBBUSDT", -0.1)):
+                for horizon in historical_backtest.HORIZONS:
+                    observations.append({
+                        "symbol": symbol,
+                        "signal_time": base + index * historical_backtest.FOUR_HOUR_MS,
+                        "kind": "rejected_near_miss",
+                        "score": 65.0,
+                        "score_band": "65-69",
+                        "market_regime": "bull_normal_vol",
+                        "rejection_reason": "Test",
+                        "horizon": horizon,
+                        "net_return_pct": index * 0.01 + offset,
+                    })
+
+        report = historical_backtest.build_report(
+            observations,
+            symbols_requested=2,
+            symbols_tested=2,
+            tested_symbols=["AAAUSDT", "BBBUSDT"],
+            failures=[],
+        )
+
+        for horizon in historical_backtest.HORIZONS:
+            section = report["by_horizon"][horizon]
+            self.assertEqual(set(section["by_symbol"]), {"AAAUSDT", "BBBUSDT"})
+            self.assertEqual(section["by_symbol"]["AAAUSDT"]["count"], 10)
+            periods = section["chronological_periods"]
+            self.assertEqual(periods["development"]["signal_timestamps"], 6)
+            self.assertEqual(periods["validation"]["signal_timestamps"], 2)
+            self.assertEqual(periods["holdout"]["signal_timestamps"], 2)
+            self.assertEqual(periods["development"]["count"], 12)
+            self.assertEqual(periods["validation"]["count"], 4)
+            self.assertEqual(periods["holdout"]["count"], 4)
+            self.assertLess(
+                periods["development"]["last_signal_time_utc"],
+                periods["validation"]["first_signal_time_utc"],
+            )
+            self.assertLess(
+                periods["validation"]["last_signal_time_utc"],
+                periods["holdout"]["first_signal_time_utc"],
+            )
+
+    def test_walk_forward_handles_empty_observations(self):
+        periods = historical_backtest._walk_forward_periods([])
+        self.assertEqual(periods["development"]["count"], 0)
+        self.assertEqual(periods["validation"]["count"], 0)
+        self.assertEqual(periods["holdout"]["count"], 0)
+
     def test_summary_reports_sample_size_and_profit_factor(self):
         stats = historical_backtest.summarize_returns([1.0, -0.5, 0.0])
         self.assertEqual(stats["count"], 3)
