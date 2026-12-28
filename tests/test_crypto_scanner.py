@@ -1377,7 +1377,11 @@ class CryptoScannerTests(unittest.TestCase):
             self.assertEqual(scanner.get_exchange_symbols(), ["BTCUSDT", "LOWUSDT"])
 
     def test_symbol_universe_excludes_bstocks_but_keeps_crypto_assets(self):
-        bases = ("NVDAB", "SOXLB", "MUB", "GOOGLB", "TENCENTB", "BNB", "ARB", "SHIB")
+        bases = (
+            "NVDAB", "SOXLB", "MUB", "GOOGLB", "TENCENTB",
+            "KUAISHOUB", "NUB", "BNB", "ARB", "SHIB",
+            "DGB", "TRB", "CKB", "BB", "YB",
+        )
         exchange = {
             "symbols": [
                 {
@@ -1398,7 +1402,10 @@ class CryptoScannerTests(unittest.TestCase):
         with patch("scanner.api_get", side_effect=[exchange, tickers]):
             self.assertEqual(
                 scanner.get_exchange_symbols(),
-                ["SHIBUSDT", "ARBUSDT", "BNBUSDT"],
+                [
+                    "YBUSDT", "BBUSDT", "CKBUSDT", "TRBUSDT",
+                    "DGBUSDT", "SHIBUSDT", "ARBUSDT", "BNBUSDT",
+                ],
             )
 
     def test_symbol_universe_skips_malformed_metadata_and_tickers(self):
