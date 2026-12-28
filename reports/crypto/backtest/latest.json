@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T09:01:46.312007+00:00",
+  "generated_at": "2026-12-28T09:05:16.121489+00:00",
   "scanner_version": "9.12",
   "strategy_version": "v7.3",
   "symbols_requested": 20,
@@ -438,6 +438,309 @@
               "expectancy_pct": -0.20792,
               "sample_strength": "guclu"
             }
+          },
+          "by_market_regime": {
+            "bull_normal_vol": {
+              "count": 1432,
+              "wins": 522,
+              "losses": 910,
+              "win_rate": 36.45,
+              "average_net_pct": -0.25484,
+              "median_net_pct": -0.3198,
+              "profit_factor": 0.6769,
+              "expectancy_pct": -0.25484,
+              "sample_strength": "guclu"
+            },
+            "sideways_normal_vol": {
+              "count": 730,
+              "wins": 281,
+              "losses": 449,
+              "win_rate": 38.49,
+              "average_net_pct": -0.16538,
+              "median_net_pct": -0.34208,
+              "profit_factor": 0.7817,
+              "expectancy_pct": -0.16538,
+              "sample_strength": "guclu"
+            },
+            "bear_normal_vol": {
+              "count": 338,
+              "wins": 118,
+              "losses": 220,
+              "win_rate": 34.91,
+              "average_net_pct": -0.27861,
+              "median_net_pct": -0.36576,
+              "profit_factor": 0.6884,
+              "expectancy_pct": -0.27861,
+              "sample_strength": "guclu"
+            },
+            "bull_high_vol": {
+              "count": 129,
+              "wins": 52,
+              "losses": 77,
+              "win_rate": 40.31,
+              "average_net_pct": 0.18173,
+              "median_net_pct": -0.2853,
+              "profit_factor": 1.272,
+              "expectancy_pct": 0.18173,
+              "sample_strength": "orta"
+            },
+            "sideways_high_vol": {
+              "count": 20,
+              "wins": 14,
+              "losses": 6,
+              "win_rate": 70.0,
+              "average_net_pct": 0.28006,
+              "median_net_pct": 0.28895,
+              "profit_factor": 1.9475,
+              "expectancy_pct": 0.28006,
+              "sample_strength": "yetersiz"
+            }
+          },
+          "by_score_band": {
+            "55-59": {
+              "count": 908,
+              "wins": 348,
+              "losses": 560,
+              "win_rate": 38.33,
+              "average_net_pct": -0.19479,
+              "median_net_pct": -0.29005,
+              "profit_factor": 0.7581,
+              "expectancy_pct": -0.19479,
+              "sample_strength": "guclu"
+            },
+            "60-64": {
+              "count": 727,
+              "wins": 272,
+              "losses": 455,
+              "win_rate": 37.41,
+              "average_net_pct": -0.22772,
+              "median_net_pct": -0.32856,
+              "profit_factor": 0.7199,
+              "expectancy_pct": -0.22772,
+              "sample_strength": "guclu"
+            },
+            "65-69": {
+              "count": 554,
+              "wins": 214,
+              "losses": 340,
+              "win_rate": 38.63,
+              "average_net_pct": -0.11414,
+              "median_net_pct": -0.29955,
+              "profit_factor": 0.8417,
+              "expectancy_pct": -0.11414,
+              "sample_strength": "guclu"
+            },
+            "70-74": {
+              "count": 313,
+              "wins": 118,
+              "losses": 195,
+              "win_rate": 37.7,
+              "average_net_pct": -0.18835,
+              "median_net_pct": -0.29136,
+              "profit_factor": 0.7273,
+              "expectancy_pct": -0.18835,
+              "sample_strength": "guclu"
+            },
+            "75-79": {
+              "count": 119,
+              "wins": 30,
+              "losses": 89,
+              "win_rate": 25.21,
+              "average_net_pct": -0.42473,
+              "median_net_pct": -0.62211,
+              "profit_factor": 0.4983,
+              "expectancy_pct": -0.42473,
+              "sample_strength": "orta"
+            },
+            "80+": {
+              "count": 28,
+              "wins": 5,
+              "losses": 23,
+              "win_rate": 17.86,
+              "average_net_pct": -1.27263,
+              "median_net_pct": -0.97903,
+              "profit_factor": 0.0693,
+              "expectancy_pct": -1.27263,
+              "sample_strength": "yetersiz"
+            }
+          },
+          "by_symbol": {
+            "BNBUSDT": {
+              "count": 256,
+              "wins": 85,
+              "losses": 171,
+              "win_rate": 33.2,
+              "average_net_pct": -0.24788,
+              "median_net_pct": -0.27331,
+              "profit_factor": 0.4219,
+              "expectancy_pct": -0.24788,
+              "sample_strength": "orta"
+            },
+            "NEARUSDT": {
+              "count": 212,
+              "wins": 94,
+              "losses": 118,
+              "win_rate": 44.34,
+              "average_net_pct": 0.05278,
+              "median_net_pct": -0.22449,
+              "profit_factor": 1.0503,
+              "expectancy_pct": 0.05278,
+              "sample_strength": "orta"
+            },
+            "ETHUSDT": {
+              "count": 207,
+              "wins": 56,
+              "losses": 151,
+              "win_rate": 27.05,
+              "average_net_pct": -0.33721,
+              "median_net_pct": -0.31925,
+              "profit_factor": 0.3278,
+              "expectancy_pct": -0.33721,
+              "sample_strength": "orta"
+            },
+            "UNIUSDT": {
+              "count": 205,
+              "wins": 92,
+              "losses": 113,
+              "win_rate": 44.88,
+              "average_net_pct": -0.08079,
+              "median_net_pct": -0.15102,
+              "profit_factor": 0.9039,
+              "expectancy_pct": -0.08079,
+              "sample_strength": "orta"
+            },
+            "ZECUSDT": {
+              "count": 202,
+              "wins": 78,
+              "losses": 124,
+              "win_rate": 38.61,
+              "average_net_pct": -0.19865,
+              "median_net_pct": -0.52561,
+              "profit_factor": 0.7806,
+              "expectancy_pct": -0.19865,
+              "sample_strength": "orta"
+            },
+            "ADAUSDT": {
+              "count": 191,
+              "wins": 72,
+              "losses": 119,
+              "win_rate": 37.7,
+              "average_net_pct": -0.27256,
+              "median_net_pct": -0.39876,
+              "profit_factor": 0.6703,
+              "expectancy_pct": -0.27256,
+              "sample_strength": "orta"
+            },
+            "LTCUSDT": {
+              "count": 187,
+              "wins": 70,
+              "losses": 117,
+              "win_rate": 37.43,
+              "average_net_pct": -0.0927,
+              "median_net_pct": -0.22664,
+              "profit_factor": 0.8373,
+              "expectancy_pct": -0.0927,
+              "sample_strength": "orta"
+            },
+            "SOLUSDT": {
+              "count": 173,
+              "wins": 63,
+              "losses": 110,
+              "win_rate": 36.42,
+              "average_net_pct": -0.17102,
+              "median_net_pct": -0.28974,
+              "profit_factor": 0.6833,
+              "expectancy_pct": -0.17102,
+              "sample_strength": "orta"
+            },
+            "BTCUSDT": {
+              "count": 170,
+              "wins": 49,
+              "losses": 121,
+              "win_rate": 28.82,
+              "average_net_pct": -0.25545,
+              "median_net_pct": -0.27468,
+              "profit_factor": 0.3714,
+              "expectancy_pct": -0.25545,
+              "sample_strength": "orta"
+            },
+            "TAOUSDT": {
+              "count": 155,
+              "wins": 60,
+              "losses": 95,
+              "win_rate": 38.71,
+              "average_net_pct": -0.28753,
+              "median_net_pct": -0.38621,
+              "profit_factor": 0.6888,
+              "expectancy_pct": -0.28753,
+              "sample_strength": "orta"
+            },
+            "XRPUSDT": {
+              "count": 151,
+              "wins": 45,
+              "losses": 106,
+              "win_rate": 29.8,
+              "average_net_pct": -0.47979,
+              "median_net_pct": -0.43421,
+              "profit_factor": 0.3778,
+              "expectancy_pct": -0.47979,
+              "sample_strength": "orta"
+            },
+            "DOGEUSDT": {
+              "count": 146,
+              "wins": 57,
+              "losses": 89,
+              "win_rate": 39.04,
+              "average_net_pct": -0.36074,
+              "median_net_pct": -0.34808,
+              "profit_factor": 0.5325,
+              "expectancy_pct": -0.36074,
+              "sample_strength": "orta"
+            },
+            "STRKUSDT": {
+              "count": 137,
+              "wins": 57,
+              "losses": 80,
+              "win_rate": 41.61,
+              "average_net_pct": 0.07052,
+              "median_net_pct": -0.49453,
+              "profit_factor": 1.0602,
+              "expectancy_pct": 0.07052,
+              "sample_strength": "orta"
+            },
+            "ENAUSDT": {
+              "count": 130,
+              "wins": 54,
+              "losses": 76,
+              "win_rate": 41.54,
+              "average_net_pct": -0.11402,
+              "median_net_pct": -0.53744,
+              "profit_factor": 0.8856,
+              "expectancy_pct": -0.11402,
+              "sample_strength": "orta"
+            },
+            "PUMPUSDT": {
+              "count": 104,
+              "wins": 44,
+              "losses": 60,
+              "win_rate": 42.31,
+              "average_net_pct": -0.31194,
+              "median_net_pct": -0.46475,
+              "profit_factor": 0.77,
+              "expectancy_pct": -0.31194,
+              "sample_strength": "orta"
+            },
+            "HOMEUSDT": {
+              "count": 23,
+              "wins": 11,
+              "losses": 12,
+              "win_rate": 47.83,
+              "average_net_pct": -0.97099,
+              "median_net_pct": -0.13717,
+              "profit_factor": 0.5933,
+              "expectancy_pct": -0.97099,
+              "sample_strength": "yetersiz"
+            }
           }
         },
         "validation": {
@@ -479,6 +782,298 @@
               "expectancy_pct": -0.80311,
               "sample_strength": "guclu"
             }
+          },
+          "by_market_regime": {
+            "sideways_normal_vol": {
+              "count": 183,
+              "wins": 59,
+              "losses": 124,
+              "win_rate": 32.24,
+              "average_net_pct": -1.26847,
+              "median_net_pct": -0.71971,
+              "profit_factor": 0.1915,
+              "expectancy_pct": -1.26847,
+              "sample_strength": "orta"
+            },
+            "bear_normal_vol": {
+              "count": 165,
+              "wins": 61,
+              "losses": 104,
+              "win_rate": 36.97,
+              "average_net_pct": -0.33407,
+              "median_net_pct": -0.43195,
+              "profit_factor": 0.6409,
+              "expectancy_pct": -0.33407,
+              "sample_strength": "orta"
+            },
+            "bear_high_vol": {
+              "count": 39,
+              "wins": 16,
+              "losses": 23,
+              "win_rate": 41.03,
+              "average_net_pct": -0.00445,
+              "median_net_pct": -0.49666,
+              "profit_factor": 0.994,
+              "expectancy_pct": -0.00445,
+              "sample_strength": "kesifsel"
+            },
+            "bull_normal_vol": {
+              "count": 26,
+              "wins": 1,
+              "losses": 25,
+              "win_rate": 3.85,
+              "average_net_pct": -1.82633,
+              "median_net_pct": -1.50943,
+              "profit_factor": 0.0177,
+              "expectancy_pct": -1.82633,
+              "sample_strength": "yetersiz"
+            },
+            "sideways_high_vol": {
+              "count": 3,
+              "wins": 2,
+              "losses": 1,
+              "win_rate": 66.67,
+              "average_net_pct": -0.09249,
+              "median_net_pct": 0.16821,
+              "profit_factor": 0.621,
+              "expectancy_pct": -0.09249,
+              "sample_strength": "yetersiz"
+            }
+          },
+          "by_score_band": {
+            "55-59": {
+              "count": 173,
+              "wins": 57,
+              "losses": 116,
+              "win_rate": 32.95,
+              "average_net_pct": -0.69734,
+              "median_net_pct": -0.66475,
+              "profit_factor": 0.3522,
+              "expectancy_pct": -0.69734,
+              "sample_strength": "orta"
+            },
+            "60-64": {
+              "count": 117,
+              "wins": 43,
+              "losses": 74,
+              "win_rate": 36.75,
+              "average_net_pct": -0.61182,
+              "median_net_pct": -0.56931,
+              "profit_factor": 0.4421,
+              "expectancy_pct": -0.61182,
+              "sample_strength": "orta"
+            },
+            "65-69": {
+              "count": 50,
+              "wins": 13,
+              "losses": 37,
+              "win_rate": 26.0,
+              "average_net_pct": -1.23296,
+              "median_net_pct": -0.85313,
+              "profit_factor": 0.3436,
+              "expectancy_pct": -1.23296,
+              "sample_strength": "kesifsel"
+            },
+            "70-74": {
+              "count": 38,
+              "wins": 16,
+              "losses": 22,
+              "win_rate": 42.11,
+              "average_net_pct": -0.45569,
+              "median_net_pct": -0.37887,
+              "profit_factor": 0.4405,
+              "expectancy_pct": -0.45569,
+              "sample_strength": "kesifsel"
+            },
+            "75-79": {
+              "count": 26,
+              "wins": 8,
+              "losses": 18,
+              "win_rate": 30.77,
+              "average_net_pct": -1.20831,
+              "median_net_pct": -0.98858,
+              "profit_factor": 0.2694,
+              "expectancy_pct": -1.20831,
+              "sample_strength": "yetersiz"
+            },
+            "80+": {
+              "count": 12,
+              "wins": 2,
+              "losses": 10,
+              "win_rate": 16.67,
+              "average_net_pct": -2.71544,
+              "median_net_pct": -1.51115,
+              "profit_factor": 0.1003,
+              "expectancy_pct": -2.71544,
+              "sample_strength": "yetersiz"
+            }
+          },
+          "by_symbol": {
+            "ZECUSDT": {
+              "count": 76,
+              "wins": 28,
+              "losses": 48,
+              "win_rate": 36.84,
+              "average_net_pct": -0.72888,
+              "median_net_pct": -0.62936,
+              "profit_factor": 0.4144,
+              "expectancy_pct": -0.72888,
+              "sample_strength": "kesifsel"
+            },
+            "UNIUSDT": {
+              "count": 69,
+              "wins": 27,
+              "losses": 42,
+              "win_rate": 39.13,
+              "average_net_pct": -0.65448,
+              "median_net_pct": -0.77971,
+              "profit_factor": 0.4387,
+              "expectancy_pct": -0.65448,
+              "sample_strength": "kesifsel"
+            },
+            "BNBUSDT": {
+              "count": 50,
+              "wins": 16,
+              "losses": 34,
+              "win_rate": 32.0,
+              "average_net_pct": -0.51856,
+              "median_net_pct": -0.42082,
+              "profit_factor": 0.2225,
+              "expectancy_pct": -0.51856,
+              "sample_strength": "kesifsel"
+            },
+            "HOMEUSDT": {
+              "count": 48,
+              "wins": 19,
+              "losses": 29,
+              "win_rate": 39.58,
+              "average_net_pct": -0.29733,
+              "median_net_pct": -0.5782,
+              "profit_factor": 0.671,
+              "expectancy_pct": -0.29733,
+              "sample_strength": "kesifsel"
+            },
+            "NEARUSDT": {
+              "count": 41,
+              "wins": 14,
+              "losses": 27,
+              "win_rate": 34.15,
+              "average_net_pct": -0.53387,
+              "median_net_pct": -0.71902,
+              "profit_factor": 0.5431,
+              "expectancy_pct": -0.53387,
+              "sample_strength": "kesifsel"
+            },
+            "ENAUSDT": {
+              "count": 31,
+              "wins": 13,
+              "losses": 18,
+              "win_rate": 41.94,
+              "average_net_pct": -0.7514,
+              "median_net_pct": -0.14671,
+              "profit_factor": 0.5414,
+              "expectancy_pct": -0.7514,
+              "sample_strength": "kesifsel"
+            },
+            "BTCUSDT": {
+              "count": 28,
+              "wins": 6,
+              "losses": 22,
+              "win_rate": 21.43,
+              "average_net_pct": -0.78207,
+              "median_net_pct": -0.43906,
+              "profit_factor": 0.1404,
+              "expectancy_pct": -0.78207,
+              "sample_strength": "yetersiz"
+            },
+            "STRKUSDT": {
+              "count": 18,
+              "wins": 1,
+              "losses": 17,
+              "win_rate": 5.56,
+              "average_net_pct": -3.28561,
+              "median_net_pct": -2.96809,
+              "profit_factor": 0.0091,
+              "expectancy_pct": -3.28561,
+              "sample_strength": "yetersiz"
+            },
+            "PUMPUSDT": {
+              "count": 14,
+              "wins": 6,
+              "losses": 8,
+              "win_rate": 42.86,
+              "average_net_pct": -1.63549,
+              "median_net_pct": -0.77756,
+              "profit_factor": 0.2715,
+              "expectancy_pct": -1.63549,
+              "sample_strength": "yetersiz"
+            },
+            "SOLUSDT": {
+              "count": 9,
+              "wins": 1,
+              "losses": 8,
+              "win_rate": 11.11,
+              "average_net_pct": -1.17108,
+              "median_net_pct": -0.88972,
+              "profit_factor": 0.0107,
+              "expectancy_pct": -1.17108,
+              "sample_strength": "yetersiz"
+            },
+            "LTCUSDT": {
+              "count": 8,
+              "wins": 3,
+              "losses": 5,
+              "win_rate": 37.5,
+              "average_net_pct": -0.98534,
+              "median_net_pct": -0.31789,
+              "profit_factor": 0.299,
+              "expectancy_pct": -0.98534,
+              "sample_strength": "yetersiz"
+            },
+            "TAOUSDT": {
+              "count": 8,
+              "wins": 1,
+              "losses": 7,
+              "win_rate": 12.5,
+              "average_net_pct": -1.44043,
+              "median_net_pct": -1.36405,
+              "profit_factor": 0.0627,
+              "expectancy_pct": -1.44043,
+              "sample_strength": "yetersiz"
+            },
+            "XRPUSDT": {
+              "count": 8,
+              "wins": 1,
+              "losses": 7,
+              "win_rate": 12.5,
+              "average_net_pct": -1.49456,
+              "median_net_pct": -1.17869,
+              "profit_factor": 0.0169,
+              "expectancy_pct": -1.49456,
+              "sample_strength": "yetersiz"
+            },
+            "ETHUSDT": {
+              "count": 7,
+              "wins": 3,
+              "losses": 4,
+              "win_rate": 42.86,
+              "average_net_pct": -0.46409,
+              "median_net_pct": -0.49861,
+              "profit_factor": 0.3554,
+              "expectancy_pct": -0.46409,
+              "sample_strength": "yetersiz"
+            },
+            "ADAUSDT": {
+              "count": 1,
+              "wins": 0,
+              "losses": 1,
+              "win_rate": 0.0,
+              "average_net_pct": -0.16458,
+              "median_net_pct": -0.16458,
+              "profit_factor": 0.0,
+              "expectancy_pct": -0.16458,
+              "sample_strength": "yetersiz"
+            }
           }
         },
         "holdout": {
@@ -519,6 +1114,309 @@
               "profit_factor": 0.8099,
               "expectancy_pct": -0.20181,
               "sample_strength": "guclu"
+            }
+          },
+          "by_market_regime": {
+            "bull_high_vol": {
+              "count": 160,
+              "wins": 79,
+              "losses": 81,
+              "win_rate": 49.38,
+              "average_net_pct": 0.10616,
+              "median_net_pct": -0.01689,
+              "profit_factor": 1.2134,
+              "expectancy_pct": 0.10616,
+              "sample_strength": "orta"
+            },
+            "bear_high_vol": {
+              "count": 117,
+              "wins": 46,
+              "losses": 71,
+              "win_rate": 39.32,
+              "average_net_pct": -0.12199,
+              "median_net_pct": -0.47517,
+              "profit_factor": 0.9229,
+              "expectancy_pct": -0.12199,
+              "sample_strength": "orta"
+            },
+            "sideways_high_vol": {
+              "count": 85,
+              "wins": 36,
+              "losses": 49,
+              "win_rate": 42.35,
+              "average_net_pct": -0.79929,
+              "median_net_pct": -0.31637,
+              "profit_factor": 0.4482,
+              "expectancy_pct": -0.79929,
+              "sample_strength": "kesifsel"
+            },
+            "bear_normal_vol": {
+              "count": 9,
+              "wins": 1,
+              "losses": 8,
+              "win_rate": 11.11,
+              "average_net_pct": -0.78853,
+              "median_net_pct": -1.07543,
+              "profit_factor": 0.1822,
+              "expectancy_pct": -0.78853,
+              "sample_strength": "yetersiz"
+            },
+            "bull_normal_vol": {
+              "count": 5,
+              "wins": 2,
+              "losses": 3,
+              "win_rate": 40.0,
+              "average_net_pct": -0.61813,
+              "median_net_pct": -0.15116,
+              "profit_factor": 0.1803,
+              "expectancy_pct": -0.61813,
+              "sample_strength": "yetersiz"
+            },
+            "sideways_normal_vol": {
+              "count": 2,
+              "wins": 1,
+              "losses": 1,
+              "win_rate": 50.0,
+              "average_net_pct": -0.43415,
+              "median_net_pct": -0.43415,
+              "profit_factor": 0.1849,
+              "expectancy_pct": -0.43415,
+              "sample_strength": "yetersiz"
+            }
+          },
+          "by_score_band": {
+            "55-59": {
+              "count": 172,
+              "wins": 65,
+              "losses": 107,
+              "win_rate": 37.79,
+              "average_net_pct": -0.20975,
+              "median_net_pct": -0.28817,
+              "profit_factor": 0.7657,
+              "expectancy_pct": -0.20975,
+              "sample_strength": "orta"
+            },
+            "60-64": {
+              "count": 123,
+              "wins": 63,
+              "losses": 60,
+              "win_rate": 51.22,
+              "average_net_pct": -0.378,
+              "median_net_pct": 0.04273,
+              "profit_factor": 0.7091,
+              "expectancy_pct": -0.378,
+              "sample_strength": "orta"
+            },
+            "65-69": {
+              "count": 57,
+              "wins": 27,
+              "losses": 30,
+              "win_rate": 47.37,
+              "average_net_pct": 0.0995,
+              "median_net_pct": -0.03831,
+              "profit_factor": 1.1057,
+              "expectancy_pct": 0.0995,
+              "sample_strength": "kesifsel"
+            },
+            "70-74": {
+              "count": 24,
+              "wins": 8,
+              "losses": 16,
+              "win_rate": 33.33,
+              "average_net_pct": -0.50462,
+              "median_net_pct": -0.80664,
+              "profit_factor": 0.6425,
+              "expectancy_pct": -0.50462,
+              "sample_strength": "yetersiz"
+            },
+            "75-79": {
+              "count": 2,
+              "wins": 2,
+              "losses": 0,
+              "win_rate": 100.0,
+              "average_net_pct": 6.36355,
+              "median_net_pct": 6.36355,
+              "profit_factor": null,
+              "expectancy_pct": 6.36355,
+              "sample_strength": "yetersiz"
+            }
+          },
+          "by_symbol": {
+            "STRKUSDT": {
+              "count": 69,
+              "wins": 35,
+              "losses": 34,
+              "win_rate": 50.72,
+              "average_net_pct": 0.61406,
+              "median_net_pct": 0.06228,
+              "profit_factor": 1.3317,
+              "expectancy_pct": 0.61406,
+              "sample_strength": "kesifsel"
+            },
+            "LTCUSDT": {
+              "count": 42,
+              "wins": 12,
+              "losses": 30,
+              "win_rate": 28.57,
+              "average_net_pct": -0.47904,
+              "median_net_pct": -0.56137,
+              "profit_factor": 0.3748,
+              "expectancy_pct": -0.47904,
+              "sample_strength": "kesifsel"
+            },
+            "ENAUSDT": {
+              "count": 34,
+              "wins": 13,
+              "losses": 21,
+              "win_rate": 38.24,
+              "average_net_pct": -0.37027,
+              "median_net_pct": -0.74739,
+              "profit_factor": 0.6688,
+              "expectancy_pct": -0.37027,
+              "sample_strength": "kesifsel"
+            },
+            "ZECUSDT": {
+              "count": 29,
+              "wins": 11,
+              "losses": 18,
+              "win_rate": 37.93,
+              "average_net_pct": -0.61639,
+              "median_net_pct": -0.54171,
+              "profit_factor": 0.5767,
+              "expectancy_pct": -0.61639,
+              "sample_strength": "yetersiz"
+            },
+            "DOGEUSDT": {
+              "count": 28,
+              "wins": 12,
+              "losses": 16,
+              "win_rate": 42.86,
+              "average_net_pct": -0.38283,
+              "median_net_pct": -0.19055,
+              "profit_factor": 0.4141,
+              "expectancy_pct": -0.38283,
+              "sample_strength": "yetersiz"
+            },
+            "ETHUSDT": {
+              "count": 27,
+              "wins": 16,
+              "losses": 11,
+              "win_rate": 59.26,
+              "average_net_pct": -0.03172,
+              "median_net_pct": 0.09152,
+              "profit_factor": 0.918,
+              "expectancy_pct": -0.03172,
+              "sample_strength": "yetersiz"
+            },
+            "BNBUSDT": {
+              "count": 22,
+              "wins": 12,
+              "losses": 10,
+              "win_rate": 54.55,
+              "average_net_pct": -0.06513,
+              "median_net_pct": 0.03331,
+              "profit_factor": 0.7613,
+              "expectancy_pct": -0.06513,
+              "sample_strength": "yetersiz"
+            },
+            "SOLUSDT": {
+              "count": 20,
+              "wins": 10,
+              "losses": 10,
+              "win_rate": 50.0,
+              "average_net_pct": -0.30693,
+              "median_net_pct": -0.10568,
+              "profit_factor": 0.5171,
+              "expectancy_pct": -0.30693,
+              "sample_strength": "yetersiz"
+            },
+            "PUMPUSDT": {
+              "count": 18,
+              "wins": 9,
+              "losses": 9,
+              "win_rate": 50.0,
+              "average_net_pct": 0.65555,
+              "median_net_pct": -0.10944,
+              "profit_factor": 1.6799,
+              "expectancy_pct": 0.65555,
+              "sample_strength": "yetersiz"
+            },
+            "UNIUSDT": {
+              "count": 18,
+              "wins": 8,
+              "losses": 10,
+              "win_rate": 44.44,
+              "average_net_pct": -0.72074,
+              "median_net_pct": -0.07867,
+              "profit_factor": 0.4211,
+              "expectancy_pct": -0.72074,
+              "sample_strength": "yetersiz"
+            },
+            "NEARUSDT": {
+              "count": 17,
+              "wins": 4,
+              "losses": 13,
+              "win_rate": 23.53,
+              "average_net_pct": -1.76645,
+              "median_net_pct": -1.22152,
+              "profit_factor": 0.2502,
+              "expectancy_pct": -1.76645,
+              "sample_strength": "yetersiz"
+            },
+            "ADAUSDT": {
+              "count": 15,
+              "wins": 5,
+              "losses": 10,
+              "win_rate": 33.33,
+              "average_net_pct": -0.48162,
+              "median_net_pct": -0.22408,
+              "profit_factor": 0.3294,
+              "expectancy_pct": -0.48162,
+              "sample_strength": "yetersiz"
+            },
+            "BTCUSDT": {
+              "count": 13,
+              "wins": 7,
+              "losses": 6,
+              "win_rate": 53.85,
+              "average_net_pct": 0.14991,
+              "median_net_pct": 0.1197,
+              "profit_factor": 2.1721,
+              "expectancy_pct": 0.14991,
+              "sample_strength": "yetersiz"
+            },
+            "TAOUSDT": {
+              "count": 12,
+              "wins": 5,
+              "losses": 7,
+              "win_rate": 41.67,
+              "average_net_pct": -0.73998,
+              "median_net_pct": -0.29971,
+              "profit_factor": 0.259,
+              "expectancy_pct": -0.73998,
+              "sample_strength": "yetersiz"
+            },
+            "XRPUSDT": {
+              "count": 12,
+              "wins": 6,
+              "losses": 6,
+              "win_rate": 50.0,
+              "average_net_pct": 0.37128,
+              "median_net_pct": 0.04141,
+              "profit_factor": 3.9434,
+              "expectancy_pct": 0.37128,
+              "sample_strength": "yetersiz"
+            },
+            "HOMEUSDT": {
+              "count": 2,
+              "wins": 0,
+              "losses": 2,
+              "win_rate": 0.0,
+              "average_net_pct": -4.00947,
+              "median_net_pct": -4.00947,
+              "profit_factor": 0.0,
+              "expectancy_pct": -4.00947,
+              "sample_strength": "yetersiz"
             }
           }
         }
@@ -1026,6 +1924,309 @@
               "expectancy_pct": 0.08965,
               "sample_strength": "guclu"
             }
+          },
+          "by_market_regime": {
+            "bull_normal_vol": {
+              "count": 1432,
+              "wins": 604,
+              "losses": 828,
+              "win_rate": 42.18,
+              "average_net_pct": -0.02656,
+              "median_net_pct": -0.30971,
+              "profit_factor": 0.9767,
+              "expectancy_pct": -0.02656,
+              "sample_strength": "guclu"
+            },
+            "sideways_normal_vol": {
+              "count": 730,
+              "wins": 331,
+              "losses": 399,
+              "win_rate": 45.34,
+              "average_net_pct": 0.17045,
+              "median_net_pct": -0.23558,
+              "profit_factor": 1.1554,
+              "expectancy_pct": 0.17045,
+              "sample_strength": "guclu"
+            },
+            "bear_normal_vol": {
+              "count": 338,
+              "wins": 121,
+              "losses": 217,
+              "win_rate": 35.8,
+              "average_net_pct": 0.08527,
+              "median_net_pct": -0.68138,
+              "profit_factor": 1.056,
+              "expectancy_pct": 0.08527,
+              "sample_strength": "guclu"
+            },
+            "bull_high_vol": {
+              "count": 129,
+              "wins": 56,
+              "losses": 73,
+              "win_rate": 43.41,
+              "average_net_pct": 0.76087,
+              "median_net_pct": -0.27881,
+              "profit_factor": 1.7667,
+              "expectancy_pct": 0.76087,
+              "sample_strength": "orta"
+            },
+            "sideways_high_vol": {
+              "count": 20,
+              "wins": 15,
+              "losses": 5,
+              "win_rate": 75.0,
+              "average_net_pct": 1.2064,
+              "median_net_pct": 0.50894,
+              "profit_factor": 3.8037,
+              "expectancy_pct": 1.2064,
+              "sample_strength": "yetersiz"
+            }
+          },
+          "by_score_band": {
+            "55-59": {
+              "count": 908,
+              "wins": 398,
+              "losses": 510,
+              "win_rate": 43.83,
+              "average_net_pct": 0.19369,
+              "median_net_pct": -0.29955,
+              "profit_factor": 1.1666,
+              "expectancy_pct": 0.19369,
+              "sample_strength": "guclu"
+            },
+            "60-64": {
+              "count": 727,
+              "wins": 312,
+              "losses": 415,
+              "win_rate": 42.92,
+              "average_net_pct": -0.05931,
+              "median_net_pct": -0.29284,
+              "profit_factor": 0.9521,
+              "expectancy_pct": -0.05931,
+              "sample_strength": "guclu"
+            },
+            "65-69": {
+              "count": 554,
+              "wins": 235,
+              "losses": 319,
+              "win_rate": 42.42,
+              "average_net_pct": 0.23484,
+              "median_net_pct": -0.3137,
+              "profit_factor": 1.2071,
+              "expectancy_pct": 0.23484,
+              "sample_strength": "guclu"
+            },
+            "70-74": {
+              "count": 313,
+              "wins": 136,
+              "losses": 177,
+              "win_rate": 43.45,
+              "average_net_pct": 0.1576,
+              "median_net_pct": -0.27881,
+              "profit_factor": 1.1616,
+              "expectancy_pct": 0.1576,
+              "sample_strength": "guclu"
+            },
+            "75-79": {
+              "count": 119,
+              "wins": 39,
+              "losses": 80,
+              "win_rate": 32.77,
+              "average_net_pct": -0.27731,
+              "median_net_pct": -0.6874,
+              "profit_factor": 0.7568,
+              "expectancy_pct": -0.27731,
+              "sample_strength": "orta"
+            },
+            "80+": {
+              "count": 28,
+              "wins": 7,
+              "losses": 21,
+              "win_rate": 25.0,
+              "average_net_pct": -1.48878,
+              "median_net_pct": -1.52072,
+              "profit_factor": 0.273,
+              "expectancy_pct": -1.48878,
+              "sample_strength": "yetersiz"
+            }
+          },
+          "by_symbol": {
+            "BNBUSDT": {
+              "count": 256,
+              "wins": 98,
+              "losses": 158,
+              "win_rate": 38.28,
+              "average_net_pct": -0.18048,
+              "median_net_pct": -0.30763,
+              "profit_factor": 0.7062,
+              "expectancy_pct": -0.18048,
+              "sample_strength": "orta"
+            },
+            "NEARUSDT": {
+              "count": 212,
+              "wins": 113,
+              "losses": 99,
+              "win_rate": 53.3,
+              "average_net_pct": 1.02498,
+              "median_net_pct": 0.3402,
+              "profit_factor": 1.6668,
+              "expectancy_pct": 1.02498,
+              "sample_strength": "orta"
+            },
+            "ETHUSDT": {
+              "count": 207,
+              "wins": 71,
+              "losses": 136,
+              "win_rate": 34.3,
+              "average_net_pct": -0.26448,
+              "median_net_pct": -0.36603,
+              "profit_factor": 0.6137,
+              "expectancy_pct": -0.26448,
+              "sample_strength": "orta"
+            },
+            "UNIUSDT": {
+              "count": 205,
+              "wins": 85,
+              "losses": 120,
+              "win_rate": 41.46,
+              "average_net_pct": 0.54564,
+              "median_net_pct": -0.37531,
+              "profit_factor": 1.4942,
+              "expectancy_pct": 0.54564,
+              "sample_strength": "orta"
+            },
+            "ZECUSDT": {
+              "count": 202,
+              "wins": 92,
+              "losses": 110,
+              "win_rate": 45.54,
+              "average_net_pct": 0.10718,
+              "median_net_pct": -0.38413,
+              "profit_factor": 1.0776,
+              "expectancy_pct": 0.10718,
+              "sample_strength": "orta"
+            },
+            "ADAUSDT": {
+              "count": 191,
+              "wins": 91,
+              "losses": 100,
+              "win_rate": 47.64,
+              "average_net_pct": -0.12598,
+              "median_net_pct": -0.2,
+              "profit_factor": 0.8956,
+              "expectancy_pct": -0.12598,
+              "sample_strength": "orta"
+            },
+            "LTCUSDT": {
+              "count": 187,
+              "wins": 89,
+              "losses": 98,
+              "win_rate": 47.59,
+              "average_net_pct": 0.30506,
+              "median_net_pct": -0.18364,
+              "profit_factor": 1.4265,
+              "expectancy_pct": 0.30506,
+              "sample_strength": "orta"
+            },
+            "SOLUSDT": {
+              "count": 173,
+              "wins": 82,
+              "losses": 91,
+              "win_rate": 47.4,
+              "average_net_pct": 0.26993,
+              "median_net_pct": -0.07218,
+              "profit_factor": 1.3886,
+              "expectancy_pct": 0.26993,
+              "sample_strength": "orta"
+            },
+            "BTCUSDT": {
+              "count": 170,
+              "wins": 56,
+              "losses": 114,
+              "win_rate": 32.94,
+              "average_net_pct": -0.17885,
+              "median_net_pct": -0.3011,
+              "profit_factor": 0.6851,
+              "expectancy_pct": -0.17885,
+              "sample_strength": "orta"
+            },
+            "TAOUSDT": {
+              "count": 155,
+              "wins": 65,
+              "losses": 90,
+              "win_rate": 41.94,
+              "average_net_pct": -0.02357,
+              "median_net_pct": -0.43056,
+              "profit_factor": 0.9834,
+              "expectancy_pct": -0.02357,
+              "sample_strength": "orta"
+            },
+            "XRPUSDT": {
+              "count": 151,
+              "wins": 57,
+              "losses": 94,
+              "win_rate": 37.75,
+              "average_net_pct": -0.61546,
+              "median_net_pct": -0.44684,
+              "profit_factor": 0.5086,
+              "expectancy_pct": -0.61546,
+              "sample_strength": "orta"
+            },
+            "DOGEUSDT": {
+              "count": 146,
+              "wins": 66,
+              "losses": 80,
+              "win_rate": 45.21,
+              "average_net_pct": -0.39819,
+              "median_net_pct": -0.26426,
+              "profit_factor": 0.6816,
+              "expectancy_pct": -0.39819,
+              "sample_strength": "orta"
+            },
+            "STRKUSDT": {
+              "count": 137,
+              "wins": 60,
+              "losses": 77,
+              "win_rate": 43.8,
+              "average_net_pct": 0.76972,
+              "median_net_pct": -0.56548,
+              "profit_factor": 1.4125,
+              "expectancy_pct": 0.76972,
+              "sample_strength": "orta"
+            },
+            "ENAUSDT": {
+              "count": 130,
+              "wins": 52,
+              "losses": 78,
+              "win_rate": 40.0,
+              "average_net_pct": 0.42574,
+              "median_net_pct": -0.48768,
+              "profit_factor": 1.2807,
+              "expectancy_pct": 0.42574,
+              "sample_strength": "orta"
+            },
+            "PUMPUSDT": {
+              "count": 104,
+              "wins": 40,
+              "losses": 64,
+              "win_rate": 38.46,
+              "average_net_pct": -0.80452,
+              "median_net_pct": -1.15641,
+              "profit_factor": 0.6828,
+              "expectancy_pct": -0.80452,
+              "sample_strength": "orta"
+            },
+            "HOMEUSDT": {
+              "count": 23,
+              "wins": 10,
+              "losses": 13,
+              "win_rate": 43.48,
+              "average_net_pct": 0.69385,
+              "median_net_pct": -1.25923,
+              "profit_factor": 1.2598,
+              "expectancy_pct": 0.69385,
+              "sample_strength": "yetersiz"
+            }
           }
         },
         "validation": {
@@ -1067,6 +2268,298 @@
               "expectancy_pct": -1.48663,
               "sample_strength": "guclu"
             }
+          },
+          "by_market_regime": {
+            "sideways_normal_vol": {
+              "count": 183,
+              "wins": 65,
+              "losses": 118,
+              "win_rate": 35.52,
+              "average_net_pct": -1.73437,
+              "median_net_pct": -0.90049,
+              "profit_factor": 0.2354,
+              "expectancy_pct": -1.73437,
+              "sample_strength": "orta"
+            },
+            "bear_normal_vol": {
+              "count": 165,
+              "wins": 62,
+              "losses": 103,
+              "win_rate": 37.58,
+              "average_net_pct": -1.15012,
+              "median_net_pct": -0.99537,
+              "profit_factor": 0.4239,
+              "expectancy_pct": -1.15012,
+              "sample_strength": "orta"
+            },
+            "bear_high_vol": {
+              "count": 39,
+              "wins": 19,
+              "losses": 20,
+              "win_rate": 48.72,
+              "average_net_pct": 0.22671,
+              "median_net_pct": -0.21573,
+              "profit_factor": 1.2288,
+              "expectancy_pct": 0.22671,
+              "sample_strength": "kesifsel"
+            },
+            "bull_normal_vol": {
+              "count": 26,
+              "wins": 0,
+              "losses": 26,
+              "win_rate": 0.0,
+              "average_net_pct": -4.60023,
+              "median_net_pct": -4.37439,
+              "profit_factor": 0.0,
+              "expectancy_pct": -4.60023,
+              "sample_strength": "yetersiz"
+            },
+            "sideways_high_vol": {
+              "count": 3,
+              "wins": 2,
+              "losses": 1,
+              "win_rate": 66.67,
+              "average_net_pct": 0.38887,
+              "median_net_pct": 0.29925,
+              "profit_factor": 6.0128,
+              "expectancy_pct": 0.38887,
+              "sample_strength": "yetersiz"
+            }
+          },
+          "by_score_band": {
+            "55-59": {
+              "count": 173,
+              "wins": 64,
+              "losses": 109,
+              "win_rate": 36.99,
+              "average_net_pct": -1.38086,
+              "median_net_pct": -0.99016,
+              "profit_factor": 0.3285,
+              "expectancy_pct": -1.38086,
+              "sample_strength": "orta"
+            },
+            "60-64": {
+              "count": 117,
+              "wins": 42,
+              "losses": 75,
+              "win_rate": 35.9,
+              "average_net_pct": -1.23514,
+              "median_net_pct": -1.02862,
+              "profit_factor": 0.3354,
+              "expectancy_pct": -1.23514,
+              "sample_strength": "orta"
+            },
+            "65-69": {
+              "count": 50,
+              "wins": 18,
+              "losses": 32,
+              "win_rate": 36.0,
+              "average_net_pct": -1.84275,
+              "median_net_pct": -1.14782,
+              "profit_factor": 0.3583,
+              "expectancy_pct": -1.84275,
+              "sample_strength": "kesifsel"
+            },
+            "70-74": {
+              "count": 38,
+              "wins": 14,
+              "losses": 24,
+              "win_rate": 36.84,
+              "average_net_pct": -1.83003,
+              "median_net_pct": -0.70698,
+              "profit_factor": 0.1661,
+              "expectancy_pct": -1.83003,
+              "sample_strength": "kesifsel"
+            },
+            "75-79": {
+              "count": 26,
+              "wins": 7,
+              "losses": 19,
+              "win_rate": 26.92,
+              "average_net_pct": -1.55299,
+              "median_net_pct": -2.18097,
+              "profit_factor": 0.3432,
+              "expectancy_pct": -1.55299,
+              "sample_strength": "yetersiz"
+            },
+            "80+": {
+              "count": 12,
+              "wins": 3,
+              "losses": 9,
+              "win_rate": 25.0,
+              "average_net_pct": -2.60828,
+              "median_net_pct": -1.80246,
+              "profit_factor": 0.2425,
+              "expectancy_pct": -2.60828,
+              "sample_strength": "yetersiz"
+            }
+          },
+          "by_symbol": {
+            "ZECUSDT": {
+              "count": 76,
+              "wins": 33,
+              "losses": 43,
+              "win_rate": 43.42,
+              "average_net_pct": -1.0533,
+              "median_net_pct": -0.84346,
+              "profit_factor": 0.5085,
+              "expectancy_pct": -1.0533,
+              "sample_strength": "kesifsel"
+            },
+            "UNIUSDT": {
+              "count": 69,
+              "wins": 29,
+              "losses": 40,
+              "win_rate": 42.03,
+              "average_net_pct": -1.15003,
+              "median_net_pct": -0.638,
+              "profit_factor": 0.3923,
+              "expectancy_pct": -1.15003,
+              "sample_strength": "kesifsel"
+            },
+            "BNBUSDT": {
+              "count": 50,
+              "wins": 15,
+              "losses": 35,
+              "win_rate": 30.0,
+              "average_net_pct": -0.85593,
+              "median_net_pct": -0.698,
+              "profit_factor": 0.2267,
+              "expectancy_pct": -0.85593,
+              "sample_strength": "kesifsel"
+            },
+            "HOMEUSDT": {
+              "count": 48,
+              "wins": 20,
+              "losses": 28,
+              "win_rate": 41.67,
+              "average_net_pct": -0.22343,
+              "median_net_pct": -0.75489,
+              "profit_factor": 0.8048,
+              "expectancy_pct": -0.22343,
+              "sample_strength": "kesifsel"
+            },
+            "NEARUSDT": {
+              "count": 41,
+              "wins": 14,
+              "losses": 27,
+              "win_rate": 34.15,
+              "average_net_pct": -1.86355,
+              "median_net_pct": -2.10354,
+              "profit_factor": 0.2983,
+              "expectancy_pct": -1.86355,
+              "sample_strength": "kesifsel"
+            },
+            "ENAUSDT": {
+              "count": 31,
+              "wins": 13,
+              "losses": 18,
+              "win_rate": 41.94,
+              "average_net_pct": -1.64474,
+              "median_net_pct": -0.99537,
+              "profit_factor": 0.4096,
+              "expectancy_pct": -1.64474,
+              "sample_strength": "kesifsel"
+            },
+            "BTCUSDT": {
+              "count": 28,
+              "wins": 8,
+              "losses": 20,
+              "win_rate": 28.57,
+              "average_net_pct": -1.31145,
+              "median_net_pct": -1.24252,
+              "profit_factor": 0.1322,
+              "expectancy_pct": -1.31145,
+              "sample_strength": "yetersiz"
+            },
+            "STRKUSDT": {
+              "count": 18,
+              "wins": 0,
+              "losses": 18,
+              "win_rate": 0.0,
+              "average_net_pct": -6.62906,
+              "median_net_pct": -6.3284,
+              "profit_factor": 0.0,
+              "expectancy_pct": -6.62906,
+              "sample_strength": "yetersiz"
+            },
+            "PUMPUSDT": {
+              "count": 14,
+              "wins": 4,
+              "losses": 10,
+              "win_rate": 28.57,
+              "average_net_pct": -2.77574,
+              "median_net_pct": -1.20073,
+              "profit_factor": 0.1531,
+              "expectancy_pct": -2.77574,
+              "sample_strength": "yetersiz"
+            },
+            "SOLUSDT": {
+              "count": 9,
+              "wins": 2,
+              "losses": 7,
+              "win_rate": 22.22,
+              "average_net_pct": -1.77388,
+              "median_net_pct": -1.25717,
+              "profit_factor": 0.0367,
+              "expectancy_pct": -1.77388,
+              "sample_strength": "yetersiz"
+            },
+            "LTCUSDT": {
+              "count": 8,
+              "wins": 4,
+              "losses": 4,
+              "win_rate": 50.0,
+              "average_net_pct": -0.8823,
+              "median_net_pct": -0.49586,
+              "profit_factor": 0.56,
+              "expectancy_pct": -0.8823,
+              "sample_strength": "yetersiz"
+            },
+            "TAOUSDT": {
+              "count": 8,
+              "wins": 2,
+              "losses": 6,
+              "win_rate": 25.0,
+              "average_net_pct": -3.45632,
+              "median_net_pct": -4.70965,
+              "profit_factor": 0.0909,
+              "expectancy_pct": -3.45632,
+              "sample_strength": "yetersiz"
+            },
+            "XRPUSDT": {
+              "count": 8,
+              "wins": 1,
+              "losses": 7,
+              "win_rate": 12.5,
+              "average_net_pct": -3.07854,
+              "median_net_pct": -3.17739,
+              "profit_factor": 0.0181,
+              "expectancy_pct": -3.07854,
+              "sample_strength": "yetersiz"
+            },
+            "ETHUSDT": {
+              "count": 7,
+              "wins": 2,
+              "losses": 5,
+              "win_rate": 28.57,
+              "average_net_pct": -0.94423,
+              "median_net_pct": -1.02716,
+              "profit_factor": 0.2119,
+              "expectancy_pct": -0.94423,
+              "sample_strength": "yetersiz"
+            },
+            "ADAUSDT": {
+              "count": 1,
+              "wins": 1,
+              "losses": 0,
+              "win_rate": 100.0,
+              "average_net_pct": 0.37532,
+              "median_net_pct": 0.37532,
+              "profit_factor": null,
+              "expectancy_pct": 0.37532,
+              "sample_strength": "yetersiz"
+            }
           }
         },
         "holdout": {
@@ -1107,6 +2600,309 @@
               "profit_factor": 1.1279,
               "expectancy_pct": 0.1933,
               "sample_strength": "guclu"
+            }
+          },
+          "by_market_regime": {
+            "bull_high_vol": {
+              "count": 160,
+              "wins": 79,
+              "losses": 81,
+              "win_rate": 49.38,
+              "average_net_pct": 0.58102,
+              "median_net_pct": -0.00981,
+              "profit_factor": 1.9054,
+              "expectancy_pct": 0.58102,
+              "sample_strength": "orta"
+            },
+            "bear_high_vol": {
+              "count": 117,
+              "wins": 50,
+              "losses": 67,
+              "win_rate": 42.74,
+              "average_net_pct": 0.56317,
+              "median_net_pct": -0.88762,
+              "profit_factor": 1.236,
+              "expectancy_pct": 0.56317,
+              "sample_strength": "orta"
+            },
+            "sideways_high_vol": {
+              "count": 85,
+              "wins": 24,
+              "losses": 61,
+              "win_rate": 28.24,
+              "average_net_pct": -0.98564,
+              "median_net_pct": -1.66926,
+              "profit_factor": 0.51,
+              "expectancy_pct": -0.98564,
+              "sample_strength": "kesifsel"
+            },
+            "bear_normal_vol": {
+              "count": 9,
+              "wins": 4,
+              "losses": 5,
+              "win_rate": 44.44,
+              "average_net_pct": 0.05805,
+              "median_net_pct": -0.4739,
+              "profit_factor": 1.0496,
+              "expectancy_pct": 0.05805,
+              "sample_strength": "yetersiz"
+            },
+            "bull_normal_vol": {
+              "count": 5,
+              "wins": 3,
+              "losses": 2,
+              "win_rate": 60.0,
+              "average_net_pct": -0.60997,
+              "median_net_pct": 0.72996,
+              "profit_factor": 0.4882,
+              "expectancy_pct": -0.60997,
+              "sample_strength": "yetersiz"
+            },
+            "sideways_normal_vol": {
+              "count": 2,
+              "wins": 1,
+              "losses": 1,
+              "win_rate": 50.0,
+              "average_net_pct": 0.25946,
+              "median_net_pct": 0.25946,
+              "profit_factor": 1.2943,
+              "expectancy_pct": 0.25946,
+              "sample_strength": "yetersiz"
+            }
+          },
+          "by_score_band": {
+            "55-59": {
+              "count": 172,
+              "wins": 70,
+              "losses": 102,
+              "win_rate": 40.7,
+              "average_net_pct": 0.35827,
+              "median_net_pct": -0.34617,
+              "profit_factor": 1.2871,
+              "expectancy_pct": 0.35827,
+              "sample_strength": "orta"
+            },
+            "60-64": {
+              "count": 123,
+              "wins": 54,
+              "losses": 69,
+              "win_rate": 43.9,
+              "average_net_pct": -0.01207,
+              "median_net_pct": -0.46449,
+              "profit_factor": 0.9933,
+              "expectancy_pct": -0.01207,
+              "sample_strength": "orta"
+            },
+            "65-69": {
+              "count": 57,
+              "wins": 27,
+              "losses": 30,
+              "win_rate": 47.37,
+              "average_net_pct": 0.29996,
+              "median_net_pct": -0.44574,
+              "profit_factor": 1.2044,
+              "expectancy_pct": 0.29996,
+              "sample_strength": "kesifsel"
+            },
+            "70-74": {
+              "count": 24,
+              "wins": 8,
+              "losses": 16,
+              "win_rate": 33.33,
+              "average_net_pct": -1.16908,
+              "median_net_pct": -1.0196,
+              "profit_factor": 0.4393,
+              "expectancy_pct": -1.16908,
+              "sample_strength": "yetersiz"
+            },
+            "75-79": {
+              "count": 2,
+              "wins": 2,
+              "losses": 0,
+              "win_rate": 100.0,
+              "average_net_pct": 11.94426,
+              "median_net_pct": 11.94426,
+              "profit_factor": null,
+              "expectancy_pct": 11.94426,
+              "sample_strength": "yetersiz"
+            }
+          },
+          "by_symbol": {
+            "STRKUSDT": {
+              "count": 69,
+              "wins": 42,
+              "losses": 27,
+              "win_rate": 60.87,
+              "average_net_pct": 3.20208,
+              "median_net_pct": 1.05548,
+              "profit_factor": 2.5101,
+              "expectancy_pct": 3.20208,
+              "sample_strength": "kesifsel"
+            },
+            "LTCUSDT": {
+              "count": 42,
+              "wins": 14,
+              "losses": 28,
+              "win_rate": 33.33,
+              "average_net_pct": -0.38503,
+              "median_net_pct": -0.80591,
+              "profit_factor": 0.6505,
+              "expectancy_pct": -0.38503,
+              "sample_strength": "kesifsel"
+            },
+            "ENAUSDT": {
+              "count": 34,
+              "wins": 12,
+              "losses": 22,
+              "win_rate": 35.29,
+              "average_net_pct": -0.20326,
+              "median_net_pct": -1.06686,
+              "profit_factor": 0.8894,
+              "expectancy_pct": -0.20326,
+              "sample_strength": "kesifsel"
+            },
+            "ZECUSDT": {
+              "count": 29,
+              "wins": 11,
+              "losses": 18,
+              "win_rate": 37.93,
+              "average_net_pct": -1.56206,
+              "median_net_pct": -0.96991,
+              "profit_factor": 0.4003,
+              "expectancy_pct": -1.56206,
+              "sample_strength": "yetersiz"
+            },
+            "DOGEUSDT": {
+              "count": 28,
+              "wins": 9,
+              "losses": 19,
+              "win_rate": 32.14,
+              "average_net_pct": -0.447,
+              "median_net_pct": -0.77249,
+              "profit_factor": 0.5669,
+              "expectancy_pct": -0.447,
+              "sample_strength": "yetersiz"
+            },
+            "ETHUSDT": {
+              "count": 27,
+              "wins": 15,
+              "losses": 12,
+              "win_rate": 55.56,
+              "average_net_pct": 0.05308,
+              "median_net_pct": 0.12884,
+              "profit_factor": 1.0831,
+              "expectancy_pct": 0.05308,
+              "sample_strength": "yetersiz"
+            },
+            "BNBUSDT": {
+              "count": 22,
+              "wins": 9,
+              "losses": 13,
+              "win_rate": 40.91,
+              "average_net_pct": -0.10238,
+              "median_net_pct": -0.07424,
+              "profit_factor": 0.7272,
+              "expectancy_pct": -0.10238,
+              "sample_strength": "yetersiz"
+            },
+            "SOLUSDT": {
+              "count": 20,
+              "wins": 7,
+              "losses": 13,
+              "win_rate": 35.0,
+              "average_net_pct": -0.50517,
+              "median_net_pct": -0.74622,
+              "profit_factor": 0.4833,
+              "expectancy_pct": -0.50517,
+              "sample_strength": "yetersiz"
+            },
+            "PUMPUSDT": {
+              "count": 18,
+              "wins": 14,
+              "losses": 4,
+              "win_rate": 77.78,
+              "average_net_pct": 2.99055,
+              "median_net_pct": 2.13171,
+              "profit_factor": 4.7596,
+              "expectancy_pct": 2.99055,
+              "sample_strength": "yetersiz"
+            },
+            "UNIUSDT": {
+              "count": 18,
+              "wins": 6,
+              "losses": 12,
+              "win_rate": 33.33,
+              "average_net_pct": -0.97658,
+              "median_net_pct": -1.14614,
+              "profit_factor": 0.3844,
+              "expectancy_pct": -0.97658,
+              "sample_strength": "yetersiz"
+            },
+            "NEARUSDT": {
+              "count": 17,
+              "wins": 5,
+              "losses": 12,
+              "win_rate": 29.41,
+              "average_net_pct": -3.56943,
+              "median_net_pct": -3.19642,
+              "profit_factor": 0.1308,
+              "expectancy_pct": -3.56943,
+              "sample_strength": "yetersiz"
+            },
+            "ADAUSDT": {
+              "count": 15,
+              "wins": 5,
+              "losses": 10,
+              "win_rate": 33.33,
+              "average_net_pct": -0.92458,
+              "median_net_pct": -1.34588,
+              "profit_factor": 0.2669,
+              "expectancy_pct": -0.92458,
+              "sample_strength": "yetersiz"
+            },
+            "BTCUSDT": {
+              "count": 13,
+              "wins": 6,
+              "losses": 7,
+              "win_rate": 46.15,
+              "average_net_pct": -0.10626,
+              "median_net_pct": -0.08557,
+              "profit_factor": 0.7596,
+              "expectancy_pct": -0.10626,
+              "sample_strength": "yetersiz"
+            },
+            "TAOUSDT": {
+              "count": 12,
+              "wins": 4,
+              "losses": 8,
+              "win_rate": 33.33,
+              "average_net_pct": -0.34366,
+              "median_net_pct": -0.97453,
+              "profit_factor": 0.7144,
+              "expectancy_pct": -0.34366,
+              "sample_strength": "yetersiz"
+            },
+            "XRPUSDT": {
+              "count": 12,
+              "wins": 2,
+              "losses": 10,
+              "win_rate": 16.67,
+              "average_net_pct": -0.49233,
+              "median_net_pct": -0.49125,
+              "profit_factor": 0.2998,
+              "expectancy_pct": -0.49233,
+              "sample_strength": "yetersiz"
+            },
+            "HOMEUSDT": {
+              "count": 2,
+              "wins": 0,
+              "losses": 2,
+              "win_rate": 0.0,
+              "average_net_pct": -3.17267,
+              "median_net_pct": -3.17267,
+              "profit_factor": 0.0,
+              "expectancy_pct": -3.17267,
+              "sample_strength": "yetersiz"
             }
           }
         }
@@ -1614,6 +3410,309 @@
               "expectancy_pct": 0.46666,
               "sample_strength": "guclu"
             }
+          },
+          "by_market_regime": {
+            "bull_normal_vol": {
+              "count": 1432,
+              "wins": 581,
+              "losses": 851,
+              "win_rate": 40.57,
+              "average_net_pct": 0.09496,
+              "median_net_pct": -0.66295,
+              "profit_factor": 1.0588,
+              "expectancy_pct": 0.09496,
+              "sample_strength": "guclu"
+            },
+            "sideways_normal_vol": {
+              "count": 730,
+              "wins": 343,
+              "losses": 387,
+              "win_rate": 46.99,
+              "average_net_pct": 0.4721,
+              "median_net_pct": -0.15625,
+              "profit_factor": 1.3197,
+              "expectancy_pct": 0.4721,
+              "sample_strength": "guclu"
+            },
+            "bear_normal_vol": {
+              "count": 338,
+              "wins": 133,
+              "losses": 205,
+              "win_rate": 39.35,
+              "average_net_pct": 1.13085,
+              "median_net_pct": -0.74774,
+              "profit_factor": 1.5625,
+              "expectancy_pct": 1.13085,
+              "sample_strength": "guclu"
+            },
+            "bull_high_vol": {
+              "count": 129,
+              "wins": 84,
+              "losses": 45,
+              "win_rate": 65.12,
+              "average_net_pct": 2.31982,
+              "median_net_pct": 0.93244,
+              "profit_factor": 3.3389,
+              "expectancy_pct": 2.31982,
+              "sample_strength": "orta"
+            },
+            "sideways_high_vol": {
+              "count": 20,
+              "wins": 17,
+              "losses": 3,
+              "win_rate": 85.0,
+              "average_net_pct": 3.70461,
+              "median_net_pct": 2.04909,
+              "profit_factor": 11.5175,
+              "expectancy_pct": 3.70461,
+              "sample_strength": "yetersiz"
+            }
+          },
+          "by_score_band": {
+            "55-59": {
+              "count": 908,
+              "wins": 411,
+              "losses": 497,
+              "win_rate": 45.26,
+              "average_net_pct": 0.74683,
+              "median_net_pct": -0.35762,
+              "profit_factor": 1.464,
+              "expectancy_pct": 0.74683,
+              "sample_strength": "guclu"
+            },
+            "60-64": {
+              "count": 727,
+              "wins": 318,
+              "losses": 409,
+              "win_rate": 43.74,
+              "average_net_pct": 0.18975,
+              "median_net_pct": -0.41833,
+              "profit_factor": 1.1144,
+              "expectancy_pct": 0.18975,
+              "sample_strength": "guclu"
+            },
+            "65-69": {
+              "count": 554,
+              "wins": 242,
+              "losses": 312,
+              "win_rate": 43.68,
+              "average_net_pct": 0.61682,
+              "median_net_pct": -0.50585,
+              "profit_factor": 1.4032,
+              "expectancy_pct": 0.61682,
+              "sample_strength": "guclu"
+            },
+            "70-74": {
+              "count": 313,
+              "wins": 135,
+              "losses": 178,
+              "win_rate": 43.13,
+              "average_net_pct": 0.52726,
+              "median_net_pct": -0.33271,
+              "profit_factor": 1.3851,
+              "expectancy_pct": 0.52726,
+              "sample_strength": "guclu"
+            },
+            "75-79": {
+              "count": 119,
+              "wins": 45,
+              "losses": 74,
+              "win_rate": 37.82,
+              "average_net_pct": -0.31728,
+              "median_net_pct": -0.68844,
+              "profit_factor": 0.799,
+              "expectancy_pct": -0.31728,
+              "sample_strength": "orta"
+            },
+            "80+": {
+              "count": 28,
+              "wins": 7,
+              "losses": 21,
+              "win_rate": 25.0,
+              "average_net_pct": -1.74586,
+              "median_net_pct": -1.74729,
+              "profit_factor": 0.3465,
+              "expectancy_pct": -1.74586,
+              "sample_strength": "yetersiz"
+            }
+          },
+          "by_symbol": {
+            "BNBUSDT": {
+              "count": 256,
+              "wins": 114,
+              "losses": 142,
+              "win_rate": 44.53,
+              "average_net_pct": -0.02044,
+              "median_net_pct": -0.24966,
+              "profit_factor": 0.9737,
+              "expectancy_pct": -0.02044,
+              "sample_strength": "orta"
+            },
+            "NEARUSDT": {
+              "count": 212,
+              "wins": 117,
+              "losses": 95,
+              "win_rate": 55.19,
+              "average_net_pct": 2.10096,
+              "median_net_pct": 1.15019,
+              "profit_factor": 2.064,
+              "expectancy_pct": 2.10096,
+              "sample_strength": "orta"
+            },
+            "ETHUSDT": {
+              "count": 207,
+              "wins": 75,
+              "losses": 132,
+              "win_rate": 36.23,
+              "average_net_pct": -0.13152,
+              "median_net_pct": -0.41839,
+              "profit_factor": 0.8598,
+              "expectancy_pct": -0.13152,
+              "sample_strength": "orta"
+            },
+            "UNIUSDT": {
+              "count": 205,
+              "wins": 99,
+              "losses": 106,
+              "win_rate": 48.29,
+              "average_net_pct": 1.2793,
+              "median_net_pct": -0.1259,
+              "profit_factor": 1.8445,
+              "expectancy_pct": 1.2793,
+              "sample_strength": "orta"
+            },
+            "ZECUSDT": {
+              "count": 202,
+              "wins": 103,
+              "losses": 99,
+              "win_rate": 50.99,
+              "average_net_pct": 1.02717,
+              "median_net_pct": 0.06469,
+              "profit_factor": 1.6258,
+              "expectancy_pct": 1.02717,
+              "sample_strength": "orta"
+            },
+            "ADAUSDT": {
+              "count": 191,
+              "wins": 76,
+              "losses": 115,
+              "win_rate": 39.79,
+              "average_net_pct": -0.03463,
+              "median_net_pct": -0.85432,
+              "profit_factor": 0.9812,
+              "expectancy_pct": -0.03463,
+              "sample_strength": "orta"
+            },
+            "LTCUSDT": {
+              "count": 187,
+              "wins": 94,
+              "losses": 93,
+              "win_rate": 50.27,
+              "average_net_pct": 0.59955,
+              "median_net_pct": 0.03356,
+              "profit_factor": 1.5969,
+              "expectancy_pct": 0.59955,
+              "sample_strength": "orta"
+            },
+            "SOLUSDT": {
+              "count": 173,
+              "wins": 89,
+              "losses": 84,
+              "win_rate": 51.45,
+              "average_net_pct": 0.77401,
+              "median_net_pct": 0.10825,
+              "profit_factor": 1.8362,
+              "expectancy_pct": 0.77401,
+              "sample_strength": "orta"
+            },
+            "BTCUSDT": {
+              "count": 170,
+              "wins": 59,
+              "losses": 111,
+              "win_rate": 34.71,
+              "average_net_pct": -0.06536,
+              "median_net_pct": -0.37095,
+              "profit_factor": 0.9163,
+              "expectancy_pct": -0.06536,
+              "sample_strength": "orta"
+            },
+            "TAOUSDT": {
+              "count": 155,
+              "wins": 67,
+              "losses": 88,
+              "win_rate": 43.23,
+              "average_net_pct": 0.60912,
+              "median_net_pct": -0.79959,
+              "profit_factor": 1.3233,
+              "expectancy_pct": 0.60912,
+              "sample_strength": "orta"
+            },
+            "XRPUSDT": {
+              "count": 151,
+              "wins": 49,
+              "losses": 102,
+              "win_rate": 32.45,
+              "average_net_pct": -1.15546,
+              "median_net_pct": -1.16382,
+              "profit_factor": 0.4305,
+              "expectancy_pct": -1.15546,
+              "sample_strength": "orta"
+            },
+            "DOGEUSDT": {
+              "count": 146,
+              "wins": 52,
+              "losses": 94,
+              "win_rate": 35.62,
+              "average_net_pct": -0.6554,
+              "median_net_pct": -0.88087,
+              "profit_factor": 0.648,
+              "expectancy_pct": -0.6554,
+              "sample_strength": "orta"
+            },
+            "STRKUSDT": {
+              "count": 137,
+              "wins": 57,
+              "losses": 80,
+              "win_rate": 41.61,
+              "average_net_pct": 1.55433,
+              "median_net_pct": -0.74019,
+              "profit_factor": 1.6391,
+              "expectancy_pct": 1.55433,
+              "sample_strength": "orta"
+            },
+            "ENAUSDT": {
+              "count": 130,
+              "wins": 54,
+              "losses": 76,
+              "win_rate": 41.54,
+              "average_net_pct": 0.92699,
+              "median_net_pct": -1.37674,
+              "profit_factor": 1.4089,
+              "expectancy_pct": 0.92699,
+              "sample_strength": "orta"
+            },
+            "PUMPUSDT": {
+              "count": 104,
+              "wins": 42,
+              "losses": 62,
+              "win_rate": 40.38,
+              "average_net_pct": -1.01318,
+              "median_net_pct": -1.19756,
+              "profit_factor": 0.699,
+              "expectancy_pct": -1.01318,
+              "sample_strength": "orta"
+            },
+            "HOMEUSDT": {
+              "count": 23,
+              "wins": 11,
+              "losses": 12,
+              "win_rate": 47.83,
+              "average_net_pct": 3.16818,
+              "median_net_pct": -0.29955,
+              "profit_factor": 2.018,
+              "expectancy_pct": 3.16818,
+              "sample_strength": "yetersiz"
+            }
           }
         },
         "validation": {
@@ -1655,6 +3754,298 @@
               "expectancy_pct": -2.05582,
               "sample_strength": "guclu"
             }
+          },
+          "by_market_regime": {
+            "sideways_normal_vol": {
+              "count": 183,
+              "wins": 58,
+              "losses": 125,
+              "win_rate": 31.69,
+              "average_net_pct": -2.41922,
+              "median_net_pct": -2.05272,
+              "profit_factor": 0.2604,
+              "expectancy_pct": -2.41922,
+              "sample_strength": "orta"
+            },
+            "bear_normal_vol": {
+              "count": 165,
+              "wins": 61,
+              "losses": 104,
+              "win_rate": 36.97,
+              "average_net_pct": -1.57917,
+              "median_net_pct": -1.09753,
+              "profit_factor": 0.3933,
+              "expectancy_pct": -1.57917,
+              "sample_strength": "orta"
+            },
+            "bear_high_vol": {
+              "count": 39,
+              "wins": 15,
+              "losses": 24,
+              "win_rate": 38.46,
+              "average_net_pct": -0.22803,
+              "median_net_pct": -0.92653,
+              "profit_factor": 0.8542,
+              "expectancy_pct": -0.22803,
+              "sample_strength": "kesifsel"
+            },
+            "bull_normal_vol": {
+              "count": 26,
+              "wins": 0,
+              "losses": 26,
+              "win_rate": 0.0,
+              "average_net_pct": -5.99169,
+              "median_net_pct": -6.59008,
+              "profit_factor": 0.0,
+              "expectancy_pct": -5.99169,
+              "sample_strength": "yetersiz"
+            },
+            "sideways_high_vol": {
+              "count": 3,
+              "wins": 2,
+              "losses": 1,
+              "win_rate": 66.67,
+              "average_net_pct": 0.9569,
+              "median_net_pct": 0.46892,
+              "profit_factor": 2.3526,
+              "expectancy_pct": 0.9569,
+              "sample_strength": "yetersiz"
+            }
+          },
+          "by_score_band": {
+            "55-59": {
+              "count": 173,
+              "wins": 66,
+              "losses": 107,
+              "win_rate": 38.15,
+              "average_net_pct": -1.75835,
+              "median_net_pct": -1.88097,
+              "profit_factor": 0.3759,
+              "expectancy_pct": -1.75835,
+              "sample_strength": "orta"
+            },
+            "60-64": {
+              "count": 117,
+              "wins": 37,
+              "losses": 80,
+              "win_rate": 31.62,
+              "average_net_pct": -1.85197,
+              "median_net_pct": -1.28965,
+              "profit_factor": 0.3066,
+              "expectancy_pct": -1.85197,
+              "sample_strength": "orta"
+            },
+            "65-69": {
+              "count": 50,
+              "wins": 14,
+              "losses": 36,
+              "win_rate": 28.0,
+              "average_net_pct": -2.78701,
+              "median_net_pct": -1.92045,
+              "profit_factor": 0.2335,
+              "expectancy_pct": -2.78701,
+              "sample_strength": "kesifsel"
+            },
+            "70-74": {
+              "count": 38,
+              "wins": 10,
+              "losses": 28,
+              "win_rate": 26.32,
+              "average_net_pct": -3.00934,
+              "median_net_pct": -2.42678,
+              "profit_factor": 0.1863,
+              "expectancy_pct": -3.00934,
+              "sample_strength": "kesifsel"
+            },
+            "75-79": {
+              "count": 26,
+              "wins": 5,
+              "losses": 21,
+              "win_rate": 19.23,
+              "average_net_pct": -2.53179,
+              "median_net_pct": -1.50064,
+              "profit_factor": 0.2339,
+              "expectancy_pct": -2.53179,
+              "sample_strength": "yetersiz"
+            },
+            "80+": {
+              "count": 12,
+              "wins": 4,
+              "losses": 8,
+              "win_rate": 33.33,
+              "average_net_pct": -2.05661,
+              "median_net_pct": -1.1626,
+              "profit_factor": 0.3658,
+              "expectancy_pct": -2.05661,
+              "sample_strength": "yetersiz"
+            }
+          },
+          "by_symbol": {
+            "ZECUSDT": {
+              "count": 76,
+              "wins": 30,
+              "losses": 46,
+              "win_rate": 39.47,
+              "average_net_pct": -1.48464,
+              "median_net_pct": -1.85174,
+              "profit_factor": 0.5087,
+              "expectancy_pct": -1.48464,
+              "sample_strength": "kesifsel"
+            },
+            "UNIUSDT": {
+              "count": 69,
+              "wins": 27,
+              "losses": 42,
+              "win_rate": 39.13,
+              "average_net_pct": -1.6242,
+              "median_net_pct": -0.86395,
+              "profit_factor": 0.3766,
+              "expectancy_pct": -1.6242,
+              "sample_strength": "kesifsel"
+            },
+            "BNBUSDT": {
+              "count": 50,
+              "wins": 16,
+              "losses": 34,
+              "win_rate": 32.0,
+              "average_net_pct": -1.26691,
+              "median_net_pct": -0.36404,
+              "profit_factor": 0.2296,
+              "expectancy_pct": -1.26691,
+              "sample_strength": "kesifsel"
+            },
+            "HOMEUSDT": {
+              "count": 48,
+              "wins": 22,
+              "losses": 26,
+              "win_rate": 45.83,
+              "average_net_pct": -0.44009,
+              "median_net_pct": -0.20808,
+              "profit_factor": 0.692,
+              "expectancy_pct": -0.44009,
+              "sample_strength": "kesifsel"
+            },
+            "NEARUSDT": {
+              "count": 41,
+              "wins": 11,
+              "losses": 30,
+              "win_rate": 26.83,
+              "average_net_pct": -2.74418,
+              "median_net_pct": -3.23584,
+              "profit_factor": 0.2539,
+              "expectancy_pct": -2.74418,
+              "sample_strength": "kesifsel"
+            },
+            "ENAUSDT": {
+              "count": 31,
+              "wins": 10,
+              "losses": 21,
+              "win_rate": 32.26,
+              "average_net_pct": -2.4595,
+              "median_net_pct": -1.15008,
+              "profit_factor": 0.3318,
+              "expectancy_pct": -2.4595,
+              "sample_strength": "kesifsel"
+            },
+            "BTCUSDT": {
+              "count": 28,
+              "wins": 5,
+              "losses": 23,
+              "win_rate": 17.86,
+              "average_net_pct": -1.92512,
+              "median_net_pct": -1.71294,
+              "profit_factor": 0.1375,
+              "expectancy_pct": -1.92512,
+              "sample_strength": "yetersiz"
+            },
+            "STRKUSDT": {
+              "count": 18,
+              "wins": 1,
+              "losses": 17,
+              "win_rate": 5.56,
+              "average_net_pct": -9.64525,
+              "median_net_pct": -10.60035,
+              "profit_factor": 0.0034,
+              "expectancy_pct": -9.64525,
+              "sample_strength": "yetersiz"
+            },
+            "PUMPUSDT": {
+              "count": 14,
+              "wins": 6,
+              "losses": 8,
+              "win_rate": 42.86,
+              "average_net_pct": -1.39953,
+              "median_net_pct": -1.67834,
+              "profit_factor": 0.585,
+              "expectancy_pct": -1.39953,
+              "sample_strength": "yetersiz"
+            },
+            "SOLUSDT": {
+              "count": 9,
+              "wins": 3,
+              "losses": 6,
+              "win_rate": 33.33,
+              "average_net_pct": -2.57184,
+              "median_net_pct": -2.58973,
+              "profit_factor": 0.151,
+              "expectancy_pct": -2.57184,
+              "sample_strength": "yetersiz"
+            },
+            "LTCUSDT": {
+              "count": 8,
+              "wins": 1,
+              "losses": 7,
+              "win_rate": 12.5,
+              "average_net_pct": -3.07515,
+              "median_net_pct": -3.4677,
+              "profit_factor": 0.1278,
+              "expectancy_pct": -3.07515,
+              "sample_strength": "yetersiz"
+            },
+            "TAOUSDT": {
+              "count": 8,
+              "wins": 1,
+              "losses": 7,
+              "win_rate": 12.5,
+              "average_net_pct": -4.58087,
+              "median_net_pct": -5.06345,
+              "profit_factor": 0.0649,
+              "expectancy_pct": -4.58087,
+              "sample_strength": "yetersiz"
+            },
+            "XRPUSDT": {
+              "count": 8,
+              "wins": 1,
+              "losses": 7,
+              "win_rate": 12.5,
+              "average_net_pct": -3.14413,
+              "median_net_pct": -4.39281,
+              "profit_factor": 0.1398,
+              "expectancy_pct": -3.14413,
+              "sample_strength": "yetersiz"
+            },
+            "ETHUSDT": {
+              "count": 7,
+              "wins": 1,
+              "losses": 6,
+              "win_rate": 14.29,
+              "average_net_pct": -1.90432,
+              "median_net_pct": -1.45653,
+              "profit_factor": 0.0499,
+              "expectancy_pct": -1.90432,
+              "sample_strength": "yetersiz"
+            },
+            "ADAUSDT": {
+              "count": 1,
+              "wins": 1,
+              "losses": 0,
+              "win_rate": 100.0,
+              "average_net_pct": 3.0298,
+              "median_net_pct": 3.0298,
+              "profit_factor": null,
+              "expectancy_pct": 3.0298,
+              "sample_strength": "yetersiz"
+            }
           }
         },
         "holdout": {
@@ -1695,6 +4086,309 @@
               "profit_factor": 1.3098,
               "expectancy_pct": 0.72742,
               "sample_strength": "guclu"
+            }
+          },
+          "by_market_regime": {
+            "bull_high_vol": {
+              "count": 160,
+              "wins": 83,
+              "losses": 77,
+              "win_rate": 51.88,
+              "average_net_pct": 0.99096,
+              "median_net_pct": 0.09657,
+              "profit_factor": 2.0687,
+              "expectancy_pct": 0.99096,
+              "sample_strength": "orta"
+            },
+            "bear_high_vol": {
+              "count": 117,
+              "wins": 50,
+              "losses": 67,
+              "win_rate": 42.74,
+              "average_net_pct": 2.32037,
+              "median_net_pct": -1.18229,
+              "profit_factor": 1.6078,
+              "expectancy_pct": 2.32037,
+              "sample_strength": "orta"
+            },
+            "sideways_high_vol": {
+              "count": 85,
+              "wins": 25,
+              "losses": 60,
+              "win_rate": 29.41,
+              "average_net_pct": -1.45574,
+              "median_net_pct": -1.59805,
+              "profit_factor": 0.4989,
+              "expectancy_pct": -1.45574,
+              "sample_strength": "kesifsel"
+            },
+            "bear_normal_vol": {
+              "count": 9,
+              "wins": 3,
+              "losses": 6,
+              "win_rate": 33.33,
+              "average_net_pct": 0.14561,
+              "median_net_pct": -1.41551,
+              "profit_factor": 1.1036,
+              "expectancy_pct": 0.14561,
+              "sample_strength": "yetersiz"
+            },
+            "bull_normal_vol": {
+              "count": 5,
+              "wins": 0,
+              "losses": 5,
+              "win_rate": 0.0,
+              "average_net_pct": -5.93373,
+              "median_net_pct": -4.05415,
+              "profit_factor": 0.0,
+              "expectancy_pct": -5.93373,
+              "sample_strength": "yetersiz"
+            },
+            "sideways_normal_vol": {
+              "count": 2,
+              "wins": 1,
+              "losses": 1,
+              "win_rate": 50.0,
+              "average_net_pct": -1.48803,
+              "median_net_pct": -1.48803,
+              "profit_factor": 0.0905,
+              "expectancy_pct": -1.48803,
+              "sample_strength": "yetersiz"
+            }
+          },
+          "by_score_band": {
+            "55-59": {
+              "count": 172,
+              "wins": 73,
+              "losses": 99,
+              "win_rate": 42.44,
+              "average_net_pct": 0.21436,
+              "median_net_pct": -0.73928,
+              "profit_factor": 1.0961,
+              "expectancy_pct": 0.21436,
+              "sample_strength": "orta"
+            },
+            "60-64": {
+              "count": 123,
+              "wins": 48,
+              "losses": 75,
+              "win_rate": 39.02,
+              "average_net_pct": 0.80253,
+              "median_net_pct": -0.90609,
+              "profit_factor": 1.321,
+              "expectancy_pct": 0.80253,
+              "sample_strength": "orta"
+            },
+            "65-69": {
+              "count": 57,
+              "wins": 29,
+              "losses": 28,
+              "win_rate": 50.88,
+              "average_net_pct": 1.3073,
+              "median_net_pct": 0.0598,
+              "profit_factor": 1.6348,
+              "expectancy_pct": 1.3073,
+              "sample_strength": "kesifsel"
+            },
+            "70-74": {
+              "count": 24,
+              "wins": 10,
+              "losses": 14,
+              "win_rate": 41.67,
+              "average_net_pct": -1.50586,
+              "median_net_pct": -0.78594,
+              "profit_factor": 0.5424,
+              "expectancy_pct": -1.50586,
+              "sample_strength": "yetersiz"
+            },
+            "75-79": {
+              "count": 2,
+              "wins": 2,
+              "losses": 0,
+              "win_rate": 100.0,
+              "average_net_pct": 50.5048,
+              "median_net_pct": 50.5048,
+              "profit_factor": null,
+              "expectancy_pct": 50.5048,
+              "sample_strength": "yetersiz"
+            }
+          },
+          "by_symbol": {
+            "STRKUSDT": {
+              "count": 69,
+              "wins": 41,
+              "losses": 28,
+              "win_rate": 59.42,
+              "average_net_pct": 7.75033,
+              "median_net_pct": 3.90137,
+              "profit_factor": 3.3082,
+              "expectancy_pct": 7.75033,
+              "sample_strength": "kesifsel"
+            },
+            "LTCUSDT": {
+              "count": 42,
+              "wins": 15,
+              "losses": 27,
+              "win_rate": 35.71,
+              "average_net_pct": -0.15506,
+              "median_net_pct": -0.98126,
+              "profit_factor": 0.861,
+              "expectancy_pct": -0.15506,
+              "sample_strength": "kesifsel"
+            },
+            "ENAUSDT": {
+              "count": 34,
+              "wins": 15,
+              "losses": 19,
+              "win_rate": 44.12,
+              "average_net_pct": -0.25275,
+              "median_net_pct": -1.27548,
+              "profit_factor": 0.8885,
+              "expectancy_pct": -0.25275,
+              "sample_strength": "kesifsel"
+            },
+            "ZECUSDT": {
+              "count": 29,
+              "wins": 8,
+              "losses": 21,
+              "win_rate": 27.59,
+              "average_net_pct": -3.54846,
+              "median_net_pct": -3.27783,
+              "profit_factor": 0.2765,
+              "expectancy_pct": -3.54846,
+              "sample_strength": "yetersiz"
+            },
+            "DOGEUSDT": {
+              "count": 28,
+              "wins": 11,
+              "losses": 17,
+              "win_rate": 39.29,
+              "average_net_pct": -0.97069,
+              "median_net_pct": -0.71999,
+              "profit_factor": 0.3628,
+              "expectancy_pct": -0.97069,
+              "sample_strength": "yetersiz"
+            },
+            "ETHUSDT": {
+              "count": 27,
+              "wins": 16,
+              "losses": 11,
+              "win_rate": 59.26,
+              "average_net_pct": 0.37556,
+              "median_net_pct": 0.94615,
+              "profit_factor": 1.5726,
+              "expectancy_pct": 0.37556,
+              "sample_strength": "yetersiz"
+            },
+            "BNBUSDT": {
+              "count": 22,
+              "wins": 12,
+              "losses": 10,
+              "win_rate": 54.55,
+              "average_net_pct": -0.44024,
+              "median_net_pct": 0.32101,
+              "profit_factor": 0.573,
+              "expectancy_pct": -0.44024,
+              "sample_strength": "yetersiz"
+            },
+            "SOLUSDT": {
+              "count": 20,
+              "wins": 7,
+              "losses": 13,
+              "win_rate": 35.0,
+              "average_net_pct": -0.53522,
+              "median_net_pct": -1.11538,
+              "profit_factor": 0.5226,
+              "expectancy_pct": -0.53522,
+              "sample_strength": "yetersiz"
+            },
+            "PUMPUSDT": {
+              "count": 18,
+              "wins": 12,
+              "losses": 6,
+              "win_rate": 66.67,
+              "average_net_pct": 4.14166,
+              "median_net_pct": 5.49457,
+              "profit_factor": 2.9228,
+              "expectancy_pct": 4.14166,
+              "sample_strength": "yetersiz"
+            },
+            "UNIUSDT": {
+              "count": 18,
+              "wins": 7,
+              "losses": 11,
+              "win_rate": 38.89,
+              "average_net_pct": -1.56782,
+              "median_net_pct": -1.13085,
+              "profit_factor": 0.2283,
+              "expectancy_pct": -1.56782,
+              "sample_strength": "yetersiz"
+            },
+            "NEARUSDT": {
+              "count": 17,
+              "wins": 5,
+              "losses": 12,
+              "win_rate": 29.41,
+              "average_net_pct": -5.3022,
+              "median_net_pct": -4.66081,
+              "profit_factor": 0.267,
+              "expectancy_pct": -5.3022,
+              "sample_strength": "yetersiz"
+            },
+            "ADAUSDT": {
+              "count": 15,
+              "wins": 1,
+              "losses": 14,
+              "win_rate": 6.67,
+              "average_net_pct": -2.51313,
+              "median_net_pct": -2.42568,
+              "profit_factor": 0.0064,
+              "expectancy_pct": -2.51313,
+              "sample_strength": "yetersiz"
+            },
+            "BTCUSDT": {
+              "count": 13,
+              "wins": 6,
+              "losses": 7,
+              "win_rate": 46.15,
+              "average_net_pct": -0.11055,
+              "median_net_pct": -0.21417,
+              "profit_factor": 0.8661,
+              "expectancy_pct": -0.11055,
+              "sample_strength": "yetersiz"
+            },
+            "TAOUSDT": {
+              "count": 12,
+              "wins": 4,
+              "losses": 8,
+              "win_rate": 33.33,
+              "average_net_pct": 0.02975,
+              "median_net_pct": -0.5352,
+              "profit_factor": 1.0348,
+              "expectancy_pct": 0.02975,
+              "sample_strength": "yetersiz"
+            },
+            "XRPUSDT": {
+              "count": 12,
+              "wins": 2,
+              "losses": 10,
+              "win_rate": 16.67,
+              "average_net_pct": -0.8096,
+              "median_net_pct": -0.68756,
+              "profit_factor": 0.3499,
+              "expectancy_pct": -0.8096,
+              "sample_strength": "yetersiz"
+            },
+            "HOMEUSDT": {
+              "count": 2,
+              "wins": 0,
+              "losses": 2,
+              "win_rate": 0.0,
+              "average_net_pct": -6.03302,
+              "median_net_pct": -6.03302,
+              "profit_factor": 0.0,
+              "expectancy_pct": -6.03302,
+              "sample_strength": "yetersiz"
             }
           }
         }
