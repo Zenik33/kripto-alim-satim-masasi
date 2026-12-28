@@ -520,6 +520,29 @@ def render_text_report(report):
                 f"{stats['sample_strength']}"
             )
 
+    lines.extend(["", "ZAMAN SIRALI DOGRULAMA"])
+    lines.append(
+        "Esik ayarlama: en eski %70 | Dokunulmamis kontrol: en yeni %30"
+    )
+    for horizon, data in report["by_horizon"].items():
+        for period, label in (
+            ("in_sample", "Kesif"),
+            ("out_of_sample", "Dokunulmamis kontrol"),
+        ):
+            stats = data["by_period"][period]["overall"]
+            average = (
+                f"%{stats['average_net_pct']:+.3f}"
+                if stats["average_net_pct"] is not None else "-"
+            )
+            pf = (
+                f"{stats['profit_factor']:.2f}"
+                if stats["profit_factor"] is not None else "-"
+            )
+            lines.append(
+                f"{horizon} | {label} | N={stats['count']} | "
+                f"Ortalama net={average} | PF={pf}"
+            )
+
     lines.extend(["", "YONTEM SINIRLARI"])
     lines.extend(f"- {item}" for item in report["methodology"]["limitations"])
     if report["failed_symbols"]:
