@@ -4535,6 +4535,7 @@ def process_pending_archived_results(
                         and (
                             not _is_plain_int(snapshot_race)
                             or snapshot_race < 1
+                            or snapshot_race != filename_race
                         )
                     )
                     or ("track" in snapshot and snapshot.get("track") != track_slug)
