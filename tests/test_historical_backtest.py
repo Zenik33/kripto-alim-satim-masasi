@@ -29,6 +29,29 @@ class HistoricalBacktestTests(unittest.TestCase):
         self.assertEqual(stats["profit_factor"], 2.0)
         self.assertEqual(stats["sample_strength"], "yetersiz")
 
+    def test_binance_weekly_candles_use_monday_utc_alignment(self):
+        week_ms = historical_backtest.WEEK_MS
+        day_ms = historical_backtest.DAY_MS
+        monday = 1_800_000_000_000
+        monday -= (monday // day_ms + 3) % 7 * day_ms
+        # Unix epoch day zero was Thursday; Monday is offset by four days.
+        monday = (monday // week_ms) * week_ms + 4 * day_ms
+
+        candles = [
+            {"time": monday + index * week_ms}
+            for index in range(3)
+        ]
+        ends = historical_backtest._closed_candle_end_times(
+            candles, week_ms, alignment_offset_ms=4 * day_ms
+        )
+        self.assertEqual(ends, [item["time"] + week_ms for item in candles])
+
+        with self.assertRaises(ValueError):
+            historical_backtest._closed_candle_end_times(
+                [{"time": (monday - 4 * day_ms)}], week_ms,
+                alignment_offset_ms=4 * day_ms
+            )
+
     def test_backtest_skips_horizons_crossing_missing_candles(self):
         four_ms = historical_backtest.FOUR_HOUR_MS
         day_ms = historical_backtest.DAY_MS
@@ -51,7 +74,7 @@ class HistoricalBacktestTests(unittest.TestCase):
         daily = candles(base - 100 * day_ms, day_ms, 150)
         four_hour = candles(base, four_ms, 70)
         del four_hour[51]
-        weekly = candles(base - 60 * week_ms, week_ms, 80)
+        weekly = candles(base - 60 * week_ms + 4 * day_ms, week_ms, 80)
         btc = candles(base - 100 * four_ms, four_ms, 120)
 
         with patch.object(
