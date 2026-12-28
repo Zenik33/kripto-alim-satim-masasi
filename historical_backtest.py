@@ -263,6 +263,76 @@ def _group_summaries(observations, field, limit=None):
     return {key: summarize_returns(values) for key, values in ordered}
 
 
+def _walk_forward_periods(rows):
+    signal_times = sorted({
+        item["signal_time"]
+        for item in rows
+        if isinstance(item.get("signal_time"), int)
+    })
+    if not signal_times:
+        return {
+            "development": {"count": 0, "by_kind": {}},
+            "validation": {"count": 0, "by_kind": {}},
+            "holdout": {"count": 0, "by_kind": {}},
+        }
+
+    first_cut = max(1, int(len(signal_times) * 0.60)) - 1
+    second_cut = max(first_cut + 1, int(len(signal_times) * 0.80)) - 1
+    second_cut = min(second_cut, len(signal_times) - 1)
+    development_end = signal_times[first_cut]
+    validation_end = signal_times[second_cut]
+
+    boundaries = {
+        "development": (None, development_end),
+        "validation": (development_end, validation_end),
+        "holdout": (validation_end, None),
+    }
+    result = {}
+    for name, (lower, upper) in boundaries.items():
+        if name == "development":
+            selected_times = signal_times[:first_cut + 1]
+        elif name == "validation":
+            selected_times = signal_times[first_cut + 1:second_cut + 1]
+        else:
+            selected_times = signal_times[second_cut + 1:]
+
+        selected_rows = [
+            item for item in rows
+            if (
+                (lower is None or item["signal_time"] > lower)
+                and item["signal_time"] <= upper
+                if upper is not None
+            )
+        ] if name != "holdout" else [
+            item for item in rows if item["signal_time"] > validation_end
+        ]
+        by_kind = {}
+        for kind in ("approved", "rejected_near_miss"):
+            by_kind[kind] = summarize_returns([
+                item["net_return_pct"]
+                for item in selected_rows if item["kind"] == kind
+            ])
+        result[name] = {
+            "first_signal_time_utc": (
+                datetime.fromtimestamp(
+                    selected_times[0] / 1000, tz=timezone.utc
+                ).isoformat() if selected_times else None
+            ),
+            "last_signal_time_utc": (
+                datetime.fromtimestamp(
+                    selected_times[-1] / 1000, tz=timezone.utc
+                ).isoformat() if selected_times else None
+            ),
+            "signal_timestamps": len(selected_times),
+            "count": len(selected_rows),
+            "overall": summarize_returns([
+                item["net_return_pct"] for item in selected_rows
+            ]),
+            "by_kind": by_kind,
+        }
+    return result
+
+
 def build_report(observations, symbols_requested, symbols_tested, tested_symbols, failures):
     by_horizon = {}
     for horizon in HORIZONS:
@@ -288,6 +358,8 @@ def build_report(observations, symbols_requested, symbols_tested, tested_symbols
             "by_market_regime": _group_summaries(
                 horizon_rows, "market_regime"
             ),
+            "by_symbol": _group_summaries(horizon_rows, "symbol"),
+            "chronological_periods": _walk_forward_periods(horizon_rows),
             "by_rejection_reason": _group_summaries(
                 [
                     item for item in horizon_rows
@@ -341,6 +413,8 @@ def build_report(observations, symbols_requested, symbols_tested, tested_symbols
                 "yurutmesi simule edilmez.",
                 "Bu bir sinyal yonu arastirmasidir; gercek portfoy getirisi "
                 "veya karlilik garantisi degildir.",
+                "4s/12s/24s gözlemleri ve aynı zaman damgasındaki pariteler bağımsız değildir; örneklem sayısı bağımsız işlem sayısı olarak yorumlanmamalıdır.",
+                "Kronolojik geliştirme/doğrulama/ayrılmış dönemler yalnızca dönem kararlılığını incelemek içindir; parametreler otomatik ayarlanmaz.",
                 "Sonuclara bakarak esikler otomatik degistirilmez.",
             ],
         },
