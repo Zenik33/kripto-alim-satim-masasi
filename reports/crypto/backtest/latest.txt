@@ -1,20 +1,20 @@
 MASA HISTORICAL SIGNAL BACKTEST | v7.3
 Tarayici surumu: 9.12
-Tarih: 2026-12-28T20:19:19.943734+00:00
+Tarih: 2026-12-28T20:50:10.826608+00:00
 Gecmis: 365 gun
 Sembol: 20/20 | Gozlem: 24462
 Veri araligi UTC: 2025-12-29T00:00:00+00:00 - 2026-12-27T20:00:00+00:00
 
-Ufuk | Grup | N | Basari | Ortalama net | PF | Orneklem
-4h | Onayli | 1 | %0.0 | %-1.898 | 0.00 | yetersiz
-4h | Reddedilen yakin aday | 8153 | %34.5 | %-0.302 | 0.62 | guclu
-4h | Son dönem holdout | 1114 | - | %-0.496 | 0.57 | guclu
-12h | Onayli | 1 | %100.0 | %+0.194 | - | yetersiz
-12h | Reddedilen yakin aday | 8153 | %39.3 | %-0.245 | 0.80 | guclu
-12h | Son dönem holdout | 1114 | - | %-0.686 | 0.64 | guclu
-24h | Onayli | 1 | %0.0 | %-11.920 | 0.00 | yetersiz
-24h | Reddedilen yakin aday | 8153 | %41.6 | %-0.167 | 0.90 | guclu
-24h | Son dönem holdout | 1114 | - | %-0.709 | 0.74 | guclu
+Ufuk | Grup | Gozlem | Zaman kumesi | Basari | Ortalama net | PF | Orneklem
+4h | Onayli | 1 | 1 | %0.0 | %-1.898 | 0.00 | yetersiz
+4h | Reddedilen yakin aday | 8153 | 1787 | %34.5 | %-0.302 | 0.62 | guclu
+4h | Son dönem holdout | 1114 | 358 | - | %-0.496 | 0.57 | guclu
+12h | Onayli | 1 | 1 | %100.0 | %+0.194 | - | yetersiz
+12h | Reddedilen yakin aday | 8153 | 1787 | %39.3 | %-0.245 | 0.80 | guclu
+12h | Son dönem holdout | 1114 | 358 | - | %-0.686 | 0.64 | guclu
+24h | Onayli | 1 | 1 | %0.0 | %-11.920 | 0.00 | yetersiz
+24h | Reddedilen yakin aday | 8153 | 1787 | %41.6 | %-0.167 | 0.90 | guclu
+24h | Son dönem holdout | 1114 | 358 | - | %-0.709 | 0.74 | guclu
 
 BLOK BOOTSTRAP | 7 gunluk hareketli blok | %95 guven araligi
 4h development yakin-red ortalama net GA95: %-0.396 .. %-0.217 | zaman damgasi: 1072
