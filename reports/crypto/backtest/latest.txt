@@ -1,6 +1,6 @@
 MASA HISTORICAL SIGNAL BACKTEST | v7.3
 Tarayici surumu: 9.12
-Tarih: 2026-12-28T10:10:17.160671+00:00
+Tarih: 2026-12-28T10:16:40.766707+00:00
 Gecmis: 365 gun
 Sembol: 20/20 | Gozlem: 25278
 Veri araligi UTC: 2025-12-28T12:00:00+00:00 - 2026-12-27T08:00:00+00:00
@@ -20,12 +20,30 @@ BLOK BOOTSTRAP | 7 gunluk hareketli blok | %95 guven araligi
 4h development yakin-red ortalama net GA95: %-0.405 .. %-0.222 | zaman damgasi: 1075
 4h validation yakin-red ortalama net GA95: %-0.350 .. %+0.006 | zaman damgasi: 359
 4h holdout yakin-red ortalama net GA95: %-0.711 .. %-0.274 | zaman damgasi: 359
+4h holdout rejim bear_high_vol ortalama net GA95: %-0.436 .. %+0.402 | N=195 | zaman damgasi=86
+4h holdout rejim bear_normal_vol ortalama net GA95: %-0.627 .. %+0.229 | N=290 | zaman damgasi=124
+4h holdout rejim bull_high_vol ortalama net GA95: yetersiz zaman-kumesi | N=173 | zaman damgasi=29
+4h holdout rejim bull_normal_vol ortalama net GA95: yetersiz zaman-kumesi | N=85 | zaman damgasi=10
+4h holdout rejim sideways_high_vol ortalama net GA95: %-1.341 .. %-0.049 | N=115 | zaman damgasi=50
+4h holdout rejim sideways_normal_vol ortalama net GA95: %-1.964 .. %-0.561 | N=270 | zaman damgasi=60
 12h development yakin-red ortalama net GA95: %-0.639 .. %-0.088 | zaman damgasi: 1075
 12h validation yakin-red ortalama net GA95: %-0.361 .. %+0.765 | zaman damgasi: 359
 12h holdout yakin-red ortalama net GA95: %-1.263 .. %-0.114 | zaman damgasi: 359
+12h holdout rejim bear_high_vol ortalama net GA95: %-0.167 .. %+1.541 | N=195 | zaman damgasi=86
+12h holdout rejim bear_normal_vol ortalama net GA95: %-1.331 .. %-0.254 | N=290 | zaman damgasi=124
+12h holdout rejim bull_high_vol ortalama net GA95: yetersiz zaman-kumesi | N=173 | zaman damgasi=29
+12h holdout rejim bull_normal_vol ortalama net GA95: yetersiz zaman-kumesi | N=85 | zaman damgasi=10
+12h holdout rejim sideways_high_vol ortalama net GA95: %-1.871 .. %+0.724 | N=115 | zaman damgasi=50
+12h holdout rejim sideways_normal_vol ortalama net GA95: %-3.063 .. %-0.561 | N=270 | zaman damgasi=60
 24h development yakin-red ortalama net GA95: %-0.996 .. %+0.059 | zaman damgasi: 1075
 24h validation yakin-red ortalama net GA95: %-0.359 .. %+1.708 | zaman damgasi: 359
 24h holdout yakin-red ortalama net GA95: %-1.904 .. %+0.244 | zaman damgasi: 359
+24h holdout rejim bear_high_vol ortalama net GA95: %+0.432 .. %+4.815 | N=195 | zaman damgasi=86
+24h holdout rejim bear_normal_vol ortalama net GA95: %-2.170 .. %-0.153 | N=290 | zaman damgasi=124
+24h holdout rejim bull_high_vol ortalama net GA95: yetersiz zaman-kumesi | N=173 | zaman damgasi=29
+24h holdout rejim bull_normal_vol ortalama net GA95: yetersiz zaman-kumesi | N=85 | zaman damgasi=10
+24h holdout rejim sideways_high_vol ortalama net GA95: %-3.270 .. %+1.064 | N=115 | zaman damgasi=50
+24h holdout rejim sideways_normal_vol ortalama net GA95: %-4.358 .. %-0.317 | N=270 | zaman damgasi=60
 
 YONTEM SINIRLARI
 - Guncel sembol evreni gecmis survivorship bias tasir.
