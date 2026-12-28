@@ -1376,8 +1376,14 @@ class CryptoScannerTests(unittest.TestCase):
         with patch("scanner.api_get", side_effect=[exchange, tickers]):
             self.assertEqual(scanner.get_exchange_symbols(), ["BTCUSDT", "LOWUSDT"])
 
-    def test_symbol_universe_excludes_bstocks_but_keeps_crypto_assets(self):
-        bases = ("NVDAB", "SOXLB", "MUB", "GOOGLB", "TENCENTB", "BNB", "ARB", "SHIB")
+    def test_symbol_universe_excludes_noncrypto_assets_but_keeps_crypto_assets(self):
+        bases = (
+            "NVDAB", "SOXLB", "MUB", "GOOGLB", "TENCENTB",
+            "KUAISHOUB", "MEITUANB", "NVDLB", "NUB",
+            "BBB", "MDBB", "PENGB", "UVXYB", "U", "RWUSD",
+            "BNB", "ARB", "SHIB",
+            "DGB", "TRB", "CKB", "BB", "YB",
+        )
         exchange = {
             "symbols": [
                 {
@@ -1398,7 +1404,10 @@ class CryptoScannerTests(unittest.TestCase):
         with patch("scanner.api_get", side_effect=[exchange, tickers]):
             self.assertEqual(
                 scanner.get_exchange_symbols(),
-                ["SHIBUSDT", "ARBUSDT", "BNBUSDT"],
+                [
+                    "YBUSDT", "BBUSDT", "CKBUSDT", "TRBUSDT",
+                    "DGBUSDT", "SHIBUSDT", "ARBUSDT", "BNBUSDT",
+                ],
             )
 
     def test_symbol_universe_skips_malformed_metadata_and_tickers(self):
@@ -1430,17 +1439,17 @@ class CryptoScannerTests(unittest.TestCase):
             "symbols": [
                 {"symbol": "AAAUSDT", "baseAsset": "AAA", "quoteAsset": "USDT",
                  "status": "TRADING", "isSpotTradingAllowed": True},
-                {"symbol": "BBBUSDT", "baseAsset": "BBB", "quoteAsset": "USDT",
+                {"symbol": "ZZZUSDT", "baseAsset": "ZZZ", "quoteAsset": "USDT",
                  "status": "TRADING", "isSpotTradingAllowed": True},
             ]
         }
         tickers = [
             {"symbol": "AAAUSDT", "quoteVolume": "10"},
-            {"symbol": "BBBUSDT", "quoteVolume": "20"},
+            {"symbol": "ZZZUSDT", "quoteVolume": "20"},
         ]
         try:
             with patch("scanner.api_get", side_effect=[exchange, tickers]):
-                self.assertEqual(scanner.get_exchange_symbols(), ["BBBUSDT"])
+                self.assertEqual(scanner.get_exchange_symbols(), ["ZZZUSDT"])
         finally:
             scanner.MAX_SYMBOLS_TO_ANALYZE = old_limit
 

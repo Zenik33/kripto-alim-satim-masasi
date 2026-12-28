@@ -109,25 +109,16 @@ REAL_ORDERS_ENABLED = False
 
 EXCLUDED_BASES = {
     "USDC", "USDT", "BUSD", "TUSD", "FDUSD",
-    "USDP", "DAI", "USDE", "USDS", "PYUSD",
+    "USDP", "DAI", "USDE", "USDS", "PYUSD", "U",
     "EURC", "USTC", "BFUSD", "USDD", "FRAX",
-    "LUSD", "GUSD", "RLUSD", "USD1", "XUSD",
+    "LUSD", "GUSD", "RLUSD", "USD1", "XUSD", "RWUSD",
 }
 
-# Binance bStocks are tokenized securities backed by listed equities/ETFs,
-# not crypto assets. Keep them out of this crypto-only Spot universe.
-# Source list is maintained from Binance's official bStocks market listing.
-EXCLUDED_BSTOCKS = {
-    "AAOIB", "AAPLB", "AMATB", "AMDB", "AMCB", "AMZNB", "ARMB",
-    "ASMLB", "ASTSB", "AVGOB", "BABAB", "BEB", "BMNRB", "CBRSB",
-    "COHRB", "COINB", "CRCLB", "CRDOB", "CYPHB", "DELLB", "DRAMB",
-    "EWYB", "FLNCB", "FWDIB", "GLWB", "GOOGLB", "GSB", "HPEB",
-    "HOODB", "IBMB", "INTCB", "IRENB", "JPMB", "KUAISHOUB", "LLYB",
-    "LITEB", "MARVLB", "MEITUANB", "METAB", "MRVLB", "MSTRB", "MUB",
-    "NBISB", "NFLXB", "NOKB", "NVDAB", "NVDLB", "PDDB", "PLTRB",
-    "PYPLB", "QCOMB", "QQQB", "RKLBB", "SECZB", "SHAZB", "SMCIB",
-    "SMHB", "SNDKB", "SOXLB", "SOXSB", "SPCXB", "SPYB", "TENCENTB",
-    "TSLAB", "TSMB", "USDEB", "WDCB", "WENB", "ZMB",
+# Binance bStocks are tokenized securities, not crypto assets. Binance
+# names these instruments with a trailing B; only known crypto base assets
+# that naturally end in B are allowed through this conservative filter.
+CRYPTO_BASES_ENDING_B = {
+    "BNB", "DGB", "TRB", "CKB", "SHIB", "ARB", "BB", "YB",
 }
 
 EXCLUDED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR")
@@ -307,7 +298,10 @@ def get_exchange_symbols():
         if not base or not symbol or not symbol.endswith("USDT"):
             continue
 
-        if base in EXCLUDED_BASES or base in EXCLUDED_BSTOCKS:
+        if base in EXCLUDED_BASES:
+            continue
+
+        if base.endswith("B") and base not in CRYPTO_BASES_ENDING_B:
             continue
 
         if any(base.endswith(x) for x in EXCLUDED_SUFFIXES):
