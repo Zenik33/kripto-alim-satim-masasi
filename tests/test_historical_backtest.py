@@ -117,6 +117,47 @@ class HistoricalBacktestTests(unittest.TestCase):
                 alignment_offset_ms=4 * day_ms
             )
 
+    def test_historical_fetch_paginates_without_duplicate_candles(self):
+        interval = historical_backtest.FOUR_HOUR_MS
+        start = (1_800_000_000_000 // interval) * interval
+
+        def candle(index):
+            return {
+                "time": start + index * interval,
+                "open": 100.0,
+                "high": 101.0,
+                "low": 99.0,
+                "close": 100.5,
+                "volume": 1000.0,
+            }
+
+        first_page = [candle(index) for index in range(1000)]
+        second_page = [candle(index) for index in range(1000, 1002)]
+
+        with patch.object(
+            historical_backtest.time, "time", return_value=2_000_000.0
+        ), patch.object(
+            historical_backtest.time, "sleep"
+        ), patch.object(
+            scanner,
+            "get_klines",
+            side_effect=[first_page, second_page],
+        ) as get_klines:
+            candles = historical_backtest.fetch_historical_candles(
+                "TESTUSDT", "4h", history_days=365, warmup_days=14
+            )
+
+        self.assertEqual(len(candles), 1002)
+        self.assertEqual(
+            [item["time"] for item in candles],
+            [start + index * interval for index in range(1002)],
+        )
+        self.assertEqual(get_klines.call_count, 2)
+        self.assertEqual(
+            get_klines.call_args_list[1].kwargs["start_time"],
+            first_page[-1]["time"] + interval,
+        )
+
     def test_backtest_skips_horizons_crossing_missing_candles(self):
         four_ms = historical_backtest.FOUR_HOUR_MS
         day_ms = historical_backtest.DAY_MS
@@ -209,6 +250,42 @@ class HistoricalBacktestTests(unittest.TestCase):
             actual = scanner.analyze_symbol("TESTUSDT")
 
         self.assertEqual(actual, expected)
+
+    def test_backtest_excludes_indicator_warmup_before_evaluation_start(self):
+        four_ms = historical_backtest.FOUR_HOUR_MS
+        day_ms = historical_backtest.DAY_MS
+        week_ms = historical_backtest.WEEK_MS
+        base = (1_800_000_000_000 // week_ms) * week_ms
+
+        def candles(start, interval, count):
+            return [
+                {
+                    "time": start + index * interval,
+                    "open": 100.0,
+                    "high": 102.0,
+                    "low": 99.0,
+                    "close": 100.0 + index * 0.1,
+                    "volume": 1000.0,
+                }
+                for index in range(count)
+            ]
+
+        daily = candles(base - 100 * day_ms, day_ms, 150)
+        four_hour = candles(base, four_ms, 70)
+        weekly = candles(base - 60 * week_ms + 4 * day_ms, week_ms, 80)
+        btc = candles(base - 100 * four_ms, four_ms, 120)
+        last_signal_time = four_hour[-7]["time"] + four_ms
+
+        observations = historical_backtest.backtest_symbol(
+            "TESTUSDT",
+            daily,
+            four_hour,
+            weekly,
+            btc,
+            evaluation_start_ms=last_signal_time + 1,
+        )
+
+        self.assertEqual(observations, [])
 
     def test_backtest_uses_only_closed_timeframes_and_enters_next_candle(self):
         four_ms = historical_backtest.FOUR_HOUR_MS
