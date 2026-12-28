@@ -157,5 +157,76 @@
         5
       ]
     }
-  ]
+  ],
+  "result_status": "matched",
+  "result_matched_at": "2026-12-28T19:32:22.099103+03:00",
+  "published_result": {
+    "source": "https://tjkbulten.com/sonuclar/28-aralik-2026/bursa/6-kosu",
+    "captured_at": "2026-12-28T19:32:22.099103+03:00",
+    "finish_order": [
+      {
+        "position": 1,
+        "number": 2,
+        "name": ""
+      },
+      {
+        "position": 2,
+        "number": 3,
+        "name": ""
+      },
+      {
+        "position": 3,
+        "number": 6,
+        "name": ""
+      },
+      {
+        "position": 4,
+        "number": 7,
+        "name": ""
+      }
+    ],
+    "evaluation": {
+      "schema_version": 1,
+      "winner_number": 2,
+      "winner_prediction_rank": 6,
+      "winner_in_top3": false,
+      "winner_in_top5": false,
+      "ordered_pair": null,
+      "sixfold_coupons": [
+        {
+          "start_number": 1,
+          "coupon_number": 1,
+          "evaluated_legs": 1,
+          "hit_legs": 0,
+          "all_legs_hit": null,
+          "complete": false,
+          "legs": [
+            {
+              "start_number": 1,
+              "race_number": 6,
+              "winner": 2,
+              "hit": false
+            }
+          ]
+        },
+        {
+          "start_number": 4,
+          "coupon_number": 2,
+          "evaluated_legs": 1,
+          "hit_legs": 0,
+          "all_legs_hit": null,
+          "complete": false,
+          "legs": [
+            {
+              "start_number": 4,
+              "race_number": 6,
+              "winner": 2,
+              "hit": false
+            }
+          ]
+        }
+      ],
+      "resulting_horses": 4
+    }
+  }
 }
