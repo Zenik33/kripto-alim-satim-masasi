@@ -71,6 +71,7 @@ class HistoricalBacktestTests(unittest.TestCase):
                 regime_confidence["bull_normal_vol"]["status"],
                 "insufficient_clusters",
             )
+            self.assertIn("medyan GA95", historical_backtest.render_text_report(report))
             for period_name in ("development", "validation", "holdout"):
                 self.assertEqual(
                     set(periods[period_name]["by_symbol"]),
@@ -334,7 +335,12 @@ class HistoricalBacktestTests(unittest.TestCase):
         self.assertEqual(first["block_days"], 7)
         self.assertEqual(first["bootstrap_samples"], 500)
         self.assertEqual(first["average_net_pct_ci_95"], second["average_net_pct_ci_95"])
+        self.assertEqual(first["median_net_pct_ci_95"], second["median_net_pct_ci_95"])
         self.assertEqual(first["win_rate_ci_95"], second["win_rate_ci_95"])
+        self.assertLessEqual(
+            first["median_net_pct_ci_95"][0],
+            first["median_net_pct_ci_95"][1],
+        )
         self.assertLessEqual(first["average_net_pct_ci_95"][0], first["average_net_pct_ci_95"][1])
 
     def test_clustered_bootstrap_refuses_too_few_independent_timestamps(self):
@@ -351,6 +357,7 @@ class HistoricalBacktestTests(unittest.TestCase):
 
         self.assertEqual(result["status"], "insufficient_clusters")
         self.assertIsNone(result["average_net_pct_ci_95"])
+        self.assertIsNone(result["median_net_pct_ci_95"])
         self.assertEqual(result["bootstrap_samples"], 0)
 
     def test_clustered_bootstrap_accepts_sparse_signals_across_multiple_weeks(self):
