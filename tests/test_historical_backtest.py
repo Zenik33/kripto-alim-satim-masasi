@@ -63,6 +63,14 @@ class HistoricalBacktestTests(unittest.TestCase):
                 ]["status"],
                 "insufficient_clusters",
             )
+            regime_confidence = periods["holdout"]["clustered_confidence"][
+                "by_market_regime"
+            ]
+            self.assertEqual(set(regime_confidence), {"bull_normal_vol"})
+            self.assertEqual(
+                regime_confidence["bull_normal_vol"]["status"],
+                "insufficient_clusters",
+            )
             for period_name in ("development", "validation", "holdout"):
                 self.assertEqual(
                     set(periods[period_name]["by_symbol"]),
@@ -94,6 +102,13 @@ class HistoricalBacktestTests(unittest.TestCase):
         self.assertEqual(periods["development"]["count"], 0)
         self.assertEqual(periods["validation"]["count"], 0)
         self.assertEqual(periods["holdout"]["count"], 0)
+        self.assertEqual(
+            periods["holdout"]["clustered_confidence"]["by_market_regime"],
+            {},
+        )
+        self.assertIn("BLOK BOOTSTRAP", historical_backtest.render_text_report(
+            historical_backtest.build_report([], 0, 0, [], [])
+        ))
 
     def test_summary_reports_sample_size_and_profit_factor(self):
         stats = historical_backtest.summarize_returns([1.0, -0.5, 0.0])

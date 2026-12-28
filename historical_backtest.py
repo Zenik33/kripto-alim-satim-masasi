@@ -511,6 +511,7 @@ def _walk_forward_periods(rows):
                     "approved": clustered_bootstrap_summary([]),
                     "rejected_near_miss": clustered_bootstrap_summary([]),
                 },
+                "by_market_regime": {},
             },
             "by_kind": {
                 "approved": empty,
@@ -574,6 +575,22 @@ def _walk_forward_periods(rows):
                         seed=20261228 + sum(ord(char) for char in name + kind),
                     )
                     for kind in ("approved", "rejected_near_miss")
+                },
+                "by_market_regime": {
+                    regime: clustered_bootstrap_summary(
+                        [
+                            item for item in selected_rows
+                            if (item.get("market_regime") or "unknown") == regime
+                        ],
+                        bootstrap_samples=300,
+                        seed=20261228 + sum(
+                            ord(char) for char in name + regime
+                        ),
+                    )
+                    for regime in sorted({
+                        item.get("market_regime") or "unknown"
+                        for item in selected_rows
+                    })
                 },
             },
             "first_signal_time_utc": (
@@ -804,6 +821,21 @@ def render_text_report(report):
                 f"{horizon} {period_name} yakin-red ortalama net GA95: "
                 f"{interval_text} | zaman damgasi: "
                 f"{confidence['unique_signal_timestamps']}"
+            )
+
+        holdout_regimes = data["chronological_periods"]["holdout"][
+            "clustered_confidence"
+        ]["by_market_regime"]
+        for regime, confidence in sorted(holdout_regimes.items()):
+            interval = confidence["average_net_pct_ci_95"]
+            if interval is None:
+                interval_text = "yetersiz zaman-kumesi"
+            else:
+                interval_text = f"%{interval[0]:+.3f} .. %{interval[1]:+.3f}"
+            lines.append(
+                f"{horizon} holdout rejim {regime} ortalama net GA95: "
+                f"{interval_text} | N={confidence['observations']} | "
+                f"zaman damgasi={confidence['unique_signal_timestamps']}"
             )
 
     lines.extend(["", "YONTEM SINIRLARI"])
