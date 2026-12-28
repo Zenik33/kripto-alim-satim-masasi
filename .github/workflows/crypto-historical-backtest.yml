@@ -50,5 +50,18 @@ jobs:
           git add reports/crypto/backtest/latest.json reports/crypto/backtest/latest.txt
           if ! git diff --cached --quiet; then
             git commit -m "Update historical crypto signal backtest"
-            git push
+            # The live scanner can commit paper state at the same time.
+            # Rebase the report commit on the latest main before retrying.
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                echo "Backtest raporu main dalina kaydedildi."
+                exit 0
+              fi
+              echo "Eszamanli main guncellemesi; ${attempt}. deneme yeniden yapilacak."
+              sleep $((attempt * 2))
+            done
+            echo "Backtest raporu 5 denemede main dalina yazilamadi." >&2
+            exit 1
           fi
