@@ -1,4 +1,3 @@
-
 name: Kripto Tarayıcı
 
 on:
@@ -11,6 +10,8 @@ on:
       - 'telegram_archive.py'
       - 'tests/test_telegram_archive.py'
       - 'tests/test_crypto_scanner.py'
+      - 'tests/test_crypto_auxiliary_bots.py'
+      - 'requirements.txt'
       - '.github/workflows/scanner.yml'
   pull_request:
     paths:
@@ -20,52 +21,68 @@ on:
       - 'tests/test_crypto_scanner.py'
       - 'tests/test_crypto_auxiliary_bots.py'
       - 'tests/test_telegram_archive.py'
+      - 'requirements.txt'
       - '.github/workflows/scanner.yml'
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: kripto-tarayici
   cancel-in-progress: false
 
 jobs:
-  tarama:
+  tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - name: Depoyu indir
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
       - name: Python kur
         uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-
       - name: Bağımlılıkları yükle
         run: |
           if [ -f requirements.txt ]; then
             python -m pip install --upgrade pip
             pip install -r requirements.txt
           fi
-
       - name: Kripto tarayici birim testleri
         run: python -m unittest discover -s tests -p 'test_crypto_scanner.py' -v
-
       - name: Kripto yardimci bot testleri
         run: python -m unittest discover -s tests -p 'test_crypto_auxiliary_bots.py' -v
-
       - name: Telegram mesaj arsivi testleri
         run: python -m unittest discover -s tests -p 'test_telegram_archive.py' -v
 
+  tarama:
+    if: github.event_name != 'pull_request'
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Python kur
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Bağımlılıkları yükle
+        run: |
+          if [ -f requirements.txt ]; then
+            python -m pip install --upgrade pip
+            pip install -r requirements.txt
+          fi
       - name: Kripto tarayıcıyı çalıştır
-        if: github.event_name != 'pull_request'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -77,15 +94,11 @@ jobs:
         run: |
           python scanner.py
           python auxiliary_bots.py
-
       - name: Git kimliğini ayarla
-        if: github.event_name != 'pull_request'
         run: |
           git config user.name "Kripto Tarayici"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
       - name: Sanal işlem kayıtlarını kaydet
-        if: github.event_name != 'pull_request'
         run: |
           git add paper_state.json reports/crypto
           if ! git diff --cached --quiet; then
@@ -93,9 +106,7 @@ jobs:
           else
             echo "Kaydedilecek yeni sanal işlem kaydı yok."
           fi
-
       - name: GitHub değişikliklerini al ve gönder
-        if: github.event_name != 'pull_request'
         run: |
           for attempt in 1 2 3 4 5; do
             git fetch origin main
