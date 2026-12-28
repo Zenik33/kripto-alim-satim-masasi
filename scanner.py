@@ -656,7 +656,7 @@ def analyze_timeframe(candles):
 # SEMBOL ANALIZI
 # ============================================================
 
-def analyze_symbol(symbol):
+def analyze_symbol_from_timeframes(symbol, daily_timeframe, four_timeframe, weekly_timeframe):
     result = {
         "symbol": symbol,
         "approved": False,
@@ -664,8 +664,8 @@ def analyze_symbol(symbol):
     }
 
     try:
-        daily = analyze_timeframe(get_klines(symbol, "1d", 100))
-        four = analyze_timeframe(get_klines(symbol, "4h", 100))
+        daily = daily_timeframe
+        four = four_timeframe
 
         if not daily["valid"]:
             result["reason"] = "Gunluk: " + daily["reason"]
@@ -675,8 +675,8 @@ def analyze_symbol(symbol):
             result["reason"] = "4 saatlik: " + four["reason"]
             return result
 
-        weekly = analyze_timeframe(get_klines(symbol, "1w", 100))
-        weekly_ok = weekly["valid"]
+        weekly = weekly_timeframe
+        weekly_ok = isinstance(weekly, dict) and weekly.get("valid") is True
 
         # Birleşik puanı filtrelerden önce hesapla ki reddedilen ama
         # ölçmeye değer adaylar da işlem açmadan gölge takibe alınabilsin.
@@ -788,6 +788,28 @@ def analyze_symbol(symbol):
 
         return result
 
+    except Exception as error:
+        result["reason"] = f"{type(error).__name__}: {error}"
+        result["error"] = True
+        return result
+
+
+
+def analyze_symbol(symbol):
+    result = {
+        "symbol": symbol,
+        "approved": False,
+        "reason": "",
+    }
+
+    try:
+        daily = analyze_timeframe(get_klines(symbol, "1d", 100))
+        four = analyze_timeframe(get_klines(symbol, "4h", 100))
+        if not daily["valid"] or not four["valid"]:
+            weekly = {"valid": False, "reason": "Haftalik analiz atlandi"}
+        else:
+            weekly = analyze_timeframe(get_klines(symbol, "1w", 100))
+        return analyze_symbol_from_timeframes(symbol, daily, four, weekly)
     except Exception as error:
         result["reason"] = f"{type(error).__name__}: {error}"
         result["error"] = True
