@@ -2109,9 +2109,17 @@ def score_race(horses):
         adjusted_score = 50.0 + (raw_score - 50.0) * coverage_factor
         horse["raw_score"] = round(raw_score, 2)
         horse["coverage_factor"] = coverage_factor
+        data_coverage = (
+            (0.55 * reliability if valid_form else 0.0)
+            + (0.35 if valid_hp else 0.0)
+            + (0.10 if valid_weight else 0.0)
+        )
         horse["score"] = round(adjusted_score, 2)
         horse["reliability"] = round(confidence, 1)
-        horse["data_confidence"] = round(confidence, 1)
+        # Veri yeterliligi, puanlamada kullanilabilen bilesenlerin gercek
+        # agirlikli kapsamini ve form gecmisinin uzunlugunu yansitir.
+        # Bu deger kazanma olasiligi veya tahmin gucu degildir.
+        horse["data_confidence"] = round(data_coverage * 100.0, 1)
 
     horses.sort(
         key=lambda horse: (
@@ -4304,7 +4312,7 @@ def format_report(
     )
 
     lines.append(
-        "📌 Veri yeterliliği puanı, form geçmişi ve HP verisinin kullanılabilirliğini gösterir; kazanma olasılığı değildir."
+        "📌 Veri yeterliliği puanı; form geçmişi, HP ve kilo bileşenlerinin kullanılabilir kapsamını gösterir, kazanma olasılığı değildir."
     )
     lines.append(
         "📌 Ana sıralama, Altılı ve Sıralı İkili için en az 2 form sonucu ve geçerli HP verisi zorunludur."

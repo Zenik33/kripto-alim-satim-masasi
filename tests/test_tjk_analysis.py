@@ -245,7 +245,7 @@ class TJKAnalysisTests(unittest.TestCase):
                 horse = {"form": [1, 2], "hp": hp}
                 score_race([horse])
                 self.assertFalse(has_complete_data(horse))
-                self.assertEqual(horse["data_confidence"], 61.0)
+                self.assertEqual(horse["data_confidence"], 34.1)
                 self.assertLess(horse["score"], 100.0)
 
         self.assertFalse(has_complete_data({"form": [1, 2], "hp": 141}))
@@ -267,6 +267,18 @@ class TJKAnalysisTests(unittest.TestCase):
         )
         self.assertEqual(by_number[1]["data_confidence"], 100.0)
 
+    def test_data_confidence_reflects_missing_weight_component(self):
+        horses = [
+            {"number": 1, "form": [1, 1, 1, 1, 1, 1], "hp": 80},
+            {"number": 2, "form": [1, 1, 1, 1, 1, 1], "hp": 80, "weight": 56},
+        ]
+        score_race(horses)
+        by_number = {horse["number"]: horse for horse in horses}
+        self.assertEqual(by_number[1]["data_confidence"], 90.0)
+        self.assertEqual(by_number[2]["data_confidence"], 100.0)
+        # Eksik kilo verisi siralama puanini bozmaz; kalan agirliklar dagitilir.
+        self.assertIsNotNone(by_number[1]["score"])
+
     def test_score_race_redistributes_missing_or_invalid_weight(self):
         horses = [
             {"number": 1, "form": [1, 2, 3], "hp": 80, "weight": None},
@@ -274,8 +286,8 @@ class TJKAnalysisTests(unittest.TestCase):
         ]
         score_race(horses)
         self.assertAlmostEqual(horses[0]["score"], horses[1]["score"], places=6)
-        self.assertEqual(horses[0]["data_confidence"], 87.9)
-        self.assertEqual(horses[1]["data_confidence"], 87.9)
+        self.assertEqual(horses[0]["data_confidence"], 77.9)
+        self.assertEqual(horses[1]["data_confidence"], 77.9)
 
     def test_score_race_accepts_finite_positive_hp(self):
         horse = {"form": [], "hp": 100}
@@ -2522,9 +2534,9 @@ class TJKAnalysisTests(unittest.TestCase):
         scored = score_race(horses)
         by_number = {horse["number"]: horse for horse in scored}
         self.assertGreater(by_number[1]["score"], 50.0)
-        self.assertEqual(by_number[1]["data_confidence"], 30.0)
+        self.assertEqual(by_number[1]["data_confidence"], 35.0)
         self.assertGreater(by_number[2]["score"], 50.0)
-        self.assertEqual(by_number[2]["data_confidence"], 69.0)
+        self.assertEqual(by_number[2]["data_confidence"], 42.9)
         self.assertIsNone(by_number[3]["score"])
         self.assertFalse(has_complete_data(None))
         self.assertFalse(has_complete_data([]))
@@ -2572,7 +2584,7 @@ class TJKAnalysisTests(unittest.TestCase):
         scored = score_race(horses)
         by_number = {horse["number"]: horse for horse in scored}
         # Bozuk form, HP-only kayıttan daha yüksek güven üretmemeli.
-        self.assertEqual(by_number[1]["data_confidence"], 30.0)
+        self.assertEqual(by_number[1]["data_confidence"], 35.0)
         self.assertEqual(by_number[1]["score"], by_number[2]["score"])
 
     def test_form_score_does_not_treat_boolean_as_first_place(self):
