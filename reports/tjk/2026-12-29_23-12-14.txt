@@ -1,0 +1,180 @@
+🏇 TJK ANALİZ BOTU v3.20
+Tarih: 29.12.2026 23:11
+
+🏇 TJK AT YARIŞI ANALİZİ v3.20
+Hipodrom: ADANA
+Okunan koşu: 9
+Altılı başlangıcı: Doğrulanamadı
+
+🏁 1. KOŞU | 14:00
+1500 m | Sentetik
+⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+
+🏁 2. KOŞU | 14:30
+1300 m | Sentetik
+⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+
+🏁 3. KOŞU | 15:00
+2000 m | Kum
+⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+
+🏁 4. KOŞU | 15:30
+2100 m | Kum
+⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+
+🏁 5. KOŞU | 16:00
+1500 m | Sentetik
+⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+
+🏁 6. KOŞU | 16:30
+1300 m | Kum
+⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+
+🏁 7. KOŞU | 17:00
+1500 m | Sentetik
+⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+
+🏁 8. KOŞU | 17:30
+1500 m | Sentetik
+⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+
+🏁 9. KOŞU | 18:00
+1300 m | Kum
+⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+
+🎟️ ALTILI: Güvenilir veriyle kupon oluşturulamadı.
+Altılı başlangıç işareti doğrulanamadı.
+
+📌 Puanlar kazanma olasılığı değildir.
+📌 Veri yeterliliği puanı; form geçmişi, HP ve kilo bileşenlerinin kullanılabilir kapsamını gösterir, kazanma olasılığı değildir.
+📌 Ana sıralama, Altılı ve Sıralı İkili için en az 2 form sonucu ve geçerli HP verisi zorunludur.
+📌 Bu şartı karşılamayan atlar eksik veri nedeniyle ana kupon seçimlerine alınmaz.
+📌 Puanlama: form %55, HP %35, kilo %10. Geçerli kilo verisi yoksa kalan ağırlıklar yeniden dağıtılır.
+📌 Jokey, mesafe ve pist uyumu şu an puana dahil değildir.
+📌 Gerçek bahis oynanmaz; sonuç garantisi yoktur.
+📌 Tek veri kaynağı bulunan atların puanı, tam verili atlarla karşılaştırmada notr 50’ye yaklaştırılır.
+📌 Her Altılı için ayrı 100 TL örnek bütçe uygulanır.
+📌 Kaynak: TJK resmi günlük yarış programı PDF'i.
+
+🏇 TJK AT YARIŞI ANALİZİ v3.20
+Hipodrom: ANTALYA
+Okunan koşu: 9
+Altılı başlangıcı: Doğrulanamadı
+
+🏁 1. KOŞU | 17:15
+1500 m | Sentetik
+⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+
+🏁 2. KOŞU | 17:45
+2100 m | Sentetik
+⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+
+🏁 3. KOŞU | 18:30
+1300 m | Sentetik
+⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+
+🏁 4. KOŞU | 19:00
+1500 m | Sentetik
+⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+
+🏁 5. KOŞU | 19:30
+1700 m | Sentetik
+⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+
+🏁 6. KOŞU | 20:00
+1400 m | Kum
+⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+
+🏁 7. KOŞU | 20:30
+1400 m | Kum
+⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+
+🏁 8. KOŞU | 21:00
+1500 m | Sentetik
+⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+
+🏁 9. KOŞU | 21:30
+1400 m | Sentetik
+⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+
+🎟️ ALTILI: Güvenilir veriyle kupon oluşturulamadı.
+Altılı başlangıç işareti doğrulanamadı.
+
+📌 Puanlar kazanma olasılığı değildir.
+📌 Veri yeterliliği puanı; form geçmişi, HP ve kilo bileşenlerinin kullanılabilir kapsamını gösterir, kazanma olasılığı değildir.
+📌 Ana sıralama, Altılı ve Sıralı İkili için en az 2 form sonucu ve geçerli HP verisi zorunludur.
+📌 Bu şartı karşılamayan atlar eksik veri nedeniyle ana kupon seçimlerine alınmaz.
+📌 Puanlama: form %55, HP %35, kilo %10. Geçerli kilo verisi yoksa kalan ağırlıklar yeniden dağıtılır.
+📌 Jokey, mesafe ve pist uyumu şu an puana dahil değildir.
+📌 Gerçek bahis oynanmaz; sonuç garantisi yoktur.
+📌 Tek veri kaynağı bulunan atların puanı, tam verili atlarla karşılaştırmada notr 50’ye yaklaştırılır.
+📌 Her Altılı için ayrı 100 TL örnek bütçe uygulanır.
+📌 Kaynak: TJK resmi günlük yarış programı PDF'i.
+
+📚 Start öncesi değiştirilemez tahmin kaydı: 0 yeni koşu.
+🎯 Altılı kupon değerlendirmesi: 4 kupon; 4 kuponun 6 ayağı da sonuçlandı.
+🏁 Yarış sonuç sayfasıyla eşleştirilen yeni tahmin: 0 koşu.
+⏳ Sonuç bekleyen: 3 | Süresi dolan, başarı hesabına alınmayan: 0.
+📊 GEÇMİŞ TAHMİN PERFORMANSI
+⚠️ Küçük örneklem: başarı oranları henüz güvenilir performans ölçüsü değildir.
+Sonuçla eşleşen koşu: 24
+Kazanan ilk sıradaki tahminde: 4/24 (%16.7; %6.7-%35.9 %95 güven aralığı)
+Kazanan ilk 3 tahminde: 12/24 (%50.0; %31.4-%68.6 %95 güven aralığı)
+Kazanan ilk 5 tahminde: 15/24 (%62.5; %42.7-%78.8 %95 güven aralığı)
+Kazanan tahmin listesinde yok: 3/24 (%12.5; %4.3-%31.0 %95 güven aralığı)
+Listelenen kazananların ortalama tahmin sırası: 3.90 (n=21)
+Ortalama ters sıra puanı (MRR): 0.426 (n=21)
+İlk tahminin veri güveni kırılımı (ilk 1 / ilk 3):
+- düşük (<%50): veri yok (n=0)
+- orta (%50–74): veri yok (n=0)
+- yüksek (≥%75): ilk 1 4/24; ilk 3 12/24
+Not: Veri güveni grupları yalnızca arşivlenmiş ilk tahminin veri yeterliliğini gösterir; kazanma olasılığı değildir.
+Sıralı İkili ilk atı kazandı: 0/3 (%0.0; %0.0-%56.2 %95 güven aralığı)
+Sıralı İkili tam sıra tuttu: 0/3 (%0.0; %0.0-%56.2 %95 güven aralığı)
+Alternatif at ikinci oldu: 0/3 (%0.0; %0.0-%56.2 %95 güven aralığı)
+Altılı ayak isabeti: 10/24 (%41.7; %24.5-%61.2 %95 güven aralığı)
+Tamamlanan Altılı kupon başarısı: 0/4 (%0.0; %0.0-%49.0 %95 güven aralığı)
+Pist türü kırılımı:
+- Kum: ilk 1 3/14 (%21.4; %7.6-%47.6 %95 güven aralığı); ilk 3 7/14 (%50.0; %26.8-%73.2 %95 güven aralığı)
+- Sentetik: ilk 1 1/10 (%10.0; %1.8-%40.4 %95 güven aralığı); ilk 3 5/10 (%50.0; %23.7-%76.3 %95 güven aralığı)
+Mesafe kırılımı:
+- 1200–1599 m: ilk 1 3/20 (%15.0; %5.2-%36.0 %95 güven aralığı); ilk 3 10/20 (%50.0; %29.9-%70.1 %95 güven aralığı)
+- 1600–1999 m: ilk 1 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
+- ≥2000 m: ilk 1 0/3 (%0.0; %0.0-%56.2 %95 güven aralığı); ilk 3 1/3 (%33.3; %6.1-%79.2 %95 güven aralığı)
+Yarış sınıfı kırılımı:
+- 7. Koşu KV-8, 2 Yaşlı İngilizler, 57.00 kg 20.30: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
+- Handikap 14/Dişi /H2, 2 Yaşlı İngilizler, kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
+- Handikap 15 /H1, 3 Yaşlı İngilizler, kg: ilk 1 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
+- Handikap 15/DHÖW /H1, 4 ve Yukarı Araplar, kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
+- Handikap 15/Dişi /H2, 3 ve Yukarı İngilizler, kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
+- Handikap 17 /H1, 3 ve Yukarı İngilizler, kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
+- Handikap 21 /H1, 3 ve Yukarı İngilizler, kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
+- KV-8, 3 ve Yukarı İngilizler, 59.00 60.00 60.00kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
+- Maiden, 2 Yaşlı İngilizler, 57.00 kg: ilk 1 2/5 (%40.0; %11.8-%76.9 %95 güven aralığı); ilk 3 3/5 (%60.0; %23.1-%88.2 %95 güven aralığı)
+- Maiden/DHÖW, 3 Yaşlı Araplar, 57.00 kg: ilk 1 0/3 (%0.0; %0.0-%56.2 %95 güven aralığı); ilk 3 1/3 (%33.3; %6.1-%79.2 %95 güven aralığı)
+- SATIŞ 1, 3 Yaşlı İngilizler, 58.00 kg: ilk 1 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
+- ŞARTLI 3, 3 Yaşlı İngilizler, 58.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
+- ŞARTLI 4/DHÖ/Y1, 4 ve Yukarı Araplar, 57.50 59.50 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
+- ŞARTLI 4/Dişi, 2 Yaşlı İngilizler, 57.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
+- ŞARTLI 5, 3 ve Yukarı İngilizler, 59.00 60.00 60.00kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
+- ŞARTLI 5/DHÖW, 4 ve Yukarı Araplar, 57.50 59.50 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
+- ŞARTLI 5/DHÖW, 4 ve Yukarı Araplar, 58.00 59.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
+- ŞARTLI 5/DHÖW/Dişi, 3 Yaşlı Araplar, 57.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
+Hipodrom kırılımı:
+- ADANA: ilk 3 2/6 (%33.3; %9.7-%70.0 %95 güven aralığı); Altılı ayak veri yok (n=0)
+- ANTALYA: ilk 3 5/9 (%55.6; %26.7-%81.1 %95 güven aralığı); Altılı ayak 3/12 (%25.0; %8.9-%53.2 %95 güven aralığı)
+- BURSA: ilk 3 5/9 (%55.6; %26.7-%81.1 %95 güven aralığı); Altılı ayak 7/12 (%58.3; %32.0-%80.7 %95 güven aralığı)
+
+📋 HİPODROM DURUMU
+ADANA: 9 koşu, 117 at okundu. 0 güncel Altılı başlangıcı, 0 kupon oluşturuldu.
+ANKARA: Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.
+ANTALYA: 9 koşu, 99 at okundu. 0 güncel Altılı başlangıcı, 0 kupon oluşturuldu.
+BURSA: Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.
+ISTANBUL: Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.
+IZMIR: Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.
+KOCAELI: Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.
+
+Toplam doğrulanan koşu: 18
+Toplam okunan at: 216
+
+Bu rapor otomatik veri okumasına dayanır. Programda değişiklik veya koşmaz at bilgisi olabilir.

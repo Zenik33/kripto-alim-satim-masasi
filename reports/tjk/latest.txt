@@ -1,10 +1,10 @@
 🏇 TJK ANALİZ BOTU v3.20
-Tarih: 29.12.2026 23:09
+Tarih: 29.12.2026 23:11
 
 🏇 TJK AT YARIŞI ANALİZİ v3.20
 Hipodrom: ADANA
 Okunan koşu: 9
-Altılı başlangıçları: 1. koşu, 4. koşu
+Altılı başlangıcı: Doğrulanamadı
 
 🏁 1. KOŞU | 14:00
 1500 m | Sentetik
@@ -43,7 +43,7 @@ Altılı başlangıçları: 1. koşu, 4. koşu
 ⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
 
 🎟️ ALTILI: Güvenilir veriyle kupon oluşturulamadı.
-Altı koşunun tamamı doğrulanamadı veya veri uyuşmazlığı bulundu.
+Altılı başlangıç işareti doğrulanamadı.
 
 📌 Puanlar kazanma olasılığı değildir.
 📌 Veri yeterliliği puanı; form geçmişi, HP ve kilo bileşenlerinin kullanılabilir kapsamını gösterir, kazanma olasılığı değildir.
@@ -59,7 +59,7 @@ Altı koşunun tamamı doğrulanamadı veya veri uyuşmazlığı bulundu.
 🏇 TJK AT YARIŞI ANALİZİ v3.20
 Hipodrom: ANTALYA
 Okunan koşu: 9
-Altılı başlangıçları: 1. koşu, 4. koşu
+Altılı başlangıcı: Doğrulanamadı
 
 🏁 1. KOŞU | 17:15
 1500 m | Sentetik
@@ -98,7 +98,7 @@ Altılı başlangıçları: 1. koşu, 4. koşu
 ⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
 
 🎟️ ALTILI: Güvenilir veriyle kupon oluşturulamadı.
-Altı koşunun tamamı doğrulanamadı veya veri uyuşmazlığı bulundu.
+Altılı başlangıç işareti doğrulanamadı.
 
 📌 Puanlar kazanma olasılığı değildir.
 📌 Veri yeterliliği puanı; form geçmişi, HP ve kilo bileşenlerinin kullanılabilir kapsamını gösterir, kazanma olasılığı değildir.
@@ -166,9 +166,9 @@ Hipodrom kırılımı:
 - BURSA: ilk 3 5/9 (%55.6; %26.7-%81.1 %95 güven aralığı); Altılı ayak 7/12 (%58.3; %32.0-%80.7 %95 güven aralığı)
 
 📋 HİPODROM DURUMU
-ADANA: 9 koşu, 117 at okundu. 2 Altılı başlangıcı, 0 kupon oluşturuldu.
+ADANA: 9 koşu, 117 at okundu. 0 güncel Altılı başlangıcı, 0 kupon oluşturuldu.
 ANKARA: Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.
-ANTALYA: 9 koşu, 99 at okundu. 2 Altılı başlangıcı, 0 kupon oluşturuldu.
+ANTALYA: 9 koşu, 99 at okundu. 0 güncel Altılı başlangıcı, 0 kupon oluşturuldu.
 BURSA: Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.
 ISTANBUL: Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.
 IZMIR: Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.

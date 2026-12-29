@@ -1,10 +1,10 @@
 {
   "version": "3.20",
-  "date": "2026-12-29T23:09:10.732952+03:00",
+  "date": "2026-12-29T23:11:56.613494+03:00",
   "status": {
-    "ADANA": "9 koşu, 117 at okundu. 2 Altılı başlangıcı, 0 kupon oluşturuldu.",
+    "ADANA": "9 koşu, 117 at okundu. 0 güncel Altılı başlangıcı, 0 kupon oluşturuldu.",
     "ANKARA": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
-    "ANTALYA": "9 koşu, 99 at okundu. 2 Altılı başlangıcı, 0 kupon oluşturuldu.",
+    "ANTALYA": "9 koşu, 99 at okundu. 0 güncel Altılı başlangıcı, 0 kupon oluşturuldu.",
     "BURSA": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
     "ISTANBUL": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
     "IZMIR": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
@@ -18,10 +18,7 @@
       "horse_count": 117,
       "source_kind": "PDF",
       "source_url": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Adana-GunlukYarisProgrami-TR.pdf",
-      "sixfold_starts": [
-        1,
-        4
-      ],
+      "sixfold_starts": [],
       "coupon_count": 0,
       "coupons": [],
       "strongest_ordered_pair": null
@@ -43,10 +40,7 @@
       "horse_count": 99,
       "source_kind": "PDF",
       "source_url": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
-      "sixfold_starts": [
-        1,
-        4
-      ],
+      "sixfold_starts": [],
       "coupon_count": 0,
       "coupons": [],
       "strongest_ordered_pair": null
@@ -100,6 +94,6 @@
       "source_error_message": "HTML kaynağı HTTP 403 döndürdü; Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261229-resmi-program-Kocaeli.pdf"
     }
   },
-  "last_report_fingerprint": "09f0ea239135d475803c67a97c9432f87c06467ec2f360cb63fa91966b8add69",
-  "last_report_sent_at": 1798574970.4382443
+  "last_report_fingerprint": "53b6156325bb023f3d5a2f2f212c273644bb26c112ca636b25cbbf309123f2da",
+  "last_report_sent_at": 1798575134.2825298
 }
