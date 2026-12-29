@@ -1802,6 +1802,23 @@ class TJKAnalysisTests(unittest.TestCase):
         )
 
 
+    def test_filter_upcoming_sixfold_starts_excludes_started_and_unknown_races(self):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
+        now = datetime(2026, 12, 29, 16, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        races = [
+            {"number": 1, "time": "15:30"},
+            {"number": 2, "time": "16:30"},
+            {"number": 3, "time": "not-known"},
+        ]
+        self.assertEqual(
+            tjk_analiz.filter_upcoming_sixfold_starts(
+                races, [1, 2, 3, 4], now
+            ),
+            [2],
+        )
+
     def test_live_report_hides_started_race_picks_and_pair(self):
         from datetime import datetime
         from zoneinfo import ZoneInfo

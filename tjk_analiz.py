@@ -4075,6 +4075,19 @@ def race_is_upcoming(race, now):
     return scheduled_start > now
 
 
+def filter_upcoming_sixfold_starts(races, sixfold_starts, now):
+    """Yalnizca henuz baslamamis kosularin Altılı başlangıçlarini döndür."""
+    race_by_number = {
+        race.get("number"): race
+        for race in races
+        if isinstance(race, dict)
+    }
+    return [
+        start for start in sixfold_starts
+        if race_is_upcoming(race_by_number.get(start), now)
+    ]
+
+
 def format_report(
     track_name,
     races,
@@ -4831,6 +4844,11 @@ def main():
                 html,
                 valid_races
             )
+            upcoming_sixfold_starts = filter_upcoming_sixfold_starts(
+                valid_races,
+                sixfold_starts,
+                now,
+            )
 
             upcoming_races = [
                 race for race in valid_races
@@ -4839,7 +4857,7 @@ def main():
             coupons = [
                 coupon for coupon in build_all_coupons(
                     valid_races,
-                    sixfold_starts
+                    upcoming_sixfold_starts
                 )
                 if all(
                     race_is_upcoming(race, now)
@@ -4854,7 +4872,7 @@ def main():
             report = format_report(
                 track_name,
                 valid_races,
-                sixfold_starts,
+                upcoming_sixfold_starts,
                 coupons,
                 pair,
                 source_kind=source_kind,
@@ -4874,7 +4892,7 @@ def main():
             status[track_name] = (
                 f"{len(valid_races)} koşu, "
                 f"{horse_count} at okundu. "
-                f"{len(sixfold_starts)} Altılı başlangıcı, "
+                f"{len(upcoming_sixfold_starts)} güncel Altılı başlangıcı, "
                 f"{len(coupons)} kupon oluşturuldu."
             )
 
@@ -4884,7 +4902,7 @@ def main():
                 "horse_count": horse_count,
                 "source_kind": source_kind,
                 "source_url": page_url,
-                "sixfold_starts": sixfold_starts,
+                "sixfold_starts": upcoming_sixfold_starts,
                 "coupon_count": len(coupons),
                 "coupons": [
                     {
