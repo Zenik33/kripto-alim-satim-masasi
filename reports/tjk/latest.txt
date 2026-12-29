@@ -1,5 +1,5 @@
 🏇 TJK ANALİZ BOTU v3.20
-Tarih: 29.12.2026 10:44
+Tarih: 29.12.2026 14:38
 
 🏇 TJK AT YARIŞI ANALİZİ v3.20
 Hipodrom: ADANA
@@ -272,23 +272,23 @@ Alternatif: 4 AĞIZ EFENDİ (puan 61.8)
 📌 Her Altılı için ayrı 100 TL örnek bütçe uygulanır.
 📌 Kaynak: TJK resmi günlük yarış programı PDF'i.
 
-📚 Start öncesi değiştirilemez tahmin kaydı: 9 yeni koşu.
+📚 Start öncesi değiştirilemez tahmin kaydı: 0 yeni koşu.
 🎯 Altılı kupon değerlendirmesi: 2 kupon; 2 kuponun 6 ayağı da sonuçlandı.
-🏁 Yarış sonuç sayfasıyla eşleştirilen yeni tahmin: 0 koşu.
-⏳ Sonuç bekleyen: 0 | Süresi dolan, başarı hesabına alınmayan: 0.
+🏁 Yarış sonuç sayfasıyla eşleştirilen yeni tahmin: 1 koşu.
+⏳ Sonuç bekleyen: 1 | Süresi dolan, başarı hesabına alınmayan: 0.
 📊 GEÇMİŞ TAHMİN PERFORMANSI
-⚠️ Çok küçük örneklem: oranlar yalnızca ön gözlemdir.
-Sonuçla eşleşen koşu: 9
-Kazanan ilk sıradaki tahminde: 2/9 (%22.2; %6.3-%54.7 %95 güven aralığı)
-Kazanan ilk 3 tahminde: 5/9 (%55.6; %26.7-%81.1 %95 güven aralığı)
-Kazanan ilk 5 tahminde: 5/9 (%55.6; %26.7-%81.1 %95 güven aralığı)
-Kazanan tahmin listesinde yok: 2/9 (%22.2; %6.3-%54.7 %95 güven aralığı)
-Listelenen kazananların ortalama tahmin sırası: 2.86 (n=7)
-Ortalama ters sıra puanı (MRR): 0.548 (n=7)
+⚠️ Küçük örneklem: başarı oranları henüz güvenilir performans ölçüsü değildir.
+Sonuçla eşleşen koşu: 10
+Kazanan ilk sıradaki tahminde: 2/10 (%20.0; %5.7-%51.0 %95 güven aralığı)
+Kazanan ilk 3 tahminde: 6/10 (%60.0; %31.3-%83.2 %95 güven aralığı)
+Kazanan ilk 5 tahminde: 6/10 (%60.0; %31.3-%83.2 %95 güven aralığı)
+Kazanan tahmin listesinde yok: 2/10 (%20.0; %5.7-%51.0 %95 güven aralığı)
+Listelenen kazananların ortalama tahmin sırası: 2.75 (n=8)
+Ortalama ters sıra puanı (MRR): 0.542 (n=8)
 İlk tahminin veri güveni kırılımı (ilk 1 / ilk 3):
 - düşük (<%50): veri yok (n=0)
 - orta (%50–74): veri yok (n=0)
-- yüksek (≥%75): ilk 1 2/9; ilk 3 5/9
+- yüksek (≥%75): ilk 1 2/10; ilk 3 6/10
 Not: Veri güveni grupları yalnızca arşivlenmiş ilk tahminin veri yeterliliğini gösterir; kazanma olasılığı değildir.
 Sıralı İkili ilk atı kazandı: 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
 Sıralı İkili tam sıra tuttu: 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
@@ -297,18 +297,19 @@ Altılı ayak isabeti: 7/12 (%58.3; %32.0-%80.7 %95 güven aralığı)
 Tamamlanan Altılı kupon başarısı: 0/2 (%0.0; %0.0-%65.8 %95 güven aralığı)
 Pist türü kırılımı:
 - Kum: ilk 1 2/9 (%22.2; %6.3-%54.7 %95 güven aralığı); ilk 3 5/9 (%55.6; %26.7-%81.1 %95 güven aralığı)
+- Sentetik: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
 Mesafe kırılımı:
-- 1200–1599 m: ilk 1 2/9 (%22.2; %6.3-%54.7 %95 güven aralığı); ilk 3 5/9 (%55.6; %26.7-%81.1 %95 güven aralığı)
+- 1200–1599 m: ilk 1 2/10 (%20.0; %5.7-%51.0 %95 güven aralığı); ilk 3 6/10 (%60.0; %31.3-%83.2 %95 güven aralığı)
 Yarış sınıfı kırılımı:
 - Handikap 15/Dişi /H2, 3 ve Yukarı İngilizler, kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
 - KV-8, 3 ve Yukarı İngilizler, 59.00 60.00 60.00kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
-- Maiden, 2 Yaşlı İngilizler, 57.00 kg: ilk 1 2/3 (%66.7; %20.8-%93.9 %95 güven aralığı); ilk 3 2/3 (%66.7; %20.8-%93.9 %95 güven aralığı)
+- Maiden, 2 Yaşlı İngilizler, 57.00 kg: ilk 1 2/4 (%50.0; %15.0-%85.0 %95 güven aralığı); ilk 3 3/4 (%75.0; %30.1-%95.4 %95 güven aralığı)
 - ŞARTLI 3, 3 Yaşlı İngilizler, 58.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
 - ŞARTLI 4/Dişi, 2 Yaşlı İngilizler, 57.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
 - ŞARTLI 5/DHÖW, 4 ve Yukarı Araplar, 58.00 59.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
 - ŞARTLI 5/DHÖW/Dişi, 3 Yaşlı Araplar, 57.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
 Hipodrom kırılımı:
-- ADANA: ilk 3 veri yok (n=0); Altılı ayak veri yok (n=0)
+- ADANA: ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı); Altılı ayak veri yok (n=0)
 - ANTALYA: ilk 3 veri yok (n=0); Altılı ayak veri yok (n=0)
 - BURSA: ilk 3 5/9 (%55.6; %26.7-%81.1 %95 güven aralığı); Altılı ayak 7/12 (%58.3; %32.0-%80.7 %95 güven aralığı)
 
