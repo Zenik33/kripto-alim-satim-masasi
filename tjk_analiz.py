@@ -3076,6 +3076,30 @@ def map_resmiprogram_horse_row(raw_row):
         raw_row[4], raw_row[5], raw_row[8], "", "", raw_row[9],
     ]
 
+def map_pdfozet_horse_row(raw_row):
+    """Map supported PDFOzet horse-row layouts to the shared parser schema."""
+    if not isinstance(raw_row, (list, tuple)):
+        return None
+    if len(raw_row) == 11:
+        # Legacy layout without the empty image column.
+        return list(raw_row)
+    if len(raw_row) == 12:
+        # Standard layout: the third cell is an empty image column.
+        return [
+            raw_row[0], raw_row[1], raw_row[3], raw_row[4], raw_row[5],
+            raw_row[6], raw_row[7], raw_row[8], raw_row[9], raw_row[10],
+            raw_row[11],
+        ]
+    if len(raw_row) == 13:
+        # New PDFOzet layout adds the trainer column before H.P.
+        # Keep the established scoring schema; trainer is not scored.
+        return [
+            raw_row[0], raw_row[1], raw_row[3], raw_row[4], raw_row[5],
+            raw_row[6], raw_row[7], raw_row[9], raw_row[10], raw_row[11],
+            raw_row[12],
+        ]
+    return None
+
 
 def extract_pdf_race_metadata(metadata):
     """Extract distance and surface from old abbreviations or new METRE labels."""
@@ -3651,20 +3675,11 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                 for raw_row in rows[1:]:
                     if not raw_row or not any(clean_text(value) for value in raw_row):
                         continue
-                    if len(raw_row) == 12:
-                        # Standart PDFOzet: No, At, boş görsel hücresi,
-                        # Takı, Yaş, Kilo, Jokey, Sahip, HP, KGS, s20, Son Değer.
-                        mapped_values = [
-                            raw_row[0], raw_row[1], raw_row[3], raw_row[4],
-                            raw_row[5], raw_row[6], raw_row[7], raw_row[8],
-                            raw_row[9], raw_row[10], raw_row[11],
-                        ]
-                    elif len(raw_row) == 11 and "/resmiprogram/" in source_url:
+                    if "/resmiprogram/" in source_url:
                         mapped_values = map_resmiprogram_horse_row(raw_row)
-                    elif len(raw_row) == 11:
-                        # Eski PDFOzet'in boş görsel sütunsuz varyantı.
-                        mapped_values = list(raw_row)
                     else:
+                        mapped_values = map_pdfozet_horse_row(raw_row)
+                    if mapped_values is None:
                         raise ValueError(
                             f"{race_number}. koşuda beklenmeyen PDF sütun sayısı: {len(raw_row)}"
                         )
