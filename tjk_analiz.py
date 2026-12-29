@@ -4054,6 +4054,27 @@ def strongest_ordered_pair(races):
 # RAPOR OLUSTURMA
 # ============================================================
 
+def race_is_upcoming(race, now):
+    """Yalnizca saati henuz gelmemis kosulari guncel secim kabul et."""
+    if not isinstance(race, dict) or not isinstance(now, datetime):
+        return False
+    if now.tzinfo is None or now.utcoffset() is None:
+        return False
+    race_time = str(race.get("time") or "").strip()
+    if not re.fullmatch(r"\d{1,2}:\d{2}", race_time):
+        return False
+    try:
+        scheduled_time = datetime.strptime(race_time, "%H:%M").time()
+    except ValueError:
+        return False
+    scheduled_start = datetime.combine(
+        now.date(),
+        scheduled_time,
+        tzinfo=now.tzinfo,
+    )
+    return scheduled_start > now
+
+
 def format_report(
     track_name,
     races,
@@ -4061,8 +4082,30 @@ def format_report(
     coupons,
     pair,
     source_kind=None,
+    now=None,
+):    track_name,
+    races,
+    sixfold_starts,
+    coupons,
+    pair,
+    source_kind=None,
 ):
     lines = []
+    # Eski test/harici cagri davranisi korunur; canli akis now gonderir.
+    display_coupons = [
+        coupon for coupon in coupons
+        if now is None or all(
+            race_is_upcoming(race, now)
+            for race in coupon.get("races", [])
+        )
+    ]
+    display_pair = (
+        pair
+        if pair and (
+            now is None or race_is_upcoming(pair.get("race"), now)
+        )
+        else None
+    )
 
     lines.append(
         f"🏇 TJK AT YARIŞI ANALİZİ v{VERSION}"
@@ -4117,6 +4160,13 @@ def format_report(
             lines.append(
                 "⚠️ " + race["data_warning"]
             )
+
+        if now is not None and not race_is_upcoming(race, now):
+            lines.append(
+                "⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor."
+            )
+            lines.append("")
+            continue
 
         valid = [
             horse
@@ -4200,8 +4250,8 @@ def format_report(
 
         lines.append("")
 
-    if coupons:
-        for coupon in coupons:
+    if display_coupons:
+        for coupon in display_coupons:
             coupon_number = coupon["coupon_number"]
 
             lines.append(
@@ -4281,7 +4331,11 @@ def format_report(
             "🎟️ ALTILI: Güvenilir veriyle kupon oluşturulamadı."
         )
 
-        if not sixfold_starts:
+        if now is not None and coupons:
+            lines.append(
+                "Saati geçmiş koşu içeren kuponlar güncel öneri olarak gösterilmedi."
+            )
+        elif not sixfold_starts:
             lines.append(
                 "Altılı başlangıç işareti doğrulanamadı."
             )
@@ -4293,7 +4347,8 @@ def format_report(
 
         lines.append("")
 
-    if pair:
+    if display_pair:
+        pair = display_pair
         lines.append("🥇 EN GÜÇLÜ SIRALI İKİLİ")
 
         lines.append(
@@ -4783,13 +4838,23 @@ def main():
                 valid_races
             )
 
-            coupons = build_all_coupons(
-                valid_races,
-                sixfold_starts
-            )
+            upcoming_races = [
+                race for race in valid_races
+                if race_is_upcoming(race, now)
+            ]
+            coupons = [
+                coupon for coupon in build_all_coupons(
+                    valid_races,
+                    sixfold_starts
+                )
+                if all(
+                    race_is_upcoming(race, now)
+                    for race in coupon.get("races", [])
+                )
+            ]
 
             pair = strongest_ordered_pair(
-                valid_races
+                upcoming_races
             )
 
             report = format_report(
@@ -4799,6 +4864,7 @@ def main():
                 coupons,
                 pair,
                 source_kind=source_kind,
+                now=now,
             )
 
             report_parts.append(report)
@@ -4940,7 +5006,10 @@ def main():
         # Raporla arşiv aynı sıralı ikiliyi kullanmalı.
         # Tek tek koşularda ilk uygun adayı almak, rapordaki en güçlü
         # ikiliden farklı bir tahmini geçmiş performansa yazabiliyordu.
-        track_pair = select_archived_ordered_pair(track_races)
+        track_pair = select_archived_ordered_pair([
+            race for race in track_races
+            if race_is_upcoming(race, now)
+        ])
         track_coupons = track_coupons_by_name.get(track_name, [])
         prediction_archive_count += archive_pre_race_predictions(
             track_slug,
