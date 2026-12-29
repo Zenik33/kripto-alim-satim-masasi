@@ -1802,6 +1802,71 @@ class TJKAnalysisTests(unittest.TestCase):
         )
 
 
+    def test_live_report_hides_started_race_picks_and_pair(self):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
+        now = datetime(2026, 12, 29, 16, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        horses = [
+            {"number": 1, "name": "PAST WINNER", "score": 80.0,
+             "hp": 90, "form": [1, 2], "reliability": 90.0,
+             "data_confidence": 90.0},
+            {"number": 2, "name": "PAST SECOND", "score": 78.0,
+             "hp": 85, "form": [2, 1], "reliability": 90.0,
+             "data_confidence": 90.0},
+            {"number": 3, "name": "PAST THIRD", "score": 76.0,
+             "hp": 80, "form": [3, 2], "reliability": 90.0,
+             "data_confidence": 90.0},
+        ]
+        race = {
+            "number": 1, "time": "15:30", "distance": "1200 m",
+            "surface": "Kum", "horses": horses,
+        }
+        coupon = {
+            "coupon_number": 1, "start_number": 1,
+            "races": [race], "picks": [[]], "combinations": 1,
+            "cost": 1.25, "budget": 100.0, "remaining": 98.75,
+        }
+        pair = {
+            "race": race, "first": horses[0], "second": horses[1],
+            "alternative": horses[2],
+        }
+
+        report = format_report(
+            "TEST", [race], [1], [coupon], pair, now=now
+        )
+
+        self.assertIn("Koşu saati geçti", report)
+        self.assertNotIn("PAST WINNER", report)
+        self.assertNotIn("1. ALTILI GANYAN", report)
+        self.assertNotIn("EN GÜÇLÜ SIRALI İKİLİ", report)
+        self.assertIn("Saati geçmiş koşu içeren kuponlar", report)
+
+    def test_live_report_keeps_future_race_picks(self):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
+        now = datetime(2026, 12, 29, 15, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        race = {
+            "number": 2, "time": "16:30", "distance": "1200 m",
+            "surface": "Kum",
+            "horses": [{
+                "number": 1, "name": "UPCOMING HORSE", "score": 60.0,
+                "hp": 50, "form": [1, 2], "data_confidence": 90.0,
+            }],
+        }
+        report = format_report("TEST", [race], [], [], None, now=now)
+        self.assertIn("UPCOMING HORSE", report)
+        self.assertNotIn("Koşu saati geçti", report)
+
+    def test_race_is_upcoming_rejects_invalid_time_and_naive_clock(self):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
+        now = datetime(2026, 12, 29, 15, 0, tzinfo=ZoneInfo("Europe/Istanbul"))
+        self.assertFalse(tjk_analiz.race_is_upcoming({"time": "25:99"}, now))
+        self.assertFalse(tjk_analiz.race_is_upcoming({"time": "16:00"}, datetime(2026, 12, 29, 15, 0)))
+
     def test_report_describes_actual_scoring_components_and_source(self):
         race = {
             "number": 1,
