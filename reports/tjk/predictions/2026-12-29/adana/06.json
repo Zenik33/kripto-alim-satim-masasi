@@ -11,5 +11,8 @@
   "race_type": "6. Koşu Handikap 16/DHÖ /H1, 4 ve Yukarı Araplar, kg 16.30",
   "horses": [],
   "ordered_pair": null,
-  "sixfold_legs": []
+  "sixfold_legs": [],
+  "result_last_checked_at": "2026-12-29T22:06:25.986123+03:00",
+  "result_check_attempts": 1,
+  "result_status": "pending"
 }

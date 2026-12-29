@@ -1,6 +1,6 @@
 {
   "version": "3.20",
-  "date": "2026-12-29T14:38:03.887969+03:00",
+  "date": "2026-12-29T22:06:25.986123+03:00",
   "status": {
     "ADANA": "9 koşu, 117 at okundu. 2 Altılı başlangıcı, 0 kupon oluşturuldu.",
     "ANKARA": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
@@ -359,6 +359,6 @@
       "source_error_message": "HTML kaynağı HTTP 403 döndürdü; Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261229-resmi-program-Kocaeli.pdf"
     }
   },
-  "last_report_fingerprint": "0a9d350a08b366d36c1366bab588b39e3f2a74c8182df79ded07fd5efb1e510d",
-  "last_report_sent_at": 1798544302.7525957
+  "last_report_fingerprint": "fc348463c80d4f3cbbdac3c63d34d03eeed8ecfcdcf247097347b9c9ff00a5d3",
+  "last_report_sent_at": 1798571211.3405867
 }

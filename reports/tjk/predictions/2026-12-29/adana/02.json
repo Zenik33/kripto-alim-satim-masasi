@@ -142,5 +142,42 @@
   "sixfold_legs": [],
   "result_last_checked_at": "2026-12-29T14:38:03.887969+03:00",
   "result_check_attempts": 1,
-  "result_status": "pending"
+  "result_status": "matched",
+  "result_matched_at": "2026-12-29T22:06:25.986123+03:00",
+  "published_result": {
+    "source": "https://tjkbulten.com/sonuclar/29-aralik-2026/adana/2-kosu",
+    "captured_at": "2026-12-29T22:06:25.986123+03:00",
+    "finish_order": [
+      {
+        "position": 1,
+        "number": 2,
+        "name": ""
+      },
+      {
+        "position": 2,
+        "number": 10,
+        "name": ""
+      },
+      {
+        "position": 3,
+        "number": 9,
+        "name": ""
+      },
+      {
+        "position": 4,
+        "number": 7,
+        "name": ""
+      }
+    ],
+    "evaluation": {
+      "schema_version": 1,
+      "winner_number": 2,
+      "winner_prediction_rank": null,
+      "winner_in_top3": false,
+      "winner_in_top5": false,
+      "ordered_pair": null,
+      "sixfold_coupons": [],
+      "resulting_horses": 4
+    }
+  }
 }

@@ -194,5 +194,76 @@
         10
       ]
     }
-  ]
+  ],
+  "result_status": "matched",
+  "result_matched_at": "2026-12-29T22:06:25.986123+03:00",
+  "published_result": {
+    "source": "https://tjkbulten.com/sonuclar/29-aralik-2026/antalya/4-kosu",
+    "captured_at": "2026-12-29T22:06:25.986123+03:00",
+    "finish_order": [
+      {
+        "position": 1,
+        "number": 5,
+        "name": ""
+      },
+      {
+        "position": 2,
+        "number": 10,
+        "name": ""
+      },
+      {
+        "position": 3,
+        "number": 2,
+        "name": ""
+      },
+      {
+        "position": 4,
+        "number": 1,
+        "name": ""
+      }
+    ],
+    "evaluation": {
+      "schema_version": 1,
+      "winner_number": 5,
+      "winner_prediction_rank": 10,
+      "winner_in_top3": false,
+      "winner_in_top5": false,
+      "ordered_pair": null,
+      "sixfold_coupons": [
+        {
+          "start_number": 1,
+          "coupon_number": 1,
+          "evaluated_legs": 1,
+          "hit_legs": 0,
+          "all_legs_hit": null,
+          "complete": false,
+          "legs": [
+            {
+              "start_number": 1,
+              "race_number": 4,
+              "winner": 5,
+              "hit": false
+            }
+          ]
+        },
+        {
+          "start_number": 4,
+          "coupon_number": 2,
+          "evaluated_legs": 1,
+          "hit_legs": 0,
+          "all_legs_hit": null,
+          "complete": false,
+          "legs": [
+            {
+              "start_number": 4,
+              "race_number": 4,
+              "winner": 5,
+              "hit": false
+            }
+          ]
+        }
+      ],
+      "resulting_horses": 4
+    }
+  }
 }
