@@ -1,7 +1,7 @@
 MASA TARAYICI 9.12
-Saat: 2026-12-28 20:15 UTC
+Saat: 2026-12-29 02:31 UTC
 Piyasa: Binance Spot USDT pariteleri
-USDT/TRY kuru: 51.6000
+USDT/TRY kuru: 51.5800
 Portfoy para birimi: TL
 Puanlar kazanma olasiligi degildir.
 Gercek emir gonderimi kapali.
@@ -20,10 +20,10 @@ SANAL PORTFOY - TL
 Baslangic: 100.00 TL
 Nakit: 70.97 TL
 Acik pozisyon maliyeti: 20.02 TL
-Acik pozisyon piyasa degeri: 20.19 TL
-Toplam deger: 91.16 TL
-Toplam sonuc: -8.84 TL
-Gunluk degisim: %+0.01
+Acik pozisyon piyasa degeri: 20.15 TL
+Toplam deger: 91.11 TL
+Toplam sonuc: -8.89 TL
+Gunluk degisim: %+0.00
 Gunluk zarar kilidi: PASIF
 Pozisyon yonetimi: ACIK
 ----------------------------------------
@@ -31,9 +31,9 @@ PORTFOY MUTABAKATI
 Kapanan islemler net sonucu: -3.99 TL
 Eski donem aciklanamayan fark: -5.0201 TL
 Not: Toplam sonuc eski donem farkini da icerir; islem performansindan ayri degerlendirilmelidir.
-Acik pozisyon gerceklesmemis sonucu: +0.17 TL
-Beklenen portfoy degeri: 91.16 TL
-Gercek portfoy degeri: 91.16 TL
+Acik pozisyon gerceklesmemis sonucu: +0.13 TL
+Beklenen portfoy degeri: 91.11 TL
+Gercek portfoy degeri: 91.11 TL
 Aciklanamayan fark: +0.0000 TL
 Nakit + maliyet mutabakat farki: +0.0000 TL
 Mutabakat: BASARILI
@@ -60,7 +60,7 @@ Strateji v7.3 kohortu: henuz kapanmis islem yok.
 Versiyonu kaydedilmemis gecmis islemler: 30 | net -3.99 TL
 ----------------------------------------
 ACIK POZISYONLAR
-GOOGLBUSDT: giris 289.25455500 USDT | son 290.94000000 USDT | degisim %+0.58 | maliyet 20.02 TL | deger 20.19 TL
+GOOGLBUSDT: giris 289.25455500 USDT | son 290.35000000 USDT | degisim %+0.38 | maliyet 20.02 TL | deger 20.15 TL
 MEVCUT POZISYON EVREN UYARISI
 Yeni alim evreninden dislanan mevcut/legacy pozisyon: GOOGLBUSDT
 Bu pozisyon otomatik silinmez veya miktari duzeltilmez; mevcut cikis/risk yonetimi korunur.
@@ -73,7 +73,7 @@ Kayitli fark ile hesap arasindaki fark: +0.000000 TL
 Bu denetim noktasi farkin nerede gorundugunu gosterir; onceki hareketlerin nedenini tek basina kanitlamaz.
 ----------------------------------------
 GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)
-4h: 8 olcum (kesifsel) | Net basari %95 aralik: %0.0-%32.4 | Bekleyen: 27 | Kacirilan: 101 | Gecersiz olcum: 0 | Basari %0.0 | Net ortalama -2.60% | Medyan -2.81% | Kar faktoru veri yok
+4h: 8 olcum (kesifsel) | Net basari %95 aralik: %0.0-%32.4 | Bekleyen: 32 | Kacirilan: 128 | Gecersiz olcum: 0 | Basari %0.0 | Net ortalama -2.60% | Medyan -2.81% | Kar faktoru veri yok
   BTC PIYASA REJIMI (net ortalama / ornek):
     bull_normal_vol: -2.60% / 8 (kesifsel; basari %0.0)
     sideways_high_vol: veri yok / 0 (kesifsel; basari veri yok)
@@ -90,8 +90,8 @@ GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)
     Gunluk hacim filtresi: -0.45% / 2 (kesifsel)
     4 saatlik hacim filtresi: veri yok / 0 (kesifsel)
   Onayli: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 0 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
-  Reddedilen yakin aday: 8 olcum (kesifsel) | Basari %95 aralik: %0.0-%32.4 | Bekleyen 27 | Kacirilan 101 | Gecersiz 0 | Basari %0.0 | Ortalama -2.60%
-12h: 74 olcum (sinirli) | Net basari %95 aralik: %12.7-%30.8 | Bekleyen: 27 | Kacirilan: 35 | Gecersiz olcum: 0 | Basari %20.3 | Net ortalama -2.53% | Medyan -4.17% | Kar faktoru 0.36
+  Reddedilen yakin aday: 8 olcum (kesifsel) | Basari %95 aralik: %0.0-%32.4 | Bekleyen 32 | Kacirilan 128 | Gecersiz 0 | Basari %0.0 | Ortalama -2.60%
+12h: 74 olcum (sinirli) | Net basari %95 aralik: %12.7-%30.8 | Bekleyen: 59 | Kacirilan: 35 | Gecersiz olcum: 0 | Basari %20.3 | Net ortalama -2.53% | Medyan -4.17% | Kar faktoru 0.36
   BTC PIYASA REJIMI (net ortalama / ornek):
     bull_normal_vol: -3.80% / 57 (sinirli; basari %14.0)
     sideways_high_vol: +1.72% / 17 (kesifsel; basari %41.2)
@@ -108,8 +108,8 @@ GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)
     Gunluk hacim filtresi: -3.90% / 19 (kesifsel)
     4 saatlik hacim filtresi: -2.62% / 7 (kesifsel)
   Onayli: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 0 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
-  Reddedilen yakin aday: 74 olcum (sinirli) | Basari %95 aralik: %12.7-%30.8 | Bekleyen 27 | Kacirilan 35 | Gecersiz 0 | Basari %20.3 | Ortalama -2.53%
-24h: 49 olcum (sinirli) | Net basari %95 aralik: %8.5-%29.0 | Bekleyen: 87 | Kacirilan: 0 | Gecersiz olcum: 0 | Basari %16.3 | Net ortalama -2.00% | Medyan -3.78% | Kar faktoru 0.50
+  Reddedilen yakin aday: 74 olcum (sinirli) | Basari %95 aralik: %12.7-%30.8 | Bekleyen 59 | Kacirilan 35 | Gecersiz 0 | Basari %20.3 | Ortalama -2.53%
+24h: 49 olcum (sinirli) | Net basari %95 aralik: %8.5-%29.0 | Bekleyen: 76 | Kacirilan: 43 | Gecersiz olcum: 0 | Basari %16.3 | Net ortalama -2.00% | Medyan -3.78% | Kar faktoru 0.50
   BTC PIYASA REJIMI (net ortalama / ornek):
     bull_normal_vol: -2.00% / 49 (sinirli; basari %16.3)
     sideways_high_vol: veri yok / 0 (kesifsel; basari veri yok)
@@ -126,18 +126,18 @@ GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)
     Gunluk hacim filtresi: -3.32% / 15 (kesifsel)
     4 saatlik hacim filtresi: -4.31% / 4 (kesifsel)
   Onayli: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 0 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
-  Reddedilen yakin aday: 49 olcum (sinirli) | Basari %95 aralik: %8.5-%29.0 | Bekleyen 87 | Kacirilan 0 | Gecersiz 0 | Basari %16.3 | Ortalama -2.00%
+  Reddedilen yakin aday: 49 olcum (sinirli) | Basari %95 aralik: %8.5-%29.0 | Bekleyen 76 | Kacirilan 43 | Gecersiz 0 | Basari %16.3 | Ortalama -2.00%
 ----------------------------------------
 EN COK RED NEDENLERI
-Gunluk puan yetersiz: 108
-4 saatlik puan yetersiz: 28
-Gunluk hacim filtresi: 6
-4 saatlik oynaklik siniri: 3
-Gunluk: Yetersiz kapanmis mum: 26/50: 1
-Gunluk oynaklik siniri: 1
+Gunluk puan yetersiz: 101
+4 saatlik puan yetersiz: 26
+Gunluk hacim filtresi: 7
+4 saatlik hacim filtresi: 7
+Gunluk oynaklik siniri: 4
+EMA20 uzama siniri: 2
+Gunluk: Yetersiz kapanmis mum: 27/50: 1
+Gunluk: Yetersiz kapanmis mum: 18/50: 1
 Haftalik puan yetersiz: 1
-Gunluk: Yetersiz kapanmis mum: 17/50: 1
-4 saatlik hacim filtresi: 1
 ----------------------------------------
 GERCEK EMIR: KAPALI
 Baslangic sanal sermayesi: 100 TL
