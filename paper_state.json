@@ -27,7 +27,7 @@
       "quantity_repaired_9_3": true,
       "quantity_repair_time": "2026-12-22T11:04:16.588457+00:00",
       "quantity_repair_rate": 51.39,
-      "last_managed_candle_time": 1798536600000,
+      "last_managed_candle_time": 1798565400000,
       "stop_type": "STOP"
     }
   },
@@ -9257,6 +9257,13 @@
           "actual_elapsed_hours": 17.42134750796689,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658188+00:00"
+        },
+        "24h": {
+          "status": "missed",
+          "target_hours": 24,
+          "actual_elapsed_hours": 25.32275273071395,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717109+00:00"
         }
       }
     },
@@ -9284,6 +9291,13 @@
           "actual_elapsed_hours": 17.421347490813996,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658190+00:00"
+        },
+        "24h": {
+          "status": "missed",
+          "target_hours": 24,
+          "actual_elapsed_hours": 25.32275271356106,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717121+00:00"
         }
       }
     },
@@ -9311,6 +9325,13 @@
           "actual_elapsed_hours": 17.421347485118442,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658193+00:00"
+        },
+        "24h": {
+          "status": "missed",
+          "target_hours": 24,
+          "actual_elapsed_hours": 25.322752707865504,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717126+00:00"
         }
       }
     },
@@ -9338,6 +9359,13 @@
           "actual_elapsed_hours": 17.421347480747436,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658195+00:00"
+        },
+        "24h": {
+          "status": "missed",
+          "target_hours": 24,
+          "actual_elapsed_hours": 25.322752703494494,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717130+00:00"
         }
       }
     },
@@ -9365,6 +9393,13 @@
           "actual_elapsed_hours": 17.421347476442655,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658197+00:00"
+        },
+        "24h": {
+          "status": "missed",
+          "target_hours": 24,
+          "actual_elapsed_hours": 25.322752699189717,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717135+00:00"
         }
       }
     },
@@ -9392,6 +9427,13 @@
           "actual_elapsed_hours": 17.421347471674284,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658199+00:00"
+        },
+        "24h": {
+          "status": "missed",
+          "target_hours": 24,
+          "actual_elapsed_hours": 25.322752694421343,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717139+00:00"
         }
       }
     },
@@ -9419,6 +9461,13 @@
           "actual_elapsed_hours": 17.421347467104592,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658201+00:00"
+        },
+        "24h": {
+          "status": "missed",
+          "target_hours": 24,
+          "actual_elapsed_hours": 25.322752689851654,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717143+00:00"
         }
       }
     },
@@ -9446,6 +9495,13 @@
           "actual_elapsed_hours": 17.421347462733586,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658204+00:00"
+        },
+        "24h": {
+          "status": "missed",
+          "target_hours": 24,
+          "actual_elapsed_hours": 25.322752685480648,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717148+00:00"
         }
       }
     },
@@ -9473,6 +9529,13 @@
           "actual_elapsed_hours": 17.421347458495035,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658206+00:00"
+        },
+        "24h": {
+          "status": "missed",
+          "target_hours": 24,
+          "actual_elapsed_hours": 25.322752681242093,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717152+00:00"
         }
       }
     },
@@ -9500,6 +9563,13 @@
           "actual_elapsed_hours": 17.42134745425648,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658208+00:00"
+        },
+        "24h": {
+          "status": "missed",
+          "target_hours": 24,
+          "actual_elapsed_hours": 25.322752677003542,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717156+00:00"
         }
       }
     },
@@ -9527,6 +9597,13 @@
           "actual_elapsed_hours": 17.421347449885474,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658210+00:00"
+        },
+        "24h": {
+          "status": "missed",
+          "target_hours": 24,
+          "actual_elapsed_hours": 25.322752672632536,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717160+00:00"
         }
       }
     },
@@ -9554,6 +9631,13 @@
           "actual_elapsed_hours": 17.42134744538201,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658212+00:00"
+        },
+        "24h": {
+          "status": "missed",
+          "target_hours": 24,
+          "actual_elapsed_hours": 25.322752668129073,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717164+00:00"
         }
       }
     },
@@ -9581,6 +9665,13 @@
           "actual_elapsed_hours": 17.42134744140837,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658215+00:00"
+        },
+        "24h": {
+          "status": "missed",
+          "target_hours": 24,
+          "actual_elapsed_hours": 25.32275266415543,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717168+00:00"
         }
       }
     },
@@ -9608,6 +9699,13 @@
           "actual_elapsed_hours": 17.42134743756718,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658217+00:00"
+        },
+        "24h": {
+          "status": "missed",
+          "target_hours": 24,
+          "actual_elapsed_hours": 25.322752660314244,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717172+00:00"
         }
       }
     },
@@ -9635,6 +9733,13 @@
           "actual_elapsed_hours": 17.421347433196175,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658219+00:00"
+        },
+        "24h": {
+          "status": "missed",
+          "target_hours": 24,
+          "actual_elapsed_hours": 25.322752655943233,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717176+00:00"
         }
       }
     },
@@ -9662,6 +9767,13 @@
           "actual_elapsed_hours": 17.421347427699303,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658221+00:00"
+        },
+        "24h": {
+          "status": "missed",
+          "target_hours": 24,
+          "actual_elapsed_hours": 25.32275265044636,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717180+00:00"
         }
       }
     },
@@ -9689,6 +9801,13 @@
           "actual_elapsed_hours": 17.42134742266602,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658223+00:00"
+        },
+        "24h": {
+          "status": "missed",
+          "target_hours": 24,
+          "actual_elapsed_hours": 25.322752645413082,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717184+00:00"
         }
       }
     },
@@ -9716,6 +9835,13 @@
           "actual_elapsed_hours": 17.421347418626148,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658226+00:00"
+        },
+        "24h": {
+          "status": "missed",
+          "target_hours": 24,
+          "actual_elapsed_hours": 25.32275264137321,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717188+00:00"
         }
       }
     },
@@ -9743,6 +9869,13 @@
           "actual_elapsed_hours": 17.42134741412269,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658228+00:00"
+        },
+        "24h": {
+          "status": "missed",
+          "target_hours": 24,
+          "actual_elapsed_hours": 25.322752636869748,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717192+00:00"
         }
       }
     },
@@ -9979,6 +10112,13 @@
           "actual_elapsed_hours": 7.453874572780397,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658247+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279795527458,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717213+00:00"
         }
       }
     },
@@ -9999,6 +10139,13 @@
           "actual_elapsed_hours": 7.453874552249909,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658249+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.35527977499697,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717216+00:00"
         }
       }
     },
@@ -10019,6 +10166,13 @@
           "actual_elapsed_hours": 7.453874546289444,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658251+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279769036505,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717219+00:00"
         }
       }
     },
@@ -10039,6 +10193,13 @@
           "actual_elapsed_hours": 7.453874541984664,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658253+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279764731725,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717223+00:00"
         }
       }
     },
@@ -10059,6 +10220,13 @@
           "actual_elapsed_hours": 7.45387453728252,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658255+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.35527976002958,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717227+00:00"
         }
       }
     },
@@ -10079,6 +10247,13 @@
           "actual_elapsed_hours": 7.453874532447921,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658256+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279755194982,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717230+00:00"
         }
       }
     },
@@ -10099,6 +10274,13 @@
           "actual_elapsed_hours": 7.4538745283418235,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658258+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279751088885,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717234+00:00"
         }
       }
     },
@@ -10119,6 +10301,13 @@
           "actual_elapsed_hours": 7.453874524169498,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658260+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279746916558,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717238+00:00"
         }
       }
     },
@@ -10139,6 +10328,13 @@
           "actual_elapsed_hours": 7.453874519533581,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658262+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279742280642,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717241+00:00"
         }
       }
     },
@@ -10159,6 +10355,13 @@
           "actual_elapsed_hours": 7.453874514434073,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658263+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279737181133,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717245+00:00"
         }
       }
     },
@@ -10179,6 +10382,13 @@
           "actual_elapsed_hours": 7.453874509334565,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658265+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279732081625,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717248+00:00"
         }
       }
     },
@@ -10199,6 +10409,13 @@
           "actual_elapsed_hours": 7.453874504698647,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658267+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279727445708,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717251+00:00"
         }
       }
     },
@@ -10219,6 +10436,13 @@
           "actual_elapsed_hours": 7.453874499930276,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658269+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279722677336,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717255+00:00"
         }
       }
     },
@@ -10239,6 +10463,13 @@
           "actual_elapsed_hours": 7.453874495493041,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658270+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279718240102,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717259+00:00"
         }
       }
     },
@@ -10259,6 +10490,13 @@
           "actual_elapsed_hours": 7.453874490923352,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658272+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279713670413,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717262+00:00"
         }
       }
     },
@@ -10279,6 +10517,13 @@
           "actual_elapsed_hours": 7.453874486883481,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658274+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279709630542,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717265+00:00"
         }
       }
     },
@@ -10299,6 +10544,13 @@
           "actual_elapsed_hours": 7.453874482181337,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658276+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279704928398,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717269+00:00"
         }
       }
     },
@@ -10319,6 +10571,13 @@
           "actual_elapsed_hours": 7.45387447754542,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658278+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279700292481,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717272+00:00"
         }
       }
     },
@@ -10339,6 +10598,13 @@
           "actual_elapsed_hours": 7.453874472313457,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658279+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279695060519,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717275+00:00"
         }
       }
     },
@@ -10359,6 +10625,13 @@
           "actual_elapsed_hours": 7.453874467478858,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658281+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279690225919,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717279+00:00"
         }
       }
     },
@@ -10379,6 +10652,13 @@
           "actual_elapsed_hours": 7.453874462975396,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658283+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279685722458,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717282+00:00"
         }
       }
     },
@@ -10399,6 +10679,13 @@
           "actual_elapsed_hours": 7.453874457610978,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658289+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.35527968035804,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717286+00:00"
         }
       }
     },
@@ -10419,6 +10706,13 @@
           "actual_elapsed_hours": 7.45387445224656,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658291+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279674993621,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717289+00:00"
         }
       }
     },
@@ -10439,6 +10733,13 @@
           "actual_elapsed_hours": 7.453874447345734,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658293+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279670092795,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717293+00:00"
         }
       }
     },
@@ -10459,6 +10760,13 @@
           "actual_elapsed_hours": 7.453874442577362,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658295+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279665324423,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717296+00:00"
         }
       }
     },
@@ -10479,6 +10787,13 @@
           "actual_elapsed_hours": 7.453874437808991,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658296+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279660556052,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717300+00:00"
         }
       }
     },
@@ -10499,6 +10814,13 @@
           "actual_elapsed_hours": 7.453874433239301,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658298+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279655986362,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717303+00:00"
         }
       }
     },
@@ -10519,6 +10841,13 @@
           "actual_elapsed_hours": 7.453874428669612,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658300+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279651416673,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717307+00:00"
         }
       }
     },
@@ -10539,6 +10868,13 @@
           "actual_elapsed_hours": 7.45387442390124,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658303+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.3552796466483,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717311+00:00"
         }
       }
     },
@@ -10559,6 +10895,13 @@
           "actual_elapsed_hours": 7.453874418934186,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658305+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279641681248,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717315+00:00"
         }
       }
     },
@@ -10579,6 +10922,13 @@
           "actual_elapsed_hours": 7.453874413371086,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658307+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.355279636118148,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717318+00:00"
         }
       }
     },
@@ -10599,6 +10949,13 @@
           "actual_elapsed_hours": 7.453874408271577,
           "reason": "measurement_window_expired",
           "recorded": "2026-12-29T09:58:37.658309+00:00"
+        },
+        "12h": {
+          "status": "missed",
+          "target_hours": 12,
+          "actual_elapsed_hours": 15.35527963101864,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717321+00:00"
         }
       }
     },
@@ -10612,7 +10969,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181574+00:00",
       "created_epoch": 1798538360.1815286,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889593131078614,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717324+00:00"
+        }
+      }
     },
     {
       "symbol": "PUMPUSDT",
@@ -10624,7 +10989,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181606+00:00",
       "created_epoch": 1798538360.1815917,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889593113528358,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717327+00:00"
+        }
+      }
     },
     {
       "symbol": "UNIUSDT",
@@ -10636,7 +11009,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181623+00:00",
       "created_epoch": 1798538360.1816108,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889593108230167,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717329+00:00"
+        }
+      }
     },
     {
       "symbol": "TRXUSDT",
@@ -10648,7 +11029,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181639+00:00",
       "created_epoch": 1798538360.1816266,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.88959310385916,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717332+00:00"
+        }
+      }
     },
     {
       "symbol": "ALGOUSDT",
@@ -10660,7 +11049,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181657+00:00",
       "created_epoch": 1798538360.1816425,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889593099421925,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717335+00:00"
+        }
+      }
     },
     {
       "symbol": "TRUMPUSDT",
@@ -10672,7 +11069,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181672+00:00",
       "created_epoch": 1798538360.18166,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889593094587326,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717338+00:00"
+        }
+      }
     },
     {
       "symbol": "BANANAUSDT",
@@ -10684,7 +11089,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181687+00:00",
       "created_epoch": 1798538360.1816752,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889593090348773,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717341+00:00"
+        }
+      }
     },
     {
       "symbol": "DIAUSDT",
@@ -10696,7 +11109,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181704+00:00",
       "created_epoch": 1798538360.1816907,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889593086043994,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717343+00:00"
+        }
+      }
     },
     {
       "symbol": "MMTUSDT",
@@ -10708,7 +11129,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181720+00:00",
       "created_epoch": 1798538360.1817079,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889593081275622,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717346+00:00"
+        }
+      }
     },
     {
       "symbol": "HUMAUSDT",
@@ -10720,7 +11149,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181735+00:00",
       "created_epoch": 1798538360.1817229,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889593077103297,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717349+00:00"
+        }
+      }
     },
     {
       "symbol": "HYPERUSDT",
@@ -10732,7 +11169,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181750+00:00",
       "created_epoch": 1798538360.1817374,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889593073063427,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717352+00:00"
+        }
+      }
     },
     {
       "symbol": "INITUSDT",
@@ -10744,7 +11189,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181767+00:00",
       "created_epoch": 1798538360.1817534,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.8895930686261915,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717354+00:00"
+        }
+      }
     },
     {
       "symbol": "SKYUSDT",
@@ -10756,7 +11209,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181783+00:00",
       "created_epoch": 1798538360.1817696,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.88959306412273,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717357+00:00"
+        }
+      }
     },
     {
       "symbol": "PENDLEUSDT",
@@ -10768,7 +11229,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181798+00:00",
       "created_epoch": 1798538360.1817853,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889593059751722,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717360+00:00"
+        }
+      }
     },
     {
       "symbol": "CHIPUSDT",
@@ -10780,7 +11249,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181813+00:00",
       "created_epoch": 1798538360.1818001,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889593055645625,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717363+00:00"
+        }
+      }
     },
     {
       "symbol": "ONGUSDT",
@@ -10792,7 +11269,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181829+00:00",
       "created_epoch": 1798538360.1818163,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889593051142163,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717366+00:00"
+        }
+      }
     },
     {
       "symbol": "PROMUSDT",
@@ -10804,7 +11289,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181845+00:00",
       "created_epoch": 1798538360.1818314,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889593046969837,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717368+00:00"
+        }
+      }
     },
     {
       "symbol": "ROBOUSDT",
@@ -10816,7 +11309,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181858+00:00",
       "created_epoch": 1798538360.1818473,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889593042532603,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717371+00:00"
+        }
+      }
     },
     {
       "symbol": "币安人生USDT",
@@ -10828,7 +11329,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181875+00:00",
       "created_epoch": 1798538360.1818612,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889593038691415,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717374+00:00"
+        }
+      }
     },
     {
       "symbol": "ERAUSDT",
@@ -10840,7 +11349,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181892+00:00",
       "created_epoch": 1798538360.1818783,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889593033923044,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717376+00:00"
+        }
+      }
     },
     {
       "symbol": "SENTUSDT",
@@ -10852,7 +11369,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181909+00:00",
       "created_epoch": 1798538360.1818943,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889593029485808,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717379+00:00"
+        }
+      }
     },
     {
       "symbol": "NIGHTUSDT",
@@ -10864,7 +11389,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181925+00:00",
       "created_epoch": 1798538360.181911,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889593024849892,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717382+00:00"
+        }
+      }
     },
     {
       "symbol": "JTOUSDT",
@@ -10876,7 +11409,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181940+00:00",
       "created_epoch": 1798538360.1819282,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.88959302008152,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717385+00:00"
+        }
+      }
     },
     {
       "symbol": "LDOUSDT",
@@ -10888,7 +11429,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181956+00:00",
       "created_epoch": 1798538360.181943,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889593015975422,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717388+00:00"
+        }
+      }
     },
     {
       "symbol": "SPKUSDT",
@@ -10900,7 +11449,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181971+00:00",
       "created_epoch": 1798538360.1819592,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.88959301147196,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717391+00:00"
+        }
+      }
     },
     {
       "symbol": "CETUSUSDT",
@@ -10912,7 +11469,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.181986+00:00",
       "created_epoch": 1798538360.181974,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889593007365862,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717394+00:00"
+        }
+      }
     },
     {
       "symbol": "ONEUSDT",
@@ -10924,7 +11489,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.182001+00:00",
       "created_epoch": 1798538360.181989,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.8895930031935375,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717396+00:00"
+        }
+      }
     },
     {
       "symbol": "PHAUSDT",
@@ -10936,7 +11509,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.182015+00:00",
       "created_epoch": 1798538360.1820033,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889592999219895,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717399+00:00"
+        }
+      }
     },
     {
       "symbol": "ARUSDT",
@@ -10948,7 +11529,15 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.182031+00:00",
       "created_epoch": 1798538360.182018,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889592995113797,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717402+00:00"
+        }
+      }
     },
     {
       "symbol": "WINUSDT",
@@ -10960,6 +11549,326 @@
       "market_regime": "sideways_high_vol",
       "created": "2026-12-29T09:59:20.182047+00:00",
       "created_epoch": 1798538360.182034,
+      "measurements": {
+        "4h": {
+          "status": "missed",
+          "target_hours": 4,
+          "actual_elapsed_hours": 7.889592990676562,
+          "reason": "measurement_window_expired",
+          "recorded": "2026-12-29T17:52:42.717404+00:00"
+        }
+      }
+    },
+    {
+      "symbol": "HOMEUSDT",
+      "entry_price": 0.01482,
+      "score": 57.8,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.439984+00:00",
+      "created_epoch": 1798566818.4398935,
+      "measurements": {}
+    },
+    {
+      "symbol": "ZECUSDT",
+      "entry_price": 849.8,
+      "score": 60.4,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440038+00:00",
+      "created_epoch": 1798566818.4400098,
+      "measurements": {}
+    },
+    {
+      "symbol": "STRKUSDT",
+      "entry_price": 0.05914,
+      "score": 68.5,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk hacim filtresi",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440072+00:00",
+      "created_epoch": 1798566818.4400465,
+      "measurements": {}
+    },
+    {
+      "symbol": "PUMPUSDT",
+      "entry_price": 0.003446,
+      "score": 64.1,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440101+00:00",
+      "created_epoch": 1798566818.4400766,
+      "measurements": {}
+    },
+    {
+      "symbol": "TRXUSDT",
+      "entry_price": 0.2866,
+      "score": 63.1,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk hacim filtresi",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440131+00:00",
+      "created_epoch": 1798566818.4401064,
+      "measurements": {}
+    },
+    {
+      "symbol": "ALGOUSDT",
+      "entry_price": 0.1083,
+      "score": 78.9,
+      "score_band": "75-79",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk hacim filtresi",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440163+00:00",
+      "created_epoch": 1798566818.4401357,
+      "measurements": {}
+    },
+    {
+      "symbol": "MEMEUSDT",
+      "entry_price": 0.000415,
+      "score": 62.6,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk oynaklik siniri",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440191+00:00",
+      "created_epoch": 1798566818.4401667,
+      "measurements": {}
+    },
+    {
+      "symbol": "TRUMPUSDT",
+      "entry_price": 0.762,
+      "score": 56.1,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk hacim filtresi",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440220+00:00",
+      "created_epoch": 1798566818.440195,
+      "measurements": {}
+    },
+    {
+      "symbol": "CETUSUSDT",
+      "entry_price": 0.01509,
+      "score": 58.1,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440248+00:00",
+      "created_epoch": 1798566818.440224,
+      "measurements": {}
+    },
+    {
+      "symbol": "MMTUSDT",
+      "entry_price": 0.1448,
+      "score": 70.4,
+      "score_band": "70-74",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk hacim filtresi",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440276+00:00",
+      "created_epoch": 1798566818.4402518,
+      "measurements": {}
+    },
+    {
+      "symbol": "DIAUSDT",
+      "entry_price": 0.1579,
+      "score": 74.5,
+      "score_band": "70-74",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik hacim filtresi",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440307+00:00",
+      "created_epoch": 1798566818.4402812,
+      "measurements": {}
+    },
+    {
+      "symbol": "FOGOUSDT",
+      "entry_price": 0.00136,
+      "score": 63.8,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk oynaklik siniri",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440337+00:00",
+      "created_epoch": 1798566818.440311,
+      "measurements": {}
+    },
+    {
+      "symbol": "ZRXUSDT",
+      "entry_price": 0.0646,
+      "score": 57.7,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440365+00:00",
+      "created_epoch": 1798566818.4403412,
+      "measurements": {}
+    },
+    {
+      "symbol": "KMNOUSDT",
+      "entry_price": 0.01815,
+      "score": 61.7,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440393+00:00",
+      "created_epoch": 1798566818.440369,
+      "measurements": {}
+    },
+    {
+      "symbol": "币安人生USDT",
+      "entry_price": 0.5705,
+      "score": 63.8,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440423+00:00",
+      "created_epoch": 1798566818.440397,
+      "measurements": {}
+    },
+    {
+      "symbol": "HYPERUSDT",
+      "entry_price": 0.0351,
+      "score": 57.7,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik hacim filtresi",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440452+00:00",
+      "created_epoch": 1798566818.4404263,
+      "measurements": {}
+    },
+    {
+      "symbol": "PENDLEUSDT",
+      "entry_price": 0.966,
+      "score": 63.7,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "EMA20 uzama siniri",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440482+00:00",
+      "created_epoch": 1798566818.4404562,
+      "measurements": {}
+    },
+    {
+      "symbol": "ROBOUSDT",
+      "entry_price": 0.00264,
+      "score": 63.38,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440510+00:00",
+      "created_epoch": 1798566818.4404848,
+      "measurements": {}
+    },
+    {
+      "symbol": "METISUSDT",
+      "entry_price": 1.79,
+      "score": 62.1,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Haftalik puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440538+00:00",
+      "created_epoch": 1798566818.440514,
+      "measurements": {}
+    },
+    {
+      "symbol": "NIGHTUSDT",
+      "entry_price": 0.04002,
+      "score": 74.38,
+      "score_band": "70-74",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk hacim filtresi",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440569+00:00",
+      "created_epoch": 1798566818.4405422,
+      "measurements": {}
+    },
+    {
+      "symbol": "SPKUSDT",
+      "entry_price": 0.015101,
+      "score": 67.6,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk hacim filtresi",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440597+00:00",
+      "created_epoch": 1798566818.4405725,
+      "measurements": {}
+    },
+    {
+      "symbol": "JTOUSDT",
+      "entry_price": 0.1738,
+      "score": 63.5,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk hacim filtresi",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440626+00:00",
+      "created_epoch": 1798566818.4406013,
+      "measurements": {}
+    },
+    {
+      "symbol": "PHAUSDT",
+      "entry_price": 0.0272,
+      "score": 57.7,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440653+00:00",
+      "created_epoch": 1798566818.4406295,
+      "measurements": {}
+    },
+    {
+      "symbol": "LDOUSDT",
+      "entry_price": 0.2187,
+      "score": 58.9,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440683+00:00",
+      "created_epoch": 1798566818.4406571,
+      "measurements": {}
+    },
+    {
+      "symbol": "WINUSDT",
+      "entry_price": 7.036e-05,
+      "score": 70.1,
+      "score_band": "70-74",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440714+00:00",
+      "created_epoch": 1798566818.4406877,
+      "measurements": {}
+    },
+    {
+      "symbol": "ARUSDT",
+      "entry_price": 2.044,
+      "score": 64.1,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk hacim filtresi",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-29T17:53:38.440744+00:00",
+      "created_epoch": 1798566818.440718,
       "measurements": {}
     }
   ],
@@ -10994,7 +11903,7 @@
       "time": "2026-12-23T03:14:57.215142+00:00"
     }
   ],
-  "last_scan": "2026-12-29T09:59:21.657605+00:00",
+  "last_scan": "2026-12-29T17:53:39.806174+00:00",
   "realized_pnl_total": -3.992622561262788,
   "daily": {
     "date": "2026-12-29",
