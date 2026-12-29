@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "track": "adana",
+  "race_number": 8,
+  "scheduled_start": "2026-12-29T17:30:00+03:00",
+  "captured_at": "2026-12-29T10:44:46.497546+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Adana-GunlukYarisProgrami-TR.pdf",
+  "surface": "Sentetik",
+  "distance": "1500 m",
+  "race_type": "Maiden, 2 Yaşlı İngilizler, 57.00 kg",
+  "horses": [
+    {
+      "number": 7,
+      "name": "ROMAN HAN",
+      "score": 45.46,
+      "hp": 32.0,
+      "form": [
+        6,
+        6,
+        2,
+        3
+      ],
+      "data_confidence": 93.4
+    },
+    {
+      "number": 1,
+      "name": "BEKLENEN TÜRK",
+      "score": 43.16,
+      "hp": 34.0,
+      "form": [
+        9,
+        7,
+        2,
+        2
+      ],
+      "data_confidence": 93.4
+    },
+    {
+      "number": 10,
+      "name": "SPIRIT OF LUX",
+      "score": 41.55,
+      "hp": 33.0,
+      "form": [
+        8,
+        3,
+        5,
+        3,
+        2,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 2,
+      "name": "VEGVİSİR",
+      "score": 39.96,
+      "hp": 30.0,
+      "form": [
+        3,
+        6,
+        5,
+        3,
+        9,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "DRAVENOX",
+      "score": 38.05,
+      "hp": 28.0,
+      "form": [
+        4,
+        3,
+        6
+      ],
+      "data_confidence": 87.9
+    },
+    {
+      "number": 3,
+      "name": "CONCENTRATE",
+      "score": 36.33,
+      "hp": 30.0,
+      "form": [
+        2,
+        7,
+        5
+      ],
+      "data_confidence": 87.9
+    },
+    {
+      "number": 8,
+      "name": "STAR FACE",
+      "score": 34.74,
+      "hp": 23.0,
+      "form": [
+        0,
+        5,
+        5,
+        4,
+        5
+      ],
+      "data_confidence": 97.2
+    },
+    {
+      "number": 12,
+      "name": "GOLDEN CREST",
+      "score": 28.87,
+      "hp": 22.0,
+      "form": [
+        3,
+        6,
+        8,
+        0
+      ],
+      "data_confidence": 93.4
+    },
+    {
+      "number": 14,
+      "name": "TROPHY GIRL",
+      "score": 24.49,
+      "hp": 13.0,
+      "form": [
+        8,
+        5,
+        6,
+        0
+      ],
+      "data_confidence": 93.4
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": []
+}

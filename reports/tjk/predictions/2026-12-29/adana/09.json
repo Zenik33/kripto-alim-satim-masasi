@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "track": "adana",
+  "race_number": 9,
+  "scheduled_start": "2026-12-29T18:00:00+03:00",
+  "captured_at": "2026-12-29T10:44:46.497546+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Adana-GunlukYarisProgrami-TR.pdf",
+  "surface": "Kum",
+  "distance": "1300 m",
+  "race_type": "SATIŞ 1, 3 Yaşlı İngilizler, 58.00 kg",
+  "horses": [
+    {
+      "number": 13,
+      "name": "FRÜHLİNG",
+      "score": 47.04,
+      "hp": 44.0,
+      "form": [
+        4,
+        5,
+        0,
+        7,
+        1,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 6,
+      "name": "KİKAZARU",
+      "score": 44.11,
+      "hp": 36.0,
+      "form": [
+        0,
+        2,
+        8,
+        5,
+        2,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "BLOODSHOT",
+      "score": 42.67,
+      "hp": 46.0,
+      "form": [
+        2,
+        4,
+        9,
+        5,
+        1,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 10,
+      "name": "RAHAT OLL",
+      "score": 41.53,
+      "hp": 48.0,
+      "form": [
+        9,
+        4,
+        2,
+        5,
+        9,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 16,
+      "name": "ÇEPNİ",
+      "score": 38.69,
+      "hp": 59.0,
+      "form": [
+        3,
+        4,
+        6,
+        7,
+        3,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 3,
+      "name": "EL REY ESCORPİON",
+      "score": 36.92,
+      "hp": 47.0,
+      "form": [
+        6,
+        9,
+        5,
+        5,
+        8,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 9,
+      "name": "NIGHT KING",
+      "score": 34.14,
+      "hp": 46.0,
+      "form": [
+        2,
+        3,
+        9,
+        3,
+        0,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 11,
+      "name": "SYRENA",
+      "score": 33.91,
+      "hp": 48.0,
+      "form": [
+        0,
+        6,
+        3,
+        3,
+        8,
+        8
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 12,
+      "name": "HIGH HILLS",
+      "score": 30.52,
+      "hp": 39.0,
+      "form": [
+        7,
+        7,
+        9,
+        7,
+        0,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 8,
+      "name": "MR OLCAY",
+      "score": 30.44,
+      "hp": 27.0,
+      "form": [
+        7,
+        6,
+        4,
+        3,
+        5,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 7,
+      "name": "KİP MUSA",
+      "score": 26.05,
+      "hp": 37.0,
+      "form": [
+        5,
+        7,
+        1,
+        9,
+        8,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "DOUBLE WORLD",
+      "score": 23.56,
+      "hp": 44.0,
+      "form": [
+        4,
+        4,
+        5,
+        9,
+        9,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 18,
+      "name": "ALTYN ORDA",
+      "score": 21.49,
+      "hp": 25.0,
+      "form": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        9
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "SİGUEME",
+      "score": 20.71,
+      "hp": 49.0,
+      "form": [
+        8,
+        9,
+        8,
+        5,
+        0,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 17,
+      "name": "OKANDA",
+      "score": 11.7,
+      "hp": 6.0,
+      "form": [
+        0,
+        0,
+        9,
+        0
+      ],
+      "data_confidence": 93.4
+    },
+    {
+      "number": 2,
+      "name": "DİRİLİŞ KARTALI",
+      "score": 5.55,
+      "hp": 7.0,
+      "form": [
+        0,
+        7,
+        0,
+        0,
+        0,
+        0
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": []
+}

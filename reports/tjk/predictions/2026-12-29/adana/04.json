@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "track": "adana",
+  "race_number": 4,
+  "scheduled_start": "2026-12-29T15:30:00+03:00",
+  "captured_at": "2026-12-29T10:44:46.497546+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Adana-GunlukYarisProgrami-TR.pdf",
+  "surface": "Kum",
+  "distance": "2100 m",
+  "race_type": "Handikap 17 /H1, 3 ve Yukarı İngilizler, kg",
+  "horses": [
+    {
+      "number": 6,
+      "name": "BLUE RANSOM",
+      "score": 70.69,
+      "hp": 76.0,
+      "form": [
+        0,
+        1,
+        1,
+        1,
+        5,
+        1
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 10,
+      "name": "SECRET STORM",
+      "score": 69.66,
+      "hp": 71.0,
+      "form": [
+        1,
+        2,
+        4,
+        4,
+        3,
+        1
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "MY CATHERINE",
+      "score": 68.93,
+      "hp": 88.0,
+      "form": [
+        3,
+        5,
+        3,
+        1,
+        2,
+        1
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 8,
+      "name": "SEQUOIA",
+      "score": 64.6,
+      "hp": 75.0,
+      "form": [
+        4,
+        1,
+        1,
+        3,
+        1,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "EL INTOCABLE",
+      "score": 63.85,
+      "hp": 78.0,
+      "form": [
+        2,
+        9,
+        4,
+        1,
+        1,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 13,
+      "name": "ASLAN SAİM",
+      "score": 62.99,
+      "hp": 59.0,
+      "form": [
+        5,
+        2,
+        4,
+        4,
+        2,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 2,
+      "name": "EXPRESS",
+      "score": 55.5,
+      "hp": 84.0,
+      "form": [
+        6,
+        5,
+        0,
+        4,
+        1,
+        4
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 11,
+      "name": "SHINING FORCE",
+      "score": 54.8,
+      "hp": 71.0,
+      "form": [
+        3,
+        5,
+        1,
+        5,
+        5,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 3,
+      "name": "SELANİK PRENSİ",
+      "score": 54.25,
+      "hp": 84.0,
+      "form": [
+        2,
+        0,
+        1,
+        5,
+        1,
+        8
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 9,
+      "name": "SECRET MAN",
+      "score": 53.95,
+      "hp": 72.0,
+      "form": [
+        8,
+        5,
+        4,
+        2,
+        2,
+        8
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 12,
+      "name": "BLACKFYRE",
+      "score": 49.52,
+      "hp": 68.0,
+      "form": [
+        5,
+        2,
+        6,
+        2,
+        6,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "HULEGU KHAN",
+      "score": 47.8,
+      "hp": 82.0,
+      "form": [
+        4,
+        1,
+        1,
+        5,
+        6,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 7,
+      "name": "HAWORTH",
+      "score": 44.1,
+      "hp": 76.0,
+      "form": [
+        1,
+        6,
+        3,
+        3,
+        7,
+        0
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": {
+    "first": 6,
+    "second": 10,
+    "alternative": 1
+  },
+  "sixfold_legs": []
+}

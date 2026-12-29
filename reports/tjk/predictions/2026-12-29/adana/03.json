@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "track": "adana",
+  "race_number": 3,
+  "scheduled_start": "2026-12-29T15:00:00+03:00",
+  "captured_at": "2026-12-29T10:44:46.497546+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Adana-GunlukYarisProgrami-TR.pdf",
+  "surface": "Kum",
+  "distance": "2000 m",
+  "race_type": "ŞARTLI 5/DHÖW, 4 ve Yukarı Araplar, 57.50 59.50 kg",
+  "horses": [
+    {
+      "number": 4,
+      "name": "KILIÇASLI",
+      "score": 85.82,
+      "hp": 99.0,
+      "form": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        1
+      ],
+      "data_confidence": 90.0
+    },
+    {
+      "number": 3,
+      "name": "KADER GÜCÜ",
+      "score": 65.25,
+      "hp": 83.0,
+      "form": [
+        4,
+        4,
+        2,
+        5,
+        2,
+        3
+      ],
+      "data_confidence": 90.0
+    },
+    {
+      "number": 8,
+      "name": "YENERSULTAN",
+      "score": 62.49,
+      "hp": 96.0,
+      "form": [
+        3,
+        1,
+        2,
+        2,
+        0,
+        4
+      ],
+      "data_confidence": 90.0
+    },
+    {
+      "number": 1,
+      "name": "SARPER",
+      "score": 62.48,
+      "hp": 86.0,
+      "form": [
+        2,
+        4,
+        4,
+        5,
+        2,
+        4
+      ],
+      "data_confidence": 90.0
+    },
+    {
+      "number": 5,
+      "name": "BOĞAZİÇİ BEYİ",
+      "score": 55.01,
+      "hp": 61.0,
+      "form": [
+        5,
+        9,
+        8,
+        1,
+        4,
+        2
+      ],
+      "data_confidence": 90.0
+    },
+    {
+      "number": 7,
+      "name": "ŞAFAK BEY",
+      "score": 54.61,
+      "hp": 76.0,
+      "form": [
+        5,
+        0,
+        5,
+        4,
+        7,
+        1
+      ],
+      "data_confidence": 90.0
+    },
+    {
+      "number": 6,
+      "name": "İSKİT ALP",
+      "score": 52.75,
+      "hp": 69.0,
+      "form": [
+        7,
+        0,
+        6,
+        3,
+        5,
+        2
+      ],
+      "data_confidence": 90.0
+    },
+    {
+      "number": 2,
+      "name": "AKMERİÇ",
+      "score": 52.68,
+      "hp": 85.0,
+      "form": [
+        2,
+        6,
+        4,
+        2,
+        7,
+        6
+      ],
+      "data_confidence": 90.0
+    },
+    {
+      "number": 9,
+      "name": "FOTOROMAN",
+      "score": 48.24,
+      "hp": 71.0,
+      "form": [
+        7,
+        0,
+        0,
+        7,
+        5,
+        1
+      ],
+      "data_confidence": 90.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": []
+}

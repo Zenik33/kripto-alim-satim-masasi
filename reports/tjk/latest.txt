@@ -1,5 +1,134 @@
 🏇 TJK ANALİZ BOTU v3.20
-Tarih: 29.12.2026 06:39
+Tarih: 29.12.2026 10:44
+
+🏇 TJK AT YARIŞI ANALİZİ v3.20
+Hipodrom: ADANA
+Okunan koşu: 9
+Altılı başlangıçları: 1. koşu, 4. koşu
+
+🏁 1. KOŞU | 14:00
+1500 m | Sentetik
+Veri kapsamı: 4/13 at ana sıralamaya uygun; 9 at dışarıda (HP eksik/geçersiz: 9, form yetersiz: 8; neden sayımları aynı at için çakışabilir).
+1) 2 - PRESIDENTS HORSE | Puan: 43.7 | HP: 33 | Form: 434623 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 1 - LOVE OF AMERICA | Puan: 40.2 | HP: 30 | Form: 3254 | Veri yeterliliği: %93 | FORM+HP UYGUN
+3) 12 - HÜLYA ÇİÇEĞİ | Puan: 29.2 | HP: 28 | Form: 285570 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 7 - MR BERZAN | Puan: 27.4 | HP: 18 | Form: 5875 | Veri yeterliliği: %93 | FORM+HP UYGUN
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 13 - MYGIRLPOWER | HP: Veri yok | Form: Veri yok | Ana seçim dışı
+- 5 - KAVS | HP: Veri yok | Form: 2 | Ana seçim dışı
+- 11 - FLASH OF POWER | HP: Veri yok | Form: 4 | Ana seçim dışı
+- 3 - ARCTICA | HP: Veri yok | Form: 3 | Ana seçim dışı
+- 9 - SHADOW OF FIRE | HP: Veri yok | Form: 6 | Ana seçim dışı
+
+🏁 2. KOŞU | 14:30
+1300 m | Sentetik
+Veri kapsamı: 9/11 at ana sıralamaya uygun; 2 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 2; neden sayımları aynı at için çakışabilir).
+1) 11 - MI OJOS OLIVA | Puan: 57.6 | HP: 32 | Form: 47331 | Veri yeterliliği: %97 | FORM+HP UYGUN
+2) 9 - BELİNAY TAY | Puan: 54.8 | HP: 39 | Form: 4241 | Veri yeterliliği: %93 | FORM+HP UYGUN
+3) 10 - ZÜMRA ATEŞİ | Puan: 48.0 | HP: 37 | Form: 93561 | Veri yeterliliği: %97 | FORM+HP UYGUN
+4) 7 - BOMBOLONI | Puan: 42.6 | HP: 40 | Form: 2184 | Veri yeterliliği: %93 | FORM+HP UYGUN
+5) 8 - LADY ŞAMPİRA | Puan: 40.3 | HP: 40 | Form: 615384 | Veri yeterliliği: %100 | FORM+HP UYGUN
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 1 - FLAWLESS BEAUTY | HP: 42 | Form: 1 | Ana seçim dışı
+- 2 - QUEEN SHERY | HP: 42 | Form: 1 | Ana seçim dışı
+
+🏁 3. KOŞU | 15:00
+2000 m | Kum
+Veri kapsamı: 9/9 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
+1) 4 - KILIÇASLI | Puan: 85.8 | HP: 99 | Form: 211121 | Veri yeterliliği: %90 | FORM+HP UYGUN
+2) 3 - KADER GÜCÜ | Puan: 65.2 | HP: 83 | Form: 442523 | Veri yeterliliği: %90 | FORM+HP UYGUN
+3) 8 - YENERSULTAN | Puan: 62.5 | HP: 96 | Form: 312204 | Veri yeterliliği: %90 | FORM+HP UYGUN
+4) 1 - SARPER | Puan: 62.5 | HP: 86 | Form: 244524 | Veri yeterliliği: %90 | FORM+HP UYGUN
+5) 5 - BOĞAZİÇİ BEYİ | Puan: 55.0 | HP: 61 | Form: 598142 | Veri yeterliliği: %90 | FORM+HP UYGUN
+
+🏁 4. KOŞU | 15:30
+2100 m | Kum
+Veri kapsamı: 13/13 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
+1) 6 - BLUE RANSOM | Puan: 70.7 | HP: 76 | Form: 011151 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 10 - SECRET STORM | Puan: 69.7 | HP: 71 | Form: 124431 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 1 - MY CATHERINE | Puan: 68.9 | HP: 88 | Form: 353121 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 8 - SEQUOIA | Puan: 64.6 | HP: 75 | Form: 411317 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 5 - EL INTOCABLE | Puan: 63.9 | HP: 78 | Form: 294113 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 5. KOŞU | 16:00
+1500 m | Sentetik
+Veri kapsamı: 0/14 at ana sıralamaya uygun; 14 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 14; neden sayımları aynı at için çakışabilir).
+Ana sıralama için yeterli form + HP verisi bulunamadı.
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 10 - YUSUFKAN | HP: 28 | Form: Veri yok | Ana seçim dışı
+- 12 - DAPPER GIRL | HP: 28 | Form: Veri yok | Ana seçim dışı
+- 8 - STRENGHT | HP: 35 | Form: Veri yok | Ana seçim dışı
+- 3 - ÇETİNAYAZ | HP: 28 | Form: Veri yok | Ana seçim dışı
+- 4 - DİONER | HP: 28 | Form: Veri yok | Ana seçim dışı
+
+🏁 6. KOŞU | 16:30
+1300 m | Kum
+Veri kapsamı: 0/15 at ana sıralamaya uygun; 15 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 15; neden sayımları aynı at için çakışabilir).
+Ana sıralama için yeterli form + HP verisi bulunamadı.
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 4 - SALAHİYET | HP: 42 | Form: Veri yok | Ana seçim dışı
+- 7 - NECMİ BABA | HP: 37 | Form: Veri yok | Ana seçim dışı
+- 5 - ALİMENDER | HP: 23 | Form: Veri yok | Ana seçim dışı
+- 9 - GAZNELİ | HP: 14 | Form: Veri yok | Ana seçim dışı
+- 2 - AYAZ DEFNE | HP: 13 | Form: Veri yok | Ana seçim dışı
+
+🏁 7. KOŞU | 17:00
+1500 m | Sentetik
+Veri kapsamı: 0/10 at ana sıralamaya uygun; 10 at dışarıda (HP eksik/geçersiz: 1, form yetersiz: 10; neden sayımları aynı at için çakışabilir).
+Ana sıralama için yeterli form + HP verisi bulunamadı.
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 9 - MAJOR QUEEN | HP: 158 | Form: Veri yok | Ana seçim dışı
+- 2 - MAKUL K | HP: 60 | Form: Veri yok | Ana seçim dışı
+- 6 - MİA STAR | HP: 21 | Form: Veri yok | Ana seçim dışı
+- 10 - KINDNESS | HP: 17 | Form: Veri yok | Ana seçim dışı
+- 7 - MON BİJOU K | HP: 16 | Form: Veri yok | Ana seçim dışı
+
+🏁 8. KOŞU | 17:30
+1500 m | Sentetik
+Veri kapsamı: 9/14 at ana sıralamaya uygun; 5 at dışarıda (HP eksik/geçersiz: 5, form yetersiz: 5; neden sayımları aynı at için çakışabilir).
+1) 7 - ROMAN HAN | Puan: 45.5 | HP: 32 | Form: 6623 | Veri yeterliliği: %93 | FORM+HP UYGUN
+2) 1 - BEKLENEN TÜRK | Puan: 43.2 | HP: 34 | Form: 9722 | Veri yeterliliği: %93 | FORM+HP UYGUN
+3) 10 - SPIRIT OF LUX | Puan: 41.5 | HP: 33 | Form: 835327 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 2 - VEGVİSİR | Puan: 40.0 | HP: 30 | Form: 365392 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 5 - DRAVENOX | Puan: 38.0 | HP: 28 | Form: 436 | Veri yeterliliği: %88 | FORM+HP UYGUN
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 11 - FURIOUS NIAGARA | HP: Veri yok | Form: Veri yok | Ana seçim dışı
+- 9 - SUPERIOR SAVIOR | HP: Veri yok | Form: 2 | Ana seçim dışı
+- 13 - PERLA DEL MAR | HP: Veri yok | Form: 7 | Ana seçim dışı
+- 4 - DOĞANZADE | HP: Veri yok | Form: 0 | Ana seçim dışı
+- 6 - LION STROM | HP: Veri yok | Form: 0 | Ana seçim dışı
+
+🏁 9. KOŞU | 18:00
+1300 m | Kum
+Veri kapsamı: 16/18 at ana sıralamaya uygun; 2 at dışarıda (HP eksik/geçersiz: 2, form yetersiz: 2; neden sayımları aynı at için çakışabilir).
+1) 13 - FRÜHLİNG | Puan: 47.0 | HP: 44 | Form: 450713 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 6 - KİKAZARU | Puan: 44.1 | HP: 36 | Form: 028523 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 1 - BLOODSHOT | Puan: 42.7 | HP: 46 | Form: 249515 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 10 - RAHAT OLL | Puan: 41.5 | HP: 48 | Form: 942593 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 16 - ÇEPNİ | Puan: 38.7 | HP: 59 | Form: 346730 | Veri yeterliliği: %100 | FORM+HP UYGUN
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 14 - SENSİ | HP: Veri yok | Form: 0 | Ana seçim dışı
+- 15 - TEM TEM | HP: Veri yok | Form: Veri yok | Ana seçim dışı
+
+🎟️ ALTILI: Güvenilir veriyle kupon oluşturulamadı.
+Altı koşunun tamamı doğrulanamadı veya veri uyuşmazlığı bulundu.
+
+🥇 EN GÜÇLÜ SIRALI İKİLİ
+Koşu: 4. koşu
+1. At: 6 BLUE RANSOM (puan 70.7)
+2. At: 10 SECRET STORM (puan 69.7; ilk atla fark 1.0)
+Alternatif: 1 MY CATHERINE (puan 68.9)
+
+📌 Puanlar kazanma olasılığı değildir.
+📌 Veri yeterliliği puanı; form geçmişi, HP ve kilo bileşenlerinin kullanılabilir kapsamını gösterir, kazanma olasılığı değildir.
+📌 Ana sıralama, Altılı ve Sıralı İkili için en az 2 form sonucu ve geçerli HP verisi zorunludur.
+📌 Bu şartı karşılamayan atlar eksik veri nedeniyle ana kupon seçimlerine alınmaz.
+📌 Puanlama: form %55, HP %35, kilo %10. Geçerli kilo verisi yoksa kalan ağırlıklar yeniden dağıtılır.
+📌 Jokey, mesafe ve pist uyumu şu an puana dahil değildir.
+📌 Gerçek bahis oynanmaz; sonuç garantisi yoktur.
+📌 Tek veri kaynağı bulunan atların puanı, tam verili atlarla karşılaştırmada notr 50’ye yaklaştırılır.
+📌 Her Altılı için ayrı 100 TL örnek bütçe uygulanır.
+📌 Kaynak: TJK resmi günlük yarış programı PDF'i.
 
 🏇 TJK AT YARIŞI ANALİZİ v3.20
 Hipodrom: ANTALYA
@@ -143,7 +272,7 @@ Alternatif: 4 AĞIZ EFENDİ (puan 61.8)
 📌 Her Altılı için ayrı 100 TL örnek bütçe uygulanır.
 📌 Kaynak: TJK resmi günlük yarış programı PDF'i.
 
-📚 Start öncesi değiştirilemez tahmin kaydı: 0 yeni koşu.
+📚 Start öncesi değiştirilemez tahmin kaydı: 9 yeni koşu.
 🎯 Altılı kupon değerlendirmesi: 2 kupon; 2 kuponun 6 ayağı da sonuçlandı.
 🏁 Yarış sonuç sayfasıyla eşleştirilen yeni tahmin: 0 koşu.
 ⏳ Sonuç bekleyen: 0 | Süresi dolan, başarı hesabına alınmayan: 0.
@@ -179,11 +308,12 @@ Yarış sınıfı kırılımı:
 - ŞARTLI 5/DHÖW, 4 ve Yukarı Araplar, 58.00 59.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
 - ŞARTLI 5/DHÖW/Dişi, 3 Yaşlı Araplar, 57.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
 Hipodrom kırılımı:
+- ADANA: ilk 3 veri yok (n=0); Altılı ayak veri yok (n=0)
 - ANTALYA: ilk 3 veri yok (n=0); Altılı ayak veri yok (n=0)
 - BURSA: ilk 3 5/9 (%55.6; %26.7-%81.1 %95 güven aralığı); Altılı ayak 7/12 (%58.3; %32.0-%80.7 %95 güven aralığı)
 
 📋 HİPODROM DURUMU
-ADANA: Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Adana-GunlukYarisProgrami-TR.pdf: ValueError: 5. koşuda beklenmeyen PDF sütun sayısı: 13 | https://medya-c
+ADANA: 9 koşu, 117 at okundu. 2 Altılı başlangıcı, 0 kupon oluşturuldu.
 ANKARA: Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.
 ANTALYA: 9 koşu, 99 at okundu. 2 Altılı başlangıcı, 2 kupon oluşturuldu.
 BURSA: Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.
@@ -191,7 +321,7 @@ ISTANBUL: Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki t
 IZMIR: Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.
 KOCAELI: Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.
 
-Toplam doğrulanan koşu: 9
-Toplam okunan at: 99
+Toplam doğrulanan koşu: 18
+Toplam okunan at: 216
 
 Bu rapor otomatik veri okumasına dayanır. Programda değişiklik veya koşmaz at bilgisi olabilir.

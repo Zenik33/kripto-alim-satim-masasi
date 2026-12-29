@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "track": "adana",
+  "race_number": 1,
+  "scheduled_start": "2026-12-29T14:00:00+03:00",
+  "captured_at": "2026-12-29T10:44:46.497546+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Adana-GunlukYarisProgrami-TR.pdf",
+  "surface": "Sentetik",
+  "distance": "1500 m",
+  "race_type": "Maiden, 2 Yaşlı İngilizler, 57.00 kg",
+  "horses": [
+    {
+      "number": 2,
+      "name": "PRESIDENTS HORSE",
+      "score": 43.66,
+      "hp": 33.0,
+      "form": [
+        4,
+        3,
+        4,
+        6,
+        2,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "LOVE OF AMERICA",
+      "score": 40.23,
+      "hp": 30.0,
+      "form": [
+        3,
+        2,
+        5,
+        4
+      ],
+      "data_confidence": 93.4
+    },
+    {
+      "number": 12,
+      "name": "HÜLYA ÇİÇEĞİ",
+      "score": 29.2,
+      "hp": 28.0,
+      "form": [
+        2,
+        8,
+        5,
+        5,
+        7,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 7,
+      "name": "MR BERZAN",
+      "score": 27.44,
+      "hp": 18.0,
+      "form": [
+        5,
+        8,
+        7,
+        5
+      ],
+      "data_confidence": 93.4
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": []
+}

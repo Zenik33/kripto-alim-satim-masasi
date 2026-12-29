@@ -1,8 +1,8 @@
 {
   "version": "3.20",
-  "date": "2026-12-29T06:39:36.279887+03:00",
+  "date": "2026-12-29T10:44:46.497546+03:00",
   "status": {
-    "ADANA": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Adana-GunlukYarisProgrami-TR.pdf: ValueError: 5. koşuda beklenmeyen PDF sütun sayısı: 13 | https://medya-c",
+    "ADANA": "9 koşu, 117 at okundu. 2 Altılı başlangıcı, 0 kupon oluşturuldu.",
     "ANKARA": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
     "ANTALYA": "9 koşu, 99 at okundu. 2 Altılı başlangıcı, 2 kupon oluşturuldu.",
     "BURSA": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
@@ -10,14 +10,40 @@
     "IZMIR": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
     "KOCAELI": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek."
   },
-  "race_count": 9,
-  "horse_count": 99,
+  "race_count": 18,
+  "horse_count": 216,
   "track_details": {
     "ADANA": {
-      "source_kind": "UNAVAILABLE",
-      "source_url": "",
-      "source_error_type": "RuntimeError",
-      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Adana-GunlukYarisProgrami-TR.pdf: ValueError: 5. koşuda beklenmeyen PDF sütun sayısı: 13 | https://medya-cdn.tjk.org/resmiprogram/2026/20261229-resmi-program-Adana.pdf: ValueError: 1. koşuda 4 numaralı at satırı çözümlenemedi)"
+      "race_count": 9,
+      "horse_count": 117,
+      "source_kind": "PDF",
+      "source_url": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Adana-GunlukYarisProgrami-TR.pdf",
+      "sixfold_starts": [
+        1,
+        4
+      ],
+      "coupon_count": 0,
+      "coupons": [],
+      "strongest_ordered_pair": {
+        "race_number": 4,
+        "time": "15:30",
+        "first": {
+          "number": 6,
+          "name": "BLUE RANSOM",
+          "score": 70.69
+        },
+        "second": {
+          "number": 10,
+          "name": "SECRET STORM",
+          "score": 69.66
+        },
+        "alternative": {
+          "number": 1,
+          "name": "MY CATHERINE",
+          "score": 68.93
+        },
+        "gap": 1.03
+      }
     },
     "ANKARA": {
       "race_count": 0,
@@ -333,6 +359,6 @@
       "source_error_message": "HTML kaynağı HTTP 403 döndürdü; Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261229-resmi-program-Kocaeli.pdf"
     }
   },
-  "last_report_fingerprint": "6c5e901677f38fb9a7e5272071eb7ca87c06cac3a5aefbfa5716e7614cbaf06d",
-  "last_report_sent_at": 1798515596.8006532
+  "last_report_fingerprint": "87dafc15d2e9d4b90d295eca06caea4812e75b207a3f6054b629a6ed916b38a2",
+  "last_report_sent_at": 1798530301.9495595
 }
