@@ -1,6 +1,6 @@
 {
   "version": "3.20",
-  "date": "2026-12-29T00:41:45.855739+03:00",
+  "date": "2026-12-29T06:39:36.279887+03:00",
   "status": {
     "ADANA": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Adana-GunlukYarisProgrami-TR.pdf: ValueError: 5. koşuda beklenmeyen PDF sütun sayısı: 13 | https://medya-c",
     "ANKARA": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
@@ -334,5 +334,5 @@
     }
   },
   "last_report_fingerprint": "6c5e901677f38fb9a7e5272071eb7ca87c06cac3a5aefbfa5716e7614cbaf06d",
-  "last_report_sent_at": 1798494129.3154347
+  "last_report_sent_at": 1798515596.8006532
 }
