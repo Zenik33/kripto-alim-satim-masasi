@@ -4083,12 +4083,6 @@ def format_report(
     pair,
     source_kind=None,
     now=None,
-):    track_name,
-    races,
-    sixfold_starts,
-    coupons,
-    pair,
-    source_kind=None,
 ):
     lines = []
     # Eski test/harici cagri davranisi korunur; canli akis now gonderir.
