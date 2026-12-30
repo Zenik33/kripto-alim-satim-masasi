@@ -6,6 +6,7 @@ from tjk_analiz import (
     _validate_pdf_race_sequence,
     find_sixfold_starts,
     map_pdfozet_horse_row,
+    pdf_marker_belongs_to_race_table,
     parse_pdf_races,
 )
 
@@ -14,6 +15,41 @@ FIXTURE_DIR = Path(os.environ.get("TJK_PDF_FIXTURE_DIR", "tjk-pdf-probe"))
 
 
 class TJKPDFBinaryTests(unittest.TestCase):
+    def test_sixfold_marker_is_associated_with_the_next_race_table(self):
+        # Marker lies in the section after the previous race table and before
+        # the current horse table; distance from the table bottom is irrelevant.
+        marker = (40, 210, 450, 225)
+        current_table = (30, 310, 470, 620)
+        self.assertTrue(
+            pdf_marker_belongs_to_race_table(
+                marker,
+                current_table,
+                previous_race_table_bottom=180,
+            )
+        )
+
+    def test_sixfold_marker_from_previous_race_is_not_reused(self):
+        marker = (40, 150, 450, 165)
+        current_table = (30, 310, 470, 620)
+        self.assertFalse(
+            pdf_marker_belongs_to_race_table(
+                marker,
+                current_table,
+                previous_race_table_bottom=180,
+            )
+        )
+
+    def test_sixfold_marker_in_another_column_is_not_associated(self):
+        marker = (600, 210, 900, 225)
+        current_table = (30, 310, 470, 620)
+        self.assertFalse(
+            pdf_marker_belongs_to_race_table(
+                marker,
+                current_table,
+                previous_race_table_bottom=180,
+            )
+        )
+
     def test_pdfozet_row_mapper_supports_legacy_standard_and_trainer_layouts(self):
         legacy = [str(i) for i in range(11)]
         standard = ["1", "HORSE", "", "KG", "AGE", "WEIGHT", "JOCKEY", "OWNER", "72", "5", "3", "123456"]
