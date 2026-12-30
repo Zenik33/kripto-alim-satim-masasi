@@ -121,6 +121,37 @@ class TJKHttpAccessTests(unittest.TestCase):
         html_source.assert_called_once_with("adana", "25-12-2026")
         pdf_source.assert_called_once_with("ADANA", "25-12-2026")
 
+    def test_http_403_with_official_pdf_404_is_not_classified_as_unpublished(self):
+        from tjk_analiz import OfficialProgramNotFoundError
+
+        with patch(
+            "tjk_analiz.get_page",
+            side_effect=RuntimeError("HTTP 403: Kaynak erisimi reddedildi"),
+        ), patch(
+            "tjk_analiz.get_official_pdf_program",
+            side_effect=OfficialProgramNotFoundError("iki resmi PDF adresi 404"),
+        ):
+            with self.assertRaisesRegex(
+                RuntimeError,
+                "HTML kaynağı erişim/ayrıştırma sorunu.*HTTP 403.*resmî PDF de bulunamadı",
+            ) as caught:
+                get_track_program("ADANA", "adana", "25-12-2026")
+
+            self.assertNotIsInstance(caught.exception, OfficialProgramNotFoundError)
+
+    def test_http_404_with_official_pdf_404_is_classified_as_unpublished(self):
+        from tjk_analiz import OfficialProgramNotFoundError
+
+        with patch(
+            "tjk_analiz.get_page",
+            side_effect=RuntimeError("Bu tarihte program sayfası bulunamadı"),
+        ), patch(
+            "tjk_analiz.get_official_pdf_program",
+            side_effect=OfficialProgramNotFoundError("iki resmi PDF adresi 404"),
+        ):
+            with self.assertRaises(OfficialProgramNotFoundError):
+                get_track_program("ADANA", "adana", "25-12-2026")
+
     def test_http_403_and_official_pdf_failure_are_both_reported(self):
         with patch(
             "tjk_analiz.get_page",

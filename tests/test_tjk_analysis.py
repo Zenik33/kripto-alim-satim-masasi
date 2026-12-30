@@ -51,7 +51,7 @@ class TJKAnalysisTests(unittest.TestCase):
 
         self.assertIn("tum adresler 404", str(context.exception))
 
-    def test_track_program_preserves_unpublished_pdf_status_after_html_403(self):
+    def test_track_program_reports_html_403_when_official_pdfs_return_404(self):
         response = Mock()
         response.status_code = 403
         html_error = requests.HTTPError("403 Client Error", response=response)
@@ -64,16 +64,17 @@ class TJKAnalysisTests(unittest.TestCase):
             "get_official_pdf_program",
             side_effect=OfficialProgramNotFoundError("PDF 404"),
         ):
-            with self.assertRaises(OfficialProgramNotFoundError) as context:
+            with self.assertRaisesRegex(
+                RuntimeError,
+                "HTML kaynağı erişim/ayrıştırma sorunu.*403.*resmî PDF de bulunamadı",
+            ):
                 tjk_analiz.get_track_program(
                     "Adana",
                     "adana",
                     "28-aralik-2026",
                 )
 
-        self.assertIn("HTML kaynağı HTTP 403", str(context.exception))
-
-    def test_track_program_classifies_wrapped_http_403_as_unpublished(self):
+    def test_track_program_does_not_classify_wrapped_http_403_as_unpublished(self):
         with patch.object(
             tjk_analiz,
             "get_page",
@@ -83,14 +84,15 @@ class TJKAnalysisTests(unittest.TestCase):
             "get_official_pdf_program",
             side_effect=OfficialProgramNotFoundError("PDF 404"),
         ):
-            with self.assertRaises(OfficialProgramNotFoundError) as context:
+            with self.assertRaisesRegex(
+                RuntimeError,
+                "HTML kaynağı erişim/ayrıştırma sorunu.*403.*resmî PDF de bulunamadı",
+            ):
                 tjk_analiz.get_track_program(
                     "Adana",
                     "adana",
                     "28-aralik-2026",
                 )
-
-        self.assertIn("HTML kaynağı HTTP 403", str(context.exception))
 
     def test_track_program_classifies_missing_html_program_page_as_unpublished(self):
         with patch.object(
