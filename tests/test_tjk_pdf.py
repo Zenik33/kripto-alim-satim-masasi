@@ -28,6 +28,13 @@ class TJKPDFBinaryTests(unittest.TestCase):
             )
         )
 
+    def test_first_race_sixfold_marker_works_without_previous_race(self):
+        marker = (40, 30, 450, 45)
+        current_table = (30, 90, 470, 620)
+        self.assertTrue(
+            pdf_marker_belongs_to_race_table(marker, current_table)
+        )
+
     def test_sixfold_marker_from_previous_race_is_not_reused(self):
         marker = (40, 150, 450, 165)
         current_table = (30, 310, 470, 620)
