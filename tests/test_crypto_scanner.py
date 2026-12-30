@@ -1286,7 +1286,7 @@ class CryptoScannerTests(unittest.TestCase):
         self.assertLess(measurement["net_change_percent"], 2.0)
         self.assertGreater(measurement["net_change_percent"], 1.0)
 
-    def test_shadow_late_run_does_not_reuse_current_price_for_old_horizons(self):
+    def test_shadow_late_run_backfills_old_horizons_without_current_price(self):
         now = 2_000_000
         state = {
             "shadow": [{
@@ -1300,13 +1300,16 @@ class CryptoScannerTests(unittest.TestCase):
         with patch("scanner.time.time", return_value=now), patch(
             "scanner.api_get",
             return_value=[{"symbol": "BTCUSDT", "price": "102.0"}],
-        ), patch("scanner.timestamp", return_value="2026-12-23T00:00:00+00:00"):
+        ), patch("scanner.get_klines", return_value=[]), patch(
+            "scanner.timestamp", return_value="2026-12-23T00:00:00+00:00"
+        ):
             scanner.update_shadow(state)
 
         measurements = state["shadow"][0]["measurements"]
         self.assertEqual(measurements["4h"]["status"], "missed")
         self.assertEqual(measurements["12h"]["status"], "missed")
         self.assertEqual(measurements["24h"]["status"], "measured")
+        self.assertEqual(measurements["24h"]["measurement_source"], "current_ticker")
         self.assertAlmostEqual(measurements["24h"]["actual_elapsed_hours"], 25.0)
         self.assertAlmostEqual(measurements["24h"]["change_percent"], 2.0)
         expected_net = (
@@ -1317,7 +1320,74 @@ class CryptoScannerTests(unittest.TestCase):
             measurements["24h"]["net_change_percent"], expected_net
         )
 
-    def test_shadow_expired_horizon_is_marked_missed_without_price_request(self):
+    def test_shadow_historical_backfill_uses_nearest_closed_one_minute_candle(self):
+        now = 4_000_000
+        created = now - 6 * 3600
+        target = created + 4 * 3600
+        candle_open = int(target // 60) * 60_000 - 60_000
+        state = {
+            "shadow": [{
+                "symbol": "ETHUSDT",
+                "entry_price": 100.0,
+                "created_epoch": created,
+                "measurements": {},
+            }]
+        }
+        candle = {"time": candle_open, "close": 103.0}
+
+        with patch("scanner.time.time", return_value=now), patch(
+            "scanner.get_klines", return_value=[candle]
+        ) as klines, patch(
+            "scanner.timestamp", return_value="2026-12-23T00:00:00+00:00"
+        ):
+            scanner.update_shadow(state)
+
+        klines.assert_called_once_with(
+            "ETHUSDT", "1m", limit=3,
+            start_time=max(0, (int(target * 1000) // 60_000) * 60_000 - 60_000),
+        )
+        measurement = state["shadow"][0]["measurements"]["4h"]
+        self.assertEqual(measurement["status"], "measured")
+        self.assertEqual(measurement["measurement_source"], "historical_1m_kline")
+        self.assertEqual(measurement["price"], 103.0)
+        self.assertAlmostEqual(measurement["change_percent"], 3.0)
+        self.assertLessEqual(measurement["delay_minutes"], 1.0)
+        self.assertAlmostEqual(
+            measurement["actual_elapsed_hours"], 4.0, delta=1 / 60
+        )
+        self.assertNotIn("12h", state["shadow"][0]["measurements"])
+
+    def test_shadow_historical_backfill_is_bounded_per_scan(self):
+        now = 5_000_000
+        state = {
+            "shadow": [{
+                "symbol": f"COIN{index}USDT",
+                "entry_price": 100.0,
+                "created_epoch": now - 6 * 3600,
+                "measurements": {},
+            } for index in range(
+                scanner.MAX_SHADOW_HISTORICAL_BACKFILLS_PER_RUN + 1
+            )]
+        }
+
+        with patch("scanner.time.time", return_value=now), patch(
+            "scanner.get_klines", return_value=[]
+        ) as klines, patch(
+            "scanner.timestamp", return_value="2026-12-23T00:00:00+00:00"
+        ):
+            scanner.update_shadow(state)
+
+        self.assertEqual(
+            klines.call_count, scanner.MAX_SHADOW_HISTORICAL_BACKFILLS_PER_RUN
+        )
+        measured_or_missed = sum(
+            "4h" in item["measurements"] for item in state["shadow"]
+        )
+        self.assertEqual(
+            measured_or_missed, scanner.MAX_SHADOW_HISTORICAL_BACKFILLS_PER_RUN
+        )
+
+    def test_shadow_expired_horizon_is_missed_when_historical_candle_is_unavailable(self):
         now = 3_000_000
         state = {
             "shadow": [{
@@ -1328,6 +1398,8 @@ class CryptoScannerTests(unittest.TestCase):
             }]
         }
         with patch("scanner.time.time", return_value=now), patch(
+            "scanner.get_klines", return_value=[]
+        ) as klines, patch(
             "scanner.api_get"
         ) as api, patch(
             "scanner.timestamp", return_value="2026-12-23T00:00:00+00:00"
@@ -1335,9 +1407,10 @@ class CryptoScannerTests(unittest.TestCase):
             scanner.update_shadow(state)
 
         api.assert_not_called()
-        self.assertEqual(
-            state["shadow"][0]["measurements"]["4h"]["status"], "missed"
-        )
+        klines.assert_called_once()
+        measurement = state["shadow"][0]["measurements"]["4h"]
+        self.assertEqual(measurement["status"], "missed")
+        self.assertEqual(measurement["reason"], "historical_candle_unavailable")
         self.assertNotIn("12h", state["shadow"][0]["measurements"])
 
     def test_shadow_statistics_reports_no_sample_and_missed_separately(self):
