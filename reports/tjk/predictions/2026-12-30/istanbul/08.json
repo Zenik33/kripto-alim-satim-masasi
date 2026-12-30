@@ -196,5 +196,8 @@
         8
       ]
     }
-  ]
+  ],
+  "result_last_checked_at": "2026-12-30T18:11:16.711668+03:00",
+  "result_check_attempts": 1,
+  "result_status": "pending"
 }
