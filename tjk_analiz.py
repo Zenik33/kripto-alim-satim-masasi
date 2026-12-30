@@ -1492,6 +1492,7 @@ def parse_pdf_race_results(pdf_bytes, track_name, expected_date):
                     f"Sonuç PDF tablo yapısı okunamadı: {type(exc).__name__}"
                 ) from exc
 
+            previous_race_table_bottom = float("-inf")
             for table in tables:
                 rows = table.extract()
                 if not rows or not rows[0]:
@@ -3536,6 +3537,47 @@ def parse_resmiprogram_document(document, track_name, source_url):
     return _validate_pdf_race_sequence(races)
 
 
+def pdf_marker_belongs_to_race_table(
+    marker_bbox,
+    table_bbox,
+    previous_race_table_bottom=float("-inf"),
+):
+    """Associate a sixfold marker with the next race table in its section."""
+    if (
+        not isinstance(marker_bbox, (tuple, list))
+        or len(marker_bbox) < 4
+        or not isinstance(table_bbox, (tuple, list))
+        or len(table_bbox) < 4
+    ):
+        return False
+
+    marker_x0, marker_y0, marker_x1, marker_y1 = marker_bbox[:4]
+    table_x0, table_y0, table_x1, _ = table_bbox[:4]
+    try:
+        coordinates = (
+            marker_x0, marker_y0, marker_x1, marker_y1,
+            table_x0, table_y0, table_x1, previous_race_table_bottom,
+        )
+        if not all(math.isfinite(float(value)) for value in coordinates):
+            return False
+    except (TypeError, ValueError, OverflowError):
+        return False
+
+    horizontal_overlap = (
+        min(float(table_x1), float(marker_x1))
+        > max(float(table_x0), float(marker_x0))
+    )
+    marker_is_after_previous_race = (
+        float(marker_y0) >= float(previous_race_table_bottom) - 2
+    )
+    marker_is_before_current_table = float(marker_y1) <= float(table_y0) + 2
+    return (
+        horizontal_overlap
+        and marker_is_after_previous_race
+        and marker_is_before_current_table
+    )
+
+
 def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
     """
     Resmî TJK PDFOzet/resmiprogram PDF tablolarını PyMuPDF ile okur.
@@ -3712,11 +3754,13 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                     unique_horses.append(horse)
                 horses = unique_horses
 
-                table_x0, table_y0, table_x1, table_y1 = table.bbox
                 sixfold_start = any(
-                    min(table_x1, block_x1) > max(table_x0, block_x0)
-                    and -30 <= block_y0 - table_y1 <= 30
-                    for block_x0, block_y0, block_x1, block_y1 in sixfold_marker_blocks
+                    pdf_marker_belongs_to_race_table(
+                        marker_bbox,
+                        table.bbox,
+                        previous_race_table_bottom,
+                    )
+                    for marker_bbox in sixfold_marker_blocks
                 )
 
                 info = {
@@ -3744,6 +3788,7 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                     ),
                 }
                 races.append(info)
+                previous_race_table_bottom = table.bbox[3]
 
         races.sort(key=lambda race: race["number"])
         return _validate_pdf_race_sequence(races)
