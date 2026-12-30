@@ -18,7 +18,7 @@ class TJKPDFBinaryTests(unittest.TestCase):
     def test_sixfold_marker_is_associated_with_the_next_race_table(self):
         # Marker lies in the section after the previous race table and before
         # the current horse table; distance from the table bottom is irrelevant.
-        marker = (40, 210, 450, 225)
+        marker = (40, 400, 450, 415)
         current_table = (30, 310, 470, 620)
         self.assertTrue(
             pdf_marker_belongs_to_race_table(
@@ -29,10 +29,21 @@ class TJKPDFBinaryTests(unittest.TestCase):
         )
 
     def test_first_race_sixfold_marker_works_without_previous_race(self):
-        marker = (40, 30, 450, 45)
-        current_table = (30, 90, 470, 620)
+        marker = (7.5, 116.0, 295.9, 139.1)
+        current_table = (7.7, 21.6, 296.9, 124.8)
         self.assertTrue(
             pdf_marker_belongs_to_race_table(marker, current_table)
+        )
+
+    def test_pdf_marker_extending_below_table_bbox_still_matches_race(self):
+        marker = (7.5, 397.0, 295.8, 410.4)
+        current_table = (7.7, 274.9, 295.8, 394.5)
+        self.assertTrue(
+            pdf_marker_belongs_to_race_table(
+                marker,
+                current_table,
+                previous_race_table_bottom=253.5,
+            )
         )
 
     def test_sixfold_marker_from_previous_race_is_not_reused(self):
