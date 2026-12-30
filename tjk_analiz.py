@@ -2636,7 +2636,7 @@ def get_track_program(track_name, track_slug, date_slug):
         html_status = getattr(html_response, "status_code", None)
         html_message = str(html_error)
         wrapped_status = re.search(
-            r"\bHTTP\s+404\b",
+            r"\bHTTP\s+(404)\b",
             html_message,
             flags=re.IGNORECASE,
         )
