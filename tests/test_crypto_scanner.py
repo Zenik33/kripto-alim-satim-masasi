@@ -1357,6 +1357,36 @@ class CryptoScannerTests(unittest.TestCase):
         )
         self.assertNotIn("12h", state["shadow"][0]["measurements"])
 
+    def test_shadow_historical_backfill_is_bounded_per_scan(self):
+        now = 5_000_000
+        state = {
+            "shadow": [{
+                "symbol": f"COIN{index}USDT",
+                "entry_price": 100.0,
+                "created_epoch": now - 6 * 3600,
+                "measurements": {},
+            } for index in range(
+                scanner.MAX_SHADOW_HISTORICAL_BACKFILLS_PER_RUN + 1
+            )]
+        }
+
+        with patch("scanner.time.time", return_value=now), patch(
+            "scanner.get_klines", return_value=[]
+        ) as klines, patch(
+            "scanner.timestamp", return_value="2026-12-23T00:00:00+00:00"
+        ):
+            scanner.update_shadow(state)
+
+        self.assertEqual(
+            klines.call_count, scanner.MAX_SHADOW_HISTORICAL_BACKFILLS_PER_RUN
+        )
+        measured_or_missed = sum(
+            "4h" in item["measurements"] for item in state["shadow"]
+        )
+        self.assertEqual(
+            measured_or_missed, scanner.MAX_SHADOW_HISTORICAL_BACKFILLS_PER_RUN
+        )
+
     def test_shadow_expired_horizon_is_missed_when_historical_candle_is_unavailable(self):
         now = 3_000_000
         state = {
