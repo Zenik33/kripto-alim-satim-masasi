@@ -90,7 +90,7 @@ jobs:
           print(f"TJK_PDF_BINARY_PROBE: {successes}/{len(samples)} valid PDF files downloaded")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               print(f"successes={successes}", file=output)
-          print(f"complete={str(successes == len(samples)).lower()}", file=output)
+              print(f"complete={str(successes == len(samples)).lower()}", file=output)
           PY
 
       - name: Indirilen canli TJK PDF dosyalarini ayrıştır
