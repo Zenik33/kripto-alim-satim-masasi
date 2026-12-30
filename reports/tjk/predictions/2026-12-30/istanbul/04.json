@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "track": "istanbul",
+  "race_number": 4,
+  "scheduled_start": "2026-12-30T16:00:00+03:00",
+  "captured_at": "2026-12-30T03:31:11.326091+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf",
+  "surface": "Kum",
+  "distance": "1200 m",
+  "race_type": "ŞARTLI 5/DHÖW, 3 Yaşlı Araplar, 57.00 kg",
+  "horses": [
+    {
+      "number": 9,
+      "name": "ROSSİMAN",
+      "score": 55.62,
+      "hp": 40.0,
+      "form": [
+        0,
+        4,
+        6,
+        5,
+        3,
+        1
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 6,
+      "name": "HÜRKAL",
+      "score": 55.25,
+      "hp": 50.0,
+      "form": [
+        3,
+        1,
+        9,
+        3,
+        1
+      ],
+      "data_confidence": 97.2
+    },
+    {
+      "number": 7,
+      "name": "KOCA KAPTAN",
+      "score": 50.49,
+      "hp": 49.0,
+      "form": [
+        3,
+        1,
+        6,
+        4,
+        1,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "ERGÜNEŞ",
+      "score": 41.22,
+      "hp": 51.0,
+      "form": [
+        5,
+        3,
+        6,
+        0,
+        1,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 2,
+      "name": "ERHANHAN",
+      "score": 40.13,
+      "hp": 56.0,
+      "form": [
+        1,
+        6,
+        8,
+        4,
+        3,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 8,
+      "name": "IRMAĞIN GÜLÜ",
+      "score": 34.94,
+      "hp": 38.0,
+      "form": [
+        6,
+        4,
+        4,
+        7,
+        5,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "BALBEYİM",
+      "score": 34.35,
+      "hp": 43.0,
+      "form": [
+        1,
+        8,
+        0,
+        2,
+        7,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 3,
+      "name": "SERTUĞ",
+      "score": 29.16,
+      "hp": 51.0,
+      "form": [
+        1,
+        7,
+        4,
+        0,
+        0,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "ERYÜREKLİ",
+      "score": 28.19,
+      "hp": 35.0,
+      "form": [
+        2,
+        1,
+        0,
+        9,
+        5,
+        0
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 1,
+      "start_number": 1,
+      "race_number": 4,
+      "selected_numbers": [
+        9,
+        6
+      ]
+    },
+    {
+      "coupon_number": 2,
+      "start_number": 3,
+      "race_number": 4,
+      "selected_numbers": [
+        9,
+        6
+      ]
+    }
+  ]
+}

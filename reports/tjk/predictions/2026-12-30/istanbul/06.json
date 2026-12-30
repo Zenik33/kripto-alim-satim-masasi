@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "track": "istanbul",
+  "race_number": 6,
+  "scheduled_start": "2026-12-30T17:00:00+03:00",
+  "captured_at": "2026-12-30T03:31:11.326091+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf",
+  "surface": "Kum",
+  "distance": "1300 m",
+  "race_type": "ŞARTLI 4/DHÖW, 4 ve Yukarı Araplar, 58.00 58.50 kg",
+  "horses": [
+    {
+      "number": 5,
+      "name": "DESPOTLU",
+      "score": 39.27,
+      "hp": 1.0,
+      "form": [
+        8,
+        3,
+        3,
+        4,
+        4,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 3,
+      "name": "DEMİRKARDEŞLER",
+      "score": 39.09,
+      "hp": 1.0,
+      "form": [
+        3,
+        2,
+        1,
+        2,
+        4,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "ROCKSTAR",
+      "score": 38.57,
+      "hp": 5.0,
+      "form": [
+        7,
+        4,
+        4,
+        1,
+        4,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 6,
+      "name": "TUTKUNLAR",
+      "score": 36.59,
+      "hp": 2.0,
+      "form": [
+        6,
+        7,
+        0,
+        1,
+        2,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 9,
+      "name": "SAKALLI BABAM",
+      "score": 33.93,
+      "hp": 7.0,
+      "form": [
+        2,
+        3,
+        8,
+        5,
+        8,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 8,
+      "name": "ÖZARDIÇ",
+      "score": 30.29,
+      "hp": 3.0,
+      "form": [
+        3,
+        0
+      ],
+      "data_confidence": 79.1
+    },
+    {
+      "number": 7,
+      "name": "MELİHTAY",
+      "score": 28.56,
+      "hp": 4.0,
+      "form": [
+        5,
+        2,
+        4,
+        2,
+        8,
+        0
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 1,
+      "start_number": 1,
+      "race_number": 6,
+      "selected_numbers": [
+        5,
+        3,
+        1
+      ]
+    },
+    {
+      "coupon_number": 2,
+      "start_number": 3,
+      "race_number": 6,
+      "selected_numbers": [
+        5,
+        3,
+        1,
+        6,
+        9
+      ]
+    }
+  ]
+}

@@ -1,27 +1,29 @@
 {
   "version": "3.20",
-  "date": "2026-12-29T23:11:56.613494+03:00",
+  "date": "2026-12-30T03:31:11.326091+03:00",
   "status": {
-    "ADANA": "9 koşu, 117 at okundu. 0 güncel Altılı başlangıcı, 0 kupon oluşturuldu.",
+    "ADANA": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
     "ANKARA": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
-    "ANTALYA": "9 koşu, 99 at okundu. 0 güncel Altılı başlangıcı, 0 kupon oluşturuldu.",
+    "ANTALYA": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
     "BURSA": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
-    "ISTANBUL": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
+    "ISTANBUL": "8 koşu, 76 at okundu. 2 güncel Altılı başlangıcı, 2 kupon oluşturuldu.",
     "IZMIR": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
     "KOCAELI": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek."
   },
-  "race_count": 18,
-  "horse_count": 216,
+  "race_count": 8,
+  "horse_count": 76,
   "track_details": {
     "ADANA": {
-      "race_count": 9,
-      "horse_count": 117,
-      "source_kind": "PDF",
-      "source_url": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Adana-GunlukYarisProgrami-TR.pdf",
+      "race_count": 0,
+      "horse_count": 0,
+      "source_kind": "NOT_PUBLISHED",
+      "source_url": "",
       "sixfold_starts": [],
       "coupon_count": 0,
       "coupons": [],
-      "strongest_ordered_pair": null
+      "strongest_ordered_pair": null,
+      "source_error_type": "OfficialProgramNotFoundError",
+      "source_error_message": "HTML kaynağı HTTP 403 döndürdü; Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-Adana-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261230-resmi-program-Adana.pdf"
     },
     "ANKARA": {
       "race_count": 0,
@@ -33,17 +35,19 @@
       "coupons": [],
       "strongest_ordered_pair": null,
       "source_error_type": "OfficialProgramNotFoundError",
-      "source_error_message": "HTML kaynağı HTTP 403 döndürdü; Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Ankara-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261229-resmi-program-Ankara.pdf"
+      "source_error_message": "HTML kaynağı HTTP 403 döndürdü; Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-Ankara-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261230-resmi-program-Ankara.pdf"
     },
     "ANTALYA": {
-      "race_count": 9,
-      "horse_count": 99,
-      "source_kind": "PDF",
-      "source_url": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
+      "race_count": 0,
+      "horse_count": 0,
+      "source_kind": "NOT_PUBLISHED",
+      "source_url": "",
       "sixfold_starts": [],
       "coupon_count": 0,
       "coupons": [],
-      "strongest_ordered_pair": null
+      "strongest_ordered_pair": null,
+      "source_error_type": "OfficialProgramNotFoundError",
+      "source_error_message": "HTML kaynağı HTTP 403 döndürdü; Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-Antalya-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261230-resmi-program-Antalya.pdf"
     },
     "BURSA": {
       "race_count": 0,
@@ -55,19 +59,260 @@
       "coupons": [],
       "strongest_ordered_pair": null,
       "source_error_type": "OfficialProgramNotFoundError",
-      "source_error_message": "HTML kaynağı HTTP 403 döndürdü; Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Bursa-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261229-resmi-program-Bursa.pdf"
+      "source_error_message": "HTML kaynağı HTTP 403 döndürdü; Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-Bursa-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261230-resmi-program-Bursa.pdf"
     },
     "ISTANBUL": {
-      "race_count": 0,
-      "horse_count": 0,
-      "source_kind": "NOT_PUBLISHED",
-      "source_url": "",
-      "sixfold_starts": [],
-      "coupon_count": 0,
-      "coupons": [],
-      "strongest_ordered_pair": null,
-      "source_error_type": "OfficialProgramNotFoundError",
-      "source_error_message": "HTML kaynağı HTTP 403 döndürdü; Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261229-resmi-program-%C4%B0stanbul.pdf"
+      "race_count": 8,
+      "horse_count": 76,
+      "source_kind": "PDF",
+      "source_url": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf",
+      "sixfold_starts": [
+        1,
+        3
+      ],
+      "coupon_count": 2,
+      "coupons": [
+        {
+          "coupon_number": 1,
+          "start_number": 1,
+          "combinations": 72,
+          "cost": 90.0,
+          "remaining": 10.0,
+          "budget": 100.0,
+          "legs": [
+            {
+              "race_number": 1,
+              "horses": [
+                {
+                  "number": 5,
+                  "name": "TOUCH THE MAGIC",
+                  "score": 54.04
+                },
+                {
+                  "number": 2,
+                  "name": "ADA EFSANESİ",
+                  "score": 53.81
+                },
+                {
+                  "number": 3,
+                  "name": "SECRET OF DRAGON",
+                  "score": 52.89
+                }
+              ]
+            },
+            {
+              "race_number": 2,
+              "horses": [
+                {
+                  "number": 9,
+                  "name": "HAMZA KIZI",
+                  "score": 45.76
+                },
+                {
+                  "number": 1,
+                  "name": "AKÇAALİ",
+                  "score": 44.33
+                }
+              ]
+            },
+            {
+              "race_number": 3,
+              "horses": [
+                {
+                  "number": 9,
+                  "name": "VALTROX",
+                  "score": 63.12
+                }
+              ]
+            },
+            {
+              "race_number": 4,
+              "horses": [
+                {
+                  "number": 9,
+                  "name": "ROSSİMAN",
+                  "score": 55.62
+                },
+                {
+                  "number": 6,
+                  "name": "HÜRKAL",
+                  "score": 55.25
+                }
+              ]
+            },
+            {
+              "race_number": 5,
+              "horses": [
+                {
+                  "number": 2,
+                  "name": "ASLAN ARAS",
+                  "score": 41.52
+                },
+                {
+                  "number": 1,
+                  "name": "KORMAN ŞAH",
+                  "score": 40.3
+                }
+              ]
+            },
+            {
+              "race_number": 6,
+              "horses": [
+                {
+                  "number": 5,
+                  "name": "DESPOTLU",
+                  "score": 39.27
+                },
+                {
+                  "number": 3,
+                  "name": "DEMİRKARDEŞLER",
+                  "score": 39.09
+                },
+                {
+                  "number": 1,
+                  "name": "ROCKSTAR",
+                  "score": 38.57
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "coupon_number": 2,
+          "start_number": 3,
+          "combinations": 80,
+          "cost": 100.0,
+          "remaining": 0.0,
+          "budget": 100.0,
+          "legs": [
+            {
+              "race_number": 3,
+              "horses": [
+                {
+                  "number": 9,
+                  "name": "VALTROX",
+                  "score": 63.12
+                }
+              ]
+            },
+            {
+              "race_number": 4,
+              "horses": [
+                {
+                  "number": 9,
+                  "name": "ROSSİMAN",
+                  "score": 55.62
+                },
+                {
+                  "number": 6,
+                  "name": "HÜRKAL",
+                  "score": 55.25
+                }
+              ]
+            },
+            {
+              "race_number": 5,
+              "horses": [
+                {
+                  "number": 2,
+                  "name": "ASLAN ARAS",
+                  "score": 41.52
+                },
+                {
+                  "number": 1,
+                  "name": "KORMAN ŞAH",
+                  "score": 40.3
+                }
+              ]
+            },
+            {
+              "race_number": 6,
+              "horses": [
+                {
+                  "number": 5,
+                  "name": "DESPOTLU",
+                  "score": 39.27
+                },
+                {
+                  "number": 3,
+                  "name": "DEMİRKARDEŞLER",
+                  "score": 39.09
+                },
+                {
+                  "number": 1,
+                  "name": "ROCKSTAR",
+                  "score": 38.57
+                },
+                {
+                  "number": 6,
+                  "name": "TUTKUNLAR",
+                  "score": 36.59
+                },
+                {
+                  "number": 9,
+                  "name": "SAKALLI BABAM",
+                  "score": 33.93
+                }
+              ]
+            },
+            {
+              "race_number": 7,
+              "horses": [
+                {
+                  "number": 2,
+                  "name": "BOUNDLESS POWER",
+                  "score": 54.46
+                },
+                {
+                  "number": 6,
+                  "name": "MISS CALIFORNIA",
+                  "score": 52.92
+                },
+                {
+                  "number": 4,
+                  "name": "DRAGON BREATH",
+                  "score": 51.93
+                },
+                {
+                  "number": 8,
+                  "name": "DARMADUMAN",
+                  "score": 46.42
+                }
+              ]
+            },
+            {
+              "race_number": 8,
+              "horses": [
+                {
+                  "number": 8,
+                  "name": "DRAGON FURIOUS",
+                  "score": 57.5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "strongest_ordered_pair": {
+        "race_number": 3,
+        "time": "15:30",
+        "first": {
+          "number": 9,
+          "name": "VALTROX",
+          "score": 63.12
+        },
+        "second": {
+          "number": 6,
+          "name": "CALEDONIE",
+          "score": 58.59
+        },
+        "alternative": {
+          "number": 7,
+          "name": "YARGIÇ",
+          "score": 57.73
+        },
+        "gap": 4.53
+      }
     },
     "IZMIR": {
       "race_count": 0,
@@ -79,7 +324,7 @@
       "coupons": [],
       "strongest_ordered_pair": null,
       "source_error_type": "OfficialProgramNotFoundError",
-      "source_error_message": "HTML kaynağı HTTP 403 döndürdü; Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261229-resmi-program-%C4%B0zmir.pdf"
+      "source_error_message": "HTML kaynağı HTTP 403 döndürdü; Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261230-resmi-program-%C4%B0zmir.pdf"
     },
     "KOCAELI": {
       "race_count": 0,
@@ -91,9 +336,9 @@
       "coupons": [],
       "strongest_ordered_pair": null,
       "source_error_type": "OfficialProgramNotFoundError",
-      "source_error_message": "HTML kaynağı HTTP 403 döndürdü; Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-29/PDFOzet/GunlukYarisProgrami/29.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261229-resmi-program-Kocaeli.pdf"
+      "source_error_message": "HTML kaynağı HTTP 403 döndürdü; Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261230-resmi-program-Kocaeli.pdf"
     }
   },
-  "last_report_fingerprint": "53b6156325bb023f3d5a2f2f212c273644bb26c112ca636b25cbbf309123f2da",
-  "last_report_sent_at": 1798575134.2825298
+  "last_report_fingerprint": "4d78fd58eb26b361f5f041989bfade550a0ceb2e86b1272975c3992427de14a9",
+  "last_report_sent_at": 1798590688.0879774
 }

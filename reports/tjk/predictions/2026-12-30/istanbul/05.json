@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "track": "istanbul",
+  "race_number": 5,
+  "scheduled_start": "2026-12-30T16:30:00+03:00",
+  "captured_at": "2026-12-30T03:31:11.326091+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf",
+  "surface": "Sentetik",
+  "distance": "1400 m",
+  "race_type": "Maiden/DHÖW, 3 Yaşlı Araplar, 57.00 kg",
+  "horses": [
+    {
+      "number": 2,
+      "name": "ASLAN ARAS",
+      "score": 41.52,
+      "hp": 32.0,
+      "form": [
+        9,
+        6,
+        2,
+        5,
+        6,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "KORMAN ŞAH",
+      "score": 40.3,
+      "hp": 34.0,
+      "form": [
+        5,
+        2,
+        5,
+        4,
+        2,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "AHİADAM",
+      "score": 34.13,
+      "hp": 13.0,
+      "form": [
+        6,
+        7,
+        5
+      ],
+      "data_confidence": 87.9
+    },
+    {
+      "number": 3,
+      "name": "SERT KOŞU",
+      "score": 32.4,
+      "hp": 27.0,
+      "form": [
+        4,
+        7,
+        3,
+        8,
+        9,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 7,
+      "name": "SERT GÖZ",
+      "score": 23.82,
+      "hp": 26.0,
+      "form": [
+        0,
+        7,
+        3,
+        5,
+        0,
+        9
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 10,
+      "name": "MÜŞKÜLPESENT",
+      "score": 23.06,
+      "hp": 10.0,
+      "form": [
+        7,
+        6,
+        0,
+        9
+      ],
+      "data_confidence": 93.4
+    },
+    {
+      "number": 8,
+      "name": "VANADYUM",
+      "score": 22.42,
+      "hp": 13.0,
+      "form": [
+        9,
+        7,
+        0,
+        5
+      ],
+      "data_confidence": 93.4
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 1,
+      "start_number": 1,
+      "race_number": 5,
+      "selected_numbers": [
+        2,
+        1
+      ]
+    },
+    {
+      "coupon_number": 2,
+      "start_number": 3,
+      "race_number": 5,
+      "selected_numbers": [
+        2,
+        1
+      ]
+    }
+  ]
+}

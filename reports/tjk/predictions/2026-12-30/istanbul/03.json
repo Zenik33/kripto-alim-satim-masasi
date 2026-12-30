@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "track": "istanbul",
+  "race_number": 3,
+  "scheduled_start": "2026-12-30T15:30:00+03:00",
+  "captured_at": "2026-12-30T03:31:11.326091+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf",
+  "surface": "Kum",
+  "distance": "2000 m",
+  "race_type": "Handikap 17 /H1, 3 ve Yukarı İngilizler, kg",
+  "horses": [
+    {
+      "number": 9,
+      "name": "VALTROX",
+      "score": 63.12,
+      "hp": 63.0,
+      "form": [
+        1,
+        2,
+        1,
+        2,
+        6,
+        4
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 6,
+      "name": "CALEDONIE",
+      "score": 58.59,
+      "hp": 73.0,
+      "form": [
+        3,
+        6,
+        2,
+        9,
+        1,
+        4
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 7,
+      "name": "YARGIÇ",
+      "score": 57.73,
+      "hp": 70.0,
+      "form": [
+        2,
+        0,
+        6,
+        9,
+        3,
+        1
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 8,
+      "name": "NOX ATRA",
+      "score": 54.62,
+      "hp": 66.0,
+      "form": [
+        0,
+        6,
+        8,
+        7,
+        1,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "LIVE YOUR FREEDOM",
+      "score": 54.5,
+      "hp": 78.0,
+      "form": [
+        2,
+        5,
+        6,
+        4,
+        1,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "RICO PASHA",
+      "score": 51.57,
+      "hp": 79.0,
+      "form": [
+        3,
+        7,
+        3,
+        4,
+        4,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 3,
+      "name": "ROCK FOR EVER",
+      "score": 44.71,
+      "hp": 84.0,
+      "form": [
+        5,
+        9,
+        1,
+        0,
+        2,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "LORD PROTECTOR",
+      "score": 42.18,
+      "hp": 86.0,
+      "form": [
+        4,
+        7,
+        5,
+        5,
+        5,
+        9
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 2,
+      "name": "BELLICOSO",
+      "score": 41.66,
+      "hp": 84.0,
+      "form": [
+        8,
+        5,
+        8,
+        4,
+        7,
+        5
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": {
+    "first": 9,
+    "second": 6,
+    "alternative": 7
+  },
+  "sixfold_legs": [
+    {
+      "coupon_number": 1,
+      "start_number": 1,
+      "race_number": 3,
+      "selected_numbers": [
+        9
+      ]
+    },
+    {
+      "coupon_number": 2,
+      "start_number": 3,
+      "race_number": 3,
+      "selected_numbers": [
+        9
+      ]
+    }
+  ]
+}

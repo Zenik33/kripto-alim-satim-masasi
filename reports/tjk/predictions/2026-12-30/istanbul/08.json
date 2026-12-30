@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "track": "istanbul",
+  "race_number": 8,
+  "scheduled_start": "2026-12-30T18:00:00+03:00",
+  "captured_at": "2026-12-30T03:31:11.326091+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf",
+  "surface": "Sentetik",
+  "distance": "1500 m",
+  "race_type": "SATIŞ 3, 2 Yaşlı İngilizler, 57.00 kg",
+  "horses": [
+    {
+      "number": 8,
+      "name": "DRAGON FURIOUS",
+      "score": 57.5,
+      "hp": 38.0,
+      "form": [
+        3,
+        2,
+        4,
+        2,
+        5,
+        1
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "AL YELE",
+      "score": 52.51,
+      "hp": 54.0,
+      "form": [
+        1,
+        1,
+        2,
+        4,
+        6,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 11,
+      "name": "TERRAFERMA",
+      "score": 51.58,
+      "hp": 42.0,
+      "form": [
+        2,
+        5,
+        1,
+        6,
+        3,
+        4
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 7,
+      "name": "DELICIAS TURCAS",
+      "score": 48.42,
+      "hp": 39.0,
+      "form": [
+        2,
+        2,
+        1,
+        0,
+        5,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 9,
+      "name": "SHIMMER",
+      "score": 45.29,
+      "hp": 47.0,
+      "form": [
+        3,
+        5,
+        5,
+        3,
+        3,
+        8
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 10,
+      "name": "SPIDER",
+      "score": 45.03,
+      "hp": 51.0,
+      "form": [
+        5,
+        5,
+        1,
+        1,
+        8,
+        9
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "YONAGUNI",
+      "score": 40.5,
+      "hp": 48.0,
+      "form": [
+        1,
+        6,
+        5,
+        3,
+        3,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 2,
+      "name": "REBEL HOOF",
+      "score": 36.28,
+      "hp": 41.0,
+      "form": [
+        1,
+        4,
+        5,
+        6,
+        3,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 3,
+      "name": "WIND OF FEAR",
+      "score": 30.77,
+      "hp": 22.0,
+      "form": [
+        5,
+        7,
+        4,
+        5
+      ],
+      "data_confidence": 93.4
+    },
+    {
+      "number": 6,
+      "name": "BACKTRACK",
+      "score": 29.73,
+      "hp": 43.0,
+      "form": [
+        2,
+        4,
+        0,
+        7,
+        7,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 12,
+      "name": "ALWAYS HARD",
+      "score": 24.47,
+      "hp": 14.0,
+      "form": [
+        7,
+        9,
+        7,
+        8,
+        6,
+        9
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "MAGIC SPEED",
+      "score": 21.56,
+      "hp": 12.0,
+      "form": [
+        6,
+        5,
+        8
+      ],
+      "data_confidence": 87.9
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 2,
+      "start_number": 3,
+      "race_number": 8,
+      "selected_numbers": [
+        8
+      ]
+    }
+  ]
+}
