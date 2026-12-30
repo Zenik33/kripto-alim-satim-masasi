@@ -1,49 +1,49 @@
 MASA HISTORICAL SIGNAL BACKTEST | v7.3
 Tarayici surumu: 9.12
-Tarih: 2026-12-28T20:50:10.826608+00:00
+Tarih: 2026-12-30T07:59:04.201508+00:00
 Gecmis: 365 gun
-Sembol: 20/20 | Gozlem: 24462
-Veri araligi UTC: 2025-12-29T00:00:00+00:00 - 2026-12-27T20:00:00+00:00
+Sembol: 20/20 | Gozlem: 25080
+Veri araligi UTC: 2025-12-30T08:00:00+00:00 - 2026-12-29T04:00:00+00:00
 
 Ufuk | Grup | Gozlem | Zaman kumesi | Basari | Ortalama net | PF | Orneklem
 4h | Onayli | 1 | 1 | %0.0 | %-1.898 | 0.00 | yetersiz
-4h | Reddedilen yakin aday | 8153 | 1787 | %34.5 | %-0.302 | 0.62 | guclu
-4h | Son dönem holdout | 1114 | 358 | - | %-0.496 | 0.57 | guclu
+4h | Reddedilen yakin aday | 8359 | 1781 | %34.8 | %-0.297 | 0.62 | guclu
+4h | Son dönem holdout | 1127 | 357 | - | %-0.493 | 0.56 | guclu
 12h | Onayli | 1 | 1 | %100.0 | %+0.194 | - | yetersiz
-12h | Reddedilen yakin aday | 8153 | 1787 | %39.3 | %-0.245 | 0.80 | guclu
-12h | Son dönem holdout | 1114 | 358 | - | %-0.686 | 0.64 | guclu
+12h | Reddedilen yakin aday | 8359 | 1781 | %39.8 | %-0.198 | 0.84 | guclu
+12h | Son dönem holdout | 1127 | 357 | - | %-0.623 | 0.66 | guclu
 24h | Onayli | 1 | 1 | %0.0 | %-11.920 | 0.00 | yetersiz
-24h | Reddedilen yakin aday | 8153 | 1787 | %41.6 | %-0.167 | 0.90 | guclu
-24h | Son dönem holdout | 1114 | 358 | - | %-0.709 | 0.74 | guclu
+24h | Reddedilen yakin aday | 8359 | 1781 | %42.0 | %-0.108 | 0.94 | guclu
+24h | Son dönem holdout | 1127 | 357 | - | %-0.720 | 0.73 | guclu
 
 BLOK BOOTSTRAP | 7 gunluk hareketli blok | %95 guven araligi
-4h development yakin-red ortalama net GA95: %-0.396 .. %-0.217 | zaman damgasi: 1072
-4h validation yakin-red ortalama net GA95: %-0.367 .. %-0.010 | zaman damgasi: 357
-4h holdout yakin-red ortalama net GA95: %-0.716 .. %-0.268 | zaman damgasi: 358
-4h holdout rejim bear_high_vol ortalama net GA95: %-0.423 .. %+0.446 | medyan GA95: %-0.753 .. %-0.225 | N=196 | zaman damgasi=86
-4h holdout rejim bear_normal_vol ortalama net GA95: %-0.627 .. %+0.229 | medyan GA95: %-0.607 .. %-0.225 | N=289 | zaman damgasi=124
-4h holdout rejim bull_high_vol ortalama net GA95: yetersiz zaman-kumesi | medyan GA95: yetersiz zaman-kumesi | N=176 | zaman damgasi=29
-4h holdout rejim bull_normal_vol ortalama net GA95: yetersiz zaman-kumesi | medyan GA95: yetersiz zaman-kumesi | N=71 | zaman damgasi=10
-4h holdout rejim sideways_high_vol ortalama net GA95: %-1.359 .. %-0.047 | medyan GA95: %-1.248 .. %-0.123 | N=116 | zaman damgasi=50
-4h holdout rejim sideways_normal_vol ortalama net GA95: %-2.089 .. %-0.386 | medyan GA95: %-1.433 .. %-0.383 | N=266 | zaman damgasi=59
-12h development yakin-red ortalama net GA95: %-0.599 .. %-0.087 | zaman damgasi: 1072
-12h validation yakin-red ortalama net GA95: %-0.427 .. %+0.726 | zaman damgasi: 357
-12h holdout yakin-red ortalama net GA95: %-1.268 .. %-0.079 | zaman damgasi: 358
-12h holdout rejim bear_high_vol ortalama net GA95: %-0.101 .. %+1.760 | medyan GA95: %-1.137 .. %+0.143 | N=196 | zaman damgasi=86
-12h holdout rejim bear_normal_vol ortalama net GA95: %-1.344 .. %-0.254 | medyan GA95: %-1.234 .. %-0.455 | N=289 | zaman damgasi=124
-12h holdout rejim bull_high_vol ortalama net GA95: yetersiz zaman-kumesi | medyan GA95: yetersiz zaman-kumesi | N=176 | zaman damgasi=29
-12h holdout rejim bull_normal_vol ortalama net GA95: yetersiz zaman-kumesi | medyan GA95: yetersiz zaman-kumesi | N=71 | zaman damgasi=10
-12h holdout rejim sideways_high_vol ortalama net GA95: %-1.907 .. %+0.712 | medyan GA95: %-2.093 .. %-0.300 | N=116 | zaman damgasi=50
-12h holdout rejim sideways_normal_vol ortalama net GA95: %-3.012 .. %-0.285 | medyan GA95: %-2.424 .. %-0.118 | N=266 | zaman damgasi=59
-24h development yakin-red ortalama net GA95: %-0.926 .. %+0.056 | zaman damgasi: 1072
-24h validation yakin-red ortalama net GA95: %-0.461 .. %+1.651 | zaman damgasi: 357
-24h holdout yakin-red ortalama net GA95: %-1.745 .. %+0.463 | zaman damgasi: 358
-24h holdout rejim bear_high_vol ortalama net GA95: %+0.434 .. %+4.767 | medyan GA95: %-2.464 .. %+1.580 | N=196 | zaman damgasi=86
-24h holdout rejim bear_normal_vol ortalama net GA95: %-2.170 .. %-0.153 | medyan GA95: %-1.950 .. %-0.221 | N=289 | zaman damgasi=124
-24h holdout rejim bull_high_vol ortalama net GA95: yetersiz zaman-kumesi | medyan GA95: yetersiz zaman-kumesi | N=176 | zaman damgasi=29
-24h holdout rejim bull_normal_vol ortalama net GA95: yetersiz zaman-kumesi | medyan GA95: yetersiz zaman-kumesi | N=71 | zaman damgasi=10
-24h holdout rejim sideways_high_vol ortalama net GA95: %-3.300 .. %+1.102 | medyan GA95: %-1.934 .. %+0.052 | N=116 | zaman damgasi=50
-24h holdout rejim sideways_normal_vol ortalama net GA95: %-4.384 .. %-0.113 | medyan GA95: %-4.362 .. %-0.152 | N=266 | zaman damgasi=59
+4h development yakin-red ortalama net GA95: %-0.416 .. %-0.210 | zaman damgasi: 1068
+4h validation yakin-red ortalama net GA95: %-0.347 .. %-0.008 | zaman damgasi: 356
+4h holdout yakin-red ortalama net GA95: %-0.780 .. %-0.197 | zaman damgasi: 357
+4h holdout rejim bear_high_vol ortalama net GA95: %-0.509 .. %+0.483 | medyan GA95: %-0.833 .. %-0.277 | N=175 | zaman damgasi=83
+4h holdout rejim bear_normal_vol ortalama net GA95: %-0.912 .. %+0.128 | medyan GA95: %-0.667 .. %-0.179 | N=227 | zaman damgasi=111
+4h holdout rejim bull_high_vol ortalama net GA95: yetersiz zaman-kumesi | medyan GA95: yetersiz zaman-kumesi | N=185 | zaman damgasi=29
+4h holdout rejim bull_normal_vol ortalama net GA95: %-1.275 .. %-0.686 | medyan GA95: %-1.342 .. %-0.593 | N=182 | zaman damgasi=22
+4h holdout rejim sideways_high_vol ortalama net GA95: %-1.388 .. %+0.098 | medyan GA95: %-1.463 .. %-0.052 | N=103 | zaman damgasi=49
+4h holdout rejim sideways_normal_vol ortalama net GA95: %-1.966 .. %-0.459 | medyan GA95: %-1.413 .. %-0.383 | N=255 | zaman damgasi=63
+12h development yakin-red ortalama net GA95: %-0.562 .. %-0.037 | zaman damgasi: 1068
+12h validation yakin-red ortalama net GA95: %-0.393 .. %+0.744 | zaman damgasi: 356
+12h holdout yakin-red ortalama net GA95: %-1.311 .. %+0.203 | zaman damgasi: 357
+12h holdout rejim bear_high_vol ortalama net GA95: %-0.273 .. %+1.706 | medyan GA95: %-1.242 .. %-0.407 | N=175 | zaman damgasi=83
+12h holdout rejim bear_normal_vol ortalama net GA95: %-1.862 .. %-0.521 | medyan GA95: %-1.451 .. %-0.553 | N=227 | zaman damgasi=111
+12h holdout rejim bull_high_vol ortalama net GA95: yetersiz zaman-kumesi | medyan GA95: yetersiz zaman-kumesi | N=185 | zaman damgasi=29
+12h holdout rejim bull_normal_vol ortalama net GA95: %-2.390 .. %+0.141 | medyan GA95: %-2.626 .. %-1.076 | N=182 | zaman damgasi=22
+12h holdout rejim sideways_high_vol ortalama net GA95: %-1.694 .. %+1.296 | medyan GA95: %-1.938 .. %-0.088 | N=103 | zaman damgasi=49
+12h holdout rejim sideways_normal_vol ortalama net GA95: %-3.002 .. %-0.490 | medyan GA95: %-2.377 .. %-0.095 | N=255 | zaman damgasi=63
+24h development yakin-red ortalama net GA95: %-0.868 .. %+0.117 | zaman damgasi: 1068
+24h validation yakin-red ortalama net GA95: %-0.319 .. %+1.675 | zaman damgasi: 356
+24h holdout yakin-red ortalama net GA95: %-1.809 .. %+0.811 | zaman damgasi: 357
+24h holdout rejim bear_high_vol ortalama net GA95: %+0.184 .. %+5.599 | medyan GA95: %-2.552 .. %+1.461 | N=175 | zaman damgasi=83
+24h holdout rejim bear_normal_vol ortalama net GA95: %-2.871 .. %-0.364 | medyan GA95: %-2.426 .. %-0.197 | N=227 | zaman damgasi=111
+24h holdout rejim bull_high_vol ortalama net GA95: yetersiz zaman-kumesi | medyan GA95: yetersiz zaman-kumesi | N=185 | zaman damgasi=29
+24h holdout rejim bull_normal_vol ortalama net GA95: %-3.678 .. %+2.996 | medyan GA95: %-4.010 .. %-2.137 | N=182 | zaman damgasi=22
+24h holdout rejim sideways_high_vol ortalama net GA95: %-3.318 .. %+1.808 | medyan GA95: %-2.164 .. %+0.128 | N=103 | zaman damgasi=49
+24h holdout rejim sideways_normal_vol ortalama net GA95: %-4.353 .. %-0.589 | medyan GA95: %-4.320 .. %-0.300 | N=255 | zaman damgasi=63
 
 YONTEM SINIRLARI
 - Guncel sembol evreni gecmis survivorship bias tasir.
