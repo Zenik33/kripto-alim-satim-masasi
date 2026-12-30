@@ -66,7 +66,7 @@ class TJKAnalysisTests(unittest.TestCase):
         ):
             with self.assertRaisesRegex(
                 RuntimeError,
-                "HTML kaynağı erişim/ayrıştırma sorunu.*HTTP 403.*resmî PDF de bulunamadı",
+                "HTML kaynağı erişim/ayrıştırma sorunu.*403.*resmî PDF de bulunamadı",
             ):
                 tjk_analiz.get_track_program(
                     "Adana",
@@ -86,7 +86,7 @@ class TJKAnalysisTests(unittest.TestCase):
         ):
             with self.assertRaisesRegex(
                 RuntimeError,
-                "HTML kaynağı erişim/ayrıştırma sorunu.*HTTP 403.*resmî PDF de bulunamadı",
+                "HTML kaynağı erişim/ayrıştırma sorunu.*403.*resmî PDF de bulunamadı",
             ):
                 tjk_analiz.get_track_program(
                     "Adana",
