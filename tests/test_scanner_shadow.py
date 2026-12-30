@@ -97,25 +97,33 @@ class ShadowMeasurementTests(unittest.TestCase):
         self.assertAlmostEqual(measured["price"], 110.0)
         self.assertNotEqual(measured["net_change_percent"], 99.0)
 
-    def test_expired_unmeasured_horizon_is_marked_missed(self):
+    def test_expired_unmeasured_horizon_uses_historical_candle_backfill(self):
         now = 3_000_000.0
+        created = now - 5.1 * 3600
         state = {
             "shadow": [{
                 "symbol": "BTCUSDT",
                 "entry_price": 100.0,
-                "created_epoch": now - 5.1 * 3600,
+                "created_epoch": created,
                 "measurements": {},
             }]
         }
+        historical_price = (105.0, created + 4 * 3600)
         with patch("scanner.time.time", return_value=now), patch(
             "scanner.api_get"
-        ) as api_get:
+        ) as api_get, patch(
+            "scanner.get_shadow_historical_price",
+            return_value=historical_price,
+        ) as historical_lookup:
             scanner.update_shadow(state)
 
         api_get.assert_not_called()
+        historical_lookup.assert_called_once_with("BTCUSDT", created + 4 * 3600)
         measurement = state["shadow"][0]["measurements"]["4h"]
-        self.assertEqual(measurement["status"], "missed")
-        self.assertEqual(measurement["reason"], "measurement_window_expired")
+        self.assertEqual(measurement["status"], "measured")
+        self.assertEqual(measurement["measurement_source"], "historical_1m_kline")
+        self.assertAlmostEqual(measurement["price"], 105.0)
+        self.assertAlmostEqual(measurement["actual_elapsed_hours"], 4.0)
 
 
 
