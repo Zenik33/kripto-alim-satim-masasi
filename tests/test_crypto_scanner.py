@@ -1324,7 +1324,7 @@ class CryptoScannerTests(unittest.TestCase):
         now = 4_000_000
         created = now - 6 * 3600
         target = created + 4 * 3600
-        candle_open = int(target // 60) * 60_000
+        candle_open = int(target // 60) * 60_000 - 60_000
         state = {
             "shadow": [{
                 "symbol": "ETHUSDT",
