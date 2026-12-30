@@ -97,6 +97,7 @@ SHADOW_HORIZONS = {
 
 MAX_SHADOW_RECORDS = 1000
 SHADOW_MEASUREMENT_DELAY_HOURS = 1.0
+MAX_SHADOW_HISTORICAL_BACKFILLS_PER_RUN = 100
 MAX_CLOSED_TRADES = 1000
 MAX_LEDGER_RECORDS = 5000
 
@@ -2119,6 +2120,19 @@ def update_shadow(state):
 
         if due_horizons:
             due_items.append((item, due_horizons, elapsed / 3600))
+
+    # Bound recovery work after a long outage; process oldest targets first
+    # and leave the remainder pending for the next scheduled scan.
+    historical_due.sort(key=lambda entry: entry[2])
+    deferred_historical = max(
+        0, len(historical_due) - MAX_SHADOW_HISTORICAL_BACKFILLS_PER_RUN
+    )
+    historical_due = historical_due[:MAX_SHADOW_HISTORICAL_BACKFILLS_PER_RUN]
+    if deferred_historical:
+        log(
+            f"Golge gecmis olcum kuyrugu: {deferred_historical} hedef "
+            "sonraki taramalara birakildi."
+        )
 
     prices = {}
     if due_items:
