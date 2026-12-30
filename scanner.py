@@ -22,6 +22,7 @@ import shutil
 import urllib.request
 import urllib.error
 import urllib.parse
+import email.utils
 import concurrent.futures
 
 from datetime import datetime, timezone
@@ -211,6 +212,28 @@ def request_url(url, timeout=25):
         return response.read()
 
 
+def _binance_retry_after_seconds(error, fallback):
+    """429 yanitindaki Retry-After degerini saniye olarak cozer."""
+    headers = getattr(error, "headers", None)
+    raw = headers.get("Retry-After") if headers is not None else None
+    if raw is not None:
+        try:
+            delay = float(raw)
+            if math.isfinite(delay) and delay >= 0:
+                return delay
+        except (TypeError, ValueError, OverflowError):
+            try:
+                retry_at = email.utils.parsedate_to_datetime(str(raw))
+                if retry_at.tzinfo is None:
+                    retry_at = retry_at.replace(tzinfo=timezone.utc)
+                delay = (retry_at - now_utc()).total_seconds()
+                if math.isfinite(delay):
+                    return max(0.0, delay)
+            except (TypeError, ValueError, OverflowError):
+                pass
+    return fallback
+
+
 def api_get(path, params=None):
     query = urllib.parse.urlencode(params or {})
     last_error = None
@@ -235,6 +258,31 @@ def api_get(path, params=None):
                         "Binance HTTP 451: bolgesel erisim kisitlamasi; "
                         "alternatif API adresine gecilmedi."
                     ) from error
+
+                # 418 means Binance has temporarily banned this IP. 429 is
+                # an IP-wide rate limit: honor Retry-After and never switch
+                # API hosts to evade the same limit.
+                if error.code == 418:
+                    raise RuntimeError(
+                        "Binance HTTP 418: IP gecici olarak engellendi; "
+                        "istekler durduruldu."
+                    ) from error
+                if error.code == 429:
+                    if attempt >= 2:
+                        raise RuntimeError(
+                            "Binance HTTP 429: hiz siniri uc denemede "
+                            "aşilamadi; tarama durduruldu."
+                        ) from error
+                    delay = _binance_retry_after_seconds(
+                        error, fallback=2 ** (attempt + 1)
+                    )
+                    if delay > 60:
+                        raise RuntimeError(
+                            f"Binance HTTP 429: Retry-After {delay:.1f} sn; "
+                            "tarama erken tekrar denememek icin durduruldu."
+                        ) from error
+                    time.sleep(delay)
+                    continue
 
                 if attempt < 2:
                     time.sleep(1.5 * (attempt + 1))
