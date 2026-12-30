@@ -3556,9 +3556,12 @@ def pdf_marker_belongs_to_race_table(
     try:
         coordinates = (
             marker_x0, marker_y0, marker_x1, marker_y1,
-            table_x0, table_y0, table_x1, previous_race_table_bottom,
+            table_x0, table_y0, table_x1,
         )
         if not all(math.isfinite(float(value)) for value in coordinates):
+            return False
+        previous_bottom = float(previous_race_table_bottom)
+        if math.isnan(previous_bottom) or previous_bottom == float("inf"):
             return False
     except (TypeError, ValueError, OverflowError):
         return False
@@ -3568,7 +3571,7 @@ def pdf_marker_belongs_to_race_table(
         > max(float(table_x0), float(marker_x0))
     )
     marker_is_after_previous_race = (
-        float(marker_y0) >= float(previous_race_table_bottom) - 2
+        float(marker_y0) >= previous_bottom - 2
     )
     marker_is_before_current_table = float(marker_y1) <= float(table_y0) + 2
     return (
