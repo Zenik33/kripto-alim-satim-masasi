@@ -3572,11 +3572,14 @@ def pdf_marker_belongs_to_race_table(
     marker_is_after_previous_race = (
         float(marker_y0) >= previous_bottom - 2
     )
-    marker_is_before_current_table = float(marker_y1) <= float(table_y0) + 2
+    marker_belongs_to_current_table = (
+        float(marker_y0) >= float(table_y0) - 2
+        and float(marker_y0) <= float(table_bbox[3]) + 30
+    )
     return (
         horizontal_overlap
         and marker_is_after_previous_race
-        and marker_is_before_current_table
+        and marker_belongs_to_current_table
     )
 
 
@@ -3636,7 +3639,7 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                 if re.search(r"6\s*['’]?\s*li\s+ganyan\s+bu\s+kosudan\s+baslar", block_text):
                     sixfold_marker_blocks.append(block[:4])
 
-            previous_race_table_bottom = float("-inf")
+            processed_race_table_bboxes = []
             for table in tables:
                 rows = table.extract()
                 if not rows or not rows[0]:
@@ -3757,10 +3760,24 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                     unique_horses.append(horse)
                 horses = unique_horses
 
+                table_bbox = table.bbox
+                previous_race_table_bottoms = [
+                    previous_bbox[3]
+                    for previous_bbox in processed_race_table_bboxes
+                    if (
+                        previous_bbox[1] < table_bbox[1]
+                        and min(previous_bbox[2], table_bbox[2])
+                        > max(previous_bbox[0], table_bbox[0])
+                    )
+                ]
+                previous_race_table_bottom = max(
+                    previous_race_table_bottoms,
+                    default=float("-inf"),
+                )
                 sixfold_start = any(
                     pdf_marker_belongs_to_race_table(
                         marker_bbox,
-                        table.bbox,
+                        table_bbox,
                         previous_race_table_bottom,
                     )
                     for marker_bbox in sixfold_marker_blocks
@@ -3791,7 +3808,7 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                     ),
                 }
                 races.append(info)
-                previous_race_table_bottom = table.bbox[3]
+                processed_race_table_bboxes.append(table_bbox)
 
         races.sort(key=lambda race: race["number"])
         return _validate_pdf_race_sequence(races)
