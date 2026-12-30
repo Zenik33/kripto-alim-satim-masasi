@@ -2193,7 +2193,7 @@ def update_shadow(state):
     historical_cache = {}
     for item, horizon, target_epoch in historical_due:
         symbol = str(item.get("symbol") or "").upper()
-        cache_key = (symbol, int(target_epoch // 60))
+        cache_key = (symbol, int(round(target_epoch)))
         if cache_key not in historical_cache:
             try:
                 historical_cache[cache_key] = get_shadow_historical_price(
@@ -2254,7 +2254,7 @@ def update_shadow(state):
             "estimated_round_trip_cost_percent": round_trip_cost,
             "target_hours": target_hours,
             "actual_elapsed_hours": actual_elapsed_hours,
-            "delay_minutes": abs(measured_epoch - target_epoch) * 60,
+            "delay_minutes": abs(measured_epoch - target_epoch) / 60,
             "measurement_source": "historical_1m_kline",
             "measured": timestamp(),
             "measured_epoch": measured_epoch,
