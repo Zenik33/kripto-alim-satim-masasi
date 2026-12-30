@@ -133,7 +133,7 @@ class TJKHttpAccessTests(unittest.TestCase):
         ):
             with self.assertRaisesRegex(
                 RuntimeError,
-                "HTML kaynağı başarısız.*HTTP 403.*resmî PDF kaynağı da başarısız",
+                "HTML kaynağı erişim/ayrıştırma sorunu.*HTTP 403.*resmî PDF de bulunamadı",
             ) as caught:
                 get_track_program("ADANA", "adana", "25-12-2026")
 
