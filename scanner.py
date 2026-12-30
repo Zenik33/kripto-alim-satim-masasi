@@ -2035,7 +2035,9 @@ def get_shadow_historical_price(symbol, target_epoch):
     for candle in candles:
         close_epoch = (candle["time"] + 59999) / 1000
         difference = abs(close_epoch - target_epoch)
-        if close_epoch * 1000 >= current_ms:
+        # Never use a candle that closes after the target: that would
+        # introduce look-ahead bias into historical signal evaluation.
+        if close_epoch > target_epoch or close_epoch * 1000 >= current_ms:
             continue
         if difference <= 60:
             candidates.append((difference, close_epoch, candle["close"]))
