@@ -2022,9 +2022,33 @@ def add_shadow_signal(state, signal, market_regime="unknown"):
     return True
 
 
+def get_shadow_historical_price(symbol, target_epoch):
+    """Return the nearest closed 1m candle close to a missed shadow target."""
+    target_ms = int(round(target_epoch * 1000))
+    minute_start = (target_ms // 60000) * 60000
+    start_time = max(0, minute_start - 60000)
+    candles = get_klines(
+        symbol, "1m", limit=3, start_time=start_time
+    )
+    candidates = []
+    current_ms = int(time.time() * 1000)
+    for candle in candles:
+        close_epoch = (candle["time"] + 59999) / 1000
+        difference = abs(close_epoch - target_epoch)
+        if close_epoch * 1000 >= current_ms:
+            continue
+        if difference <= 60:
+            candidates.append((difference, close_epoch, candle["close"]))
+    if not candidates:
+        return None
+    _, close_epoch, price = min(candidates, key=lambda item: item[0])
+    return price, close_epoch
+
+
 def update_shadow(state):
     current = time.time()
     due_items = []
+    historical_due = []
 
     if not isinstance(state.get("shadow"), list):
         state["shadow"] = []
@@ -2087,38 +2111,35 @@ def update_shadow(state):
             if target_seconds <= elapsed <= target_seconds + delay_seconds:
                 due_horizons.append(horizon)
             elif elapsed > target_seconds + delay_seconds:
-                measurements[horizon] = {
-                    "status": "missed",
-                    "target_hours": hours,
-                    "actual_elapsed_hours": elapsed / 3600,
-                    "reason": "measurement_window_expired",
-                    "recorded": timestamp(),
-                }
+                historical_due.append((
+                    item, horizon, created + hours * 3600
+                ))
 
         if due_horizons:
             due_items.append((item, due_horizons, elapsed / 3600))
 
-    if not due_items:
-        return
+    prices = {}
+    if due_items:
+        # Hedef penceresi icindeki olcumler tek toplu fiyat sorgusunu kullanir.
+        try:
+            ticker_data = api_get("/api/v3/ticker/price")
+            if not isinstance(ticker_data, list):
+                raise ValueError("Toplu fiyat cevabi liste degil.")
 
-    # Gecikmesi uygun olan tum semboller tek toplu fiyat sorgusuyla olculur.
-    try:
-        ticker_data = api_get("/api/v3/ticker/price")
-        if not isinstance(ticker_data, list):
-            raise ValueError("Toplu fiyat cevabi liste degil.")
+            for row in ticker_data:
+                if not isinstance(row, dict) or not row.get("symbol"):
+                    continue
+                try:
+                    price = strict_float(row.get("price"), "shadow.ticker.price")
+                except ValueError:
+                    continue
+                if price > 0:
+                    prices[str(row["symbol"]).upper()] = price
+        except Exception as error:
+            log(f"Golge toplu fiyat sorgusu basarisiz: {error}")
+            prices = {}
 
-        prices = {}
-        for row in ticker_data:
-            if not isinstance(row, dict) or not row.get("symbol"):
-                continue
-            try:
-                price = strict_float(row.get("price"), "shadow.ticker.price")
-            except ValueError:
-                continue
-            if price > 0:
-                prices[str(row["symbol"]).upper()] = price
-    except Exception as error:
-        log(f"Golge toplu fiyat sorgusu basarisiz: {error}")
+    if not due_items and not historical_due:
         return
 
     entry_cost_factor = 1 + FEE_RATE + SLIPPAGE_RATE
@@ -2162,9 +2183,82 @@ def update_shadow(state):
                 "target_hours": target_hours,
                 "actual_elapsed_hours": elapsed_hours,
                 "delay_minutes": max(0.0, elapsed_hours - target_hours) * 60,
+                "measurement_source": "current_ticker",
                 "measured": timestamp(),
                 "measured_epoch": current,
             }
+
+    # Is akisi hedef penceresini kacirdiysa, bugunku fiyati gecmise
+    # etiketlemek yerine hedef saate en yakin kapanmis 1m mumunu kullan.
+    historical_cache = {}
+    for item, horizon, target_epoch in historical_due:
+        symbol = str(item.get("symbol") or "").upper()
+        cache_key = (symbol, int(target_epoch // 60))
+        if cache_key not in historical_cache:
+            try:
+                historical_cache[cache_key] = get_shadow_historical_price(
+                    symbol, target_epoch
+                )
+            except Exception as error:
+                log(f"Golge gecmis mum sorgusu basarisiz: {symbol} {horizon}: {error}")
+                historical_cache[cache_key] = None
+
+        historical = historical_cache[cache_key]
+        measurements = item.setdefault("measurements", {})
+        target_hours = SHADOW_HORIZONS[horizon]
+        if historical is None:
+            measurements[horizon] = {
+                "status": "missed",
+                "target_hours": target_hours,
+                "actual_elapsed_hours": max(0.0, current - item["created_epoch"]) / 3600,
+                "reason": "historical_candle_unavailable",
+                "recorded": timestamp(),
+            }
+            continue
+
+        price, measured_epoch = historical
+        try:
+            entry = strict_float(item.get("entry_price"), "shadow.entry_price")
+        except ValueError:
+            measurements[horizon] = {
+                "status": "missed",
+                "target_hours": target_hours,
+                "reason": "invalid_entry_price",
+                "recorded": timestamp(),
+            }
+            continue
+        if entry <= 0 or price <= 0:
+            measurements[horizon] = {
+                "status": "missed",
+                "target_hours": target_hours,
+                "reason": "invalid_historical_price",
+                "recorded": timestamp(),
+            }
+            continue
+
+        gross_change = (price - entry) / entry * 100
+        net_change = (
+            price * exit_proceeds_factor
+            / (entry * entry_cost_factor) - 1
+        ) * 100
+        actual_elapsed_hours = max(
+            0.0, measured_epoch - strict_float(
+                item.get("created_epoch"), "shadow.created_epoch"
+            )
+        ) / 3600
+        measurements[horizon] = {
+            "status": "measured",
+            "price": price,
+            "change_percent": gross_change,
+            "net_change_percent": net_change,
+            "estimated_round_trip_cost_percent": round_trip_cost,
+            "target_hours": target_hours,
+            "actual_elapsed_hours": actual_elapsed_hours,
+            "delay_minutes": abs(measured_epoch - target_epoch) * 60,
+            "measurement_source": "historical_1m_kline",
+            "measured": timestamp(),
+            "measured_epoch": measured_epoch,
+        }
 
 
 def shadow_statistics(state):
