@@ -1492,7 +1492,6 @@ def parse_pdf_race_results(pdf_bytes, track_name, expected_date):
                     f"Sonuç PDF tablo yapısı okunamadı: {type(exc).__name__}"
                 ) from exc
 
-            previous_race_table_bottom = float("-inf")
             for table in tables:
                 rows = table.extract()
                 if not rows or not rows[0]:
@@ -3637,6 +3636,7 @@ def parse_pdf_races(pdf_bytes, track_name, source_url, expected_date):
                 if re.search(r"6\s*['’]?\s*li\s+ganyan\s+bu\s+kosudan\s+baslar", block_text):
                     sixfold_marker_blocks.append(block[:4])
 
+            previous_race_table_bottom = float("-inf")
             for table in tables:
                 rows = table.extract()
                 if not rows or not rows[0]:
