@@ -2,7 +2,7 @@
   "schema_version": 1,
   "date": "2026-12-30",
   "track": "istanbul",
-  "updated_at": "2026-12-30T18:11:16.711668+03:00",
+  "updated_at": "2026-12-30T22:54:14.401231+03:00",
   "coupons": [
     {
       "start_number": 1,
@@ -73,11 +73,11 @@
     {
       "start_number": 3,
       "coupon_number": 2,
-      "evaluated_legs": 5,
+      "evaluated_legs": 6,
       "hit_legs": 3,
-      "missed_legs": 2,
-      "complete": false,
-      "all_legs_hit": null,
+      "missed_legs": 3,
+      "complete": true,
+      "all_legs_hit": false,
       "legs": [
         {
           "race_number": 3,
@@ -127,6 +127,14 @@
             8
           ],
           "hit": true
+        },
+        {
+          "race_number": 8,
+          "winner": 7,
+          "selected_numbers": [
+            8
+          ],
+          "hit": false
         }
       ]
     }

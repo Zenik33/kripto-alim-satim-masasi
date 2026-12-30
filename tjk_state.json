@@ -1,65 +1,41 @@
 {
   "version": "3.20",
-  "date": "2026-12-30T18:11:16.711668+03:00",
+  "date": "2026-12-30T22:54:14.401231+03:00",
   "status": {
-    "ADANA": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
-    "ANKARA": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
-    "ANTALYA": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
-    "BURSA": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
+    "ADANA": "Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-Adana-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram",
+    "ANKARA": "Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-Ankara-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogra",
+    "ANTALYA": "Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-Antalya-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogr",
+    "BURSA": "Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-Bursa-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram",
     "ISTANBUL": "8 koşu, 76 at okundu. 0 güncel Altılı başlangıcı, 0 kupon oluşturuldu.",
-    "IZMIR": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek.",
-    "KOCAELI": "Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (404); sonraki taramada tekrar denenecek."
+    "IZMIR": "Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmipr",
+    "KOCAELI": "Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogr"
   },
   "race_count": 8,
   "horse_count": 76,
   "track_details": {
     "ADANA": {
-      "race_count": 0,
-      "horse_count": 0,
-      "source_kind": "NOT_PUBLISHED",
+      "source_kind": "UNAVAILABLE",
       "source_url": "",
-      "sixfold_starts": [],
-      "coupon_count": 0,
-      "coupons": [],
-      "strongest_ordered_pair": null,
-      "source_error_type": "OfficialProgramNotFoundError",
-      "source_error_message": "HTML kaynağı HTTP 403 döndürdü; Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-Adana-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261230-resmi-program-Adana.pdf"
+      "source_error_type": "RuntimeError",
+      "source_error_message": "HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-Adana-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261230-resmi-program-Adana.pdf)"
     },
     "ANKARA": {
-      "race_count": 0,
-      "horse_count": 0,
-      "source_kind": "NOT_PUBLISHED",
+      "source_kind": "UNAVAILABLE",
       "source_url": "",
-      "sixfold_starts": [],
-      "coupon_count": 0,
-      "coupons": [],
-      "strongest_ordered_pair": null,
-      "source_error_type": "OfficialProgramNotFoundError",
-      "source_error_message": "HTML kaynağı HTTP 403 döndürdü; Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-Ankara-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261230-resmi-program-Ankara.pdf"
+      "source_error_type": "RuntimeError",
+      "source_error_message": "HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-Ankara-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261230-resmi-program-Ankara.pdf)"
     },
     "ANTALYA": {
-      "race_count": 0,
-      "horse_count": 0,
-      "source_kind": "NOT_PUBLISHED",
+      "source_kind": "UNAVAILABLE",
       "source_url": "",
-      "sixfold_starts": [],
-      "coupon_count": 0,
-      "coupons": [],
-      "strongest_ordered_pair": null,
-      "source_error_type": "OfficialProgramNotFoundError",
-      "source_error_message": "HTML kaynağı HTTP 403 döndürdü; Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-Antalya-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261230-resmi-program-Antalya.pdf"
+      "source_error_type": "RuntimeError",
+      "source_error_message": "HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-Antalya-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261230-resmi-program-Antalya.pdf)"
     },
     "BURSA": {
-      "race_count": 0,
-      "horse_count": 0,
-      "source_kind": "NOT_PUBLISHED",
+      "source_kind": "UNAVAILABLE",
       "source_url": "",
-      "sixfold_starts": [],
-      "coupon_count": 0,
-      "coupons": [],
-      "strongest_ordered_pair": null,
-      "source_error_type": "OfficialProgramNotFoundError",
-      "source_error_message": "HTML kaynağı HTTP 403 döndürdü; Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-Bursa-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261230-resmi-program-Bursa.pdf"
+      "source_error_type": "RuntimeError",
+      "source_error_message": "HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-Bursa-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261230-resmi-program-Bursa.pdf)"
     },
     "ISTANBUL": {
       "race_count": 8,
@@ -72,30 +48,18 @@
       "strongest_ordered_pair": null
     },
     "IZMIR": {
-      "race_count": 0,
-      "horse_count": 0,
-      "source_kind": "NOT_PUBLISHED",
+      "source_kind": "UNAVAILABLE",
       "source_url": "",
-      "sixfold_starts": [],
-      "coupon_count": 0,
-      "coupons": [],
-      "strongest_ordered_pair": null,
-      "source_error_type": "OfficialProgramNotFoundError",
-      "source_error_message": "HTML kaynağı HTTP 403 döndürdü; Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261230-resmi-program-%C4%B0zmir.pdf"
+      "source_error_type": "RuntimeError",
+      "source_error_message": "HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261230-resmi-program-%C4%B0zmir.pdf)"
     },
     "KOCAELI": {
-      "race_count": 0,
-      "horse_count": 0,
-      "source_kind": "NOT_PUBLISHED",
+      "source_kind": "UNAVAILABLE",
       "source_url": "",
-      "sixfold_starts": [],
-      "coupon_count": 0,
-      "coupons": [],
-      "strongest_ordered_pair": null,
-      "source_error_type": "OfficialProgramNotFoundError",
-      "source_error_message": "HTML kaynağı HTTP 403 döndürdü; Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261230-resmi-program-Kocaeli.pdf"
+      "source_error_type": "RuntimeError",
+      "source_error_message": "HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-30/PDFOzet/GunlukYarisProgrami/30.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261230-resmi-program-Kocaeli.pdf)"
     }
   },
-  "last_report_fingerprint": "d39291e52c768e7b0d2d6c4345ab5cfcdfe28b1f8d4c058b5fadaa57acdba224",
-  "last_report_sent_at": 1798643496.1819987
+  "last_report_fingerprint": "c250af4e61d2ee2b353aee9097164a2e8921d4fe87c3605c2f1ee44ac60b982e",
+  "last_report_sent_at": 1798660470.285925
 }
