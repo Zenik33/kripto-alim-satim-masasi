@@ -2115,7 +2115,7 @@ def update_shadow(state):
                 due_horizons.append(horizon)
             elif elapsed > target_seconds + delay_seconds:
                 historical_due.append((
-                    item, horizon, created + hours * 3600
+                    item, horizon, created + hours * 3600, created
                 ))
 
         if due_horizons:
@@ -2207,7 +2207,7 @@ def update_shadow(state):
     # Is akisi hedef penceresini kacirdiysa, bugunku fiyati gecmise
     # etiketlemek yerine hedef saate en yakin kapanmis 1m mumunu kullan.
     historical_cache = {}
-    for item, horizon, target_epoch in historical_due:
+    for item, horizon, target_epoch, created_epoch in historical_due:
         symbol = str(item.get("symbol") or "").upper()
         cache_key = (symbol, int(round(target_epoch)))
         if cache_key not in historical_cache:
@@ -2226,7 +2226,7 @@ def update_shadow(state):
             measurements[horizon] = {
                 "status": "missed",
                 "target_hours": target_hours,
-                "actual_elapsed_hours": max(0.0, current - item["created_epoch"]) / 3600,
+                "actual_elapsed_hours": max(0.0, current - created_epoch) / 3600,
                 "reason": "historical_candle_unavailable",
                 "recorded": timestamp(),
             }
@@ -2258,9 +2258,7 @@ def update_shadow(state):
             / (entry * entry_cost_factor) - 1
         ) * 100
         actual_elapsed_hours = max(
-            0.0, measured_epoch - strict_float(
-                item.get("created_epoch"), "shadow.created_epoch"
-            )
+            0.0, measured_epoch - created_epoch
         ) / 3600
         measurements[horizon] = {
             "status": "measured",
