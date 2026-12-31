@@ -1,6 +1,6 @@
 {
   "version": "3.20",
-  "date": "2026-12-31T04:10:10.985293+03:00",
+  "date": "2026-12-31T11:04:13.072094+03:00",
   "status": {
     "ADANA": "Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-Adana-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram",
     "ANKARA": "Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-Ankara-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogra",
@@ -324,6 +324,6 @@
       "source_error_message": "HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261231-resmi-program-Kocaeli.pdf)"
     }
   },
-  "last_report_fingerprint": "2aa683ffa525d625c246f931216203ee17955c682189aad1b2aab5c6ccc49ffb",
-  "last_report_sent_at": 1798679428.6156306
+  "last_report_fingerprint": "4219c804b1882c335256670c0c575622e4edcbf0e2393d36cd38674b2d8bb557",
+  "last_report_sent_at": 1798704270.2676954
 }
