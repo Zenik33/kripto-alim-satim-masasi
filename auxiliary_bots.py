@@ -436,8 +436,18 @@ def main():
             print(f"{label}: GONDERIM HATASI ({type(exc).__name__}).")
 
     if failures:
-        raise RuntimeError("Mesaj gonderilemeyen botlar: " + ", ".join(failures))
-    print("Yardimci bot raporlari tamamlandi.")
+        # A helper-bot delivery failure must not discard the main scanner's
+        # already-updated virtual portfolio/state. Failed scheduled reports
+        # are deliberately not marked as sent, so the next run retries them.
+        print(
+            "UYARI: Bazi yardimci bot mesajlari gonderilemedi: "
+            + ", ".join(failures)
+            + ". Ana tarama kayitlari korunacak; uygun raporlar sonraki "
+              "calismada yeniden denenecek."
+        )
+    else:
+        print("Yardimci bot raporlari tamamlandi.")
+    return failures
 
 
 if __name__ == "__main__":
