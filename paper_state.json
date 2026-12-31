@@ -20033,6 +20033,19 @@
           "measurement_source": "current_ticker",
           "measured": "2026-12-31T08:18:54.958286+00:00",
           "measured_epoch": 1798705133.6793494
+        },
+        "24h": {
+          "status": "measured",
+          "price": 0.01053,
+          "change_percent": -24.62419470293486,
+          "net_change_percent": -24.849983435726852,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 24,
+          "actual_elapsed_hours": 23.992597780823708,
+          "delay_minutes": 0.44413315057754515,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:37.245107+00:00",
+          "measured_epoch": 1798747799.999
         }
       }
     },
@@ -20072,6 +20085,19 @@
           "measurement_source": "current_ticker",
           "measured": "2026-12-31T08:18:54.958307+00:00",
           "measured_epoch": 1798705133.6793494
+        },
+        "24h": {
+          "status": "measured",
+          "price": 0.003632,
+          "change_percent": 5.673552516729702,
+          "net_change_percent": 5.357006677937726,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 24,
+          "actual_elapsed_hours": 23.992597744663556,
+          "delay_minutes": 0.444135320186615,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:37.650929+00:00",
+          "measured_epoch": 1798747799.999
         }
       }
     },
@@ -20111,6 +20137,19 @@
           "measurement_source": "current_ticker",
           "measured": "2026-12-31T08:18:54.958312+00:00",
           "measured_epoch": 1798705133.6793494
+        },
+        "24h": {
+          "status": "measured",
+          "price": 4.797,
+          "change_percent": 1.0745891276864574,
+          "net_change_percent": 0.771819514722849,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 24,
+          "actual_elapsed_hours": 23.992597730623352,
+          "delay_minutes": 0.4441361625989278,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:38.082125+00:00",
+          "measured_epoch": 1798747799.999
         }
       }
     },
@@ -20150,6 +20189,19 @@
           "measurement_source": "current_ticker",
           "measured": "2026-12-31T08:18:54.958315+00:00",
           "measured_epoch": 1798705133.6793494
+        },
+        "24h": {
+          "status": "measured",
+          "price": 0.4527,
+          "change_percent": 3.3561643835616417,
+          "net_change_percent": 3.0465602965415117,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 24,
+          "actual_elapsed_hours": 23.99259771519237,
+          "delay_minutes": 0.4441370884577433,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:38.488400+00:00",
+          "measured_epoch": 1798747799.999
         }
       }
     },
@@ -20189,6 +20241,19 @@
           "measurement_source": "current_ticker",
           "measured": "2026-12-31T08:18:54.958319+00:00",
           "measured_epoch": 1798705133.6793494
+        },
+        "24h": {
+          "status": "measured",
+          "price": 0.5908,
+          "change_percent": 0.4249532551419253,
+          "net_change_percent": 0.12412963081303019,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 24,
+          "actual_elapsed_hours": 23.99259770439731,
+          "delay_minutes": 0.4441377361615499,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:38.891166+00:00",
+          "measured_epoch": 1798747799.999
         }
       }
     },
@@ -20228,6 +20293,19 @@
           "measurement_source": "current_ticker",
           "measured": "2026-12-31T08:18:54.958324+00:00",
           "measured_epoch": 1798705133.6793494
+        },
+        "24h": {
+          "status": "measured",
+          "price": 0.17735,
+          "change_percent": -4.640283901494784,
+          "net_change_percent": -4.925934573781854,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 24,
+          "actual_elapsed_hours": 23.992597692343924,
+          "delay_minutes": 0.44413845936457313,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:39.296348+00:00",
+          "measured_epoch": 1798747799.999
         }
       }
     },
@@ -20267,6 +20345,19 @@
           "measurement_source": "current_ticker",
           "measured": "2026-12-31T08:18:54.958327+00:00",
           "measured_epoch": 1798705133.6793494
+        },
+        "24h": {
+          "status": "measured",
+          "price": 0.0063,
+          "change_percent": -4.545454545454544,
+          "net_change_percent": -4.831389279716769,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 24,
+          "actual_elapsed_hours": 23.992597678171265,
+          "delay_minutes": 0.444139309724172,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:39.702745+00:00",
+          "measured_epoch": 1798747799.999
         }
       }
     },
@@ -20306,6 +20397,19 @@
           "measurement_source": "current_ticker",
           "measured": "2026-12-31T08:18:54.958330+00:00",
           "measured_epoch": 1798705133.6793494
+        },
+        "24h": {
+          "status": "measured",
+          "price": 1.69,
+          "change_percent": -2.3121387283237014,
+          "net_change_percent": -2.6047633751684396,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 24,
+          "actual_elapsed_hours": 23.99259766711129,
+          "delay_minutes": 0.44413997332255045,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:40.108170+00:00",
+          "measured_epoch": 1798747799.999
         }
       }
     },
@@ -20345,6 +20449,19 @@
           "measurement_source": "current_ticker",
           "measured": "2026-12-31T08:18:54.958334+00:00",
           "measured_epoch": 1798705133.6793494
+        },
+        "24h": {
+          "status": "measured",
+          "price": 0.01595,
+          "change_percent": 3.1027795733678056,
+          "net_change_percent": 2.7939345022544027,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 24,
+          "actual_elapsed_hours": 23.992597655918864,
+          "delay_minutes": 0.4441406448682149,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:40.516917+00:00",
+          "measured_epoch": 1798747799.999
         }
       }
     },
@@ -20384,6 +20501,19 @@
           "measurement_source": "current_ticker",
           "measured": "2026-12-31T08:18:54.958336+00:00",
           "measured_epoch": 1798705133.6793494
+        },
+        "24h": {
+          "status": "measured",
+          "price": 0.001762,
+          "change_percent": 1.9086176980913723,
+          "net_change_percent": 1.6033497469238656,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 24,
+          "actual_elapsed_hours": 23.992597643666798,
+          "delay_minutes": 0.44414137999216713,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:40.922720+00:00",
+          "measured_epoch": 1798747799.999
         }
       }
     },
@@ -20423,6 +20553,19 @@
           "measurement_source": "current_ticker",
           "measured": "2026-12-31T08:18:54.958339+00:00",
           "measured_epoch": 1798705133.6793494
+        },
+        "24h": {
+          "status": "measured",
+          "price": 2.017,
+          "change_percent": -3.4466251795117318,
+          "net_change_percent": -3.7358514645456142,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 24,
+          "actual_elapsed_hours": 23.992597630884912,
+          "delay_minutes": 0.44414214690526327,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:41.326782+00:00",
+          "measured_epoch": 1798747799.999
         }
       }
     },
@@ -20462,6 +20605,19 @@
           "measurement_source": "current_ticker",
           "measured": "2026-12-31T08:18:54.958342+00:00",
           "measured_epoch": 1798705133.6793494
+        },
+        "24h": {
+          "status": "measured",
+          "price": 0.00543,
+          "change_percent": -5.565217391304348,
+          "net_change_percent": -5.848097419088727,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 24,
+          "actual_elapsed_hours": 23.99259761903021,
+          "delay_minutes": 0.4441428581873576,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:41.736909+00:00",
+          "measured_epoch": 1798747799.999
         }
       }
     },
@@ -20501,6 +20657,19 @@
           "measurement_source": "current_ticker",
           "measured": "2026-12-31T08:18:54.958344+00:00",
           "measured_epoch": 1798705133.6793494
+        },
+        "24h": {
+          "status": "measured",
+          "price": 0.0678,
+          "change_percent": -0.2941176470588319,
+          "net_change_percent": -0.5927872896537401,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 24,
+          "actual_elapsed_hours": 23.99259760797024,
+          "delay_minutes": 0.4441435217857361,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:42.141689+00:00",
+          "measured_epoch": 1798747799.999
         }
       }
     },
@@ -20540,6 +20709,19 @@
           "measurement_source": "current_ticker",
           "measured": "2026-12-31T08:18:54.958347+00:00",
           "measured_epoch": 1798705133.6793494
+        },
+        "24h": {
+          "status": "measured",
+          "price": 0.1695,
+          "change_percent": -2.976531196336567,
+          "net_change_percent": -3.267165651065429,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 24,
+          "actual_elapsed_hours": 23.992597594526078,
+          "delay_minutes": 0.444144328435262,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:42.545687+00:00",
+          "measured_epoch": 1798747799.999
         }
       }
     },
@@ -22165,6 +22347,19 @@
           "measurement_source": "historical_1m_kline",
           "measured": "2026-12-31T16:20:43.767697+00:00",
           "measured_epoch": 1798719599.999
+        },
+        "12h": {
+          "status": "measured",
+          "price": 1.9e-06,
+          "change_percent": -4.522613065326633,
+          "net_change_percent": -4.808616221396522,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 12,
+          "actual_elapsed_hours": 11.99253109521336,
+          "delay_minutes": 0.4481342871983846,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:42.950083+00:00",
+          "measured_epoch": 1798748399.999
         }
       }
     },
@@ -22178,7 +22373,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.568966+00:00",
       "created_epoch": 1798734089.568888,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 70.76,
+          "change_percent": 0.6543385490754026,
+          "net_change_percent": 0.3528277995524798,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917861422565246,
+          "delay_minutes": 0.49283146460851035,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:43.359015+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "SOLUSDT",
@@ -22190,7 +22399,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569016+00:00",
       "created_epoch": 1798734089.5689871,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 59.45,
+          "change_percent": -0.7512520868113451,
+          "net_change_percent": -1.0485523801109453,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917861147059335,
+          "delay_minutes": 0.4928331176439921,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:43.763933+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "BTCUSDT",
@@ -22202,7 +22425,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569049+00:00",
       "created_epoch": 1798734089.5690222,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 49282.17,
+          "change_percent": -0.7357277636067521,
+          "net_change_percent": -1.0330745601211389,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.991786104970508,
+          "delay_minutes": 0.4928337017695109,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:44.172364+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "ETHUSDT",
@@ -22214,7 +22451,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569082+00:00",
       "created_epoch": 1798734089.5690546,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 1587.9,
+          "change_percent": -1.348773926603327,
+          "net_change_percent": -1.6442843392045936,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.991786095963584,
+          "delay_minutes": 0.49283424218495686,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:44.577323+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "BNBUSDT",
@@ -22226,7 +22477,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569112+00:00",
       "created_epoch": 1798734089.5690858,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 460.9,
+          "change_percent": -0.9030316061062236,
+          "net_change_percent": -1.199877242832792,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.991786087287797,
+          "delay_minutes": 0.4928347627321879,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:44.983404+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "ENAUSDT",
@@ -22238,7 +22503,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569143+00:00",
       "created_epoch": 1798734089.569116,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.1222,
+          "change_percent": -1.1326860841423936,
+          "net_change_percent": -1.428843789332157,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.991786078876919,
+          "delay_minutes": 0.492835267384847,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:45.394585+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "HOMEUSDT",
@@ -22250,7 +22529,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569193+00:00",
       "created_epoch": 1798734089.5691462,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.01056,
+          "change_percent": 17.59465478841871,
+          "net_change_percent": 17.242399207424963,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917860705322687,
+          "delay_minutes": 0.49283576806386314,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:45.799197+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "UNIUSDT",
@@ -22262,7 +22555,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569225+00:00",
       "created_epoch": 1798734089.5691974,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 4.803,
+          "change_percent": -0.8873297565002094,
+          "net_change_percent": -1.1842224282230918,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.991786056293382,
+          "delay_minutes": 0.4928366223971049,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:46.203642+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "PUMPUSDT",
@@ -22274,7 +22581,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569258+00:00",
       "created_epoch": 1798734089.5692291,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.00362,
+          "change_percent": 0.7795100222717096,
+          "net_change_percent": 0.4776243207571973,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917860474851397,
+          "delay_minutes": 0.4928371508916219,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:46.609993+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "TRXUSDT",
@@ -22286,7 +22607,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569290+00:00",
       "created_epoch": 1798734089.5692616,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.287,
+          "change_percent": 0.24449877750610494,
+          "net_change_percent": -0.05578429421880804,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917860384782156,
+          "delay_minutes": 0.4928376913070679,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:47.014749+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "ZAMAUSDT",
@@ -22298,7 +22633,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569321+00:00",
       "created_epoch": 1798734089.569293,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.03825,
+          "change_percent": -6.775530099926878,
+          "net_change_percent": -7.05478462783522,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.991786029736201,
+          "delay_minutes": 0.4928382158279419,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:47.421838+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "MINAUSDT",
@@ -22310,7 +22659,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569350+00:00",
       "created_epoch": 1798734089.569324,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.04277,
+          "change_percent": 1.5432098765432212,
+          "net_change_percent": 1.239036506967972,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.991786021126641,
+          "delay_minutes": 0.4928387324015299,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:47.830223+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "ALGOUSDT",
@@ -22322,7 +22685,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569384+00:00",
       "created_epoch": 1798734089.5693529,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.1127,
+          "change_percent": 1.6230838593327288,
+          "net_change_percent": 1.3186712267037048,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917860131131278,
+          "delay_minutes": 0.49283921321233115,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:48.234461+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "PROVEUSDT",
@@ -22334,7 +22711,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569412+00:00",
       "created_epoch": 1798734089.5693867,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.1084,
+          "change_percent": 0.4633920296570903,
+          "net_change_percent": 0.16245326172004138,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917860037088393,
+          "delay_minutes": 0.49283977746963503,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:48.640798+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "AEROUSDT",
@@ -22346,7 +22737,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569443+00:00",
       "created_epoch": 1798734089.5694153,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.3992,
+          "change_percent": -4.634495938843771,
+          "net_change_percent": -4.9201639490119575,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917859957615534,
+          "delay_minutes": 0.49284025430679324,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:49.049135+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "CKBUSDT",
@@ -22358,7 +22763,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569472+00:00",
       "created_epoch": 1798734089.5694458,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.001243,
+          "change_percent": 0.729335494327382,
+          "net_change_percent": 0.42760009094948703,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917859872844486,
+          "delay_minutes": 0.4928407629330953,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:49.455235+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "INJUSDT",
@@ -22370,7 +22789,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569501+00:00",
       "created_epoch": 1798734089.5694757,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 4.994,
+          "change_percent": -1.0501287893798283,
+          "net_change_percent": -1.3465337955024803,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917859790060257,
+          "delay_minutes": 0.4928412596384684,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:49.856982+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "XPLUSDT",
@@ -22382,7 +22815,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569529+00:00",
       "created_epoch": 1798734089.5695038,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.02402,
+          "change_percent": -2.0391517128874406,
+          "net_change_percent": -2.332594094176832,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917859711911943,
+          "delay_minutes": 0.4928417285283407,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:50.261967+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "ARKMUSDT",
@@ -22394,7 +22841,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569558+00:00",
       "created_epoch": 1798734089.569532,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.0608,
+          "change_percent": -1.298701298701302,
+          "net_change_percent": -1.594361704196945,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917859633763633,
+          "delay_minutes": 0.4928421974182129,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:50.667889+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "FILUSDT",
@@ -22406,7 +22867,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569587+00:00",
       "created_epoch": 1798734089.5695612,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.4527,
+          "change_percent": 1.47948890383322,
+          "net_change_percent": 1.1755064108611935,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.991785955230395,
+          "delay_minutes": 0.49284268617630006,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:51.076675+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "PENGUUSDT",
@@ -22418,7 +22893,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569616+00:00",
       "created_epoch": 1798734089.569589,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.003526,
+          "change_percent": -0.8993816750983673,
+          "net_change_percent": -1.1962382452178733,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917859475480184,
+          "delay_minutes": 0.4928431471188863,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:51.481513+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "ATOMUSDT",
@@ -22430,7 +22919,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569644+00:00",
       "created_epoch": 1798734089.569619,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.957,
+          "change_percent": -0.9316770186335412,
+          "net_change_percent": -1.2284368478338137,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.991785939203368,
+          "delay_minutes": 0.4928436477979024,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:51.885481+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "币安人生USDT",
@@ -22442,7 +22945,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569678+00:00",
       "created_epoch": 1798734089.5696476,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.5902,
+          "change_percent": 2.7685878460734656,
+          "net_change_percent": 2.460743848531566,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.991785931256082,
+          "delay_minutes": 0.4928441246350606,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:52.291099+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "CTSIUSDT",
@@ -22454,7 +22971,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569706+00:00",
       "created_epoch": 1798734089.5696805,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.01722,
+          "change_percent": -0.5773672055427217,
+          "net_change_percent": -0.8751883721761167,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917859221167036,
+          "delay_minutes": 0.49284467299779255,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:52.698306+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "WBTCUSDT",
@@ -22466,7 +22997,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569735+00:00",
       "created_epoch": 1798734089.5697086,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 49314.91,
+          "change_percent": -0.855939587452197,
+          "net_change_percent": -1.1529262886380343,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.991785914301872,
+          "delay_minutes": 0.4928451418876648,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:53.104591+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "BIOUSDT",
@@ -22478,7 +23023,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569765+00:00",
       "created_epoch": 1798734089.5697384,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.01321,
+          "change_percent": -1.6381236038719265,
+          "net_change_percent": -1.93276726756475,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917859060234493,
+          "delay_minutes": 0.4928456385930379,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:53.515470+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "SUPERUSDT",
@@ -22490,7 +23049,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569795+00:00",
       "created_epoch": 1798734089.5697682,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.0995,
+          "change_percent": -1.0934393638170874,
+          "net_change_percent": -1.3897146328221033,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917858977450265,
+          "delay_minutes": 0.49284613529841104,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:53.920780+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "EIGENUSDT",
@@ -22502,7 +23075,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569824+00:00",
       "created_epoch": 1798734089.5697982,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.067,
+          "change_percent": -2.3323615160349713,
+          "net_change_percent": -2.624925585382809,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.991785889400376,
+          "delay_minutes": 0.49284663597742717,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:54.326628+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "MUBARAKUSDT",
@@ -22514,7 +23101,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569853+00:00",
       "created_epoch": 1798734089.569827,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.02645,
+          "change_percent": -0.5265137269650161,
+          "net_change_percent": -0.8244872255362523,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917858813868627,
+          "delay_minutes": 0.49284711678822835,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:54.731719+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "SUSDT",
@@ -22526,7 +23127,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569884+00:00",
       "created_epoch": 1798734089.5698562,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.02547,
+          "change_percent": 0.6719367588932806,
+          "net_change_percent": 0.3703732938142412,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917858733071223,
+          "delay_minutes": 0.49284760157267254,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:55.137500+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "CETUSUSDT",
@@ -22538,7 +23153,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569917+00:00",
       "created_epoch": 1798734089.5698874,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.0144,
+          "change_percent": 0.13908205841445886,
+          "net_change_percent": -0.16088523681789813,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.991785864631335,
+          "delay_minutes": 0.4928481221199036,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:55.546628+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "NIGHTUSDT",
@@ -22550,7 +23179,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569950+00:00",
       "created_epoch": 1798734089.5699198,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.04005,
+          "change_percent": -2.078239608801948,
+          "net_change_percent": -2.3715649020356833,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.991785855624411,
+          "delay_minutes": 0.49284866253534954,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:55.971525+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "STXUSDT",
@@ -22562,7 +23205,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.569980+00:00",
       "created_epoch": 1798734089.5699537,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.1754,
+          "change_percent": -3.040353786622446,
+          "net_change_percent": -3.3307970603519643,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917858462201226,
+          "delay_minutes": 0.4928492267926534,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:56.376893+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "RAYUSDT",
@@ -22574,7 +23231,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.570009+00:00",
       "created_epoch": 1798734089.569983,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 1.2541,
+          "change_percent": -1.6237841229996817,
+          "net_change_percent": -1.9184707407041146,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.991785838074154,
+          "delay_minutes": 0.4928497155507406,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:56.782290+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "ZKUSDT",
@@ -22586,7 +23257,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.570039+00:00",
       "created_epoch": 1798734089.570012,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.00654,
+          "change_percent": 0.7704160246533082,
+          "net_change_percent": 0.46855756426995576,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.991785829994414,
+          "delay_minutes": 0.49285020033518473,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:57.191468+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "LINEAUSDT",
@@ -22598,7 +23283,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.570070+00:00",
       "created_epoch": 1798734089.5700428,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.001765,
+          "change_percent": -1.9444444444444375,
+          "net_change_percent": -2.2381705219947645,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.991785821451081,
+          "delay_minutes": 0.4928507129351298,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:57.619457+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "KMNOUSDT",
@@ -22610,7 +23309,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.570102+00:00",
       "created_epoch": 1798734089.5700734,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.01968,
+          "change_percent": -2.766798418972339,
+          "net_change_percent": -3.058061129649381,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917858129739763,
+          "delay_minutes": 0.4928512215614319,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:58.024965+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "WINUSDT",
@@ -22622,7 +23335,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.570133+00:00",
       "created_epoch": 1798734089.570105,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 8.202e-05,
+          "change_percent": 2.192873162222789,
+          "net_change_percent": 1.8867537218966168,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.991785804165734,
+          "delay_minutes": 0.4928517500559489,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:58.432312+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "NEIROUSDT",
@@ -22634,7 +23361,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.570175+00:00",
       "created_epoch": 1798734089.570136,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 3.904e-05,
+          "change_percent": 0.30832476875642045,
+          "net_change_percent": 0.007850505844553268,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917857955561744,
+          "delay_minutes": 0.49285226662953696,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:58.838117+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "TRBUSDT",
@@ -22646,7 +23387,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.570204+00:00",
       "created_epoch": 1798734089.5701778,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 12.33,
+          "change_percent": -0.8842443729903492,
+          "net_change_percent": -1.1811462870003564,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.991785783966382,
+          "delay_minutes": 0.4928529620170593,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:59.243380+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "AUDIOUSDT",
@@ -22658,7 +23413,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.570234+00:00",
       "created_epoch": 1798734089.5702076,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.0078,
+          "change_percent": -0.6369426751592319,
+          "net_change_percent": -0.934585383071862,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917857756879593,
+          "delay_minutes": 0.49285345872243247,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:00:59.653241+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "MAVUSDT",
@@ -22670,7 +23439,21 @@
       "market_regime": "bull_high_vol",
       "created": "2026-12-31T16:21:29.570266+00:00",
       "created_epoch": 1798734089.570237,
-      "measurements": {}
+      "measurements": {
+        "4h": {
+          "status": "measured",
+          "price": 0.00543,
+          "change_percent": -1.6304347826086922,
+          "net_change_percent": -1.925101478217428,
+          "estimated_round_trip_cost_percent": 0.2995506739889908,
+          "target_hours": 4,
+          "actual_elapsed_hours": 3.9917857675419914,
+          "delay_minutes": 0.49285394748051964,
+          "measurement_source": "historical_1m_kline",
+          "measured": "2026-12-31T22:01:00.062229+00:00",
+          "measured_epoch": 1798748459.999
+        }
+      }
     },
     {
       "symbol": "NEARUSDT",
@@ -22815,6 +23598,342 @@
       "created": "2026-12-31T20:09:42.452490+00:00",
       "created_epoch": 1798747782.452456,
       "measurements": {}
+    },
+    {
+      "symbol": "HYPEUSDT",
+      "entry_price": 70.9,
+      "score": 70.88,
+      "score_band": "70-74",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Birlesik puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.199385+00:00",
+      "created_epoch": 1798754501.1992793,
+      "measurements": {}
+    },
+    {
+      "symbol": "ETHUSDT",
+      "entry_price": 1592.05,
+      "score": 66.9,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.199470+00:00",
+      "created_epoch": 1798754501.1994069,
+      "measurements": {}
+    },
+    {
+      "symbol": "BNBUSDT",
+      "entry_price": 462.0,
+      "score": 57.2,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Haftalik puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.199541+00:00",
+      "created_epoch": 1798754501.199483,
+      "measurements": {}
+    },
+    {
+      "symbol": "UNIUSDT",
+      "entry_price": 4.8,
+      "score": 57.5,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.199611+00:00",
+      "created_epoch": 1798754501.1995492,
+      "measurements": {}
+    },
+    {
+      "symbol": "PUMPUSDT",
+      "entry_price": 0.003652,
+      "score": 61.2,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.199681+00:00",
+      "created_epoch": 1798754501.199617,
+      "measurements": {}
+    },
+    {
+      "symbol": "MINAUSDT",
+      "entry_price": 0.04241,
+      "score": 57.4,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.199744+00:00",
+      "created_epoch": 1798754501.199687,
+      "measurements": {}
+    },
+    {
+      "symbol": "ZAMAUSDT",
+      "entry_price": 0.03796,
+      "score": 56.62,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.199809+00:00",
+      "created_epoch": 1798754501.19975,
+      "measurements": {}
+    },
+    {
+      "symbol": "ALGOUSDT",
+      "entry_price": 0.1126,
+      "score": 68.6,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk oynaklik siniri",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.199884+00:00",
+      "created_epoch": 1798754501.1998205,
+      "measurements": {}
+    },
+    {
+      "symbol": "INJUSDT",
+      "entry_price": 4.987,
+      "score": 57.2,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Haftalik puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.199951+00:00",
+      "created_epoch": 1798754501.199894,
+      "measurements": {}
+    },
+    {
+      "symbol": "AEROUSDT",
+      "entry_price": 0.3996,
+      "score": 62.37,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.200016+00:00",
+      "created_epoch": 1798754501.1999564,
+      "measurements": {}
+    },
+    {
+      "symbol": "CKBUSDT",
+      "entry_price": 0.001251,
+      "score": 60.9,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk oynaklik siniri",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.200111+00:00",
+      "created_epoch": 1798754501.2000208,
+      "measurements": {}
+    },
+    {
+      "symbol": "PENGUUSDT",
+      "entry_price": 0.003539,
+      "score": 67.6,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik oynaklik siniri",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.200191+00:00",
+      "created_epoch": 1798754501.2001302,
+      "measurements": {}
+    },
+    {
+      "symbol": "FILUSDT",
+      "entry_price": 0.4531,
+      "score": 60.9,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik hacim filtresi",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.200258+00:00",
+      "created_epoch": 1798754501.2001972,
+      "measurements": {}
+    },
+    {
+      "symbol": "ARKMUSDT",
+      "entry_price": 0.0608,
+      "score": 59.1,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik hacim filtresi",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.200330+00:00",
+      "created_epoch": 1798754501.2002683,
+      "measurements": {}
+    },
+    {
+      "symbol": "ATOMUSDT",
+      "entry_price": 0.955,
+      "score": 57.7,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.200392+00:00",
+      "created_epoch": 1798754501.2003353,
+      "measurements": {}
+    },
+    {
+      "symbol": "币安人生USDT",
+      "entry_price": 0.5921,
+      "score": 66.4,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik hacim filtresi",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.200463+00:00",
+      "created_epoch": 1798754501.2003977,
+      "measurements": {}
+    },
+    {
+      "symbol": "MUBARAKUSDT",
+      "entry_price": 0.02679,
+      "score": 66.9,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.200532+00:00",
+      "created_epoch": 1798754501.200474,
+      "measurements": {}
+    },
+    {
+      "symbol": "SUSDT",
+      "entry_price": 0.02536,
+      "score": 61.7,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Haftalik puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.200596+00:00",
+      "created_epoch": 1798754501.2005374,
+      "measurements": {}
+    },
+    {
+      "symbol": "CETUSUSDT",
+      "entry_price": 0.01448,
+      "score": 67.6,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik hacim filtresi",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.200662+00:00",
+      "created_epoch": 1798754501.200601,
+      "measurements": {}
+    },
+    {
+      "symbol": "SUPERUSDT",
+      "entry_price": 0.1004,
+      "score": 63.1,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik hacim filtresi",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.200725+00:00",
+      "created_epoch": 1798754501.200667,
+      "measurements": {}
+    },
+    {
+      "symbol": "RAYUSDT",
+      "entry_price": 1.2578,
+      "score": 56.2,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Haftalik puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.200794+00:00",
+      "created_epoch": 1798754501.2007353,
+      "measurements": {}
+    },
+    {
+      "symbol": "KMNOUSDT",
+      "entry_price": 0.01958,
+      "score": 56.1,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik hacim filtresi",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.200860+00:00",
+      "created_epoch": 1798754501.2007992,
+      "measurements": {}
+    },
+    {
+      "symbol": "WINUSDT",
+      "entry_price": 8.217e-05,
+      "score": 56.6,
+      "score_band": "55-59",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.200926+00:00",
+      "created_epoch": 1798754501.2008657,
+      "measurements": {}
+    },
+    {
+      "symbol": "LINEAUSDT",
+      "entry_price": 0.001762,
+      "score": 68.2,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "EMA20 uzama siniri",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.200991+00:00",
+      "created_epoch": 1798754501.2009315,
+      "measurements": {}
+    },
+    {
+      "symbol": "XAIUSDT",
+      "entry_price": 0.00451,
+      "score": 61.0,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Gunluk puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.201076+00:00",
+      "created_epoch": 1798754501.200996,
+      "measurements": {}
+    },
+    {
+      "symbol": "CTSIUSDT",
+      "entry_price": 0.01715,
+      "score": 60.6,
+      "score_band": "60-64",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "4 saatlik hacim filtresi",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.201143+00:00",
+      "created_epoch": 1798754501.2010832,
+      "measurements": {}
+    },
+    {
+      "symbol": "TRBUSDT",
+      "entry_price": 12.34,
+      "score": 69.2,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Haftalik puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.201214+00:00",
+      "created_epoch": 1798754501.2011552,
+      "measurements": {}
+    },
+    {
+      "symbol": "XTZUSDT",
+      "entry_price": 0.1911,
+      "score": 68.2,
+      "score_band": "65-69",
+      "kind": "rejected_near_miss",
+      "rejection_reason": "Haftalik puan yetersiz",
+      "market_regime": "sideways_high_vol",
+      "created": "2026-12-31T22:01:41.201296+00:00",
+      "created_epoch": 1798754501.201237,
+      "measurements": {}
     }
   ],
   "ledger": [
@@ -22858,10 +23977,10 @@
       "time": "2026-12-29T23:17:27.010974+00:00"
     }
   ],
-  "last_scan": "2026-12-31T20:09:43.377609+00:00",
+  "last_scan": "2026-12-31T22:01:42.355711+00:00",
   "realized_pnl_total": -4.27371312882109,
   "daily": {
-    "date": "2026-12-31",
+    "date": "2027-01-01",
     "start_equity": 90.70617366591225,
     "locked": false,
     "istanbul_date_migrated": true
