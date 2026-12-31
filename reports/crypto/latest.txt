@@ -1,7 +1,7 @@
 MASA TARAYICI 9.12
-Saat: 2026-12-31 08:05 UTC
+Saat: 2026-12-31 08:20 UTC
 Piyasa: Binance Spot USDT pariteleri
-USDT/TRY kuru: 51.4900
+USDT/TRY kuru: 51.5500
 Portfoy para birimi: TL
 Puanlar kazanma olasiligi degildir.
 Gercek emir gonderimi kapali.
@@ -70,7 +70,7 @@ Kayitli fark ile hesap arasindaki fark: +0.000000 TL
 Bu denetim noktasi farkin nerede gorundugunu gosterir; onceki hareketlerin nedenini tek basina kanitlamaz.
 ----------------------------------------
 GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)
-4h: 145 olcum (daha genis, yine de kesin degil) | Net basari %95 aralik: %51.2-%67.0 | Bekleyen: 41 | Kacirilan: 216 | Gecersiz olcum: 0 | Basari %59.3 | Net ortalama +0.92% | Medyan +0.76% | Kar faktoru 1.98
+4h: 145 olcum (daha genis, yine de kesin degil) | Net basari %95 aralik: %51.2-%67.0 | Bekleyen: 42 | Kacirilan: 216 | Gecersiz olcum: 0 | Basari %59.3 | Net ortalama +0.92% | Medyan +0.76% | Kar faktoru 1.98
   BTC PIYASA REJIMI (net ortalama / ornek):
     bull_high_vol: veri yok / 0 (kesifsel; basari veri yok)
     bull_normal_vol: -0.30% / 58 (sinirli; basari %39.7)
@@ -88,51 +88,51 @@ GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)
     Gunluk hacim filtresi: +1.44% / 25 (kesifsel)
     4 saatlik hacim filtresi: +0.05% / 18 (kesifsel)
   Onayli: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 0 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
-  Reddedilen yakin aday: 145 olcum (daha genis, yine de kesin degil) | Basari %95 aralik: %51.2-%67.0 | Bekleyen 41 | Kacirilan 216 | Gecersiz 0 | Basari %59.3 | Ortalama +0.92%
-12h: 192 olcum (daha genis, yine de kesin degil) | Net basari %95 aralik: %42.0-%56.0 | Bekleyen: 86 | Kacirilan: 124 | Gecersiz olcum: 0 | Basari %49.0 | Net ortalama +0.11% | Medyan -0.14% | Kar faktoru 1.05
+  Reddedilen yakin aday: 145 olcum (daha genis, yine de kesin degil) | Basari %95 aralik: %51.2-%67.0 | Bekleyen 42 | Kacirilan 216 | Gecersiz 0 | Basari %59.3 | Ortalama +0.92%
+12h: 237 olcum (daha genis, yine de kesin degil) | Net basari %95 aralik: %46.8-%59.4 | Bekleyen: 42 | Kacirilan: 124 | Gecersiz olcum: 0 | Basari %53.2 | Net ortalama +0.32% | Medyan +0.31% | Kar faktoru 1.16
   BTC PIYASA REJIMI (net ortalama / ornek):
     bull_high_vol: veri yok / 0 (kesifsel; basari veri yok)
-    bull_normal_vol: -2.62% / 76 (sinirli; basari %28.9)
+    bull_normal_vol: -1.36% / 107 (daha genis, yine de kesin degil; basari %41.1)
     sideways_high_vol: +1.90% / 116 (daha genis, yine de kesin degil; basari %62.1)
-    sideways_normal_vol: veri yok / 0 (kesifsel; basari veri yok)
+    sideways_normal_vol: +0.03% / 14 (kesifsel; basari %71.4)
   PUAN ARALIGI (net ortalama / ornek):
-    55-59: -0.82% / 71 (sinirli)
-    60-64: -0.41% / 66 (sinirli)
-    65-69: +2.09% / 26 (kesifsel)
-    70-74: +1.85% / 19 (kesifsel)
+    55-59: -0.94% / 90 (sinirli)
+    60-64: +0.27% / 84 (sinirli)
+    65-69: +2.26% / 30 (sinirli)
+    70-74: +2.25% / 23 (kesifsel)
     75-79: +2.23% / 8 (kesifsel)
     80+: -0.34% / 2 (kesifsel)
   RED NEDENI (net ortalama / ornek):
-    Gunluk puan yetersiz: +0.14% / 75 (sinirli)
-    Gunluk hacim filtresi: +0.04% / 46 (sinirli)
-    4 saatlik hacim filtresi: -1.76% / 20 (kesifsel)
+    Gunluk puan yetersiz: +0.63% / 95 (sinirli)
+    Gunluk hacim filtresi: +0.19% / 51 (sinirli)
+    4 saatlik hacim filtresi: -1.94% / 27 (kesifsel)
   Onayli: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 0 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
-  Reddedilen yakin aday: 192 olcum (daha genis, yine de kesin degil) | Basari %95 aralik: %42.0-%56.0 | Bekleyen 86 | Kacirilan 124 | Gecersiz 0 | Basari %49.0 | Ortalama +0.11%
-24h: 169 olcum (daha genis, yine de kesin degil) | Net basari %95 aralik: %44.0-%58.9 | Bekleyen: 114 | Kacirilan: 119 | Gecersiz olcum: 0 | Basari %51.5 | Net ortalama +1.67% | Medyan +0.28% | Kar faktoru 1.70
+  Reddedilen yakin aday: 237 olcum (daha genis, yine de kesin degil) | Basari %95 aralik: %46.8-%59.4 | Bekleyen 42 | Kacirilan 124 | Gecersiz 0 | Basari %53.2 | Ortalama +0.32%
+24h: 178 olcum (daha genis, yine de kesin degil) | Net basari %95 aralik: %46.6-%61.1 | Bekleyen: 106 | Kacirilan: 119 | Gecersiz olcum: 0 | Basari %53.9 | Net ortalama +1.86% | Medyan +0.62% | Kar faktoru 1.82
   BTC PIYASA REJIMI (net ortalama / ornek):
     bull_high_vol: veri yok / 0 (kesifsel; basari veri yok)
     bull_normal_vol: -2.00% / 49 (sinirli; basari %16.3)
-    sideways_high_vol: +3.17% / 120 (daha genis, yine de kesin degil; basari %65.8)
+    sideways_high_vol: +3.32% / 129 (daha genis, yine de kesin degil; basari %68.2)
     sideways_normal_vol: veri yok / 0 (kesifsel; basari veri yok)
   PUAN ARALIGI (net ortalama / ornek):
-    55-59: +2.04% / 58 (sinirli)
-    60-64: +0.29% / 58 (sinirli)
-    65-69: +2.80% / 27 (kesifsel)
+    55-59: +2.03% / 60 (sinirli)
+    60-64: +0.56% / 61 (sinirli)
+    65-69: +3.22% / 30 (sinirli)
     70-74: +2.43% / 19 (kesifsel)
-    75-79: +3.62% / 7 (kesifsel)
+    75-79: +3.97% / 8 (kesifsel)
     80+: veri yok / 0 (kesifsel)
   RED NEDENI (net ortalama / ornek):
-    Gunluk puan yetersiz: +3.02% / 61 (sinirli)
-    Gunluk hacim filtresi: +1.32% / 46 (sinirli)
-    4 saatlik hacim filtresi: -2.43% / 19 (kesifsel)
+    Gunluk puan yetersiz: +3.22% / 65 (sinirli)
+    Gunluk hacim filtresi: +1.50% / 48 (sinirli)
+    4 saatlik hacim filtresi: -1.95% / 20 (kesifsel)
   Onayli: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 0 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
-  Reddedilen yakin aday: 169 olcum (daha genis, yine de kesin degil) | Basari %95 aralik: %44.0-%58.9 | Bekleyen 114 | Kacirilan 119 | Gecersiz 0 | Basari %51.5 | Ortalama +1.67%
+  Reddedilen yakin aday: 178 olcum (daha genis, yine de kesin degil) | Basari %95 aralik: %46.6-%61.1 | Bekleyen 106 | Kacirilan 119 | Gecersiz 0 | Basari %53.9 | Ortalama +1.86%
 ----------------------------------------
 EN COK RED NEDENLERI
-Gunluk puan yetersiz: 82
+Gunluk puan yetersiz: 81
 4 saatlik puan yetersiz: 34
+4 saatlik hacim filtresi: 9
 Haftalik puan yetersiz: 8
-4 saatlik hacim filtresi: 8
 Gunluk hacim filtresi: 7
 Gunluk oynaklik siniri: 5
 EMA20 uzama siniri: 3
