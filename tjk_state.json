@@ -1,13 +1,13 @@
 {
   "version": "3.20",
-  "date": "2026-12-31T11:04:13.072094+03:00",
+  "date": "2026-12-31T19:21:17.751854+03:00",
   "status": {
     "ADANA": "Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-Adana-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram",
     "ANKARA": "Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-Ankara-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogra",
-    "ANTALYA": "9 koşu, 100 at okundu. 2 güncel Altılı başlangıcı, 0 kupon oluşturuldu.",
+    "ANTALYA": "9 koşu, 100 at okundu. 0 güncel Altılı başlangıcı, 0 kupon oluşturuldu.",
     "BURSA": "Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-Bursa-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram",
     "ISTANBUL": "Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resm",
-    "IZMIR": "8 koşu, 70 at okundu. 2 güncel Altılı başlangıcı, 2 kupon oluşturuldu.",
+    "IZMIR": "8 koşu, 70 at okundu. 0 güncel Altılı başlangıcı, 0 kupon oluşturuldu.",
     "KOCAELI": "Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogr"
   },
   "race_count": 17,
@@ -30,31 +30,28 @@
       "horse_count": 100,
       "source_kind": "PDF",
       "source_url": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
-      "sixfold_starts": [
-        1,
-        4
-      ],
+      "sixfold_starts": [],
       "coupon_count": 0,
       "coupons": [],
       "strongest_ordered_pair": {
-        "race_number": 3,
-        "time": "18:30",
+        "race_number": 9,
+        "time": "21:30",
         "first": {
-          "number": 6,
-          "name": "CANTALOUPE",
-          "score": 66.57
+          "number": 16,
+          "name": "KADİFE KIZ",
+          "score": 46.78
         },
         "second": {
-          "number": 2,
-          "name": "ATOMİC FORCE",
-          "score": 50.51
+          "number": 10,
+          "name": "HÜNERİM",
+          "score": 45.0
         },
         "alternative": {
-          "number": 9,
-          "name": "DATABASE",
-          "score": 48.93
+          "number": 3,
+          "name": "DOSTCAN",
+          "score": 43.07
         },
-        "gap": 16.06
+        "gap": 1.78
       }
     },
     "BURSA": {
@@ -74,248 +71,10 @@
       "horse_count": 70,
       "source_kind": "PDF",
       "source_url": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
-      "sixfold_starts": [
-        1,
-        3
-      ],
-      "coupon_count": 2,
-      "coupons": [
-        {
-          "coupon_number": 1,
-          "start_number": 1,
-          "combinations": 80,
-          "cost": 100.0,
-          "remaining": 0.0,
-          "budget": 100.0,
-          "legs": [
-            {
-              "race_number": 1,
-              "horses": [
-                {
-                  "number": 8,
-                  "name": "MRS MALİBU",
-                  "score": 24.11
-                },
-                {
-                  "number": 6,
-                  "name": "USKUMRU",
-                  "score": 22.45
-                }
-              ]
-            },
-            {
-              "race_number": 2,
-              "horses": [
-                {
-                  "number": 1,
-                  "name": "AKGOBAK",
-                  "score": 54.82
-                }
-              ]
-            },
-            {
-              "race_number": 3,
-              "horses": [
-                {
-                  "number": 6,
-                  "name": "EXIREL",
-                  "score": 55.78
-                },
-                {
-                  "number": 9,
-                  "name": "PERFECT WHITE",
-                  "score": 53.4
-                },
-                {
-                  "number": 1,
-                  "name": "DREAM FOR VICTORY",
-                  "score": 52.29
-                },
-                {
-                  "number": 3,
-                  "name": "ROXELENA",
-                  "score": 51.04
-                },
-                {
-                  "number": 4,
-                  "name": "SHINE AGAIN",
-                  "score": 46.86
-                }
-              ]
-            },
-            {
-              "race_number": 4,
-              "horses": [
-                {
-                  "number": 1,
-                  "name": "DAUGHTER OF GODDES",
-                  "score": 60.79
-                },
-                {
-                  "number": 3,
-                  "name": "FLYING DRAGON",
-                  "score": 59.86
-                }
-              ]
-            },
-            {
-              "race_number": 5,
-              "horses": [
-                {
-                  "number": 6,
-                  "name": "O BİR KARACA",
-                  "score": 44.14
-                },
-                {
-                  "number": 2,
-                  "name": "BATINALP",
-                  "score": 44.03
-                }
-              ]
-            },
-            {
-              "race_number": 6,
-              "horses": [
-                {
-                  "number": 1,
-                  "name": "CERENITY CAT",
-                  "score": 57.8
-                },
-                {
-                  "number": 4,
-                  "name": "PRENSES BOTANİC",
-                  "score": 57.56
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "coupon_number": 2,
-          "start_number": 3,
-          "combinations": 72,
-          "cost": 90.0,
-          "remaining": 10.0,
-          "budget": 100.0,
-          "legs": [
-            {
-              "race_number": 3,
-              "horses": [
-                {
-                  "number": 6,
-                  "name": "EXIREL",
-                  "score": 55.78
-                },
-                {
-                  "number": 9,
-                  "name": "PERFECT WHITE",
-                  "score": 53.4
-                },
-                {
-                  "number": 1,
-                  "name": "DREAM FOR VICTORY",
-                  "score": 52.29
-                }
-              ]
-            },
-            {
-              "race_number": 4,
-              "horses": [
-                {
-                  "number": 1,
-                  "name": "DAUGHTER OF GODDES",
-                  "score": 60.79
-                },
-                {
-                  "number": 3,
-                  "name": "FLYING DRAGON",
-                  "score": 59.86
-                }
-              ]
-            },
-            {
-              "race_number": 5,
-              "horses": [
-                {
-                  "number": 6,
-                  "name": "O BİR KARACA",
-                  "score": 44.14
-                },
-                {
-                  "number": 2,
-                  "name": "BATINALP",
-                  "score": 44.03
-                }
-              ]
-            },
-            {
-              "race_number": 6,
-              "horses": [
-                {
-                  "number": 1,
-                  "name": "CERENITY CAT",
-                  "score": 57.8
-                },
-                {
-                  "number": 4,
-                  "name": "PRENSES BOTANİC",
-                  "score": 57.56
-                }
-              ]
-            },
-            {
-              "race_number": 7,
-              "horses": [
-                {
-                  "number": 2,
-                  "name": "EGEM",
-                  "score": 53.96
-                },
-                {
-                  "number": 3,
-                  "name": "CHUMLEE",
-                  "score": 52.31
-                },
-                {
-                  "number": 1,
-                  "name": "EMEĞİN KARŞILIĞI",
-                  "score": 51.21
-                }
-              ]
-            },
-            {
-              "race_number": 8,
-              "horses": [
-                {
-                  "number": 3,
-                  "name": "TAM PAKET",
-                  "score": 47.12
-                }
-              ]
-            }
-          ]
-        }
-      ],
-      "strongest_ordered_pair": {
-        "race_number": 4,
-        "time": "16:00",
-        "first": {
-          "number": 1,
-          "name": "DAUGHTER OF GODDES",
-          "score": 60.79
-        },
-        "second": {
-          "number": 3,
-          "name": "FLYING DRAGON",
-          "score": 59.86
-        },
-        "alternative": {
-          "number": 2,
-          "name": "LADY ONAT",
-          "score": 50.27
-        },
-        "gap": 0.93
-      }
+      "sixfold_starts": [],
+      "coupon_count": 0,
+      "coupons": [],
+      "strongest_ordered_pair": null
     },
     "KOCAELI": {
       "source_kind": "UNAVAILABLE",
@@ -324,6 +83,6 @@
       "source_error_message": "HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2026/20261231-resmi-program-Kocaeli.pdf)"
     }
   },
-  "last_report_fingerprint": "4219c804b1882c335256670c0c575622e4edcbf0e2393d36cd38674b2d8bb557",
-  "last_report_sent_at": 1798704270.2676954
+  "last_report_fingerprint": "0682e09e3da5da66cce30fa9e5ea2c846f20984b213ce9472c0f7667811906a2",
+  "last_report_sent_at": 1798734100.1446128
 }

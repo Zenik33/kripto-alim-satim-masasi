@@ -261,5 +261,60 @@
         3
       ]
     }
-  ]
+  ],
+  "result_status": "matched",
+  "result_matched_at": "2026-12-31T19:21:17.751854+03:00",
+  "published_result": {
+    "source": "https://tjkbulten.com/sonuclar/31-aralik-2026/izmir/8-kosu",
+    "captured_at": "2026-12-31T19:21:17.751854+03:00",
+    "finish_order": [
+      {
+        "position": 1,
+        "number": 13,
+        "name": ""
+      },
+      {
+        "position": 2,
+        "number": 4,
+        "name": ""
+      },
+      {
+        "position": 3,
+        "number": 15,
+        "name": ""
+      },
+      {
+        "position": 4,
+        "number": 8,
+        "name": ""
+      }
+    ],
+    "evaluation": {
+      "schema_version": 1,
+      "winner_number": 13,
+      "winner_prediction_rank": 7,
+      "winner_in_top3": false,
+      "winner_in_top5": false,
+      "ordered_pair": null,
+      "sixfold_coupons": [
+        {
+          "start_number": 3,
+          "coupon_number": 2,
+          "evaluated_legs": 1,
+          "hit_legs": 0,
+          "all_legs_hit": null,
+          "complete": false,
+          "legs": [
+            {
+              "start_number": 3,
+              "race_number": 8,
+              "winner": 13,
+              "hit": false
+            }
+          ]
+        }
+      ],
+      "resulting_horses": 4
+    }
+  }
 }

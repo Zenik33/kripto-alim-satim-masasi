@@ -160,5 +160,43 @@
     }
   ],
   "ordered_pair": null,
-  "sixfold_legs": []
+  "sixfold_legs": [],
+  "result_status": "matched",
+  "result_matched_at": "2026-12-31T19:21:17.751854+03:00",
+  "published_result": {
+    "source": "https://tjkbulten.com/sonuclar/31-aralik-2026/antalya/2-kosu",
+    "captured_at": "2026-12-31T19:21:17.751854+03:00",
+    "finish_order": [
+      {
+        "position": 1,
+        "number": 1,
+        "name": ""
+      },
+      {
+        "position": 2,
+        "number": 8,
+        "name": ""
+      },
+      {
+        "position": 3,
+        "number": 6,
+        "name": ""
+      },
+      {
+        "position": 4,
+        "number": 7,
+        "name": ""
+      }
+    ],
+    "evaluation": {
+      "schema_version": 1,
+      "winner_number": 1,
+      "winner_prediction_rank": 1,
+      "winner_in_top3": true,
+      "winner_in_top5": true,
+      "ordered_pair": null,
+      "sixfold_coupons": [],
+      "resulting_horses": 4
+    }
+  }
 }
