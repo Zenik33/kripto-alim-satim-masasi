@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import patch
+from unittest.mock import mock_open, patch
 
 import auxiliary_bots
 
@@ -88,6 +88,37 @@ class ShadowPerformanceReportTests(unittest.TestCase):
         self.assertIn("BTC piyasa rejimi: bear_high_vol", sent[0][0])
         self.assertIn("Golge 4h: 8 olcum", sent[0][0])
         self.assertIn("Golge 4h: 8 olcum", sent[1][0])
+
+
+
+class AuxiliaryDeliveryIsolationTests(unittest.TestCase):
+    def test_one_helper_timeout_does_not_fail_main_or_mark_report_sent(self):
+        valid_data = {
+            "approved_candidates": [],
+            "portfolio": {},
+        }
+        saved_states = []
+
+        with patch("auxiliary_bots.os.path.exists", return_value=True), \
+             patch("builtins.open", mock_open(read_data="{}")), \
+             patch("auxiliary_bots.json.load", return_value=valid_data), \
+             patch("auxiliary_bots.validate_scan_freshness", return_value=valid_data), \
+             patch("auxiliary_bots.load_schedule_state", return_value={}), \
+             patch("auxiliary_bots.save_schedule_state",
+                   side_effect=lambda state: saved_states.append(dict(state))), \
+             patch("auxiliary_bots.os.getenv",
+                   side_effect=lambda key: "chat" if key == "TELEGRAM_CHAT_ID" else "token"), \
+             patch("auxiliary_bots.report_giris_cikis"), \
+             patch("auxiliary_bots.report_supheci"), \
+             patch("auxiliary_bots.report_risk"), \
+             patch("auxiliary_bots.report_haberci", side_effect=TimeoutError()), \
+             patch("auxiliary_bots.report_gunlukcu"):
+            failures = auxiliary_bots.main()
+
+        self.assertEqual(failures, ["Masa Haberci"])
+        self.assertTrue(saved_states)
+        self.assertTrue(all("haberci_bucket" not in state for state in saved_states))
+        self.assertIn("gunlukcu_date", saved_states[-1])
 
 
 if __name__ == "__main__":
