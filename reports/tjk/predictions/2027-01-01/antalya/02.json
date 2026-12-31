@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "date": "2027-01-01",
+  "track": "antalya",
+  "race_number": 2,
+  "scheduled_start": "2027-01-01T15:00:00+03:00",
+  "captured_at": "2027-01-01T01:02:03.029623+03:00",
+  "source": "https://medya-cdn.tjk.org/resmiprogram/2027/20270101-resmi-program-Antalya.pdf",
+  "surface": "Sentetik",
+  "distance": "2100 m",
+  "race_type": "4 YK. İNGİLİZLER / HANDİKAP - 16 / H1 / D SENTETİK PİST /",
+  "horses": [
+    {
+      "number": 1,
+      "name": "KOKO LOKO",
+      "score": 70.66,
+      "hp": 80.0,
+      "form": [
+        1,
+        1,
+        2,
+        2,
+        1,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 6,
+      "name": "MAEGELLE",
+      "score": 62.44,
+      "hp": 57.0,
+      "form": [
+        3,
+        0,
+        5,
+        1,
+        2,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 3,
+      "name": "STEEL ROCK",
+      "score": 62.32,
+      "hp": 76.0,
+      "form": [
+        1,
+        2,
+        2,
+        3,
+        3,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 2,
+      "name": "ZENITH SKY",
+      "score": 54.09,
+      "hp": 79.0,
+      "form": [
+        4,
+        5,
+        1,
+        8,
+        1,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "ROSAS DEL ROSEDAL",
+      "score": 53.43,
+      "hp": 66.0,
+      "form": [
+        3,
+        3,
+        4,
+        0,
+        4,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "KARA THRACE",
+      "score": 41.69,
+      "hp": 65.0,
+      "form": [
+        5,
+        7,
+        2,
+        8,
+        5,
+        8
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 1,
+      "start_number": 1,
+      "race_number": 2,
+      "selected_numbers": [
+        1
+      ]
+    }
+  ]
+}

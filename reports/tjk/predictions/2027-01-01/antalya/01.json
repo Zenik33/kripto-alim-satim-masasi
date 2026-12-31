@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "date": "2027-01-01",
+  "track": "antalya",
+  "race_number": 1,
+  "scheduled_start": "2027-01-01T14:30:00+03:00",
+  "captured_at": "2027-01-01T01:02:03.029623+03:00",
+  "source": "https://medya-cdn.tjk.org/resmiprogram/2027/20270101-resmi-program-Antalya.pdf",
+  "surface": "Sentetik",
+  "distance": "1400 m",
+  "race_type": "MEYDAN OKU - PAŞAHAN EKÜRİDİR. BİRİNCİ 6'LI GANYAN bu koşudan başlar. SENTETİK PİST /",
+  "horses": [
+    {
+      "number": 3,
+      "name": "GOLD STONE",
+      "score": 52.79,
+      "hp": 32.0,
+      "form": [
+        4,
+        5,
+        2
+      ],
+      "data_confidence": 87.9
+    },
+    {
+      "number": 5,
+      "name": "LET IT BE",
+      "score": 38.22,
+      "hp": 32.0,
+      "form": [
+        8,
+        6,
+        2
+      ],
+      "data_confidence": 87.9
+    },
+    {
+      "number": 8,
+      "name": "PAŞAHAN",
+      "score": 28.28,
+      "hp": 20.0,
+      "form": [
+        6,
+        8,
+        4
+      ],
+      "data_confidence": 87.9
+    },
+    {
+      "number": 4,
+      "name": "KING CAHİT",
+      "score": 24.46,
+      "hp": 19.0,
+      "form": [
+        3,
+        6,
+        0,
+        5
+      ],
+      "data_confidence": 93.4
+    },
+    {
+      "number": 7,
+      "name": "MEYDAN OKU",
+      "score": 23.75,
+      "hp": 33.0,
+      "form": [
+        2,
+        6,
+        4,
+        8,
+        9,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 9,
+      "name": "REGISTA",
+      "score": 21.19,
+      "hp": 15.0,
+      "form": [
+        9,
+        5,
+        6,
+        5,
+        7,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "BATURTAY",
+      "score": 10.54,
+      "hp": 7.0,
+      "form": [
+        9,
+        0,
+        8,
+        0,
+        7
+      ],
+      "data_confidence": 97.2
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 1,
+      "start_number": 1,
+      "race_number": 1,
+      "selected_numbers": [
+        3
+      ]
+    }
+  ]
+}

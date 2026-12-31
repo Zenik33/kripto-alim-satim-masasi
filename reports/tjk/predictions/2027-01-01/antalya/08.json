@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "date": "2027-01-01",
+  "track": "antalya",
+  "race_number": 8,
+  "scheduled_start": "2027-01-01T18:00:00+03:00",
+  "captured_at": "2027-01-01T01:02:03.029623+03:00",
+  "source": "https://medya-cdn.tjk.org/resmiprogram/2027/20270101-resmi-program-Antalya.pdf",
+  "surface": "Sentetik",
+  "distance": "1700 m",
+  "race_type": "4 YŞ. ARAPLAR / HANDİKAP - 15 / H2 / DHÖW SENTETİK PİST /",
+  "horses": [
+    {
+      "number": 5,
+      "name": "ALAZVUR",
+      "score": 56.95,
+      "hp": 50.0,
+      "form": [
+        5,
+        3,
+        2,
+        5,
+        3,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "ÇAĞIM",
+      "score": 55.71,
+      "hp": 51.0,
+      "form": [
+        6,
+        4,
+        2,
+        1,
+        1,
+        8
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 6,
+      "name": "SOSAN AĞA",
+      "score": 52.44,
+      "hp": 46.0,
+      "form": [
+        7,
+        0,
+        1,
+        4,
+        6,
+        1
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 10,
+      "name": "KAYANİLİM",
+      "score": 51.06,
+      "hp": 38.0,
+      "form": [
+        0,
+        2,
+        2,
+        1,
+        5,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 2,
+      "name": "OĞLUM VEFA",
+      "score": 49.61,
+      "hp": 57.0,
+      "form": [
+        4,
+        1,
+        4,
+        3,
+        4,
+        4
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 3,
+      "name": "KÜÇÜK AZAT",
+      "score": 46.74,
+      "hp": 56.0,
+      "form": [
+        4,
+        3,
+        2,
+        3,
+        4,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 8,
+      "name": "FATİHİNASLANI",
+      "score": 46.29,
+      "hp": 40.0,
+      "form": [
+        1,
+        7,
+        5,
+        7,
+        2,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 9,
+      "name": "MELİHCİM",
+      "score": 46.17,
+      "hp": 40.0,
+      "form": [
+        2,
+        5,
+        1,
+        9
+      ],
+      "data_confidence": 93.4
+    },
+    {
+      "number": 7,
+      "name": "ULU AĞAÇ",
+      "score": 44.37,
+      "hp": 46.0,
+      "form": [
+        3,
+        3,
+        0,
+        2,
+        7,
+        4
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 11,
+      "name": "YÜCEALP",
+      "score": 42.88,
+      "hp": 42.0,
+      "form": [
+        4,
+        4,
+        6,
+        2,
+        4,
+        0
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 2,
+      "start_number": 3,
+      "race_number": 8,
+      "selected_numbers": [
+        5,
+        4
+      ]
+    }
+  ]
+}

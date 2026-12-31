@@ -1,90 +1,126 @@
 🏇 TJK ANALİZ BOTU v3.20
-Tarih: 31.12.2026 19:21
+Tarih: 01.01.2027 01:02
 
 🏇 TJK AT YARIŞI ANALİZİ v3.20
 Hipodrom: ANTALYA
-Okunan koşu: 9
-Altılı başlangıcı: Doğrulanamadı
+Okunan koşu: 8
+Altılı başlangıçları: 1. koşu, 3. koşu
 
-🏁 1. KOŞU | 17:15
-1500 m | Sentetik
-⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
-
-🏁 2. KOŞU | 17:45
-1400 m | Kum
-⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
-
-🏁 3. KOŞU | 18:30
-2100 m | Sentetik
-⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
-
-🏁 4. KOŞU | 19:00
-2100 m | Sentetik
-⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
-
-🏁 5. KOŞU | 19:30
-1400 m | Kum
-Veri kapsamı: 0/12 at ana sıralamaya uygun; 12 at dışarıda (HP eksik/geçersiz: 1, form yetersiz: 12; neden sayımları aynı at için çakışabilir).
-Ana sıralama için yeterli form + HP verisi bulunamadı.
-⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
-- 8 - ASTRID | HP: 323 | Form: Veri yok | Ana seçim dışı
-- 3 - ESİN GÜZELİ | HP: 91 | Form: Veri yok | Ana seçim dışı
-- 7 - MAXIMAND | HP: 29 | Form: Veri yok | Ana seçim dışı
-- 2 - VICTORY LANE | HP: 55 | Form: Veri yok | Ana seçim dışı
-- 12 - QUEEN PARLA | HP: 23 | Form: Veri yok | Ana seçim dışı
-
-🏁 6. KOŞU | 20:00
-1500 m | Sentetik
-Veri kapsamı: 0/11 at ana sıralamaya uygun; 11 at dışarıda (HP eksik/geçersiz: 1, form yetersiz: 11; neden sayımları aynı at için çakışabilir).
-Ana sıralama için yeterli form + HP verisi bulunamadı.
-⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
-- 7 - MUCİZENLE GEL | HP: 81 | Form: Veri yok | Ana seçim dışı
-- 2 - DARKWAY | HP: 66 | Form: Veri yok | Ana seçim dışı
-- 9 - SIDE FIRE | HP: 35 | Form: Veri yok | Ana seçim dışı
-- 5 - LADY FINESSE | HP: 30 | Form: Veri yok | Ana seçim dışı
-- 10 - UYGURGIRL | HP: 28 | Form: Veri yok | Ana seçim dışı
-
-🏁 7. KOŞU | 20:30
+🏁 1. KOŞU | 14:30
 1400 m | Sentetik
-Veri kapsamı: 0/8 at ana sıralamaya uygun; 8 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 8; neden sayımları aynı at için çakışabilir).
-Ana sıralama için yeterli form + HP verisi bulunamadı.
+Veri kapsamı: 7/9 at ana sıralamaya uygun; 2 at dışarıda (HP eksik/geçersiz: 2, form yetersiz: 2; neden sayımları aynı at için çakışabilir).
+1) 3 - GOLD STONE | Puan: 52.8 | HP: 32 | Form: 452 | Veri yeterliliği: %88 | FORM+HP UYGUN
+2) 5 - LET IT BE | Puan: 38.2 | HP: 32 | Form: 862 | Veri yeterliliği: %88 | FORM+HP UYGUN
+3) 8 - PAŞAHAN | Puan: 28.3 | HP: 20 | Form: 684 | Veri yeterliliği: %88 | FORM+HP UYGUN
+4) 4 - KING CAHİT | Puan: 24.5 | HP: 19 | Form: 3605 | Veri yeterliliği: %93 | FORM+HP UYGUN
+5) 7 - MEYDAN OKU | Puan: 23.8 | HP: 33 | Form: 264897 | Veri yeterliliği: %100 | FORM+HP UYGUN
 ⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
-- 6 - LION MAN | HP: 14 | Form: Veri yok | Ana seçim dışı
-- 7 - ÇİMEN BERA | HP: 7 | Form: Veri yok | Ana seçim dışı
-- 8 - GÖKTE YAZI | HP: 9 | Form: Veri yok | Ana seçim dışı
-- 5 - İZOL ASLANI | HP: 7 | Form: Veri yok | Ana seçim dışı
-- 4 - SAND PIPER | HP: 14 | Form: Veri yok | Ana seçim dışı
+- 6 - MARTEZ | HP: Veri yok | Form: 2 | Ana seçim dışı
+- 2 - FOLKY | HP: Veri yok | Form: 6 | Ana seçim dışı
 
-🏁 8. KOŞU | 21:00
+🏁 2. KOŞU | 15:00
+2100 m | Sentetik
+Veri kapsamı: 6/6 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
+1) 1 - KOKO LOKO | Puan: 70.7 | HP: 80 | Form: 112212 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 6 - MAEGELLE | Puan: 62.4 | HP: 57 | Form: 305123 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 3 - STEEL ROCK | Puan: 62.3 | HP: 76 | Form: 122332 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 2 - ZENITH SKY | Puan: 54.1 | HP: 79 | Form: 451815 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 4 - ROSAS DEL ROSEDAL | Puan: 53.4 | HP: 66 | Form: 334042 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 3. KOŞU | 15:30
 1500 m | Sentetik
-Veri kapsamı: 0/10 at ana sıralamaya uygun; 10 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 10; neden sayımları aynı at için çakışabilir).
-Ana sıralama için yeterli form + HP verisi bulunamadı.
+Veri kapsamı: 8/9 at ana sıralamaya uygun; 1 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 1; neden sayımları aynı at için çakışabilir).
+1) 6 - MI GULIETTA | Puan: 56.3 | HP: 38 | Form: 532133 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 4 - QUEEN Z | Puan: 54.7 | HP: 41 | Form: 3431 | Veri yeterliliği: %93 | FORM+HP UYGUN
+3) 5 - YÜKSEL BAŞKAN | Puan: 48.1 | HP: 40 | Form: 951 | Veri yeterliliği: %88 | FORM+HP UYGUN
+4) 1 - MONIQUE | Puan: 46.5 | HP: 45 | Form: 419613 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 3 - KEJE | Puan: 45.7 | HP: 42 | Form: 431448 | Veri yeterliliği: %100 | FORM+HP UYGUN
 ⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
-- 7 - KRASİVAYA KOROLEVA | HP: 91 | Form: Veri yok | Ana seçim dışı
-- 8 - MADAME ADA | HP: 23 | Form: Veri yok | Ana seçim dışı
-- 5 - DRAGON STAR | HP: 7 | Form: Veri yok | Ana seçim dışı
-- 4 - BEAT OF HEART | HP: 18 | Form: Veri yok | Ana seçim dışı
-- 9 - SILENT ALLIANCE | HP: 16 | Form: Veri yok | Ana seçim dışı
+- 2 - EVENSTAR | HP: 43 | Form: 0 | Ana seçim dışı
 
-🏁 9. KOŞU | 21:30
+🏁 4. KOŞU | 16:00
+1300 m | Sentetik
+Veri kapsamı: 10/10 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
+1) 7 - AYDIN DAYI | Puan: 54.1 | HP: 50 | Form: 566721 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 5 - AÇANAY | Puan: 51.5 | HP: 51 | Form: 322834 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 10 - SÜPEROĞLAN | Puan: 48.4 | HP: 38 | Form: 454157 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 4 - KRAL YAZICI | Puan: 41.3 | HP: 58 | Form: 520258 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 6 - GÜNEŞMİLA | Puan: 38.9 | HP: 51 | Form: 510199 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 5. KOŞU | 16:30
+1200 m | Sentetik
+Veri kapsamı: 8/8 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
+1) 2 - CHILO | Puan: 44.2 | HP: 67 | Form: 467345 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 8 - NORTH DANCER | Puan: 43.2 | HP: 33 | Form: 042647 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 5 - COMING RAIN | Puan: 41.0 | HP: 57 | Form: 604854 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 7 - LIFE AND LIGHT | Puan: 40.4 | HP: 38 | Form: 067035 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 4 - KİKİ FERRO | Puan: 38.5 | HP: 61 | Form: 866376 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 6. KOŞU | 17:00
+2200 m | Kum
+Veri kapsamı: 6/6 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
+1) 5 - ERKŞAN | Puan: 69.5 | HP: 99 | Form: 214421 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 4 - BİNBİR FATİH | Puan: 66.4 | HP: 89 | Form: 283542 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 6 - MADEİRA | Puan: 50.0 | HP: 78 | Form: 171510 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 1 - ANKA ATEŞİ | Puan: 45.2 | HP: 85 | Form: 562703 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 3 - BEŞİR ÇAVUŞ | Puan: 44.7 | HP: 84 | Form: 906157 | Veri yeterliliği: %100 | FORM+HP UYGUN
+
+🏁 7. KOŞU | 17:30
+1400 m | Sentetik
+Veri kapsamı: 6/8 at ana sıralamaya uygun; 2 at dışarıda (HP eksik/geçersiz: 2, form yetersiz: 2; neden sayımları aynı at için çakışabilir).
+1) 4 - FULLSET | Puan: 37.8 | HP: 29 | Form: 560792 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 9 - SON OF ŞÜKRAN | Puan: 36.3 | HP: 28 | Form: 706334 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 7 - PETIT PRINCE | Puan: 32.9 | HP: 29 | Form: 2357 | Veri yeterliliği: %93 | FORM+HP UYGUN
+4) 1 - AYTOBABA | Puan: 25.2 | HP: 8 | Form: 89976 | Veri yeterliliği: %97 | FORM+HP UYGUN
+5) 5 - ILLEGAL | Puan: 24.0 | HP: 24 | Form: 00883 | Veri yeterliliği: %97 | FORM+HP UYGUN
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 8 - SIX BULLET | HP: Veri yok | Form: 6 | Ana seçim dışı
+- 3 - FORTUNE MAKER | HP: Veri yok | Form: Veri yok | Ana seçim dışı
+
+🏁 8. KOŞU | 18:00
 1700 m | Sentetik
-Veri kapsamı: 15/16 at ana sıralamaya uygun; 1 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 1; neden sayımları aynı at için çakışabilir).
-1) 16 - KADİFE KIZ | Puan: 46.8 | HP: 36 | Form: 645741 | Veri yeterliliği: %100 | FORM+HP UYGUN
-2) 10 - HÜNERİM | Puan: 45.0 | HP: 36 | Form: 654041 | Veri yeterliliği: %100 | FORM+HP UYGUN
-3) 3 - DOSTCAN | Puan: 43.1 | HP: 39 | Form: 16473 | Veri yeterliliği: %97 | FORM+HP UYGUN
-4) 12 - MİREKTAY | Puan: 40.3 | HP: 36 | Form: 586051 | Veri yeterliliği: %100 | FORM+HP UYGUN
-5) 8 - ALBAYRAKHAN | Puan: 38.6 | HP: 42 | Form: 175 | Veri yeterliliği: %88 | FORM+HP UYGUN
-⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
-- 5 - TOPCUAĞA | HP: 42 | Form: 0 | Ana seçim dışı
+Veri kapsamı: 10/10 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
+1) 5 - ALAZVUR | Puan: 57.0 | HP: 50 | Form: 532532 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 4 - ÇAĞIM | Puan: 55.7 | HP: 51 | Form: 642118 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 6 - SOSAN AĞA | Puan: 52.4 | HP: 46 | Form: 701461 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 10 - KAYANİLİM | Puan: 51.1 | HP: 38 | Form: 022157 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 2 - OĞLUM VEFA | Puan: 49.6 | HP: 57 | Form: 414344 | Veri yeterliliği: %100 | FORM+HP UYGUN
 
-🎟️ ALTILI: Güvenilir veriyle kupon oluşturulamadı.
-Altılı başlangıç işareti doğrulanamadı.
+🎟️ 1. ALTILI GANYAN
+Başlangıç: 1. koşu
+Gerçek bahis değildir. Bu kuponun bağımsız bütçesi 100 TL'dir.
+1. Ayak (1. koşu): 3-GOLD STONE (puan 52.8, liderden 0.0 geride)
+2. Ayak (2. koşu): 1-KOKO LOKO (puan 70.7, liderden 0.0 geride)
+3. Ayak (3. koşu): 6-MI GULIETTA (puan 56.3, liderden 0.0 geride), 4-QUEEN Z (puan 54.7, liderden 1.5 geride)
+4. Ayak (4. koşu): 7-AYDIN DAYI (puan 54.1, liderden 0.0 geride), 5-AÇANAY (puan 51.5, liderden 2.6 geride), 10-SÜPEROĞLAN (puan 48.4, liderden 5.7 geride), 4-KRAL YAZICI (puan 41.3, liderden 12.8 geride)
+5. Ayak (5. koşu): 2-CHILO (puan 44.2, liderden 0.0 geride), 8-NORTH DANCER (puan 43.2, liderden 1.0 geride), 5-COMING RAIN (puan 41.0, liderden 3.2 geride), 7-LIFE AND LIGHT (puan 40.4, liderden 3.9 geride), 4-KİKİ FERRO (puan 38.5, liderden 5.8 geride)
+6. Ayak (6. koşu): 5-ERKŞAN (puan 69.5, liderden 0.0 geride), 4-BİNBİR FATİH (puan 66.4, liderden 3.1 geride)
+Kombinasyon: 80
+Birim fiyat: 1.25 TL
+Bu Altılının bütçesi: 100.00 TL
+Örnek tutar: 100.00 TL
+Kullanılmayan bütçe: 0.00 TL
+
+🎟️ 2. ALTILI GANYAN
+Başlangıç: 3. koşu
+Gerçek bahis değildir. Bu kuponun bağımsız bütçesi 100 TL'dir.
+1. Ayak (3. koşu): 6-MI GULIETTA (puan 56.3, liderden 0.0 geride), 4-QUEEN Z (puan 54.7, liderden 1.5 geride)
+2. Ayak (4. koşu): 7-AYDIN DAYI (puan 54.1, liderden 0.0 geride), 5-AÇANAY (puan 51.5, liderden 2.6 geride)
+3. Ayak (5. koşu): 2-CHILO (puan 44.2, liderden 0.0 geride), 8-NORTH DANCER (puan 43.2, liderden 1.0 geride), 5-COMING RAIN (puan 41.0, liderden 3.2 geride), 7-LIFE AND LIGHT (puan 40.4, liderden 3.9 geride), 4-KİKİ FERRO (puan 38.5, liderden 5.8 geride)
+4. Ayak (6. koşu): 5-ERKŞAN (puan 69.5, liderden 0.0 geride)
+5. Ayak (7. koşu): 4-FULLSET (puan 37.8, liderden 0.0 geride), 9-SON OF ŞÜKRAN (puan 36.3, liderden 1.5 geride)
+6. Ayak (8. koşu): 5-ALAZVUR (puan 57.0, liderden 0.0 geride), 4-ÇAĞIM (puan 55.7, liderden 1.2 geride)
+Kombinasyon: 80
+Birim fiyat: 1.25 TL
+Bu Altılının bütçesi: 100.00 TL
+Örnek tutar: 100.00 TL
+Kullanılmayan bütçe: 0.00 TL
 
 🥇 EN GÜÇLÜ SIRALI İKİLİ
-Koşu: 9. koşu
-1. At: 16 KADİFE KIZ (puan 46.8)
-2. At: 10 HÜNERİM (puan 45.0; ilk atla fark 1.8)
-Alternatif: 3 DOSTCAN (puan 43.1)
+Koşu: 6. koşu
+1. At: 5 ERKŞAN (puan 69.5)
+2. At: 4 BİNBİR FATİH (puan 66.4; ilk atla fark 3.1)
+Alternatif: 6 MADEİRA (puan 50.0)
 
 📌 Puanlar kazanma olasılığı değildir.
 📌 Veri yeterliliği puanı; form geçmişi, HP ve kilo bileşenlerinin kullanılabilir kapsamını gösterir, kazanma olasılığı değildir.
@@ -99,43 +135,85 @@ Alternatif: 3 DOSTCAN (puan 43.1)
 
 🏇 TJK AT YARIŞI ANALİZİ v3.20
 Hipodrom: IZMIR
-Okunan koşu: 8
-Altılı başlangıcı: Doğrulanamadı
+Okunan koşu: 6
+Altılı başlangıçları: 1. koşu
 
-🏁 1. KOŞU | 14:30
-1400 m | Kum
-⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+🏁 1. KOŞU | 19:00
+1600 m | Kum
+Veri kapsamı: 7/7 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
+1) 7 - MERCİA | Puan: 68.8 | HP: 63 | Form: 323142 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 2 - WOLF DED | Puan: 67.8 | HP: 89 | Form: 403121 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 6 - ÇİFTE YÜREKLİ | Puan: 65.1 | HP: 66 | Form: 608311 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 3 - FROST CAT | Puan: 57.3 | HP: 85 | Form: 221592 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 4 - BRAVE ORPHAN | Puan: 49.7 | HP: 78 | Form: 113679 | Veri yeterliliği: %100 | FORM+HP UYGUN
 
-🏁 2. KOŞU | 15:00
-1400 m | Kum
-⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+🏁 2. KOŞU | 19:30
+1600 m | Kum
+Veri kapsamı: 5/5 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
+1) 2 - ÇILGINDAĞ | Puan: 44.3 | HP: 33 | Form: 533623 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 5 - ŞADİNİN GÜLÜ | Puan: 35.1 | HP: 33 | Form: 032586 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 1 - CABALLO | Puan: 27.9 | HP: 26 | Form: 669375 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 3 - SOLHAN | Puan: 24.2 | HP: 17 | Form: 89556 | Veri yeterliliği: %97 | FORM+HP UYGUN
+5) 4 - KÖPRÜCEK | Puan: 23.4 | HP: 16 | Form: 568007 | Veri yeterliliği: %100 | FORM+HP UYGUN
 
-🏁 3. KOŞU | 15:30
-1900 m | Kum
-⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+🏁 3. KOŞU | 20:00
+2200 m | Kum
+Veri kapsamı: 6/6 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
+1) 6 - SALGUR | Puan: 78.3 | HP: 87 | Form: 221241 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 2 - BEYAZIŞIK | Puan: 66.1 | HP: 108 | Form: 051125 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 5 - TANTARIK | Puan: 64.8 | HP: 83 | Form: 634411 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 1 - BER KEMAL | Puan: 46.7 | HP: 73 | Form: 446924 | Veri yeterliliği: %100 | FORM+HP UYGUN
+5) 3 - CANYAMAN | Puan: 42.4 | HP: 78 | Form: 682377 | Veri yeterliliği: %100 | FORM+HP UYGUN
 
-🏁 4. KOŞU | 16:00
+🏁 4. KOŞU | 20:30
 1200 m | Kum
-⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+Veri kapsamı: 3/5 at ana sıralamaya uygun; 2 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 2; neden sayımları aynı at için çakışabilir).
+1) 4 - SHADOW | Puan: 44.0 | HP: 36 | Form: 850741 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 1 - DREAM START | Puan: 42.3 | HP: 45 | Form: 12456 | Veri yeterliliği: %97 | FORM+HP UYGUN
+3) 5 - LUCIELE | Puan: 27.7 | HP: 11 | Form: 7067 | Veri yeterliliği: %93 | FORM+HP UYGUN
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 2 - EXIT FOR GLORY | HP: 42 | Form: 1 | Ana seçim dışı
+- 3 - FINAL BLOW | HP: 42 | Form: 0 | Ana seçim dışı
 
-🏁 5. KOŞU | 16:30
-1400 m | Kum
-⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
-
-🏁 6. KOŞU | 17:00
-1600 m | Kum
-⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
-
-🏁 7. KOŞU | 17:30
+🏁 5. KOŞU | 21:00
 1900 m | Kum
-⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+Veri kapsamı: 4/4 at ana sıralamaya uygun; 0 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 0; neden sayımları aynı at için çakışabilir).
+1) 5 - SİSU | Puan: 76.4 | HP: 94 | Form: 441811 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 4 - DANCE OF WIND | Puan: 64.8 | HP: 92 | Form: 311625 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 2 - ENGİNTRON | Puan: 53.1 | HP: 85 | Form: 353345 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 3 - GROUND SPEED | Puan: 49.2 | HP: 85 | Form: 231064 | Veri yeterliliği: %100 | FORM+HP UYGUN
 
-🏁 8. KOŞU | 18:00
+🏁 6. KOŞU | 21:30
 1600 m | Kum
-⏱️ Koşu saati geçti; tahmin ve kupon önerisi gösterilmiyor.
+Veri kapsamı: 13/14 at ana sıralamaya uygun; 1 at dışarıda (HP eksik/geçersiz: 0, form yetersiz: 1; neden sayımları aynı at için çakışabilir).
+1) 3 - BERRUNAZ | Puan: 54.9 | HP: 44 | Form: 621515 | Veri yeterliliği: %100 | FORM+HP UYGUN
+2) 9 - BEKATA | Puan: 54.7 | HP: 38 | Form: 256331 | Veri yeterliliği: %100 | FORM+HP UYGUN
+3) 11 - ÖZASYALI | Puan: 52.0 | HP: 37 | Form: 732154 | Veri yeterliliği: %100 | FORM+HP UYGUN
+4) 13 - MACERAPEREST | Puan: 48.7 | HP: 37 | Form: 77416 | Veri yeterliliği: %97 | FORM+HP UYGUN
+5) 1 - İLKEJDER | Puan: 46.4 | HP: 48 | Form: 014042 | Veri yeterliliği: %100 | FORM+HP UYGUN
+⚠️ EKSİK VERİ - SIRALAMA VE KUPON DIŞI:
+- 7 - SENOZ FIRTINASI | HP: 40 | Form: 0 | Ana seçim dışı
 
-🎟️ ALTILI: Güvenilir veriyle kupon oluşturulamadı.
-Altılı başlangıç işareti doğrulanamadı.
+🎟️ 1. ALTILI GANYAN
+Başlangıç: 1. koşu
+Gerçek bahis değildir. Bu kuponun bağımsız bütçesi 100 TL'dir.
+1. Ayak (1. koşu): 7-MERCİA (puan 68.8, liderden 0.0 geride), 2-WOLF DED (puan 67.8, liderden 0.9 geride), 6-ÇİFTE YÜREKLİ (puan 65.1, liderden 3.7 geride), 3-FROST CAT (puan 57.3, liderden 11.5 geride)
+2. Ayak (2. koşu): 2-ÇILGINDAĞ (puan 44.3, liderden 0.0 geride), 5-ŞADİNİN GÜLÜ (puan 35.1, liderden 9.2 geride)
+3. Ayak (3. koşu): 6-SALGUR (puan 78.3, liderden 0.0 geride)
+4. Ayak (4. koşu): 4-SHADOW (puan 44.0, liderden 0.0 geride), 1-DREAM START (puan 42.3, liderden 1.7 geride)
+5. Ayak (5. koşu): 5-SİSU (puan 76.4, liderden 0.0 geride)
+6. Ayak (6. koşu): 3-BERRUNAZ (puan 54.9, liderden 0.0 geride), 9-BEKATA (puan 54.7, liderden 0.2 geride), 11-ÖZASYALI (puan 52.0, liderden 2.9 geride), 13-MACERAPEREST (puan 48.7, liderden 6.2 geride), 1-İLKEJDER (puan 46.4, liderden 8.6 geride)
+Kombinasyon: 80
+Birim fiyat: 1.25 TL
+Bu Altılının bütçesi: 100.00 TL
+Örnek tutar: 100.00 TL
+Kullanılmayan bütçe: 0.00 TL
+
+🥇 EN GÜÇLÜ SIRALI İKİLİ
+Koşu: 1. koşu
+1. At: 7 MERCİA (puan 68.8)
+2. At: 2 WOLF DED (puan 67.8; ilk atla fark 0.9)
+Alternatif: 6 ÇİFTE YÜREKLİ (puan 65.1)
 
 📌 Puanlar kazanma olasılığı değildir.
 📌 Veri yeterliliği puanı; form geçmişi, HP ve kilo bileşenlerinin kullanılabilir kapsamını gösterir, kazanma olasılığı değildir.
@@ -148,23 +226,23 @@ Altılı başlangıç işareti doğrulanamadı.
 📌 Her Altılı için ayrı 100 TL örnek bütçe uygulanır.
 📌 Kaynak: TJK resmi günlük yarış programı PDF'i.
 
-📚 Start öncesi değiştirilemez tahmin kaydı: 0 yeni koşu.
-🎯 Altılı kupon değerlendirmesi: 6 kupon; 6 kuponun 6 ayağı da sonuçlandı.
-🏁 Yarış sonuç sayfasıyla eşleştirilen yeni tahmin: 11 koşu.
-⏳ Sonuç bekleyen: 4 | Süresi dolan, başarı hesabına alınmayan: 0.
+📚 Start öncesi değiştirilemez tahmin kaydı: 14 yeni koşu.
+🎯 Altılı kupon değerlendirmesi: 4 kupon; 4 kuponun 6 ayağı da sonuçlandı.
+🏁 Yarış sonuç sayfasıyla eşleştirilen yeni tahmin: 2 koşu.
+⏳ Sonuç bekleyen: 7 | Süresi dolan, başarı hesabına alınmayan: 0.
 📊 GEÇMİŞ TAHMİN PERFORMANSI
 ℹ️ Sınırlı örneklem: oranları ihtiyatla değerlendirin.
-Sonuçla eşleşen koşu: 43
-Kazanan ilk sıradaki tahminde: 9/43 (%20.9; %11.4-%35.2 %95 güven aralığı)
-Kazanan ilk 3 tahminde: 20/43 (%46.5; %32.5-%61.1 %95 güven aralığı)
-Kazanan ilk 5 tahminde: 28/43 (%65.1; %50.2-%77.6 %95 güven aralığı)
-Kazanan tahmin listesinde yok: 5/43 (%11.6; %5.1-%24.5 %95 güven aralığı)
-Listelenen kazananların ortalama tahmin sırası: 3.76 (n=38)
-Ortalama ters sıra puanı (MRR): 0.448 (n=38)
+Sonuçla eşleşen koşu: 45
+Kazanan ilk sıradaki tahminde: 9/45 (%20.0; %10.9-%33.8 %95 güven aralığı)
+Kazanan ilk 3 tahminde: 21/45 (%46.7; %32.9-%60.9 %95 güven aralığı)
+Kazanan ilk 5 tahminde: 30/45 (%66.7; %52.1-%78.6 %95 güven aralığı)
+Kazanan tahmin listesinde yok: 5/45 (%11.1; %4.8-%23.5 %95 güven aralığı)
+Listelenen kazananların ortalama tahmin sırası: 3.77 (n=40)
+Ortalama ters sıra puanı (MRR): 0.439 (n=40)
 İlk tahminin veri güveni kırılımı (ilk 1 / ilk 3):
 - düşük (<%50): veri yok (n=0)
 - orta (%50–74): veri yok (n=0)
-- yüksek (≥%75): ilk 1 9/43; ilk 3 20/43
+- yüksek (≥%75): ilk 1 9/45; ilk 3 21/45
 Not: Veri güveni grupları yalnızca arşivlenmiş ilk tahminin veri yeterliliğini gösterir; kazanma olasılığı değildir.
 Sıralı İkili ilk atı kazandı: 1/6 (%16.7; %3.0-%56.4 %95 güven aralığı)
 Sıralı İkili tam sıra tuttu: 0/6 (%0.0; %0.0-%39.0 %95 güven aralığı)
@@ -173,16 +251,16 @@ Altılı ayak isabeti: 19/48 (%39.6; %27.0-%53.7 %95 güven aralığı)
 Tamamlanan Altılı kupon başarısı: 0/8 (%0.0; %0.0-%32.4 %95 güven aralığı)
 Pist türü kırılımı:
 - Kum: ilk 1 7/27 (%25.9; %13.2-%44.7 %95 güven aralığı); ilk 3 12/27 (%44.4; %27.6-%62.7 %95 güven aralığı)
-- Sentetik: ilk 1 2/16 (%12.5; %3.5-%36.0 %95 güven aralığı); ilk 3 8/16 (%50.0; %28.0-%72.0 %95 güven aralığı)
+- Sentetik: ilk 1 2/18 (%11.1; %3.1-%32.8 %95 güven aralığı); ilk 3 9/18 (%50.0; %29.0-%71.0 %95 güven aralığı)
 Mesafe kırılımı:
 - 1200–1599 m: ilk 1 6/33 (%18.2; %8.6-%34.4 %95 güven aralığı); ilk 3 16/33 (%48.5; %32.5-%64.8 %95 güven aralığı)
-- 1600–1999 m: ilk 1 2/5 (%40.0; %11.8-%76.9 %95 güven aralığı); ilk 3 2/5 (%40.0; %11.8-%76.9 %95 güven aralığı)
-- ≥2000 m: ilk 1 1/5 (%20.0; %3.6-%62.4 %95 güven aralığı); ilk 3 2/5 (%40.0; %11.8-%76.9 %95 güven aralığı)
+- 1600–1999 m: ilk 1 2/6 (%33.3; %9.7-%70.0 %95 güven aralığı); ilk 3 3/6 (%50.0; %18.8-%81.2 %95 güven aralığı)
+- ≥2000 m: ilk 1 1/6 (%16.7; %3.0-%56.4 %95 güven aralığı); ilk 3 2/6 (%33.3; %9.7-%70.0 %95 güven aralığı)
 Yarış sınıfı kırılımı:
 - 7. Koşu KV-8, 2 Yaşlı İngilizler, 57.00 kg 20.30: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
 - Handikap 14/Dişi /H2, 2 Yaşlı İngilizler, kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
 - Handikap 15 /H1, 3 Yaşlı İngilizler, kg: ilk 1 1/2 (%50.0; %9.5-%90.5 %95 güven aralığı); ilk 3 1/2 (%50.0; %9.5-%90.5 %95 güven aralığı)
-- Handikap 15/DHÖW /H1, 4 ve Yukarı Araplar, kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
+- Handikap 15/DHÖW /H1, 4 ve Yukarı Araplar, kg: ilk 1 0/2 (%0.0; %0.0-%65.8 %95 güven aralığı); ilk 3 0/2 (%0.0; %0.0-%65.8 %95 güven aralığı)
 - Handikap 15/Dişi /H1, 3 ve Yukarı İngilizler, kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
 - Handikap 15/Dişi /H2, 2 Yaşlı İngilizler, kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
 - Handikap 15/Dişi /H2, 3 ve Yukarı İngilizler, kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
@@ -196,6 +274,7 @@ Yarış sınıfı kırılımı:
 - SATIŞ 2/DHÖW, 3 Yaşlı Araplar, 57.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
 - SATIŞ 3, 2 Yaşlı İngilizler, 57.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
 - ŞARTLI 3, 3 Yaşlı İngilizler, 58.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
+- ŞARTLI 3/DHÖW, 3 Yaşlı Araplar, 57.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
 - ŞARTLI 3/Dişi, 2 Yaşlı İngilizler, 57.00 kg: ilk 1 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
 - ŞARTLI 3/Y1, 3 ve Yukarı İngilizler, 58.50 60.00 60.00kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
 - ŞARTLI 4, 3 Yaşlı İngilizler, 58.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı)
@@ -211,21 +290,21 @@ Yarış sınıfı kırılımı:
 - ŞARTLI 5/DHÖW/Dişi, 3 Yaşlı Araplar, 57.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı); ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı)
 Hipodrom kırılımı:
 - ADANA: ilk 3 2/6 (%33.3; %9.7-%70.0 %95 güven aralığı); Altılı ayak veri yok (n=0)
-- ANTALYA: ilk 3 7/12 (%58.3; %32.0-%80.7 %95 güven aralığı); Altılı ayak 3/12 (%25.0; %8.9-%53.2 %95 güven aralığı)
+- ANTALYA: ilk 3 8/14 (%57.1; %32.6-%78.6 %95 güven aralığı); Altılı ayak 3/12 (%25.0; %8.9-%53.2 %95 güven aralığı)
 - BURSA: ilk 3 5/9 (%55.6; %26.7-%81.1 %95 güven aralığı); Altılı ayak 7/12 (%58.3; %32.0-%80.7 %95 güven aralığı)
 - ISTANBUL: ilk 3 3/8 (%37.5; %13.7-%69.4 %95 güven aralığı); Altılı ayak 6/12 (%50.0; %25.4-%74.6 %95 güven aralığı)
 - IZMIR: ilk 3 3/8 (%37.5; %13.7-%69.4 %95 güven aralığı); Altılı ayak 3/12 (%25.0; %8.9-%53.2 %95 güven aralığı)
 
 📋 HİPODROM DURUMU
-ADANA: Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-Adana-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram
-ANKARA: Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-Ankara-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogra
-ANTALYA: 9 koşu, 100 at okundu. 0 güncel Altılı başlangıcı, 0 kupon oluşturuldu.
-BURSA: Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-Bursa-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram
-ISTANBUL: Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resm
-IZMIR: 8 koşu, 70 at okundu. 0 güncel Altılı başlangıcı, 0 kupon oluşturuldu.
-KOCAELI: Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-Kocaeli-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogr
+ADANA: Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-01/PDFOzet/GunlukYarisProgrami/01.01.2027-Adana-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram
+ANKARA: Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-01/PDFOzet/GunlukYarisProgrami/01.01.2027-Ankara-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogra
+ANTALYA: 8 koşu, 66 at okundu. 2 güncel Altılı başlangıcı, 2 kupon oluşturuldu.
+BURSA: Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-01/PDFOzet/GunlukYarisProgrami/01.01.2027-Bursa-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram
+ISTANBUL: Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-01/PDFOzet/GunlukYarisProgrami/01.01.2027-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resm
+IZMIR: 6 koşu, 41 at okundu. 1 güncel Altılı başlangıcı, 1 kupon oluşturuldu.
+KOCAELI: Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-01/PDFOzet/GunlukYarisProgrami/01.01.2027-Kocaeli-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogr
 
-Toplam doğrulanan koşu: 17
-Toplam okunan at: 170
+Toplam doğrulanan koşu: 14
+Toplam okunan at: 107
 
 Bu rapor otomatik veri okumasına dayanır. Programda değişiklik veya koşmaz at bilgisi olabilir.

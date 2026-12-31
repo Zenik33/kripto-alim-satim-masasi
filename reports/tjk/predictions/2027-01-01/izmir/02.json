@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "date": "2027-01-01",
+  "track": "izmir",
+  "race_number": 2,
+  "scheduled_start": "2027-01-01T19:30:00+03:00",
+  "captured_at": "2027-01-01T01:02:03.029623+03:00",
+  "source": "https://medya-cdn.tjk.org/resmiprogram/2027/20270101-resmi-program-%C4%B0zmir.pdf",
+  "surface": "Kum",
+  "distance": "1600 m",
+  "race_type": "4 YŞ. ARAPLAR / MAIDEN / DHÖ KUM PİST /",
+  "horses": [
+    {
+      "number": 2,
+      "name": "ÇILGINDAĞ",
+      "score": 44.29,
+      "hp": 33.0,
+      "form": [
+        5,
+        3,
+        3,
+        6,
+        2,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "ŞADİNİN GÜLÜ",
+      "score": 35.06,
+      "hp": 33.0,
+      "form": [
+        0,
+        3,
+        2,
+        5,
+        8,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "CABALLO",
+      "score": 27.87,
+      "hp": 26.0,
+      "form": [
+        6,
+        6,
+        9,
+        3,
+        7,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 3,
+      "name": "SOLHAN",
+      "score": 24.19,
+      "hp": 17.0,
+      "form": [
+        8,
+        9,
+        5,
+        5,
+        6
+      ],
+      "data_confidence": 97.2
+    },
+    {
+      "number": 4,
+      "name": "KÖPRÜCEK",
+      "score": 23.4,
+      "hp": 16.0,
+      "form": [
+        5,
+        6,
+        8,
+        0,
+        0,
+        7
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 1,
+      "start_number": 1,
+      "race_number": 2,
+      "selected_numbers": [
+        2,
+        5
+      ]
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "date": "2027-01-01",
+  "track": "antalya",
+  "race_number": 6,
+  "scheduled_start": "2027-01-01T17:00:00+03:00",
+  "captured_at": "2027-01-01T01:02:03.029623+03:00",
+  "source": "https://medya-cdn.tjk.org/resmiprogram/2027/20270101-resmi-program-Antalya.pdf",
+  "surface": "Kum",
+  "distance": "2200 m",
+  "race_type": "4 YK. ARAPLAR / ŞARTLI - 3 / DHÖW KUM PİST /",
+  "horses": [
+    {
+      "number": 5,
+      "name": "ERKŞAN",
+      "score": 69.54,
+      "hp": 99.0,
+      "form": [
+        2,
+        1,
+        4,
+        4,
+        2,
+        1
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "BİNBİR FATİH",
+      "score": 66.4,
+      "hp": 89.0,
+      "form": [
+        2,
+        8,
+        3,
+        5,
+        4,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 6,
+      "name": "MADEİRA",
+      "score": 49.99,
+      "hp": 78.0,
+      "form": [
+        1,
+        7,
+        1,
+        5,
+        1,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "ANKA ATEŞİ",
+      "score": 45.16,
+      "hp": 85.0,
+      "form": [
+        5,
+        6,
+        2,
+        7,
+        0,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 3,
+      "name": "BEŞİR ÇAVUŞ",
+      "score": 44.7,
+      "hp": 84.0,
+      "form": [
+        9,
+        0,
+        6,
+        1,
+        5,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 2,
+      "name": "ASLAN YAĞIZ",
+      "score": 31.06,
+      "hp": 88.0,
+      "form": [
+        8,
+        4,
+        8,
+        0,
+        9,
+        8
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": {
+    "first": 5,
+    "second": 4,
+    "alternative": 6
+  },
+  "sixfold_legs": [
+    {
+      "coupon_number": 1,
+      "start_number": 1,
+      "race_number": 6,
+      "selected_numbers": [
+        5,
+        4
+      ]
+    },
+    {
+      "coupon_number": 2,
+      "start_number": 3,
+      "race_number": 6,
+      "selected_numbers": [
+        5
+      ]
+    }
+  ]
+}

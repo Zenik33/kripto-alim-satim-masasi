@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "date": "2027-01-01",
+  "track": "antalya",
+  "race_number": 5,
+  "scheduled_start": "2027-01-01T16:30:00+03:00",
+  "captured_at": "2027-01-01T01:02:03.029623+03:00",
+  "source": "https://medya-cdn.tjk.org/resmiprogram/2027/20270101-resmi-program-Antalya.pdf",
+  "surface": "Sentetik",
+  "distance": "1200 m",
+  "race_type": "4 YK. İNGİLİZLER / HANDİKAP - 15 / H1 SENTETİK PİST /",
+  "horses": [
+    {
+      "number": 2,
+      "name": "CHILO",
+      "score": 44.22,
+      "hp": 67.0,
+      "form": [
+        4,
+        6,
+        7,
+        3,
+        4,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 8,
+      "name": "NORTH DANCER",
+      "score": 43.21,
+      "hp": 33.0,
+      "form": [
+        0,
+        4,
+        2,
+        6,
+        4,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "COMING RAIN",
+      "score": 41.01,
+      "hp": 57.0,
+      "form": [
+        6,
+        0,
+        4,
+        8,
+        5,
+        4
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 7,
+      "name": "LIFE AND LIGHT",
+      "score": 40.35,
+      "hp": 38.0,
+      "form": [
+        0,
+        6,
+        7,
+        0,
+        3,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "KİKİ FERRO",
+      "score": 38.46,
+      "hp": 61.0,
+      "form": [
+        8,
+        6,
+        6,
+        3,
+        7,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 6,
+      "name": "ARIZONA RIVER",
+      "score": 37.01,
+      "hp": 51.0,
+      "form": [
+        3,
+        3,
+        6,
+        9,
+        5,
+        9
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 3,
+      "name": "TANGÜL HANIM",
+      "score": 29.91,
+      "hp": 63.0,
+      "form": [
+        8,
+        0,
+        9,
+        8,
+        5,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "I RO",
+      "score": 27.79,
+      "hp": 68.0,
+      "form": [
+        6,
+        6,
+        8,
+        8,
+        0,
+        7
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 1,
+      "start_number": 1,
+      "race_number": 5,
+      "selected_numbers": [
+        2,
+        8,
+        5,
+        7,
+        4
+      ]
+    },
+    {
+      "coupon_number": 2,
+      "start_number": 3,
+      "race_number": 5,
+      "selected_numbers": [
+        2,
+        8,
+        5,
+        7,
+        4
+      ]
+    }
+  ]
+}

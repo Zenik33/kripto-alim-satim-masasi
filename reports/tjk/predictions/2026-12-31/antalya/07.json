@@ -11,5 +11,8 @@
   "race_type": "Handikap 15 /H2, 2 Yaşlı İngilizler, kg",
   "horses": [],
   "ordered_pair": null,
-  "sixfold_legs": []
+  "sixfold_legs": [],
+  "result_last_checked_at": "2027-01-01T01:02:03.029623+03:00",
+  "result_check_attempts": 1,
+  "result_status": "pending"
 }

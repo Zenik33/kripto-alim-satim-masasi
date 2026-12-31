@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "date": "2027-01-01",
+  "track": "izmir",
+  "race_number": 6,
+  "scheduled_start": "2027-01-01T21:30:00+03:00",
+  "captured_at": "2027-01-01T01:02:03.029623+03:00",
+  "source": "https://medya-cdn.tjk.org/resmiprogram/2027/20270101-resmi-program-%C4%B0zmir.pdf",
+  "surface": "Kum",
+  "distance": "1600 m",
+  "race_type": "4 YŞ. ARAPLAR / HANDİKAP - 14 / H2 / DHÖW KUM PİST /",
+  "horses": [
+    {
+      "number": 3,
+      "name": "BERRUNAZ",
+      "score": 54.94,
+      "hp": 44.0,
+      "form": [
+        6,
+        2,
+        1,
+        5,
+        1,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 9,
+      "name": "BEKATA",
+      "score": 54.7,
+      "hp": 38.0,
+      "form": [
+        2,
+        5,
+        6,
+        3,
+        3,
+        1
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 11,
+      "name": "ÖZASYALI",
+      "score": 52.04,
+      "hp": 37.0,
+      "form": [
+        7,
+        3,
+        2,
+        1,
+        5,
+        4
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 13,
+      "name": "MACERAPEREST",
+      "score": 48.7,
+      "hp": 37.0,
+      "form": [
+        7,
+        7,
+        4,
+        1,
+        6
+      ],
+      "data_confidence": 97.2
+    },
+    {
+      "number": 1,
+      "name": "İLKEJDER",
+      "score": 46.37,
+      "hp": 48.0,
+      "form": [
+        0,
+        1,
+        4,
+        0,
+        4,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 12,
+      "name": "TRANSİSTHOR",
+      "score": 45.71,
+      "hp": 37.0,
+      "form": [
+        9,
+        8,
+        9,
+        5,
+        1
+      ],
+      "data_confidence": 97.2
+    },
+    {
+      "number": 4,
+      "name": "TÜMERK",
+      "score": 44.92,
+      "hp": 42.0,
+      "form": [
+        1,
+        3,
+        0,
+        7,
+        2,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 10,
+      "name": "ILGARCAN",
+      "score": 44.45,
+      "hp": 37.0,
+      "form": [
+        3,
+        8,
+        0,
+        1,
+        0,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 14,
+      "name": "FIRTINA FEDAİSİ",
+      "score": 42.68,
+      "hp": 35.0,
+      "form": [
+        0,
+        7,
+        4,
+        7,
+        8,
+        1
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "DEMİR AĞABEY",
+      "score": 37.0,
+      "hp": 41.0,
+      "form": [
+        1,
+        8,
+        6
+      ],
+      "data_confidence": 87.9
+    },
+    {
+      "number": 8,
+      "name": "ŞAHİNBATUR",
+      "score": 36.88,
+      "hp": 39.0,
+      "form": [
+        3,
+        1,
+        4,
+        3,
+        0,
+        8
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 6,
+      "name": "NAKIŞ HAN",
+      "score": 34.73,
+      "hp": 41.0,
+      "form": [
+        2,
+        1,
+        7,
+        8,
+        0
+      ],
+      "data_confidence": 97.2
+    },
+    {
+      "number": 2,
+      "name": "GUREGH",
+      "score": 21.7,
+      "hp": 47.0,
+      "form": [
+        7,
+        6,
+        7,
+        7,
+        9,
+        9
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 1,
+      "start_number": 1,
+      "race_number": 6,
+      "selected_numbers": [
+        3,
+        9,
+        11,
+        13,
+        1
+      ]
+    }
+  ]
+}

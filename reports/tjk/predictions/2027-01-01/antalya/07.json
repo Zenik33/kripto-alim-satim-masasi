@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "date": "2027-01-01",
+  "track": "antalya",
+  "race_number": 7,
+  "scheduled_start": "2027-01-01T17:30:00+03:00",
+  "captured_at": "2027-01-01T01:02:03.029623+03:00",
+  "source": "https://medya-cdn.tjk.org/resmiprogram/2027/20270101-resmi-program-Antalya.pdf",
+  "surface": "Sentetik",
+  "distance": "1400 m",
+  "race_type": "3 YŞ. İNGİLİZLER / MAIDEN (Bu koşu bölünmüştür.) SENTETİK PİST /",
+  "horses": [
+    {
+      "number": 4,
+      "name": "FULLSET",
+      "score": 37.81,
+      "hp": 29.0,
+      "form": [
+        5,
+        6,
+        0,
+        7,
+        9,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 9,
+      "name": "SON OF ŞÜKRAN",
+      "score": 36.28,
+      "hp": 28.0,
+      "form": [
+        7,
+        0,
+        6,
+        3,
+        3,
+        4
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 7,
+      "name": "PETIT PRINCE",
+      "score": 32.91,
+      "hp": 29.0,
+      "form": [
+        2,
+        3,
+        5,
+        7
+      ],
+      "data_confidence": 93.4
+    },
+    {
+      "number": 1,
+      "name": "AYTOBABA",
+      "score": 25.25,
+      "hp": 8.0,
+      "form": [
+        8,
+        9,
+        9,
+        7,
+        6
+      ],
+      "data_confidence": 97.2
+    },
+    {
+      "number": 5,
+      "name": "ILLEGAL",
+      "score": 23.99,
+      "hp": 24.0,
+      "form": [
+        0,
+        0,
+        8,
+        8,
+        3
+      ],
+      "data_confidence": 97.2
+    },
+    {
+      "number": 6,
+      "name": "MAGNUS KAAN",
+      "score": 23.89,
+      "hp": 15.0,
+      "form": [
+        8,
+        0,
+        5,
+        5
+      ],
+      "data_confidence": 93.4
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 2,
+      "start_number": 3,
+      "race_number": 7,
+      "selected_numbers": [
+        4,
+        9
+      ]
+    }
+  ]
+}

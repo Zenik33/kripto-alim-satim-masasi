@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "date": "2027-01-01",
+  "track": "izmir",
+  "race_number": 4,
+  "scheduled_start": "2027-01-01T20:30:00+03:00",
+  "captured_at": "2027-01-01T01:02:03.029623+03:00",
+  "source": "https://medya-cdn.tjk.org/resmiprogram/2027/20270101-resmi-program-%C4%B0zmir.pdf",
+  "surface": "Kum",
+  "distance": "1200 m",
+  "race_type": "3 YŞ. İNGİLİZLER / HANDİKAP - 15 / H2 KUM PİST /",
+  "horses": [
+    {
+      "number": 4,
+      "name": "SHADOW",
+      "score": 44.03,
+      "hp": 36.0,
+      "form": [
+        8,
+        5,
+        0,
+        7,
+        4,
+        1
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "DREAM START",
+      "score": 42.29,
+      "hp": 45.0,
+      "form": [
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      "data_confidence": 97.2
+    },
+    {
+      "number": 5,
+      "name": "LUCIELE",
+      "score": 27.67,
+      "hp": 11.0,
+      "form": [
+        7,
+        0,
+        6,
+        7
+      ],
+      "data_confidence": 93.4
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 1,
+      "start_number": 1,
+      "race_number": 4,
+      "selected_numbers": [
+        4,
+        1
+      ]
+    }
+  ]
+}
