@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-31",
+  "track": "antalya",
+  "race_number": 5,
+  "scheduled_start": "2026-12-31T19:30:00+03:00",
+  "captured_at": "2026-12-31T04:10:10.985293+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
+  "surface": "Kum",
+  "distance": "1400 m",
+  "race_type": "Handikap 15/Dişi /H1, 3 ve Yukarı İngilizler, kg",
+  "horses": [],
+  "ordered_pair": null,
+  "sixfold_legs": []
+}

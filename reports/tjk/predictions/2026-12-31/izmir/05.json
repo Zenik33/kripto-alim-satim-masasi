@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-31",
+  "track": "izmir",
+  "race_number": 5,
+  "scheduled_start": "2026-12-31T16:30:00+03:00",
+  "captured_at": "2026-12-31T04:10:10.985293+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
+  "surface": "Kum",
+  "distance": "1400 m",
+  "race_type": "Maiden/DHÖW, 3 Yaşlı Araplar, 57.00 kg",
+  "horses": [
+    {
+      "number": 6,
+      "name": "O BİR KARACA",
+      "score": 44.14,
+      "hp": 32.0,
+      "form": [
+        7,
+        7,
+        4,
+        2,
+        4
+      ],
+      "data_confidence": 97.2
+    },
+    {
+      "number": 2,
+      "name": "BATINALP",
+      "score": 44.03,
+      "hp": 32.0,
+      "form": [
+        0,
+        3,
+        5,
+        5,
+        3,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "DİSU BEY",
+      "score": 39.01,
+      "hp": 36.0,
+      "form": [
+        2,
+        2,
+        2,
+        8,
+        5,
+        4
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "KRALÇINAR",
+      "score": 35.67,
+      "hp": 30.0,
+      "form": [
+        6,
+        8,
+        7,
+        6,
+        2,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "LAVEKAR",
+      "score": 18.79,
+      "hp": 29.0,
+      "form": [
+        8,
+        4,
+        0,
+        0,
+        8,
+        0
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 1,
+      "start_number": 1,
+      "race_number": 5,
+      "selected_numbers": [
+        6,
+        2
+      ]
+    },
+    {
+      "coupon_number": 2,
+      "start_number": 3,
+      "race_number": 5,
+      "selected_numbers": [
+        6,
+        2
+      ]
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-31",
+  "track": "antalya",
+  "race_number": 9,
+  "scheduled_start": "2026-12-31T21:30:00+03:00",
+  "captured_at": "2026-12-31T04:10:10.985293+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
+  "surface": "Sentetik",
+  "distance": "1700 m",
+  "race_type": "ŞARTLI 3/DHÖW, 3 Yaşlı Araplar, 57.00 kg",
+  "horses": [
+    {
+      "number": 16,
+      "name": "KADİFE KIZ",
+      "score": 46.78,
+      "hp": 36.0,
+      "form": [
+        6,
+        4,
+        5,
+        7,
+        4,
+        1
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 10,
+      "name": "HÜNERİM",
+      "score": 45.0,
+      "hp": 36.0,
+      "form": [
+        6,
+        5,
+        4,
+        0,
+        4,
+        1
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 3,
+      "name": "DOSTCAN",
+      "score": 43.07,
+      "hp": 39.0,
+      "form": [
+        1,
+        6,
+        4,
+        7,
+        3
+      ],
+      "data_confidence": 97.2
+    },
+    {
+      "number": 12,
+      "name": "MİREKTAY",
+      "score": 40.34,
+      "hp": 36.0,
+      "form": [
+        5,
+        8,
+        6,
+        0,
+        5,
+        1
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 8,
+      "name": "ALBAYRAKHAN",
+      "score": 38.57,
+      "hp": 42.0,
+      "form": [
+        1,
+        7,
+        5
+      ],
+      "data_confidence": 87.9
+    },
+    {
+      "number": 14,
+      "name": "ÜNYE BEYİ",
+      "score": 38.52,
+      "hp": 35.0,
+      "form": [
+        6,
+        9,
+        9,
+        6,
+        1,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 11,
+      "name": "KÖKBURŞUN",
+      "score": 35.14,
+      "hp": 33.0,
+      "form": [
+        7,
+        3,
+        7,
+        0,
+        6,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 7,
+      "name": "YAĞIZSOY",
+      "score": 34.62,
+      "hp": 36.0,
+      "form": [
+        2,
+        4,
+        6,
+        1,
+        0,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "ŞENERHAN",
+      "score": 34.48,
+      "hp": 37.0,
+      "form": [
+        8,
+        7,
+        6,
+        0,
+        9,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 6,
+      "name": "TOSBEY",
+      "score": 32.42,
+      "hp": 40.0,
+      "form": [
+        3,
+        1,
+        6,
+        0
+      ],
+      "data_confidence": 93.4
+    },
+    {
+      "number": 13,
+      "name": "SEVERBEY",
+      "score": 31.71,
+      "hp": 35.0,
+      "form": [
+        7,
+        1,
+        7,
+        9,
+        7,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 2,
+      "name": "CİHANDERE",
+      "score": 30.45,
+      "hp": 36.0,
+      "form": [
+        5,
+        6,
+        9,
+        1,
+        0,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 9,
+      "name": "TERZİCAN",
+      "score": 27.43,
+      "hp": 38.0,
+      "form": [
+        3,
+        1,
+        6,
+        0,
+        0,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 15,
+      "name": "HÜKÜMDAR KILICI",
+      "score": 25.87,
+      "hp": 35.0,
+      "form": [
+        1,
+        6,
+        0,
+        7,
+        6,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "ADANALI DEMİR",
+      "score": 21.54,
+      "hp": 34.0,
+      "form": [
+        1,
+        6,
+        8,
+        0,
+        5,
+        0
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": []
+}

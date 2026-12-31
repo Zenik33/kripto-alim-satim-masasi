@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-31",
+  "track": "izmir",
+  "race_number": 7,
+  "scheduled_start": "2026-12-31T17:30:00+03:00",
+  "captured_at": "2026-12-31T04:10:10.985293+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
+  "surface": "Kum",
+  "distance": "1900 m",
+  "race_type": "ŞARTLI 3/Y1, 3 ve Yukarı İngilizler, 58.50 60.00 60.00kg",
+  "horses": [
+    {
+      "number": 2,
+      "name": "EGEM",
+      "score": 53.96,
+      "hp": 37.0,
+      "form": [
+        6,
+        2,
+        5,
+        2,
+        3,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 3,
+      "name": "CHUMLEE",
+      "score": 52.31,
+      "hp": 84.0,
+      "form": [
+        7,
+        0,
+        6,
+        6,
+        1,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "EMEĞİN KARŞILIĞI",
+      "score": 51.21,
+      "hp": 41.0,
+      "form": [
+        4,
+        7,
+        2,
+        3,
+        2,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 6,
+      "name": "KIZIM ÇINAR",
+      "score": 42.04,
+      "hp": 59.0,
+      "form": [
+        9,
+        7,
+        0,
+        5,
+        7,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "WINGS OF FREEDOM",
+      "score": 35.08,
+      "hp": 38.0,
+      "form": [
+        0,
+        7,
+        0,
+        1,
+        0,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "SPEEDY WINNER",
+      "score": 27.82,
+      "hp": 27.0,
+      "form": [
+        5,
+        4,
+        0,
+        9,
+        0,
+        6
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 2,
+      "start_number": 3,
+      "race_number": 7,
+      "selected_numbers": [
+        2,
+        3,
+        1
+      ]
+    }
+  ]
+}

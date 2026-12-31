@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-31",
+  "track": "izmir",
+  "race_number": 1,
+  "scheduled_start": "2026-12-31T14:30:00+03:00",
+  "captured_at": "2026-12-31T04:10:10.985293+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
+  "surface": "Kum",
+  "distance": "1400 m",
+  "race_type": "Maiden/DHÖW, 3 Yaşlı Araplar, 57.00 kg",
+  "horses": [
+    {
+      "number": 8,
+      "name": "MRS MALİBU",
+      "score": 24.11,
+      "hp": 23.0,
+      "form": [
+        7,
+        5,
+        6,
+        4,
+        7,
+        0
+      ],
+      "data_confidence": 90.0
+    },
+    {
+      "number": 6,
+      "name": "USKUMRU",
+      "score": 22.45,
+      "hp": 19.0,
+      "form": [
+        0,
+        9,
+        6,
+        0,
+        4,
+        7
+      ],
+      "data_confidence": 90.0
+    },
+    {
+      "number": 5,
+      "name": "SUPHRA",
+      "score": 17.72,
+      "hp": 14.0,
+      "form": [
+        0,
+        4,
+        8,
+        0
+      ],
+      "data_confidence": 83.4
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 1,
+      "start_number": 1,
+      "race_number": 1,
+      "selected_numbers": [
+        8,
+        6
+      ]
+    }
+  ]
+}

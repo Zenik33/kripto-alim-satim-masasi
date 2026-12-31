@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-31",
+  "track": "izmir",
+  "race_number": 4,
+  "scheduled_start": "2026-12-31T16:00:00+03:00",
+  "captured_at": "2026-12-31T04:10:10.985293+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
+  "surface": "Kum",
+  "distance": "1200 m",
+  "race_type": "ŞARTLI 4, 3 Yaşlı İngilizler, 58.00 kg",
+  "horses": [
+    {
+      "number": 1,
+      "name": "DAUGHTER OF GODDES",
+      "score": 60.79,
+      "hp": 58.0,
+      "form": [
+        0,
+        0,
+        1,
+        2,
+        5,
+        1
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 3,
+      "name": "FLYING DRAGON",
+      "score": 59.86,
+      "hp": 50.0,
+      "form": [
+        8,
+        2,
+        1,
+        2,
+        1
+      ],
+      "data_confidence": 97.2
+    },
+    {
+      "number": 2,
+      "name": "LADY ONAT",
+      "score": 50.27,
+      "hp": 52.0,
+      "form": [
+        1,
+        5,
+        5,
+        2,
+        4,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 6,
+      "name": "PRIMAL",
+      "score": 46.72,
+      "hp": 42.0,
+      "form": [
+        2,
+        1,
+        5
+      ],
+      "data_confidence": 87.9
+    },
+    {
+      "number": 4,
+      "name": "MUFASA",
+      "score": 46.16,
+      "hp": 52.0,
+      "form": [
+        5,
+        1,
+        4,
+        3,
+        4,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 7,
+      "name": "MYSTIC STRIKE",
+      "score": 39.28,
+      "hp": 38.0,
+      "form": [
+        0,
+        8,
+        7,
+        5,
+        1,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "MYSTERY BOUNTY",
+      "score": 37.41,
+      "hp": 41.0,
+      "form": [
+        2,
+        1,
+        6,
+        8,
+        8,
+        2
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 8,
+      "name": "THREE LETTER",
+      "score": 24.94,
+      "hp": 17.0,
+      "form": [
+        0,
+        7,
+        5,
+        9,
+        0,
+        7
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": {
+    "first": 1,
+    "second": 3,
+    "alternative": 2
+  },
+  "sixfold_legs": [
+    {
+      "coupon_number": 1,
+      "start_number": 1,
+      "race_number": 4,
+      "selected_numbers": [
+        1,
+        3
+      ]
+    },
+    {
+      "coupon_number": 2,
+      "start_number": 3,
+      "race_number": 4,
+      "selected_numbers": [
+        1,
+        3
+      ]
+    }
+  ]
+}

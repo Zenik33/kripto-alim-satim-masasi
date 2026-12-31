@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-31",
+  "track": "antalya",
+  "race_number": 2,
+  "scheduled_start": "2026-12-31T17:45:00+03:00",
+  "captured_at": "2026-12-31T04:10:10.985293+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
+  "surface": "Kum",
+  "distance": "1400 m",
+  "race_type": "ŞARTLI 4/DHÖW, 4 ve Yukarı Araplar, 58.00 59.00 kg",
+  "horses": [
+    {
+      "number": 1,
+      "name": "CİHANA BEDEL",
+      "score": 41.54,
+      "hp": 9.0,
+      "form": [
+        9,
+        3,
+        1,
+        7,
+        3,
+        1
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 3,
+      "name": "DERYADİL",
+      "score": 30.29,
+      "hp": 8.0,
+      "form": [
+        6,
+        0,
+        5,
+        5,
+        9,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 7,
+      "name": "AKLIMCAN",
+      "score": 21.4,
+      "hp": 4.0,
+      "form": [
+        8,
+        8,
+        0,
+        7,
+        0,
+        4
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "HADEHANIM",
+      "score": 21.38,
+      "hp": 3.0,
+      "form": [
+        7,
+        0,
+        7,
+        8,
+        4,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 8,
+      "name": "ASIM EFE",
+      "score": 20.51,
+      "hp": 8.0,
+      "form": [
+        0,
+        6,
+        7,
+        0,
+        7,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 12,
+      "name": "DAĞLIOĞLU",
+      "score": 19.3,
+      "hp": 7.0,
+      "form": [
+        8,
+        5,
+        0,
+        9
+      ],
+      "data_confidence": 93.4
+    },
+    {
+      "number": 5,
+      "name": "KULAGER",
+      "score": 16.43,
+      "hp": 3.0,
+      "form": [
+        8,
+        0,
+        6,
+        5,
+        8,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 2,
+      "name": "SUBİKE",
+      "score": 15.08,
+      "hp": 6.0,
+      "form": [
+        6,
+        0,
+        6,
+        8,
+        0,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 10,
+      "name": "LAVİN FIRTINASI",
+      "score": 15.05,
+      "hp": 8.0,
+      "form": [
+        0,
+        0,
+        9,
+        0,
+        0,
+        8
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 11,
+      "name": "BONJOUR AL HAYAT",
+      "score": 14.05,
+      "hp": 8.0,
+      "form": [
+        9,
+        8,
+        7,
+        0,
+        9,
+        0
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": []
+}

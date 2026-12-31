@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-31",
+  "track": "antalya",
+  "race_number": 4,
+  "scheduled_start": "2026-12-31T19:00:00+03:00",
+  "captured_at": "2026-12-31T04:10:10.985293+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
+  "surface": "Sentetik",
+  "distance": "2100 m",
+  "race_type": "Handikap 15/DHÖW /H1, 4 ve Yukarı Araplar, kg",
+  "horses": [
+    {
+      "number": 2,
+      "name": "DAĞ YONCASI",
+      "score": 54.8,
+      "hp": 57.0,
+      "form": [
+        0,
+        3,
+        7,
+        2,
+        3,
+        1
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 3,
+      "name": "BABA TUNA",
+      "score": 44.75,
+      "hp": 54.0,
+      "form": [
+        6,
+        4,
+        4,
+        4,
+        1,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 9,
+      "name": "CÜDA",
+      "score": 42.93,
+      "hp": 36.0,
+      "form": [
+        7,
+        3,
+        4,
+        4,
+        6,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "AFŞARBEY",
+      "score": 42.06,
+      "hp": 52.0,
+      "form": [
+        2,
+        0,
+        0,
+        2,
+        2,
+        8
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "TABİP BEY",
+      "score": 40.87,
+      "hp": 65.0,
+      "form": [
+        5,
+        7,
+        4,
+        0,
+        5,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 8,
+      "name": "KEMİK KAPTAN",
+      "score": 39.7,
+      "hp": 43.0,
+      "form": [
+        1,
+        5,
+        4,
+        0,
+        3,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 7,
+      "name": "ERSOYHAN",
+      "score": 35.35,
+      "hp": 43.0,
+      "form": [
+        7,
+        4,
+        0,
+        8,
+        5,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 6,
+      "name": "RÜZGAR DELEN",
+      "score": 33.63,
+      "hp": 46.0,
+      "form": [
+        0,
+        0,
+        8,
+        6,
+        6,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 11,
+      "name": "DERMANCAN",
+      "score": 31.73,
+      "hp": 28.0,
+      "form": [
+        9,
+        0,
+        7,
+        8,
+        3,
+        8
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 10,
+      "name": "MAVİ DÜŞ",
+      "score": 30.33,
+      "hp": 30.0,
+      "form": [
+        9,
+        7,
+        9,
+        6,
+        9,
+        6
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "ÖNDER",
+      "score": 23.61,
+      "hp": 50.0,
+      "form": [
+        6,
+        5,
+        9,
+        9,
+        0,
+        8
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": []
+}

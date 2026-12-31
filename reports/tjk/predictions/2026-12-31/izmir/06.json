@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-31",
+  "track": "izmir",
+  "race_number": 6,
+  "scheduled_start": "2026-12-31T17:00:00+03:00",
+  "captured_at": "2026-12-31T04:10:10.985293+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
+  "surface": "Kum",
+  "distance": "1600 m",
+  "race_type": "ŞARTLI 3/Dişi, 2 Yaşlı İngilizler, 57.00 kg",
+  "horses": [
+    {
+      "number": 1,
+      "name": "CERENITY CAT",
+      "score": 57.8,
+      "hp": 39.0,
+      "form": [
+        4,
+        2,
+        3,
+        1
+      ],
+      "data_confidence": 93.4
+    },
+    {
+      "number": 4,
+      "name": "PRENSES BOTANİC",
+      "score": 57.56,
+      "hp": 42.0,
+      "form": [
+        4,
+        5,
+        1,
+        2
+      ],
+      "data_confidence": 93.4
+    },
+    {
+      "number": 2,
+      "name": "DEVRİM",
+      "score": 50.94,
+      "hp": 38.0,
+      "form": [
+        5,
+        2,
+        4,
+        1
+      ],
+      "data_confidence": 93.4
+    },
+    {
+      "number": 5,
+      "name": "NIGHTMARE ENEMY",
+      "score": 34.87,
+      "hp": 23.0,
+      "form": [
+        9,
+        5,
+        5,
+        6,
+        4,
+        9
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 6,
+      "name": "RED WHITE BLACK",
+      "score": 32.53,
+      "hp": 9.0,
+      "form": [
+        7,
+        9,
+        5,
+        6,
+        5,
+        5
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 1,
+      "start_number": 1,
+      "race_number": 6,
+      "selected_numbers": [
+        1,
+        4
+      ]
+    },
+    {
+      "coupon_number": 2,
+      "start_number": 3,
+      "race_number": 6,
+      "selected_numbers": [
+        1,
+        4
+      ]
+    }
+  ]
+}

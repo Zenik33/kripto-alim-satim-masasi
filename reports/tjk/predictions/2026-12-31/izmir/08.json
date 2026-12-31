@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-31",
+  "track": "izmir",
+  "race_number": 8,
+  "scheduled_start": "2026-12-31T18:00:00+03:00",
+  "captured_at": "2026-12-31T04:10:10.985293+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-%C4%B0zmir-GunlukYarisProgrami-TR.pdf",
+  "surface": "Kum",
+  "distance": "1600 m",
+  "race_type": "SATIŞ 2/DHÖW, 3 Yaşlı Araplar, 57.00 kg",
+  "horses": [
+    {
+      "number": 3,
+      "name": "TAM PAKET",
+      "score": 47.12,
+      "hp": 39.0,
+      "form": [
+        5,
+        4,
+        3,
+        3,
+        6,
+        1
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "YANGIN YERİ",
+      "score": 41.34,
+      "hp": 41.0,
+      "form": [
+        2,
+        1,
+        6,
+        4,
+        4,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 9,
+      "name": "BABA KUNTER",
+      "score": 39.71,
+      "hp": 47.0,
+      "form": [
+        0,
+        1,
+        5,
+        6,
+        1,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 16,
+      "name": "DİLDA HATUN",
+      "score": 39.32,
+      "hp": 34.0,
+      "form": [
+        8,
+        3,
+        1,
+        8,
+        7,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 7,
+      "name": "TORUN SADA",
+      "score": 36.94,
+      "hp": 41.0,
+      "form": [
+        1,
+        2,
+        5,
+        5,
+        4,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 8,
+      "name": "ULU CİHAN",
+      "score": 36.75,
+      "hp": 55.0,
+      "form": [
+        5,
+        2,
+        1,
+        7,
+        7,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 13,
+      "name": "RÜZGAR TINAS",
+      "score": 35.84,
+      "hp": 49.0,
+      "form": [
+        4,
+        1,
+        4,
+        7,
+        6,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "YİĞİDİM EFE",
+      "score": 35.1,
+      "hp": 39.0,
+      "form": [
+        8,
+        0,
+        2,
+        9,
+        1,
+        7
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 10,
+      "name": "TEKSEVDAM",
+      "score": 33.05,
+      "hp": 39.0,
+      "form": [
+        1,
+        5,
+        8,
+        9,
+        3,
+        8
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 14,
+      "name": "KÜÇÜK HASO",
+      "score": 31.95,
+      "hp": 41.0,
+      "form": [
+        5,
+        0,
+        0,
+        8,
+        1,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 11,
+      "name": "ZAZA ENES",
+      "score": 24.52,
+      "hp": 38.0,
+      "form": [
+        7,
+        0,
+        5,
+        0,
+        5,
+        8
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 12,
+      "name": "FAHRİ BABA",
+      "score": 22.29,
+      "hp": 36.0,
+      "form": [
+        4,
+        9,
+        0,
+        9,
+        4,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 2,
+      "name": "GÖKKILIÇ",
+      "score": 21.55,
+      "hp": 36.0,
+      "form": [
+        9,
+        7,
+        1,
+        8,
+        0,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 1,
+      "name": "AMCA",
+      "score": 21.44,
+      "hp": 36.0,
+      "form": [
+        6,
+        8,
+        8,
+        7,
+        5,
+        0
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 6,
+      "name": "HEVSELİM",
+      "score": 20.25,
+      "hp": 35.0,
+      "form": [
+        6,
+        6,
+        0,
+        8,
+        9,
+        8
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 15,
+      "name": "YAZIRBEYİ",
+      "score": 19.07,
+      "hp": 34.0,
+      "form": [
+        7,
+        0,
+        9,
+        0,
+        7,
+        0
+      ],
+      "data_confidence": 100.0
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": [
+    {
+      "coupon_number": 2,
+      "start_number": 3,
+      "race_number": 8,
+      "selected_numbers": [
+        3
+      ]
+    }
+  ]
+}

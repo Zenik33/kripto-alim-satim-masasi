@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-31",
+  "track": "antalya",
+  "race_number": 1,
+  "scheduled_start": "2026-12-31T17:15:00+03:00",
+  "captured_at": "2026-12-31T04:10:10.985293+03:00",
+  "source": "https://medya-cdn.tjk.org/raporftp/TJKPDF/2026/2026-12-31/PDFOzet/GunlukYarisProgrami/31.12.2026-Antalya-GunlukYarisProgrami-TR.pdf",
+  "surface": "Sentetik",
+  "distance": "1500 m",
+  "race_type": "Maiden/Dişi, 2 Yaşlı İngilizler, 57.00 kg",
+  "horses": [
+    {
+      "number": 2,
+      "name": "CARITA LINDA",
+      "score": 42.65,
+      "hp": 32.0,
+      "form": [
+        6,
+        8,
+        3,
+        2,
+        4,
+        3
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 5,
+      "name": "ELİFCİM",
+      "score": 40.34,
+      "hp": 31.0,
+      "form": [
+        9,
+        6,
+        7,
+        2,
+        3,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 4,
+      "name": "CLOVE",
+      "score": 38.72,
+      "hp": 31.0,
+      "form": [
+        6,
+        8,
+        6,
+        4,
+        3
+      ],
+      "data_confidence": 97.2
+    },
+    {
+      "number": 1,
+      "name": "AURORA NOVA",
+      "score": 36.53,
+      "hp": 31.0,
+      "form": [
+        4,
+        3,
+        6,
+        7,
+        2,
+        5
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 3,
+      "name": "SHA CARRI",
+      "score": 26.39,
+      "hp": 28.0,
+      "form": [
+        6,
+        4,
+        8,
+        8,
+        4,
+        9
+      ],
+      "data_confidence": 100.0
+    },
+    {
+      "number": 9,
+      "name": "QUEEN NİNA",
+      "score": 22.09,
+      "hp": 7.0,
+      "form": [
+        9,
+        9,
+        9
+      ],
+      "data_confidence": 87.9
+    },
+    {
+      "number": 6,
+      "name": "HEBUBA",
+      "score": 19.21,
+      "hp": 7.0,
+      "form": [
+        8,
+        9,
+        9,
+        0
+      ],
+      "data_confidence": 93.4
+    },
+    {
+      "number": 11,
+      "name": "YILDIZLAR PRENSESİ",
+      "score": 11.44,
+      "hp": 7.0,
+      "form": [
+        0,
+        9,
+        8,
+        0,
+        9
+      ],
+      "data_confidence": 97.2
+    }
+  ],
+  "ordered_pair": null,
+  "sixfold_legs": []
+}
