@@ -1,0 +1,99 @@
+🏇 TJK ANALİZ BOTU v3.20
+Tarih: 02.01.2027 01:40
+
+📚 Start öncesi değiştirilemez tahmin kaydı: 0 yeni koşu.
+🎯 Altılı kupon değerlendirmesi: 5 kupon; 5 kuponun 6 ayağı da sonuçlandı.
+🏁 Yarış sonuç sayfasıyla eşleştirilen yeni tahmin: 0 koşu.
+⏳ Sonuç bekleyen: 7 | Süresi dolan, başarı hesabına alınmayan: 0.
+📊 GEÇMİŞ TAHMİN PERFORMANSI
+ℹ️ Sınırlı örneklem: oranları ihtiyatla değerlendirin.
+Sonuçla eşleşen koşu: 59
+Kazanan ilk sıradaki tahminde: 12/59 (%20.3; %12.0-%32.3 %95 güven aralığı)
+Kazanan ilk 3 tahminde: 29/59 (%49.2; %36.8-%61.6 %95 güven aralığı)
+Kazanan ilk 5 tahminde: 39/59 (%66.1; %53.4-%76.9 %95 güven aralığı)
+Kazanan tahmin listesinde yok: 7/59 (%11.9; %5.9-%22.5 %95 güven aralığı)
+Listelenen kazananların ortalama tahmin sırası: 3.62 (n=52)
+Ortalama ters sıra puanı (MRR): 0.457 (n=52)
+İlk tahminin veri güveni kırılımı (ilk 1 / ilk 3):
+- düşük (<%50): veri yok (n=0)
+- orta (%50–74): veri yok (n=0)
+- yüksek (≥%75): ilk 1 12/59; ilk 3 29/59
+Not: Veri güveni grupları yalnızca arşivlenmiş ilk tahminin veri yeterliliğini gösterir; kazanma olasılığı değildir.
+Sıralı İkili ilk atı kazandı: 1/8 (%12.5; %2.2-%47.1 %95 güven aralığı)
+Sıralı İkili tam sıra tuttu: 0/8 (%0.0; %0.0-%32.4 %95 güven aralığı)
+Alternatif at ikinci oldu: 0/8 (%0.0; %0.0-%32.4 %95 güven aralığı)
+Altılı ayak isabeti: 27/66 (%40.9; %29.9-%53.0 %95 güven aralığı)
+Tamamlanan Altılı kupon başarısı: 0/11 (%0.0; %0.0-%25.9 %95 güven aralığı)
+Pist türü kırılımı:
+- Kum: ilk 1 9/34 (%26.5; %14.6-%43.1 %95 güven aralığı); ilk 3 16/34 (%47.1; %31.5-%63.3 %95 güven aralığı)
+- Sentetik: ilk 1 3/25 (%12.0; %4.2-%30.0 %95 güven aralığı) ⚠️ küçük örneklem; ilk 3 13/25 (%52.0; %33.5-%70.0 %95 güven aralığı) ⚠️ küçük örneklem
+Mesafe kırılımı:
+- 1200–1599 m: ilk 1 7/39 (%17.9; %9.0-%32.7 %95 güven aralığı); ilk 3 20/39 (%51.3; %36.2-%66.1 %95 güven aralığı)
+- 1600–1999 m: ilk 1 4/11 (%36.4; %15.2-%64.6 %95 güven aralığı) ⚠️ küçük örneklem; ilk 3 5/11 (%45.5; %21.3-%72.0 %95 güven aralığı) ⚠️ küçük örneklem
+- ≥2000 m: ilk 1 1/9 (%11.1; %2.0-%43.5 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 4/9 (%44.4; %18.9-%73.3 %95 güven aralığı) ⚠️ çok küçük örneklem
+Yarış sınıfı kırılımı:
+- 3 YŞ. İNGİLİZLER / HANDİKAP - 14 / H2 / D SENTETİK PİST /: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem
+- 3 YŞ. İNGİLİZLER / HANDİKAP - 15 / H2 KUM PİST /: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem
+- 3 YŞ. İNGİLİZLER / MAIDEN (Bu koşu bölünmüştür.) SENTETİK Pİ: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem
+- 4 YK. ARAPLAR / BABAKURUŞ KOŞUSU (KV - 8 / S / DHT) KUM PİST: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem
+- 4 YK. ARAPLAR / HANDİKAP - 15 / H1 / DHÖ SENTETİK PİST /: ilk 1 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem
+- 4 YK. ARAPLAR / ŞARTLI - 3 / DHÖW KUM PİST /: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem
+- 4 YK. İNGİLİZLER / HANDİKAP - 15 / H1 SENTETİK PİST /: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem
+- 4 YK. İNGİLİZLER / HANDİKAP - 16 / H1 / D SENTETİK PİST /: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem
+- 4 YK. İNGİLİZLER / ŞARTLI - 5 KUM PİST /: ilk 1 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem
+- 4 YŞ. ARAPLAR / HANDİKAP - 14 / H2 / DHÖW KUM PİST /: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem
+- 4 YŞ. ARAPLAR / HANDİKAP - 15 / H2 / DHÖW SENTETİK PİST /: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem
+- 4 YŞ. ARAPLAR / MAIDEN / DHÖ KUM PİST /: ilk 1 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem
+- 6'LI GANYAN bu koşudan başlar. KUM PİST /: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem
+- 7. Koşu KV-8, 2 Yaşlı İngilizler, 57.00 kg 20.30: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem
+- Handikap 14/Dişi /H2, 2 Yaşlı İngilizler, kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem
+- Handikap 15 /H1, 3 Yaşlı İngilizler, kg: ilk 1 1/2 (%50.0; %9.5-%90.5 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 1/2 (%50.0; %9.5-%90.5 %95 güven aralığı) ⚠️ çok küçük örneklem
+- Handikap 15/DHÖW /H1, 4 ve Yukarı Araplar, kg: ilk 1 0/2 (%0.0; %0.0-%65.8 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 0/2 (%0.0; %0.0-%65.8 %95 güven aralığı) ⚠️ çok küçük örneklem
+- Handikap 15/Dişi /H1, 3 ve Yukarı İngilizler, kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem
+- Handikap 15/Dişi /H2, 2 Yaşlı İngilizler, kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem
+- Handikap 15/Dişi /H2, 3 ve Yukarı İngilizler, kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem
+- Handikap 17 /H1, 3 ve Yukarı İngilizler, kg: ilk 1 0/2 (%0.0; %0.0-%65.8 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 0/2 (%0.0; %0.0-%65.8 %95 güven aralığı) ⚠️ çok küçük örneklem
+- Handikap 21 /H1, 3 ve Yukarı İngilizler, kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem
+- KV-8, 3 ve Yukarı İngilizler, 59.00 60.00 60.00kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem
+- MEYDAN OKU - PAŞAHAN EKÜRİDİR. BİRİNCİ 6'LI GANYAN bu koşuda: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem
+- Maiden, 2 Yaşlı İngilizler, 57.00 kg: ilk 1 2/5 (%40.0; %11.8-%76.9 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 3/5 (%60.0; %23.1-%88.2 %95 güven aralığı) ⚠️ çok küçük örneklem
+- Maiden/DHÖW, 3 Yaşlı Araplar, 57.00 kg: ilk 1 0/7 (%0.0; %0.0-%35.4 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 4/7 (%57.1; %25.0-%84.2 %95 güven aralığı) ⚠️ çok küçük örneklem
+- Maiden/Dişi, 2 Yaşlı İngilizler, 57.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem
+- SATIŞ 1, 3 Yaşlı İngilizler, 58.00 kg: ilk 1 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem
+- SATIŞ 2/DHÖW, 3 Yaşlı Araplar, 57.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem
+- SATIŞ 3, 2 Yaşlı İngilizler, 57.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem
+- ŞARTLI 3, 3 Yaşlı İngilizler, 58.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem
+- ŞARTLI 3/DHÖW, 3 Yaşlı Araplar, 57.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem
+- ŞARTLI 3/Dişi, 2 Yaşlı İngilizler, 57.00 kg: ilk 1 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem
+- ŞARTLI 3/Y1, 3 ve Yukarı İngilizler, 58.50 60.00 60.00kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem
+- ŞARTLI 4, 3 Yaşlı İngilizler, 58.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem
+- ŞARTLI 4, 3 ve Yukarı İngilizler, 58.00 60.00 60.00kg: ilk 1 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem
+- ŞARTLI 4/DHÖ/Y1, 4 ve Yukarı Araplar, 57.50 59.50 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem
+- ŞARTLI 4/DHÖW, 4 ve Yukarı Araplar, 58.00 58.50 kg: ilk 1 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem
+- ŞARTLI 4/DHÖW, 4 ve Yukarı Araplar, 58.00 59.00 kg: ilk 1 2/2 (%100.0; %34.2-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 2/2 (%100.0; %34.2-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem
+- ŞARTLI 4/Dişi, 2 Yaşlı İngilizler, 57.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem
+- ŞARTLI 5, 3 ve Yukarı İngilizler, 59.00 60.00 60.00kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem
+- ŞARTLI 5/DHÖW, 3 Yaşlı Araplar, 57.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem
+- ŞARTLI 5/DHÖW, 4 ve Yukarı Araplar, 57.50 59.50 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem
+- ŞARTLI 5/DHÖW, 4 ve Yukarı Araplar, 58.00 59.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem
+- ŞARTLI 5/DHÖW/Dişi, 3 Yaşlı Araplar, 57.00 kg: ilk 1 0/1 (%0.0; %0.0-%79.3 %95 güven aralığı) ⚠️ çok küçük örneklem; ilk 3 1/1 (%100.0; %20.7-%100.0 %95 güven aralığı) ⚠️ çok küçük örneklem
+Hipodrom kırılımı:
+- ADANA: ilk 3 2/6 (%33.3; %9.7-%70.0 %95 güven aralığı) ⚠️ çok küçük örneklem; Altılı ayak veri yok (n=0)
+- ANTALYA: ilk 3 13/22 (%59.1; %38.7-%76.7 %95 güven aralığı) ⚠️ küçük örneklem; Altılı ayak 9/24 (%37.5; %21.2-%57.3 %95 güven aralığı) ⚠️ küçük örneklem
+- BURSA: ilk 3 5/9 (%55.6; %26.7-%81.1 %95 güven aralığı) ⚠️ çok küçük örneklem; Altılı ayak 7/12 (%58.3; %32.0-%80.7 %95 güven aralığı) ⚠️ küçük örneklem
+- ISTANBUL: ilk 3 3/8 (%37.5; %13.7-%69.4 %95 güven aralığı) ⚠️ çok küçük örneklem; Altılı ayak 6/12 (%50.0; %25.4-%74.6 %95 güven aralığı) ⚠️ küçük örneklem
+- IZMIR: ilk 3 6/14 (%42.9; %21.4-%67.4 %95 güven aralığı) ⚠️ küçük örneklem; Altılı ayak 5/18 (%27.8; %12.5-%50.9 %95 güven aralığı) ⚠️ küçük örneklem
+
+📋 HİPODROM DURUMU
+ADANA: Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-02/PDFOzet/GunlukYarisProgrami/02.01.2027-Adana-GunlukYarisProgrami-TR.pdf: ValueError: PDF tarihi istenen yarış günüyle eşleşmiyor | https://medya-
+ANKARA: Resmî 2027 yıllık yarış takvimine göre hipodrom sezonu dışında; program sorgusu atlandı.
+ANTALYA: Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-02/PDFOzet/GunlukYarisProgrami/02.01.2027-Antalya-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogr
+BURSA: Resmî 2027 yıllık yarış takvimine göre hipodrom sezonu dışında; program sorgusu atlandı.
+ISTANBUL: Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-02/PDFOzet/GunlukYarisProgrami/02.01.2027-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf: ValueError: PDF tarihi istenen yarış günüyle eşleşmiyor | https:
+IZMIR: Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-02/PDFOzet/GunlukYarisProgrami/02.01.2027-%C4%B0zmir-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmipr
+KOCAELI: Resmî 2027 yıllık yarış takvimine göre hipodrom sezonu dışında; program sorgusu atlandı.
+
+Toplam doğrulanan koşu: 0
+Toplam okunan at: 0
+
+Bu rapor otomatik veri okumasına dayanır. Programda değişiklik veya koşmaz at bilgisi olabilir.

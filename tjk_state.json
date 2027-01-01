@@ -1,27 +1,23 @@
 {
   "version": "3.20",
-  "date": "2027-01-01T22:41:14.048508+03:00",
+  "date": "2027-01-02T01:40:20.087153+03:00",
   "status": {
-    "ADANA": "Resmî 2027 yıllık yarış takvimine göre hipodrom sezonu dışında; program sorgusu atlandı.",
+    "ADANA": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-02/PDFOzet/GunlukYarisProgrami/02.01.2027-Adana-GunlukYarisProgrami-TR.pdf: ValueError: PDF tarihi istenen yarış günüyle eşleşmiyor | https://medya-",
     "ANKARA": "Resmî 2027 yıllık yarış takvimine göre hipodrom sezonu dışında; program sorgusu atlandı.",
-    "ANTALYA": "8 koşu, 66 at okundu. 0 güncel Altılı başlangıcı, 0 kupon oluşturuldu.",
+    "ANTALYA": "Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-02/PDFOzet/GunlukYarisProgrami/02.01.2027-Antalya-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogr",
     "BURSA": "Resmî 2027 yıllık yarış takvimine göre hipodrom sezonu dışında; program sorgusu atlandı.",
-    "ISTANBUL": "Resmî 2027 yıllık yarış takvimine göre hipodrom sezonu dışında; program sorgusu atlandı.",
-    "IZMIR": "6 koşu, 41 at okundu. 0 güncel Altılı başlangıcı, 0 kupon oluşturuldu.",
+    "ISTANBUL": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-02/PDFOzet/GunlukYarisProgrami/02.01.2027-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf: ValueError: PDF tarihi istenen yarış günüyle eşleşmiyor | https:",
+    "IZMIR": "Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-02/PDFOzet/GunlukYarisProgrami/02.01.2027-%C4%B0zmir-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmipr",
     "KOCAELI": "Resmî 2027 yıllık yarış takvimine göre hipodrom sezonu dışında; program sorgusu atlandı."
   },
-  "race_count": 14,
-  "horse_count": 107,
+  "race_count": 0,
+  "horse_count": 0,
   "track_details": {
     "ADANA": {
-      "race_count": 0,
-      "horse_count": 0,
-      "source_kind": "NOT_SCHEDULED",
-      "source_url": "https://medya-cdn.tjk.org/medyaftp/docs/2027takvim.pdf",
-      "sixfold_starts": [],
-      "coupon_count": 0,
-      "coupons": [],
-      "strongest_ordered_pair": null
+      "source_kind": "UNAVAILABLE",
+      "source_url": "",
+      "source_error_type": "RuntimeError",
+      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-02/PDFOzet/GunlukYarisProgrami/02.01.2027-Adana-GunlukYarisProgrami-TR.pdf: ValueError: PDF tarihi istenen yarış günüyle eşleşmiyor | https://medya-cdn.tjk.org/resmiprogram/2027/20270102-resmi-program-Adana.pdf: ValueError: PDF koşu numaraları eksik, yinelenmiş veya sırasız)"
     },
     "ANKARA": {
       "race_count": 0,
@@ -34,14 +30,10 @@
       "strongest_ordered_pair": null
     },
     "ANTALYA": {
-      "race_count": 8,
-      "horse_count": 66,
-      "source_kind": "PDF",
-      "source_url": "https://medya-cdn.tjk.org/resmiprogram/2027/20270101-resmi-program-Antalya.pdf",
-      "sixfold_starts": [],
-      "coupon_count": 0,
-      "coupons": [],
-      "strongest_ordered_pair": null
+      "source_kind": "UNAVAILABLE",
+      "source_url": "",
+      "source_error_type": "RuntimeError",
+      "source_error_message": "HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-02/PDFOzet/GunlukYarisProgrami/02.01.2027-Antalya-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2027/20270102-resmi-program-Antalya.pdf)"
     },
     "BURSA": {
       "race_count": 0,
@@ -54,24 +46,16 @@
       "strongest_ordered_pair": null
     },
     "ISTANBUL": {
-      "race_count": 0,
-      "horse_count": 0,
-      "source_kind": "NOT_SCHEDULED",
-      "source_url": "https://medya-cdn.tjk.org/medyaftp/docs/2027takvim.pdf",
-      "sixfold_starts": [],
-      "coupon_count": 0,
-      "coupons": [],
-      "strongest_ordered_pair": null
+      "source_kind": "UNAVAILABLE",
+      "source_url": "",
+      "source_error_type": "RuntimeError",
+      "source_error_message": "HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-02/PDFOzet/GunlukYarisProgrami/02.01.2027-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf: ValueError: PDF tarihi istenen yarış günüyle eşleşmiyor | https://medya-cdn.tjk.org/resmiprogram/2027/20270102-resmi-program-%C4%B0stanbul.pdf: ValueError: 1. koşunun resmî PDF mesafe/pist bilgisi doğrulanamadı)"
     },
     "IZMIR": {
-      "race_count": 6,
-      "horse_count": 41,
-      "source_kind": "PDF",
-      "source_url": "https://medya-cdn.tjk.org/resmiprogram/2027/20270101-resmi-program-%C4%B0zmir.pdf",
-      "sixfold_starts": [],
-      "coupon_count": 0,
-      "coupons": [],
-      "strongest_ordered_pair": null
+      "source_kind": "UNAVAILABLE",
+      "source_url": "",
+      "source_error_type": "RuntimeError",
+      "source_error_message": "HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-02/PDFOzet/GunlukYarisProgrami/02.01.2027-%C4%B0zmir-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram/2027/20270102-resmi-program-%C4%B0zmir.pdf)"
     },
     "KOCAELI": {
       "race_count": 0,
@@ -84,6 +68,6 @@
       "strongest_ordered_pair": null
     }
   },
-  "last_report_fingerprint": "43793361f82ebc3a4a37e1a684f9ea66a2441a3dcfe60e4c1f3934bd90293754",
-  "last_report_sent_at": 1798832493.523914
+  "last_report_fingerprint": "495d0b0cab6c004ca27baa2e5f6f6595bcfa6de6ce6fe621122f3e17f8566fcc",
+  "last_report_sent_at": 1798843237.6781027
 }
