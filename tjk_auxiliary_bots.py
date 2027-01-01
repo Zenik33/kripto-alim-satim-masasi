@@ -172,7 +172,7 @@ def validate_state_freshness(state, now=None, max_age_seconds=45 * 60):
             raise RuntimeError(f"TJK genel {total_key} alani gecersiz.")
     for name, detail in details.items():
         source_kind = detail.get("source_kind")
-        if source_kind is not None and source_kind not in ("HTML", "PDF", "UNAVAILABLE", "NOT_PUBLISHED"):
+        if source_kind is not None and source_kind not in ("HTML", "PDF", "UNAVAILABLE", "NOT_PUBLISHED", "NOT_SCHEDULED"):
             raise RuntimeError(f"TJK {name} kaynak turu gecersiz.")
         if "source_url" in detail and not isinstance(detail["source_url"], str):
             raise RuntimeError(f"TJK {name} kaynak adresi gecersiz.")
@@ -296,6 +296,8 @@ def report_haberci(state):
             source_label = "HTML ve resmi PDF kaynaklari basarisiz"
         elif source_kind == "NOT_PUBLISHED":
             source_label = "Resmi program PDF'i bulunamadi (404); tekrar denenecek"
+        elif source_kind == "NOT_SCHEDULED":
+            source_label = "TJK resmi yillik takvimine gore sezon disi"
         else:
             source_label = "Kaynak dogrulanamadi"
         lines.append(f"{name}: {status} | Kaynak: {source_label}")
