@@ -1,5 +1,5 @@
 🏇 TJK ANALİZ BOTU v3.20
-Tarih: 01.01.2027 01:02
+Tarih: 01.01.2027 05:41
 
 🏇 TJK AT YARIŞI ANALİZİ v3.20
 Hipodrom: ANTALYA
@@ -226,9 +226,9 @@ Alternatif: 6 ÇİFTE YÜREKLİ (puan 65.1)
 📌 Her Altılı için ayrı 100 TL örnek bütçe uygulanır.
 📌 Kaynak: TJK resmi günlük yarış programı PDF'i.
 
-📚 Start öncesi değiştirilemez tahmin kaydı: 14 yeni koşu.
+📚 Start öncesi değiştirilemez tahmin kaydı: 0 yeni koşu.
 🎯 Altılı kupon değerlendirmesi: 4 kupon; 4 kuponun 6 ayağı da sonuçlandı.
-🏁 Yarış sonuç sayfasıyla eşleştirilen yeni tahmin: 2 koşu.
+🏁 Yarış sonuç sayfasıyla eşleştirilen yeni tahmin: 0 koşu.
 ⏳ Sonuç bekleyen: 7 | Süresi dolan, başarı hesabına alınmayan: 0.
 📊 GEÇMİŞ TAHMİN PERFORMANSI
 ℹ️ Sınırlı örneklem: oranları ihtiyatla değerlendirin.
