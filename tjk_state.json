@@ -1,6 +1,6 @@
 {
   "version": "3.20",
-  "date": "2027-01-01T19:57:38.564228+03:00",
+  "date": "2027-01-01T22:41:14.048508+03:00",
   "status": {
     "ADANA": "Resmî 2027 yıllık yarış takvimine göre hipodrom sezonu dışında; program sorgusu atlandı.",
     "ANKARA": "Resmî 2027 yıllık yarış takvimine göre hipodrom sezonu dışında; program sorgusu atlandı.",
@@ -71,26 +71,7 @@
       "sixfold_starts": [],
       "coupon_count": 0,
       "coupons": [],
-      "strongest_ordered_pair": {
-        "race_number": 3,
-        "time": "20:00",
-        "first": {
-          "number": 6,
-          "name": "SALGUR",
-          "score": 78.32
-        },
-        "second": {
-          "number": 2,
-          "name": "BEYAZIŞIK",
-          "score": 66.1
-        },
-        "alternative": {
-          "number": 5,
-          "name": "TANTARIK",
-          "score": 64.78
-        },
-        "gap": 12.22
-      }
+      "strongest_ordered_pair": null
     },
     "KOCAELI": {
       "race_count": 0,
@@ -103,6 +84,6 @@
       "strongest_ordered_pair": null
     }
   },
-  "last_report_fingerprint": "ce169b4c7fbc11caa6cd8fae42f7a72393eb35d8fff20e0697f1a93dcbab217a",
-  "last_report_sent_at": 1798822679.9334989
+  "last_report_fingerprint": "43793361f82ebc3a4a37e1a684f9ea66a2441a3dcfe60e4c1f3934bd90293754",
+  "last_report_sent_at": 1798832493.523914
 }
