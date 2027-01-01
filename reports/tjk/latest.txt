@@ -1,5 +1,5 @@
 🏇 TJK ANALİZ BOTU v3.20
-Tarih: 01.01.2027 11:49
+Tarih: 01.01.2027 11:56
 
 🏇 TJK AT YARIŞI ANALİZİ v3.20
 Hipodrom: ANTALYA
@@ -296,13 +296,13 @@ Hipodrom kırılımı:
 - IZMIR: ilk 3 3/8 (%37.5; %13.7-%69.4 %95 güven aralığı); Altılı ayak 3/12 (%25.0; %8.9-%53.2 %95 güven aralığı)
 
 📋 HİPODROM DURUMU
-ADANA: Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-01/PDFOzet/GunlukYarisProgrami/01.01.2027-Adana-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram
-ANKARA: Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-01/PDFOzet/GunlukYarisProgrami/01.01.2027-Ankara-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogra
+ADANA: Resmî 2027 yıllık yarış takvimine göre hipodrom sezonu dışında; program sorgusu atlandı.
+ANKARA: Resmî 2027 yıllık yarış takvimine göre hipodrom sezonu dışında; program sorgusu atlandı.
 ANTALYA: 8 koşu, 66 at okundu. 2 güncel Altılı başlangıcı, 2 kupon oluşturuldu.
-BURSA: Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-01/PDFOzet/GunlukYarisProgrami/01.01.2027-Bursa-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogram
-ISTANBUL: Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-01/PDFOzet/GunlukYarisProgrami/01.01.2027-%C4%B0stanbul-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resm
+BURSA: Resmî 2027 yıllık yarış takvimine göre hipodrom sezonu dışında; program sorgusu atlandı.
+ISTANBUL: Resmî 2027 yıllık yarış takvimine göre hipodrom sezonu dışında; program sorgusu atlandı.
 IZMIR: 6 koşu, 41 at okundu. 1 güncel Altılı başlangıcı, 1 kupon oluşturuldu.
-KOCAELI: Okuma hatası: HTML kaynağı erişim/ayrıştırma sorunu (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF de bulunamadı (Bu tarih/hipodrom icin resmi program PDF'i bulunamadi (tum adresler 404): https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-01/PDFOzet/GunlukYarisProgrami/01.01.2027-Kocaeli-GunlukYarisProgrami-TR.pdf | https://medya-cdn.tjk.org/resmiprogr
+KOCAELI: Resmî 2027 yıllık yarış takvimine göre hipodrom sezonu dışında; program sorgusu atlandı.
 
 Toplam doğrulanan koşu: 14
 Toplam okunan at: 107
