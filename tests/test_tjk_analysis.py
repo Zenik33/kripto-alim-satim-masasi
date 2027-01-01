@@ -27,10 +27,29 @@ from tjk_analiz import (
     format_prediction_performance,
     evaluate_prediction_snapshot,
     parse_race_results,
+    track_is_in_official_season,
 )
 
 
 class TJKAnalysisTests(unittest.TestCase):
+    def test_official_2027_season_calendar_marks_boundaries_correctly(self):
+        from datetime import date
+
+        self.assertFalse(track_is_in_official_season("Adana", date(2027, 1, 1)))
+        self.assertTrue(track_is_in_official_season("Adana", date(2027, 1, 2)))
+        self.assertFalse(track_is_in_official_season("Bursa", date(2027, 1, 3)))
+        self.assertTrue(track_is_in_official_season("Bursa", date(2027, 1, 4)))
+        self.assertFalse(track_is_in_official_season("Ankara", date(2027, 4, 14)))
+        self.assertTrue(track_is_in_official_season("Ankara", date(2027, 4, 15)))
+        self.assertTrue(track_is_in_official_season("Antalya", date(2027, 1, 1)))
+        self.assertTrue(track_is_in_official_season("Izmir", date(2027, 1, 1)))
+
+    def test_official_season_calendar_does_not_guess_unknown_year_or_track(self):
+        from datetime import date
+
+        self.assertIsNone(track_is_in_official_season("Adana", date(2028, 1, 1)))
+        self.assertIsNone(track_is_in_official_season("Unknown", date(2027, 1, 1)))
+
     def test_official_pdf_fetch_classifies_all_404_responses_as_unpublished(self):
         def not_found_response():
             response = Mock()
