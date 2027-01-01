@@ -1275,7 +1275,7 @@ def format_prediction_performance(metrics):
             "Henüz sonuçla eşleşen tahmin arşivi yok; başarı oranı hesaplanmadı.",
         ]
 
-    def ratio(hits, sample):
+    def ratio(hits, sample, annotate_small_sample=False):
         if (
             not isinstance(sample, int) or isinstance(sample, bool)
             or sample <= 0 or not isinstance(hits, int)
@@ -1291,10 +1291,15 @@ def format_prediction_performance(metrics):
         ) / denominator
         lower = max(0.0, (center - margin) * 100)
         upper = min(100.0, (center + margin) * 100)
-        return (
+        result = (
             f"{hits}/{sample} (%{100.0 * rate:.1f}; "
             f"%{lower:.1f}-%{upper:.1f} %95 güven aralığı)"
         )
+        if annotate_small_sample and sample < 10:
+            result += " ⚠️ çok küçük örneklem"
+        elif annotate_small_sample and sample < 30:
+            result += " ⚠️ küçük örneklem"
+        return result
 
     if evaluated < 10:
         sample_note = "⚠️ Çok küçük örneklem: oranlar yalnızca ön gözlemdir."
@@ -1379,16 +1384,16 @@ def format_prediction_performance(metrics):
             lines.append(title)
             for label, cohort in sorted(cohorts.items()):
                 lines.append(
-                    f"- {label}: ilk 1 {ratio(cohort['top1_hits'], cohort['sample'])}; "
-                    f"ilk 3 {ratio(cohort['top3_hits'], cohort['sample'])}"
+                    f"- {label}: ilk 1 {ratio(cohort['top1_hits'], cohort['sample'], True)}; "
+                    f"ilk 3 {ratio(cohort['top3_hits'], cohort['sample'], True)}"
                 )
     if metrics.get("tracks"):
         lines.append("Hipodrom kırılımı:")
         for track, values in metrics["tracks"].items():
             lines.append(
                 f"- {track.upper()}: "
-                f"ilk 3 {ratio(values.get('top3_hits', 0), values.get('evaluated_races', 0))}; "
-                f"Altılı ayak {ratio(values.get('sixfold_leg_hits', 0), values.get('sixfold_leg_sample', 0))}"
+                f"ilk 3 {ratio(values.get('top3_hits', 0), values.get('evaluated_races', 0), True)}; "
+                f"Altılı ayak {ratio(values.get('sixfold_leg_hits', 0), values.get('sixfold_leg_sample', 0), True)}"
             )
     return lines
 
