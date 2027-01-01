@@ -2,6 +2,38 @@
   "schema_version": 1,
   "date": "2027-01-01",
   "track": "izmir",
-  "updated_at": "2027-01-01T11:56:52.446265+03:00",
-  "coupons": []
+  "updated_at": "2027-01-01T19:57:38.564228+03:00",
+  "coupons": [
+    {
+      "start_number": 1,
+      "coupon_number": 1,
+      "evaluated_legs": 2,
+      "hit_legs": 1,
+      "missed_legs": 1,
+      "complete": false,
+      "all_legs_hit": null,
+      "legs": [
+        {
+          "race_number": 1,
+          "winner": 1,
+          "selected_numbers": [
+            2,
+            3,
+            6,
+            7
+          ],
+          "hit": false
+        },
+        {
+          "race_number": 2,
+          "winner": 2,
+          "selected_numbers": [
+            2,
+            5
+          ],
+          "hit": true
+        }
+      ]
+    }
+  ]
 }

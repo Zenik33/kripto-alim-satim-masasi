@@ -133,5 +133,64 @@
         3
       ]
     }
-  ]
+  ],
+  "result_status": "matched",
+  "result_matched_at": "2027-01-01T19:57:38.564228+03:00",
+  "published_result": {
+    "source": "https://tjkbulten.com/sonuclar/1-ocak-2027/izmir/1-kosu",
+    "captured_at": "2027-01-01T19:57:38.564228+03:00",
+    "finish_order": [
+      {
+        "position": 1,
+        "number": 1,
+        "name": ""
+      },
+      {
+        "position": 2,
+        "number": 7,
+        "name": ""
+      },
+      {
+        "position": 3,
+        "number": 2,
+        "name": ""
+      },
+      {
+        "position": 4,
+        "number": 6,
+        "name": ""
+      }
+    ],
+    "evaluation": {
+      "schema_version": 1,
+      "winner_number": 1,
+      "winner_prediction_rank": 6,
+      "winner_in_top3": false,
+      "winner_in_top5": false,
+      "ordered_pair": {
+        "first_finished_first": false,
+        "exact_ordered_pair": false,
+        "alternative_finished_second": false
+      },
+      "sixfold_coupons": [
+        {
+          "start_number": 1,
+          "coupon_number": 1,
+          "evaluated_legs": 1,
+          "hit_legs": 0,
+          "all_legs_hit": null,
+          "complete": false,
+          "legs": [
+            {
+              "start_number": 1,
+              "race_number": 1,
+              "winner": 1,
+              "hit": false
+            }
+          ]
+        }
+      ],
+      "resulting_horses": 4
+    }
+  }
 }

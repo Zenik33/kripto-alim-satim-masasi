@@ -124,5 +124,80 @@
         5
       ]
     }
-  ]
+  ],
+  "result_status": "matched",
+  "result_matched_at": "2027-01-01T19:57:38.564228+03:00",
+  "published_result": {
+    "source": "https://tjkbulten.com/sonuclar/1-ocak-2027/antalya/6-kosu",
+    "captured_at": "2027-01-01T19:57:38.564228+03:00",
+    "finish_order": [
+      {
+        "position": 1,
+        "number": 4,
+        "name": ""
+      },
+      {
+        "position": 2,
+        "number": 1,
+        "name": ""
+      },
+      {
+        "position": 3,
+        "number": 7,
+        "name": ""
+      },
+      {
+        "position": 4,
+        "number": 3,
+        "name": ""
+      }
+    ],
+    "evaluation": {
+      "schema_version": 1,
+      "winner_number": 4,
+      "winner_prediction_rank": 2,
+      "winner_in_top3": true,
+      "winner_in_top5": true,
+      "ordered_pair": {
+        "first_finished_first": false,
+        "exact_ordered_pair": false,
+        "alternative_finished_second": false
+      },
+      "sixfold_coupons": [
+        {
+          "start_number": 1,
+          "coupon_number": 1,
+          "evaluated_legs": 1,
+          "hit_legs": 1,
+          "all_legs_hit": null,
+          "complete": false,
+          "legs": [
+            {
+              "start_number": 1,
+              "race_number": 6,
+              "winner": 4,
+              "hit": true
+            }
+          ]
+        },
+        {
+          "start_number": 3,
+          "coupon_number": 2,
+          "evaluated_legs": 1,
+          "hit_legs": 0,
+          "all_legs_hit": null,
+          "complete": false,
+          "legs": [
+            {
+              "start_number": 3,
+              "race_number": 6,
+              "winner": 4,
+              "hit": false
+            }
+          ]
+        }
+      ],
+      "resulting_horses": 4
+    }
+  }
 }
