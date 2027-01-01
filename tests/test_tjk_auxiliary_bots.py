@@ -45,6 +45,13 @@ class TJKAuxiliaryBotTests(unittest.TestCase):
         self.assertIn("ADANA: 8 kosu okundu. | Kaynak: TJK resmi PDF", message)
         self.assertNotIn("Kaynak: tjkbulten.com", message)
 
+    def test_haberci_identifies_track_outside_official_season(self):
+        message = report_haberci({
+            "status": {"ADANA": "Resmî 2027 yıllık yarış takvimine göre sezon dışında."},
+            "track_details": {"ADANA": {"source_kind": "NOT_SCHEDULED"}},
+        })
+        self.assertIn("Kaynak: TJK resmi yillik takvimine gore sezon disi", message)
+
     def test_haberci_reports_html_source_per_track(self):
         message = report_haberci({
             "status": {"BURSA": "8 kosu okundu."},
