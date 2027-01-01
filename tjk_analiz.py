@@ -1708,6 +1708,30 @@ TRACKS = {
     "KOCAELI": "kocaeli",
 }
 
+# TJK 2027 resmi yillik yaris takvimindeki sezon araliklari.
+# Sezon disi tarihleri kesin olarak ayirt eder; sezon icindeki gunlerde
+# gunluk program yine resmi HTML/PDF kaynagindan dogrulanir.
+OFFICIAL_CALENDAR_SOURCE_URL = "https://medya-cdn.tjk.org/medyaftp/docs/2027takvim.pdf"
+OFFICIAL_SEASON_WINDOWS = {
+    "ADANA": (("2027-01-02", "2027-04-11"), ("2027-04-18", "2027-11-14"), ("2027-11-16", "2027-12-28")),
+    "ANKARA": (("2027-04-15", "2027-11-13"),),
+    "ANTALYA": (("2027-01-01", "2027-04-09"), ("2027-04-15", "2027-11-09"), ("2027-11-16", "2027-12-31")),
+    "BURSA": (("2027-01-04", "2027-04-05"), ("2027-04-12", "2027-11-12"), ("2027-11-15", "2027-12-27")),
+    "ISTANBUL": (("2027-01-02", "2027-04-10"), ("2027-04-14", "2027-11-14"), ("2027-11-17", "2027-12-29")),
+    "IZMIR": (("2027-01-01", "2027-04-11"), ("2027-04-17", "2027-11-13"), ("2027-11-18", "2027-12-31")),
+    "KOCAELI": (("2027-01-07", "2027-04-08"), ("2027-04-13", "2027-11-09"), ("2027-11-18", "2027-12-30")),
+}
+
+
+def track_is_in_official_season(track_name, race_date):
+    """Return True/False for known official seasons, or None if unknown."""
+    track_key = normalize(track_name).upper()
+    windows = OFFICIAL_SEASON_WINDOWS.get(track_key)
+    if windows is None or getattr(race_date, "year", None) != 2027:
+        return None
+    day = race_date.strftime("%Y-%m-%d")
+    return any(start <= day <= end for start, end in windows)
+
 BUDGET_PER_COUPON = 100.0
 UNIT_PRICE = 1.25
 MAX_COMBINATIONS = int(BUDGET_PER_COUPON / UNIT_PRICE)
@@ -4842,6 +4866,25 @@ def main():
 
     for track_name, track_slug in TRACKS.items():
         try:
+            if track_is_in_official_season(track_name, now.date()) is False:
+                message = (
+                    "Resmî 2027 yıllık yarış takvimine göre hipodrom sezonu dışında; "
+                    "program sorgusu atlandı."
+                )
+                status[track_name] = message
+                state_details[track_name] = {
+                    "race_count": 0,
+                    "horse_count": 0,
+                    "source_kind": "NOT_SCHEDULED",
+                    "source_url": OFFICIAL_CALENDAR_SOURCE_URL,
+                    "sixfold_starts": [],
+                    "coupon_count": 0,
+                    "coupons": [],
+                    "strongest_ordered_pair": None,
+                }
+                print(f"{track_name}: {message}", flush=True)
+                continue
+
             print(
                 f"{track_name}: program sayfası okunuyor..."
             )
