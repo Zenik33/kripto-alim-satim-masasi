@@ -3141,7 +3141,7 @@ class TJKAnalysisTests(unittest.TestCase):
                 },
             },
         })
-        report = "\\n".join(lines)
+        report = "\n".join(lines)
         self.assertIn("Çim: ilk 1 2/2", report)
         self.assertIn("çok küçük örneklem", report)
         self.assertIn("Kum: ilk 1 6/12", report)
