@@ -3120,6 +3120,34 @@ class TJKAnalysisTests(unittest.TestCase):
         self.assertIn("Kazanan ilk sıradaki tahminde: 1/4 (%25.0; %4.6-%69.9 %95 güven aralığı)", report)
         self.assertIn("Kazanan ilk 3 tahminde: 3/4 (%75.0;", report)
         self.assertIn("Kazanan ilk 5 tahminde: 4/4 (%100.0;", report)
+
+    def test_performance_report_marks_small_cohort_samples_inline(self):
+        lines = format_prediction_performance({
+            "overall": {
+                "evaluated_races": 45,
+                "top1_hits": 20,
+                "top3_hits": 35,
+                "surface_cohorts": {
+                    "Çim": {"sample": 2, "top1_hits": 2, "top3_hits": 2},
+                    "Kum": {"sample": 12, "top1_hits": 6, "top3_hits": 9},
+                },
+            },
+            "tracks": {
+                "ANTALYA": {
+                    "evaluated_races": 1,
+                    "top3_hits": 1,
+                    "sixfold_leg_hits": 1,
+                    "sixfold_leg_sample": 1,
+                },
+            },
+        })
+        report = "\n".join(lines)
+        self.assertIn("Çim: ilk 1 2/2", report)
+        self.assertIn("çok küçük örneklem", report)
+        self.assertIn("Kum: ilk 1 6/12", report)
+        self.assertIn("küçük örneklem", report)
+        self.assertIn("ANTALYA: ilk 3 1/1", report)
+
     def test_performance_report_warns_about_very_small_samples(self):
         lines = format_prediction_performance({
             "overall": {"evaluated_races": 4},
