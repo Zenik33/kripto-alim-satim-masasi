@@ -1,0 +1,144 @@
+MASA TARAYICI 9.12
+Saat: 2027-01-02 13:32 UTC
+Piyasa: Binance Spot USDT pariteleri
+USDT/TRY kuru: 51.8100
+Portfoy para birimi: TL
+Puanlar kazanma olasiligi degildir.
+Gercek emir gonderimi kapali.
+Yalnizca kapanmis mumlar analiz edilir.
+Haftalik veri yetersizse haftalik agirlik cikarilir.
+Gunluk ve 4 saatlik agirliklar yeniden olceklenir.
+----------------------------------------
+Taranan: 150
+Analiz edilen: 150
+Analiz hatasi: 0
+Birlesik AL adayi: 0
+Bu taramada acilan sanal pozisyon: 0
+Acik sanal pozisyon: 1
+----------------------------------------
+SANAL PORTFOY - TL
+Baslangic: 100.00 TL
+Nakit: 70.71 TL
+Acik pozisyon maliyeti: 20.00 TL
+Acik pozisyon piyasa degeri: 20.03 TL
+Toplam deger: 90.74 TL
+Toplam sonuc: -9.26 TL
+Gunluk degisim: %+0.03
+Gunluk zarar kilidi: PASIF
+Pozisyon yonetimi: ACIK
+----------------------------------------
+PORTFOY MUTABAKATI
+Kapanan islemler net sonucu: -4.27 TL
+Eski donem aciklanamayan fark: -5.0201 TL
+Not: Toplam sonuc eski donem farkini da icerir; islem performansindan ayri degerlendirilmelidir.
+Acik pozisyon gerceklesmemis sonucu: +0.03 TL
+Beklenen portfoy degeri: 90.74 TL
+Gercek portfoy degeri: 90.74 TL
+Aciklanamayan fark: +0.0000 TL
+Nakit + maliyet mutabakat farki: +0.0000 TL
+Mutabakat: BASARILI
+----------------------------------------
+MIKTAR KONTROLU
+Otomatik coin miktari duzeltmesi kapali.
+Mevcut pozisyon miktarlari korunuyor.
+----------------------------------------
+ISLEM PERFORMANSI
+Kapanan kayit: 31
+Kar / Zarar / Basabasa: 11 / 20 / 0
+Basari orani: %35.5
+Kar faktoru: 0.474
+Ortalama kazanan: +0.3503 TL
+Ortalama kaybeden: -0.4064 TL
+Getiri/zarar orani: 0.86
+Beklenen sonuc/islem: -0.1379 TL
+Maks. kapanis bazli dusus: %5.09
+Not: Kapanis bazli dusus, acik pozisyon ici dususu kapsamaz.
+Islem basina sonuc: -0.1379 TL
+Toplam gerceklesmis sonuc: -4.27 TL
+Mum verisi uyarili kapanan islem: 0
+Strateji v7.3 kohortu: henuz kapanmis islem yok.
+Versiyonu kaydedilmemis gecmis islemler: 31 | net -4.27 TL
+----------------------------------------
+ACIK POZISYONLAR
+QNTUSDT: giris 116.08801500 USDT | son 116.40000000 USDT | degisim %+0.27 | maliyet 20.00 TL | deger 20.03 TL
+ESKI DONEM FARKININ ILK KAYITLI DENETIMI
+Denetim tarihi: 2026-12-22T08:56:08.350236+00:00
+O tarihteki nakit: 91.2698 TL
+O tarihe kadar kapanan eski islem sonucu: -3.7101 TL (29 kayit)
+Hesaplanan eski donem farki: -5.0201 TL
+Kayitli fark ile hesap arasindaki fark: +0.000000 TL
+Bu denetim noktasi farkin nerede gorundugunu gosterir; onceki hareketlerin nedenini tek basina kanitlamaz.
+----------------------------------------
+GOLGE SINYAL TAKIBI (KOMISYON + KAYMA SONRASI)
+4h: 417 olcum (daha genis, yine de kesin degil) | Net basari %95 aralik: %36.9-%46.3 | Bekleyen: 7 | Kacirilan: 216 | Gecersiz olcum: 0 | Basari %41.5 | Net ortalama -0.25% | Medyan -0.36% | Kar faktoru 0.80
+  BTC PIYASA REJIMI (net ortalama / ornek):
+    bull_high_vol: -0.23% / 152 (daha genis, yine de kesin degil; basari %38.2)
+    bull_normal_vol: -0.30% / 58 (sinirli; basari %39.7)
+    sideways_high_vol: -0.36% / 193 (daha genis, yine de kesin degil; basari %42.0)
+    sideways_normal_vol: +1.16% / 14 (kesifsel; basari %78.6)
+  PUAN ARALIGI (net ortalama / ornek):
+    55-59: -0.81% / 169 (daha genis, yine de kesin degil)
+    60-64: +0.12% / 143 (daha genis, yine de kesin degil)
+    65-69: +0.44% / 61 (sinirli)
+    70-74: -0.39% / 31 (sinirli)
+    75-79: -0.16% / 12 (kesifsel)
+    80+: +1.11% / 1 (kesifsel)
+  RED NEDENI (net ortalama / ornek):
+    Gunluk puan yetersiz: +0.11% / 117 (daha genis, yine de kesin degil)
+    4 saatlik hacim filtresi: -0.45% / 96 (sinirli)
+    Gunluk hacim filtresi: +0.51% / 44 (sinirli)
+  Onayli: 2 olcum (kesifsel) | Basari %95 aralik: %0.0-%65.8 | Bekleyen 0 | Kacirilan 0 | Gecersiz 0 | Basari %0.0 | Ortalama -2.66%
+  Reddedilen yakin aday: 415 olcum (daha genis, yine de kesin degil) | Basari %95 aralik: %37.0-%46.5 | Bekleyen 7 | Kacirilan 216 | Gecersiz 0 | Basari %41.7 | Ortalama -0.24%
+12h: 491 olcum (daha genis, yine de kesin degil) | Net basari %95 aralik: %35.3-%43.9 | Bekleyen: 25 | Kacirilan: 124 | Gecersiz olcum: 0 | Basari %39.5 | Net ortalama -1.03% | Medyan -1.05% | Kar faktoru 0.58
+  BTC PIYASA REJIMI (net ortalama / ornek):
+    bull_high_vol: -1.49% / 152 (daha genis, yine de kesin degil; basari %28.9)
+    bull_normal_vol: -1.36% / 107 (daha genis, yine de kesin degil; basari %41.1)
+    sideways_high_vol: -0.61% / 218 (daha genis, yine de kesin degil; basari %44.0)
+    sideways_normal_vol: +0.03% / 14 (kesifsel; basari %71.4)
+  PUAN ARALIGI (net ortalama / ornek):
+    55-59: -1.73% / 193 (daha genis, yine de kesin degil)
+    60-64: -0.98% / 173 (daha genis, yine de kesin degil)
+    65-69: +0.21% / 73 (sinirli)
+    70-74: -0.30% / 37 (sinirli)
+    75-79: -0.34% / 13 (kesifsel)
+    80+: -0.34% / 2 (kesifsel)
+  RED NEDENI (net ortalama / ornek):
+    Gunluk puan yetersiz: -0.50% / 150 (daha genis, yine de kesin degil)
+    4 saatlik hacim filtresi: -2.05% / 102 (daha genis, yine de kesin degil)
+    Gunluk hacim filtresi: -0.51% / 70 (sinirli)
+  Onayli: 1 olcum (kesifsel) | Basari %95 aralik: %0.0-%79.3 | Bekleyen 1 | Kacirilan 0 | Gecersiz 0 | Basari %0.0 | Ortalama -3.23%
+  Reddedilen yakin aday: 490 olcum (daha genis, yine de kesin degil) | Basari %95 aralik: %35.4-%44.0 | Bekleyen 24 | Kacirilan 124 | Gecersiz 0 | Basari %39.6 | Ortalama -1.02%
+24h: 434 olcum (daha genis, yine de kesin degil) | Net basari %95 aralik: %32.5-%41.5 | Bekleyen: 87 | Kacirilan: 119 | Gecersiz olcum: 0 | Basari %36.9 | Net ortalama -0.66% | Medyan -1.52% | Kar faktoru 0.77
+  BTC PIYASA REJIMI (net ortalama / ornek):
+    bull_high_vol: -3.23% / 152 (daha genis, yine de kesin degil; basari %20.4)
+    bull_normal_vol: -1.35% / 99 (sinirli; basari %25.3)
+    sideways_high_vol: +2.22% / 169 (daha genis, yine de kesin degil; basari %58.0)
+    sideways_normal_vol: -2.64% / 14 (kesifsel; basari %42.9)
+  PUAN ARALIGI (net ortalama / ornek):
+    55-59: -0.71% / 166 (daha genis, yine de kesin degil)
+    60-64: -1.21% / 154 (daha genis, yine de kesin degil)
+    65-69: +0.24% / 71 (sinirli)
+    70-74: -0.32% / 31 (sinirli)
+    75-79: +0.98% / 11 (kesifsel)
+    80+: -0.30% / 1 (kesifsel)
+  RED NEDENI (net ortalama / ornek):
+    Gunluk puan yetersiz: +1.44% / 132 (daha genis, yine de kesin degil)
+    4 saatlik hacim filtresi: -3.90% / 90 (sinirli)
+    Gunluk hacim filtresi: +0.55% / 71 (sinirli)
+  Onayli: 0 olcum (kesifsel) | Basari %95 aralik: hesaplanamadi | Bekleyen 2 | Kacirilan 0 | Gecersiz 0 | Basari veri yok | Ortalama veri yok
+  Reddedilen yakin aday: 434 olcum (daha genis, yine de kesin degil) | Basari %95 aralik: %32.5-%41.5 | Bekleyen 85 | Kacirilan 119 | Gecersiz 0 | Basari %36.9 | Ortalama -0.66%
+----------------------------------------
+EN COK RED NEDENLERI
+Gunluk puan yetersiz: 109
+4 saatlik puan yetersiz: 35
+Gunluk oynaklik siniri: 3
+4 saatlik hacim filtresi: 1
+Gunluk: Yetersiz kapanmis mum: 31/50: 1
+4 saatlik oynaklik siniri: 1
+----------------------------------------
+GERCEK EMIR: KAPALI
+Baslangic sanal sermayesi: 100 TL
+Islem limiti: 20 TL
+Risk bazli pozisyon boyutlandirma aktif.
+Komisyon ve kayma TL hesabina dahildir.
+Sinyal puani kazanc olasiligi degildir.
