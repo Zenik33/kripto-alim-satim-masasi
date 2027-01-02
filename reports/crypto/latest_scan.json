@@ -1,33 +1,33 @@
 {
-  "generated_at": "2027-01-02T00:07:08.550348+00:00",
+  "generated_at": "2027-01-02T06:01:18.421821+00:00",
   "version": "9.12",
   "strategy_version": "v7.3",
-  "usdttry": 51.73,
+  "usdttry": 51.82,
   "market_regime": "sideways_high_vol",
   "shadow_statistics": {
     "4h": {
-      "count": 337,
-      "pending": 62,
+      "count": 383,
+      "pending": 29,
       "missed": 216,
       "invalid": 0,
-      "wins": 164,
-      "losses": 173,
-      "win_rate": 48.6646884272997,
+      "wins": 167,
+      "losses": 216,
+      "win_rate": 43.60313315926893,
       "win_rate_ci_95": [
-        43.37338003239025,
-        53.986097214518566
+        38.724556404726016,
+        48.608760384368026
       ],
       "sample_strength": "daha genis, yine de kesin degil",
-      "average": 0.35110176950236804,
-      "median": -0.06674168548693737,
-      "profit_factor": 1.394328811213224,
+      "average": -0.02334530178617959,
+      "median": -0.2412008206963634,
+      "profit_factor": 0.9793253744144306,
       "best": 19.779980379081774,
       "worst": -15.508093791516098,
       "invalid_kind_records": 0,
       "cohorts": {
         "approved": {
           "count": 0,
-          "pending": 1,
+          "pending": 2,
           "missed": 0,
           "invalid": 0,
           "wins": 0,
@@ -42,118 +42,118 @@
           "worst": null
         },
         "rejected_near_miss": {
-          "count": 337,
-          "pending": 61,
+          "count": 383,
+          "pending": 27,
           "missed": 216,
           "invalid": 0,
-          "wins": 164,
-          "losses": 173,
-          "win_rate": 48.6646884272997,
+          "wins": 167,
+          "losses": 216,
+          "win_rate": 43.60313315926893,
           "win_rate_ci_95": [
-            43.37338003239025,
-            53.986097214518566
+            38.724556404726016,
+            48.608760384368026
           ],
           "sample_strength": "daha genis, yine de kesin degil",
-          "average": 0.35110176950236804,
-          "median": -0.06674168548693737,
-          "profit_factor": 1.394328811213224,
+          "average": -0.02334530178617959,
+          "median": -0.2412008206963634,
+          "profit_factor": 0.9793253744144306,
           "best": 19.779980379081774,
           "worst": -15.508093791516098
         }
       },
       "score_bands": {
         "55-59": {
-          "count": 138,
-          "pending": 25,
+          "count": 154,
+          "pending": 14,
           "missed": 71,
           "invalid": 0,
           "wins": 62,
-          "losses": 76,
-          "win_rate": 44.927536231884055,
+          "losses": 92,
+          "win_rate": 40.25974025974026,
           "win_rate_ci_95": [
-            36.87765028092076,
-            53.25218468991996
+            32.84219757954319,
+            48.151406134560055
           ],
           "sample_strength": "daha genis, yine de kesin degil",
-          "average": -0.27998649916537,
-          "median": -0.19558763151373837,
-          "profit_factor": 0.7798696389478881,
+          "average": -0.5579012027109803,
+          "median": -0.522394849651836,
+          "profit_factor": 0.6143814763022628,
           "best": 17.242399207424963,
           "worst": -15.508093791516098
         },
         "60-64": {
-          "count": 115,
-          "pending": 21,
+          "count": 133,
+          "pending": 8,
           "missed": 71,
           "invalid": 0,
-          "wins": 62,
-          "losses": 53,
-          "win_rate": 53.91304347826087,
+          "wins": 63,
+          "losses": 70,
+          "win_rate": 47.368421052631575,
           "win_rate_ci_95": [
-            44.82360194190831,
-            62.74950377191581
+            39.07603383548076,
+            55.8085626614909
           ],
           "sample_strength": "daha genis, yine de kesin degil",
-          "average": 0.8434698212481644,
-          "median": 0.3010544424327799,
-          "profit_factor": 2.60656873508212,
+          "average": 0.2776721096431481,
+          "median": -0.10031580439496812,
+          "profit_factor": 1.2958078114424154,
           "best": 19.779980379081774,
-          "worst": -4.805785671774809
+          "worst": -10.420247196040478
         },
         "65-69": {
-          "count": 53,
-          "pending": 7,
+          "count": 60,
+          "pending": 0,
           "missed": 48,
           "invalid": 0,
-          "wins": 25,
-          "losses": 28,
-          "win_rate": 47.16981132075472,
+          "wins": 27,
+          "losses": 33,
+          "win_rate": 45.0,
           "win_rate_ci_95": [
-            34.3820276089814,
-            60.34014769924354
+            33.09345385376082,
+            57.5082854510185
           ],
           "sample_strength": "sinirli",
-          "average": 0.7307788987032416,
-          "median": -0.16088523681789813,
-          "profit_factor": 1.9578352401972772,
+          "average": 0.4471513532437241,
+          "median": -0.23761928825953293,
+          "profit_factor": 1.5053286019464918,
           "best": 11.04179351588661,
           "worst": -11.106029259845652
         },
         "70-74": {
-          "count": 22,
-          "pending": 6,
+          "count": 26,
+          "pending": 4,
           "missed": 17,
           "invalid": 0,
           "wins": 10,
-          "losses": 12,
-          "win_rate": 45.45454545454545,
+          "losses": 16,
+          "win_rate": 38.46153846153847,
           "win_rate_ci_95": [
-            26.920014432004848,
-            65.34052671095844
+            22.42835951183443,
+            57.46547996057993
           ],
           "sample_strength": "kesifsel",
-          "average": 0.581775008532066,
-          "median": -0.10837084274345488,
-          "profit_factor": 2.0351076468453426,
+          "average": 0.19214401826113497,
+          "median": -0.3206520405373725,
+          "profit_factor": 1.2477033973324096,
           "best": 5.958462592143898,
           "worst": -3.6228989848560267
         },
         "75-79": {
-          "count": 8,
+          "count": 9,
           "pending": 3,
           "missed": 7,
           "invalid": 0,
           "wins": 4,
-          "losses": 4,
-          "win_rate": 50.0,
+          "losses": 5,
+          "win_rate": 44.44444444444444,
           "win_rate_ci_95": [
-            21.521252682444185,
-            78.47874731755581
+            18.8775429471914,
+            73.33526542559703
           ],
           "sample_strength": "kesifsel",
-          "average": 0.915101490199241,
-          "median": 0.08901473774333701,
-          "profit_factor": 1.6446745719257532,
+          "average": 0.7901175953803921,
+          "median": -0.20975356317040061,
+          "profit_factor": 1.6148467223363052,
           "best": 8.695243479473147,
           "worst": -4.9201639490119575
         },
@@ -179,156 +179,156 @@
       },
       "rejection_reasons": {
         "Gunluk puan yetersiz": {
-          "count": 98,
-          "pending": 16,
+          "count": 112,
+          "pending": 3,
           "missed": 75,
           "invalid": 0,
-          "wins": 52,
-          "losses": 46,
-          "win_rate": 53.06122448979592,
+          "wins": 53,
+          "losses": 59,
+          "win_rate": 47.32142857142857,
           "win_rate_ci_95": [
-            43.25229169568011,
-            62.63921040169465
+            38.317607467487804,
+            56.50290606133086
           ],
-          "sample_strength": "sinirli",
-          "average": 0.5680994392742709,
-          "median": 0.150412749193507,
-          "profit_factor": 1.6520210114001936,
+          "sample_strength": "daha genis, yine de kesin degil",
+          "average": 0.16223687978718976,
+          "median": -0.13698762929846287,
+          "profit_factor": 1.1427486581649022,
           "best": 19.779980379081774,
           "worst": -8.418479772198339
         },
         "4 saatlik hacim filtresi": {
-          "count": 80,
-          "pending": 13,
+          "count": 92,
+          "pending": 4,
           "missed": 27,
           "invalid": 0,
-          "wins": 36,
-          "losses": 44,
-          "win_rate": 45.0,
+          "wins": 37,
+          "losses": 55,
+          "win_rate": 40.21739130434783,
           "win_rate_ci_95": [
-            34.57751037437976,
-            55.88068698826599
+            30.78479905397603,
+            50.43421231478242
           ],
           "sample_strength": "sinirli",
-          "average": 0.09691186281747644,
-          "median": -0.14727249007398524,
-          "profit_factor": 1.1122526492721108,
+          "average": -0.2470603647802548,
+          "median": -0.29955067398898527,
+          "profit_factor": 0.7722668314803065,
           "best": 8.709222889542545,
           "worst": -11.106029259845652
         },
         "Gunluk hacim filtresi": {
-          "count": 39,
-          "pending": 5,
+          "count": 43,
+          "pending": 1,
           "missed": 55,
           "invalid": 0,
           "wins": 20,
-          "losses": 19,
-          "win_rate": 51.28205128205128,
+          "losses": 23,
+          "win_rate": 46.51162790697674,
           "win_rate_ci_95": [
-            36.19910864569657,
-            66.1350712168669
+            32.51082626391856,
+            61.084610271127225
           ],
           "sample_strength": "sinirli",
-          "average": 0.8285068743623711,
-          "median": 0.04856542002640296,
-          "profit_factor": 2.9332421912608657,
+          "average": 0.6015023110013071,
+          "median": -0.05578429421880804,
+          "profit_factor": 2.1167335695195226,
           "best": 8.695243479473147,
-          "worst": -3.3104474342616874
+          "worst": -3.315400564633453
         },
         "Gunluk oynaklik siniri": {
-          "count": 28,
-          "pending": 12,
+          "count": 34,
+          "pending": 10,
           "missed": 21,
           "invalid": 0,
-          "wins": 11,
-          "losses": 17,
-          "win_rate": 39.285714285714285,
+          "wins": 12,
+          "losses": 22,
+          "win_rate": 35.294117647058826,
           "win_rate_ci_95": [
-            23.565451827580034,
-            57.591273965093706
+            21.487714895296072,
+            52.08634116998658
           ],
-          "sample_strength": "kesifsel",
-          "average": -0.3338381924072225,
-          "median": -0.795475247506261,
-          "profit_factor": 0.7461275963702724,
+          "sample_strength": "sinirli",
+          "average": -0.9415746721332843,
+          "median": -0.868087707269416,
+          "profit_factor": 0.46627320655675997,
           "best": 5.958462592143898,
-          "worst": -8.716898788156191
+          "worst": -10.420247196040478
         },
         "Haftalik puan yetersiz": {
-          "count": 35,
-          "pending": 7,
+          "count": 40,
+          "pending": 3,
           "missed": 7,
           "invalid": 0,
           "wins": 17,
-          "losses": 18,
-          "win_rate": 48.57142857142857,
+          "losses": 23,
+          "win_rate": 42.5,
           "win_rate_ci_95": [
-            32.993980391252734,
-            64.43146037328837
+            28.509168524815877,
+            57.805199563940015
           ],
           "sample_strength": "sinirli",
-          "average": 0.4525868785445345,
-          "median": -0.214843410330523,
-          "profit_factor": 1.639242322346458,
+          "average": -0.010658371815052692,
+          "median": -0.5306023994823161,
+          "profit_factor": 0.9896135094001399,
           "best": 11.04179351588661,
           "worst": -4.805785671774809
         },
         "4 saatlik puan yetersiz": {
-          "count": 26,
+          "count": 28,
           "pending": 4,
           "missed": 17,
           "invalid": 0,
           "wins": 13,
-          "losses": 13,
-          "win_rate": 50.0,
+          "losses": 15,
+          "win_rate": 46.42857142857143,
           "win_rate_ci_95": [
-            32.06030631500207,
-            67.93969368499792
+            29.531303739659588,
+            64.18760485789832
           ],
           "sample_strength": "kesifsel",
-          "average": 0.34336279193502056,
-          "median": -0.16153186158976984,
-          "profit_factor": 1.2060635018191885,
+          "average": 0.09454028486964576,
+          "median": -0.5444890956653958,
+          "profit_factor": 1.0533652109237293,
           "best": 17.242399207424963,
           "worst": -15.508093791516098
         },
         "4 saatlik oynaklik siniri": {
-          "count": 13,
+          "count": 14,
           "pending": 2,
           "missed": 8,
           "invalid": 0,
           "wins": 4,
-          "losses": 9,
-          "win_rate": 30.76923076923077,
+          "losses": 10,
+          "win_rate": 28.57142857142857,
           "win_rate_ci_95": [
-            12.680497161618087,
-            57.63111218666236
+            11.721187910109098,
+            54.64954117248438
           ],
           "sample_strength": "kesifsel",
-          "average": -0.4597700584292337,
-          "median": -1.5642498197734778,
-          "profit_factor": 0.6718168734779519,
+          "average": -0.620859116030339,
+          "median": -1.5911605933909778,
+          "profit_factor": 0.5846588679678166,
           "best": 6.696972085731079,
           "worst": -3.0569139013459257
         },
         "EMA20 uzama siniri": {
-          "count": 15,
-          "pending": 2,
+          "count": 17,
+          "pending": 0,
           "missed": 5,
           "invalid": 0,
           "wins": 9,
-          "losses": 6,
-          "win_rate": 60.0,
+          "losses": 8,
+          "win_rate": 52.94117647058824,
           "win_rate_ci_95": [
-            35.746442756507705,
-            80.17577191740534
+            30.962897311549487,
+            73.8351988039119
           ],
           "sample_strength": "kesifsel",
-          "average": 0.8183874886857493,
-          "median": 0.22044844336894798,
-          "profit_factor": 3.7118208557057453,
+          "average": 0.4337892832028208,
+          "median": 0.1668582001135288,
+          "profit_factor": 1.7821682744298828,
           "best": 3.832770580970668,
-          "worst": -2.2381705219947645
+          "worst": -4.6916409526678855
         },
         "Birlesik puan yetersiz": {
           "count": 3,
@@ -351,7 +351,7 @@
         },
         "Onayli AL adayi": {
           "count": 0,
-          "pending": 1,
+          "pending": 2,
           "missed": 0,
           "invalid": 0,
           "wins": 0,
@@ -406,21 +406,21 @@
           "worst": -8.418479772198339
         },
         "sideways_high_vol": {
-          "count": 113,
-          "pending": 62,
+          "count": 159,
+          "pending": 29,
           "missed": 73,
           "invalid": 0,
-          "wins": 72,
-          "losses": 41,
-          "win_rate": 63.716814159292035,
+          "wins": 75,
+          "losses": 84,
+          "win_rate": 47.16981132075472,
           "win_rate_ci_95": [
-            54.53576101068519,
-            71.99588525228965
+            39.56891555237967,
+            54.90424118398255
           ],
           "sample_strength": "daha genis, yine de kesin degil",
-          "average": 1.3749669221431828,
-          "median": 0.7429966772461327,
-          "profit_factor": 2.763302189326977,
+          "average": 0.17678437292940158,
+          "median": -0.19515229773139353,
+          "profit_factor": 1.1274592683402704,
           "best": 19.779980379081774,
           "worst": -15.508093791516098
         },
@@ -446,28 +446,28 @@
       }
     },
     "12h": {
-      "count": 415,
-      "pending": 76,
+      "count": 429,
+      "pending": 75,
       "missed": 124,
       "invalid": 0,
       "wins": 192,
-      "losses": 223,
-      "win_rate": 46.265060240963855,
+      "losses": 237,
+      "win_rate": 44.75524475524475,
       "win_rate_ci_95": [
-        41.52405402418346,
-        51.07457992239684
+        40.1171072926383,
+        49.48647979326101
       ],
       "sample_strength": "daha genis, yine de kesin degil",
-      "average": -0.2290827686987199,
-      "median": -0.2995506739889797,
-      "profit_factor": 0.8805811020157173,
+      "average": -0.32614875839328217,
+      "median": -0.3691253071543943,
+      "profit_factor": 0.8336189762832722,
       "best": 51.73195383019391,
       "worst": -20.996136432430788,
       "invalid_kind_records": 0,
       "cohorts": {
         "approved": {
           "count": 0,
-          "pending": 1,
+          "pending": 2,
           "missed": 0,
           "invalid": 0,
           "wins": 0,
@@ -482,118 +482,118 @@
           "worst": null
         },
         "rejected_near_miss": {
-          "count": 415,
-          "pending": 75,
+          "count": 429,
+          "pending": 73,
           "missed": 124,
           "invalid": 0,
           "wins": 192,
-          "losses": 223,
-          "win_rate": 46.265060240963855,
+          "losses": 237,
+          "win_rate": 44.75524475524475,
           "win_rate_ci_95": [
-            41.52405402418346,
-            51.07457992239684
+            40.1171072926383,
+            49.48647979326101
           ],
           "sample_strength": "daha genis, yine de kesin degil",
-          "average": -0.2290827686987199,
-          "median": -0.2995506739889797,
-          "profit_factor": 0.8805811020157173,
+          "average": -0.32614875839328217,
+          "median": -0.3691253071543943,
+          "profit_factor": 0.8336189762832722,
           "best": 51.73195383019391,
           "worst": -20.996136432430788
         }
       },
       "score_bands": {
         "55-59": {
-          "count": 164,
-          "pending": 29,
+          "count": 168,
+          "pending": 30,
           "missed": 41,
           "invalid": 0,
           "wins": 66,
-          "losses": 98,
-          "win_rate": 40.243902439024396,
+          "losses": 102,
+          "win_rate": 39.285714285714285,
           "win_rate_ci_95": [
-            33.04480764064882,
-            47.889597179133645
+            32.219093669811954,
+            46.83138072055685
           ],
           "sample_strength": "daha genis, yine de kesin degil",
-          "average": -1.0828336730775443,
-          "median": -0.8901348768677431,
-          "profit_factor": 0.5215867130727694,
+          "average": -1.1341737866140216,
+          "median": -1.0560426971931547,
+          "profit_factor": 0.5039949003034664,
           "best": 17.90854920292171,
           "worst": -20.996136432430788
         },
         "60-64": {
-          "count": 146,
-          "pending": 27,
+          "count": 152,
+          "pending": 26,
           "missed": 34,
           "invalid": 0,
           "wins": 69,
-          "losses": 77,
-          "win_rate": 47.26027397260274,
+          "losses": 83,
+          "win_rate": 45.39473684210527,
           "win_rate_ci_95": [
-            39.33633868890977,
-            55.324690024077825
+            37.69053862714339,
+            53.325980710440426
           ],
           "sample_strength": "daha genis, yine de kesin degil",
-          "average": -0.13244466944905214,
-          "median": -0.29855426733971235,
-          "profit_factor": 0.9250363408419424,
+          "average": -0.26232213869852056,
+          "median": -0.3134172177061023,
+          "profit_factor": 0.856822708192119,
           "best": 21.644739024342563,
           "worst": -11.314932899410724
         },
         "65-69": {
-          "count": 64,
-          "pending": 9,
+          "count": 66,
+          "pending": 7,
           "missed": 35,
           "invalid": 0,
           "wins": 31,
-          "losses": 33,
-          "win_rate": 48.4375,
+          "losses": 35,
+          "win_rate": 46.96969696969697,
           "win_rate_ci_95": [
-            36.6333485657839,
-            60.418607756000966
+            35.430230971911904,
+            58.84252337506756
           ],
           "sample_strength": "sinirli",
-          "average": 0.8972429161892682,
-          "median": -0.04660509304736382,
-          "profit_factor": 1.6253697195286299,
+          "average": 0.7988690066037519,
+          "median": -0.11633479940986735,
+          "profit_factor": 1.5462547503862822,
           "best": 51.73195383019391,
           "worst": -9.946011784527709
         },
         "70-74": {
-          "count": 30,
-          "pending": 7,
+          "count": 31,
+          "pending": 8,
           "missed": 8,
           "invalid": 0,
           "wins": 19,
-          "losses": 11,
-          "win_rate": 63.33333333333333,
+          "losses": 12,
+          "win_rate": 61.29032258064516,
           "win_rate_ci_95": [
-            45.513246433604934,
-            78.12629779598231
+            43.823801141131966,
+            76.26712464872844
           ],
           "sample_strength": "sinirli",
-          "average": 1.1184315296478213,
-          "median": 1.1509774070575407,
-          "profit_factor": 1.646119434562968,
+          "average": 0.9730751032555863,
+          "median": 0.8508391259265391,
+          "profit_factor": 1.5453119663844206,
           "best": 14.8939549518881,
           "worst": -7.794404413594358
         },
         "75-79": {
-          "count": 9,
+          "count": 10,
           "pending": 4,
           "missed": 5,
           "invalid": 0,
           "wins": 6,
-          "losses": 3,
-          "win_rate": 66.66666666666666,
+          "losses": 4,
+          "win_rate": 60.0,
           "win_rate_ci_95": [
-            35.419734749908976,
-            87.9418401317257
+            31.266954745018637,
+            83.18224187964903
           ],
           "sample_strength": "kesifsel",
-          "average": 1.282991450073159,
-          "median": 3.032566365930456,
-          "profit_factor": 1.6147477004349848,
+          "average": 0.8276781707738023,
+          "median": 1.559589702059827,
+          "profit_factor": 1.3753075425309773,
           "best": 10.938865383504371,
           "worst": -10.09429811326964
         },
@@ -619,103 +619,103 @@
       },
       "rejection_reasons": {
         "Gunluk puan yetersiz": {
-          "count": 133,
+          "count": 134,
           "pending": 17,
           "missed": 39,
           "invalid": 0,
           "wins": 67,
-          "losses": 66,
-          "win_rate": 50.37593984962406,
+          "losses": 67,
+          "win_rate": 50.0,
           "win_rate_ci_95": [
-            41.98806659491524,
-            58.74270533408882
+            41.65289411016035,
+            58.347105889839646
           ],
           "sample_strength": "daha genis, yine de kesin degil",
-          "average": 0.2043780740918035,
-          "median": 0.015814506888567337,
-          "profit_factor": 1.1154318081175985,
+          "average": 0.18086788471124815,
+          "median": -0.048515602907889255,
+          "profit_factor": 1.1016497534747436,
           "best": 16.225385678388516,
           "worst": -11.446425997933328
         },
         "4 saatlik hacim filtresi": {
-          "count": 80,
-          "pending": 22,
+          "count": 89,
+          "pending": 16,
           "missed": 18,
           "invalid": 0,
           "wins": 32,
-          "losses": 48,
-          "win_rate": 40.0,
+          "losses": 57,
+          "win_rate": 35.95505617977528,
           "win_rate_ci_95": [
-            29.961659273441494,
-            50.954735451850006
+            26.75763432047396,
+            46.31478149312684
           ],
           "sample_strength": "sinirli",
-          "average": -1.0595520979624653,
-          "median": -1.0217389806660648,
-          "profit_factor": 0.4733245819437838,
+          "average": -1.263026042528529,
+          "median": -1.2940688717546944,
+          "profit_factor": 0.40393951174399095,
           "best": 6.833295221037372,
           "worst": -20.996136432430788
         },
         "Gunluk hacim filtresi": {
-          "count": 64,
-          "pending": 6,
+          "count": 65,
+          "pending": 5,
           "missed": 29,
           "invalid": 0,
           "wins": 27,
-          "losses": 37,
-          "win_rate": 42.1875,
+          "losses": 38,
+          "win_rate": 41.53846153846154,
           "win_rate_ci_95": [
-            30.869593661451578,
-            54.39018794747275
+            30.360055473802312,
+            53.661233979086646
           ],
           "sample_strength": "sinirli",
-          "average": -0.2563568205844146,
-          "median": -0.2971558336719693,
-          "profit_factor": 0.8521890565990279,
+          "average": -0.27930050210242374,
+          "median": -0.3343744425275852,
+          "profit_factor": 0.8389791775139959,
           "best": 12.723239144675702,
           "worst": -7.515439547860514
         },
         "Gunluk oynaklik siniri": {
-          "count": 32,
-          "pending": 13,
+          "count": 33,
+          "pending": 16,
           "missed": 16,
           "invalid": 0,
           "wins": 17,
-          "losses": 15,
-          "win_rate": 53.125,
+          "losses": 16,
+          "win_rate": 51.515151515151516,
           "win_rate_ci_95": [
-            36.44923793257382,
-            69.13087009831767
+            35.218104586210245,
+            67.49621835307578
           ],
           "sample_strength": "sinirli",
-          "average": 0.8163184682299099,
-          "median": 0.12204751364767175,
-          "profit_factor": 1.3638436452884048,
+          "average": 0.6924863527405064,
+          "median": 0.06005419283159341,
+          "profit_factor": 1.3044291760082931,
           "best": 51.73195383019391,
           "worst": -10.356163519361615
         },
         "Haftalik puan yetersiz": {
-          "count": 36,
-          "pending": 9,
+          "count": 38,
+          "pending": 8,
           "missed": 4,
           "invalid": 0,
           "wins": 18,
-          "losses": 18,
-          "win_rate": 50.0,
+          "losses": 20,
+          "win_rate": 47.368421052631575,
           "win_rate_ci_95": [
-            34.47406762473052,
-            65.52593237526946
+            32.47877880894159,
+            62.74128925728913
           ],
           "sample_strength": "sinirli",
-          "average": -0.46642808513685946,
-          "median": -0.10674202141234268,
-          "profit_factor": 0.6786738305179109,
+          "average": -0.6850238076988509,
+          "median": -0.24078068521176665,
+          "profit_factor": 0.5767063263921366,
           "best": 6.8153944746193185,
           "worst": -7.955728523256045
         },
         "4 saatlik puan yetersiz": {
           "count": 33,
-          "pending": 4,
+          "pending": 6,
           "missed": 10,
           "invalid": 0,
           "wins": 13,
@@ -734,7 +734,7 @@
         },
         "4 saatlik oynaklik siniri": {
           "count": 17,
-          "pending": 2,
+          "pending": 3,
           "missed": 4,
           "invalid": 0,
           "wins": 5,
@@ -791,7 +791,7 @@
         },
         "Onayli AL adayi": {
           "count": 0,
-          "pending": 1,
+          "pending": 2,
           "missed": 0,
           "invalid": 0,
           "wins": 0,
@@ -808,21 +808,21 @@
       },
       "market_regimes": {
         "bull_high_vol": {
-          "count": 138,
-          "pending": 14,
+          "count": 152,
+          "pending": 0,
           "missed": 0,
           "invalid": 0,
           "wins": 44,
-          "losses": 94,
-          "win_rate": 31.88405797101449,
+          "losses": 108,
+          "win_rate": 28.947368421052634,
           "win_rate_ci_95": [
-            24.689555453184557,
-            40.059855156960836
+            22.32696767047371,
+            36.60569215848083
           ],
           "sample_strength": "daha genis, yine de kesin degil",
-          "average": -1.32020923408235,
-          "median": -1.1945043028065816,
-          "profit_factor": 0.3568152348890988,
+          "average": -1.4936667279217997,
+          "median": -1.442809958615776,
+          "profit_factor": 0.3080429806424524,
           "best": 17.90854920292171,
           "worst": -11.446425997933328
         },
@@ -847,7 +847,7 @@
         },
         "sideways_high_vol": {
           "count": 156,
-          "pending": 62,
+          "pending": 75,
           "missed": 30,
           "invalid": 0,
           "wins": 94,
@@ -886,28 +886,28 @@
       }
     },
     "24h": {
-      "count": 366,
-      "pending": 130,
+      "count": 406,
+      "pending": 103,
       "missed": 119,
       "invalid": 0,
-      "wins": 159,
-      "losses": 207,
-      "win_rate": 43.44262295081967,
+      "wins": 160,
+      "losses": 246,
+      "win_rate": 39.40886699507389,
       "win_rate_ci_95": [
-        38.45842167283914,
-        48.56304914061179
+        34.77613707465873,
+        44.240146289450735
       ],
       "sample_strength": "daha genis, yine de kesin degil",
-      "average": 0.3592558539991642,
-      "median": -0.5933645270861543,
-      "profit_factor": 1.157716353596943,
+      "average": -0.2300135454287185,
+      "median": -1.1613292704620914,
+      "profit_factor": 0.9119554117875911,
       "best": 73.86487670455104,
       "worst": -31.7426100558605,
       "invalid_kind_records": 0,
       "cohorts": {
         "approved": {
           "count": 0,
-          "pending": 1,
+          "pending": 2,
           "missed": 0,
           "invalid": 0,
           "wins": 0,
@@ -922,105 +922,105 @@
           "worst": null
         },
         "rejected_near_miss": {
-          "count": 366,
-          "pending": 129,
+          "count": 406,
+          "pending": 101,
           "missed": 119,
           "invalid": 0,
-          "wins": 159,
-          "losses": 207,
-          "win_rate": 43.44262295081967,
+          "wins": 160,
+          "losses": 246,
+          "win_rate": 39.40886699507389,
           "win_rate_ci_95": [
-            38.45842167283914,
-            48.56304914061179
+            34.77613707465873,
+            44.240146289450735
           ],
           "sample_strength": "daha genis, yine de kesin degil",
-          "average": 0.3592558539991642,
-          "median": -0.5933645270861543,
-          "profit_factor": 1.157716353596943,
+          "average": -0.2300135454287185,
+          "median": -1.1613292704620914,
+          "profit_factor": 0.9119554117875911,
           "best": 73.86487670455104,
           "worst": -31.7426100558605
         }
       },
       "score_bands": {
         "55-59": {
-          "count": 143,
-          "pending": 48,
+          "count": 156,
+          "pending": 40,
           "missed": 43,
           "invalid": 0,
           "wins": 54,
-          "losses": 89,
-          "win_rate": 37.76223776223776,
+          "losses": 102,
+          "win_rate": 34.61538461538461,
           "win_rate_ci_95": [
-            30.23457574001104,
-            45.93021679834322
+            27.60050750916132,
+            42.36976305870085
           ],
           "sample_strength": "daha genis, yine de kesin degil",
-          "average": 0.2170863035206971,
-          "median": -1.0677434591096047,
-          "profit_factor": 1.0826924577814943,
+          "average": -0.29059079519771647,
+          "median": -1.5056825054060585,
+          "profit_factor": 0.8996593568124994,
           "best": 73.86487670455104,
           "worst": -31.7426100558605
         },
         "60-64": {
-          "count": 124,
-          "pending": 51,
+          "count": 142,
+          "pending": 38,
           "missed": 32,
           "invalid": 0,
-          "wins": 53,
-          "losses": 71,
-          "win_rate": 42.74193548387097,
+          "wins": 54,
+          "losses": 88,
+          "win_rate": 38.028169014084504,
           "win_rate_ci_95": [
-            34.3816476111844,
-            51.53842848298213
+            30.458316031697674,
+            46.22871976604452
           ],
           "sample_strength": "daha genis, yine de kesin degil",
-          "average": -0.08096474362574893,
-          "median": -0.7759047319435441,
-          "profit_factor": 0.9642142440221629,
+          "average": -0.7436349982989912,
+          "median": -1.449294912849547,
+          "profit_factor": 0.7207898697762505,
           "best": 39.08807147030733,
           "worst": -12.20935514880399
         },
         "65-69": {
-          "count": 60,
-          "pending": 18,
+          "count": 67,
+          "pending": 11,
           "missed": 30,
           "invalid": 0,
           "wins": 29,
-          "losses": 31,
-          "win_rate": 48.333333333333336,
+          "losses": 38,
+          "win_rate": 43.28358208955223,
           "win_rate_ci_95": [
-            36.17484128577001,
-            60.69240514915643
+            32.104123341736546,
+            55.19147698349607
           ],
           "sample_strength": "sinirli",
-          "average": 1.2613674216375803,
-          "median": -0.2679487847189299,
-          "profit_factor": 1.8722841395174434,
+          "average": 0.6265857522927939,
+          "median": -0.6428672334852337,
+          "profit_factor": 1.348496584590805,
           "best": 25.45851282448679,
           "worst": -12.571314491826236
         },
         "70-74": {
-          "count": 28,
+          "count": 30,
           "pending": 9,
           "missed": 8,
           "invalid": 0,
           "wins": 17,
-          "losses": 11,
-          "win_rate": 60.71428571428571,
+          "losses": 13,
+          "win_rate": 56.666666666666664,
           "win_rate_ci_95": [
-            42.408726034906294,
-            76.43454817241995
+            39.197009545408726,
+            72.62276256938489
           ],
-          "sample_strength": "kesifsel",
-          "average": 0.7114485001386815,
-          "median": 1.2136107280466546,
-          "profit_factor": 1.3323937528841772,
+          "sample_strength": "sinirli",
+          "average": 0.022675429797806363,
+          "median": 1.0817189038525243,
+          "profit_factor": 1.0085923352040398,
           "best": 28.21797813370526,
-          "worst": -8.361242091379662
+          "worst": -10.319197820185122
         },
         "75-79": {
           "count": 10,
-          "pending": 4,
+          "pending": 5,
           "missed": 4,
           "invalid": 0,
           "wins": 6,
@@ -1059,137 +1059,137 @@
       },
       "rejection_reasons": {
         "Gunluk puan yetersiz": {
-          "count": 127,
-          "pending": 21,
+          "count": 130,
+          "pending": 19,
           "missed": 41,
           "invalid": 0,
           "wins": 59,
-          "losses": 68,
-          "win_rate": 46.45669291338583,
+          "losses": 71,
+          "win_rate": 45.38461538461539,
           "win_rate_ci_95": [
-            38.01415267340102,
-            55.10730105385392
+            37.08129621217377,
+            53.95288150237836
           ],
           "sample_strength": "daha genis, yine de kesin degil",
-          "average": 1.6762009263952757,
-          "median": -0.3907262106383036,
-          "profit_factor": 1.935045880617308,
+          "average": 1.5231613994529123,
+          "median": -0.5149232543524063,
+          "profit_factor": 1.8164328890373933,
           "best": 73.86487670455104,
           "worst": -13.391528868313685
         },
         "4 saatlik hacim filtresi": {
-          "count": 49,
-          "pending": 54,
+          "count": 73,
+          "pending": 33,
           "missed": 17,
           "invalid": 0,
-          "wins": 15,
-          "losses": 34,
-          "win_rate": 30.612244897959183,
+          "wins": 16,
+          "losses": 57,
+          "win_rate": 21.91780821917808,
           "win_rate_ci_95": [
-            19.51532349314748,
-            44.52815740069374
+            13.966002654277956,
+            32.677482124800036
           ],
           "sample_strength": "sinirli",
-          "average": -2.1403156056131816,
-          "median": -2.1177959504511956,
-          "profit_factor": 0.35207501468522845,
+          "average": -3.1394075606355707,
+          "median": -3.7822236119289476,
+          "profit_factor": 0.20495471834020995,
           "best": 9.853244573058983,
           "worst": -24.849983435726852
         },
         "Gunluk hacim filtresi": {
-          "count": 67,
-          "pending": 9,
+          "count": 69,
+          "pending": 7,
           "missed": 23,
           "invalid": 0,
           "wins": 29,
-          "losses": 38,
-          "win_rate": 43.28358208955223,
+          "losses": 40,
+          "win_rate": 42.028985507246375,
           "win_rate_ci_95": [
-            32.104123341736546,
-            55.19147698349607
+            31.10593225861805,
+            53.792806923387836
           ],
           "sample_strength": "sinirli",
-          "average": 0.8107160438289566,
+          "average": 0.6544551728056726,
           "median": -0.2995506739889908,
-          "profit_factor": 1.4596321776784642,
+          "profit_factor": 1.354627387854224,
           "best": 25.45851282448679,
           "worst": -12.20935514880399
         },
         "Gunluk oynaklik siniri": {
-          "count": 33,
-          "pending": 14,
+          "count": 34,
+          "pending": 17,
           "missed": 14,
           "invalid": 0,
           "wins": 19,
-          "losses": 14,
-          "win_rate": 57.57575757575758,
+          "losses": 15,
+          "win_rate": 55.88235294117647,
           "win_rate_ci_95": [
-            40.80697369146003,
-            72.76464100497012
+            39.453617789183696,
+            71.11675978470325
           ],
           "sample_strength": "sinirli",
-          "average": 1.767150602722508,
-          "median": 1.3191851828934231,
-          "profit_factor": 1.6817411849468153,
+          "average": 1.4814515137429294,
+          "median": 1.2767437877292176,
+          "profit_factor": 1.5387881978856222,
           "best": 64.60540686690067,
           "worst": -14.9055836160778
         },
         "Haftalik puan yetersiz": {
-          "count": 33,
-          "pending": 12,
+          "count": 36,
+          "pending": 10,
           "missed": 4,
           "invalid": 0,
           "wins": 13,
-          "losses": 20,
-          "win_rate": 39.39393939393939,
+          "losses": 23,
+          "win_rate": 36.11111111111111,
           "win_rate_ci_95": [
-            24.68288223150821,
-            56.316857193489625
+            22.47538679218132,
+            52.42521960916802
           ],
           "sample_strength": "sinirli",
-          "average": -0.48488379122605935,
-          "median": -1.4215814541852612,
-          "profit_factor": 0.7726231090314237,
+          "average": -0.9731248945709517,
+          "median": -1.840016856477783,
+          "profit_factor": 0.6081560538233647,
           "best": 15.176975311658957,
-          "worst": -7.900498002161605
+          "worst": -8.921097289763768
         },
         "4 saatlik puan yetersiz": {
-          "count": 26,
-          "pending": 10,
+          "count": 30,
+          "pending": 8,
           "missed": 11,
           "invalid": 0,
           "wins": 5,
-          "losses": 21,
-          "win_rate": 19.230769230769234,
+          "losses": 25,
+          "win_rate": 16.666666666666664,
           "win_rate_ci_95": [
-            8.506935771788267,
-            37.87663615465
+            7.336434240351683,
+            33.564705185680175
           ],
-          "sample_strength": "kesifsel",
-          "average": -2.5531533455428015,
-          "median": -3.972102768102909,
-          "profit_factor": 0.46933743707536685,
+          "sample_strength": "sinirli",
+          "average": -3.0295105265518005,
+          "median": -4.093515842053414,
+          "profit_factor": 0.3924615107978948,
           "best": 39.08807147030733,
           "worst": -31.7426100558605
         },
         "4 saatlik oynaklik siniri": {
-          "count": 10,
-          "pending": 7,
+          "count": 13,
+          "pending": 5,
           "missed": 6,
           "invalid": 0,
           "wins": 5,
-          "losses": 5,
-          "win_rate": 50.0,
+          "losses": 8,
+          "win_rate": 38.46153846153847,
           "win_rate_ci_95": [
-            23.65895936154873,
-            76.34104063845126
+            17.70944658123682,
+            64.47751902773146
           ],
           "sample_strength": "kesifsel",
-          "average": -1.6175917059985965,
-          "median": -0.8033535299100392,
-          "profit_factor": 0.3814170994718129,
+          "average": -3.1722607500769433,
+          "median": -4.440463904781799,
+          "profit_factor": 0.19475440436083669,
           "best": 4.015758262549984,
-          "worst": -8.952797219265419
+          "worst": -10.319197820185122
         },
         "EMA20 uzama siniri": {
           "count": 17,
@@ -1231,7 +1231,7 @@
         },
         "Onayli AL adayi": {
           "count": 0,
-          "pending": 1,
+          "pending": 2,
           "missed": 0,
           "invalid": 0,
           "wins": 0,
@@ -1248,23 +1248,23 @@
       },
       "market_regimes": {
         "bull_high_vol": {
-          "count": 84,
-          "pending": 68,
+          "count": 124,
+          "pending": 28,
           "missed": 0,
           "invalid": 0,
-          "wins": 30,
-          "losses": 54,
-          "win_rate": 35.714285714285715,
+          "wins": 31,
+          "losses": 93,
+          "win_rate": 25.0,
           "win_rate_ci_95": [
-            26.299209329999567,
-            46.378883965204516
+            18.20753439017078,
+            33.29494993418061
           ],
-          "sample_strength": "sinirli",
-          "average": -0.8784260840129562,
-          "median": -1.236818367928605,
-          "profit_factor": 0.5887080476650993,
+          "sample_strength": "daha genis, yine de kesin degil",
+          "average": -2.4085559118132434,
+          "median": -3.371974366145097,
+          "profit_factor": 0.2650506121047528,
           "best": 30.44142120153106,
-          "worst": -9.172835550433312
+          "worst": -10.843885258043029
         },
         "bull_normal_vol": {
           "count": 99,
@@ -1287,7 +1287,7 @@
         },
         "sideways_high_vol": {
           "count": 169,
-          "pending": 62,
+          "pending": 75,
           "missed": 17,
           "invalid": 0,
           "wins": 98,
@@ -1332,23 +1332,41 @@
       "approved": true,
       "reason": "Onaylandi",
       "score": 79.8,
-      "price": 119.63,
+      "price": 118.6,
       "daily_score": 70.0,
       "four_hour_score": 96.0,
       "weekly_score": 54.0,
       "shadow_candidate": true,
       "shadow_reason": "Onayli AL adayi",
-      "stop": 112.88964285714285,
-      "target": 128.61714285714285,
-      "reward_risk": 1.2153757551354025
+      "stop": 111.7192857142857,
+      "target": 127.77428571428571,
+      "reward_risk": 1.2186095910422532
     }
   ],
   "analysis_count": 150,
   "error_count": 0,
   "portfolio": {
     "initial_balance": 100.0,
-    "cash": 90.70617366591225,
-    "positions": {},
+    "cash": 70.70617366591225,
+    "positions": {
+      "QNTUSDT": {
+        "symbol": "QNTUSDT",
+        "entry_price": 116.088015,
+        "quantity": 0.0033213197655006556,
+        "cost": 20.0,
+        "stop": 111.7192857142857,
+        "stop_type": "STOP",
+        "strategy_version": "v7.3",
+        "target": 127.77428571428571,
+        "opened": "2027-01-02T06:01:17.285994+00:00",
+        "entry_score": 79.8,
+        "highest_price": 116.088015,
+        "last_managed_candle_time": 1798869600000,
+        "currency": "TRY",
+        "quantity_unit": "BASE_ASSET",
+        "entry_quote": "USDT"
+      }
+    },
     "closed_trades": [
       {
         "symbol": "NEARTRY",
@@ -1976,15 +1994,27 @@
     },
     "accounting_frozen": false,
     "snapshot": {
-      "cash": 90.70617366591225,
-      "market_value": 0.0,
-      "cost_basis": 0.0,
-      "unrealized": 0.0,
-      "equity": 90.70617366591225,
-      "details": [],
+      "cash": 70.70617366591225,
+      "market_value": 19.97001499250375,
+      "cost_basis": 20.0,
+      "unrealized": -0.02998500749625066,
+      "equity": 90.676188658416,
+      "details": [
+        {
+          "symbol": "QNTUSDT",
+          "price": 116.03,
+          "quantity": 0.0033213197655006556,
+          "cost": 20.0,
+          "value": 19.97001499250375,
+          "unrealized": -0.02998500749625066,
+          "entry_price": 116.088015,
+          "price_safe": true,
+          "price_warning": ""
+        }
+      ],
       "anomalies": []
     },
-    "daily_change_percent": 0.0,
+    "daily_change_percent": -0.03305729509293495,
     "performance": {
       "total": 31,
       "by_version": {
@@ -2013,8 +2043,8 @@
       "average": -0.13786171383293838
     },
     "reconciliation": {
-      "expected": 90.70617366591225,
-      "actual": 90.70617366591225,
+      "expected": 90.676188658416,
+      "actual": 90.676188658416,
       "difference": 0.0,
       "accounting_difference": 7.105427357601002e-15,
       "legacy_accounting_adjustment": -5.0201132052666715,
