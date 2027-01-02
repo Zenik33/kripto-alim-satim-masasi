@@ -136,6 +136,19 @@ class PerformanceAnalyticsTests(unittest.TestCase):
                     scanner.shadow_confidence_interval_text({"win_rate_ci_95": interval}),
                     "hesaplanamadi",
                 )
+    def test_malformed_closed_trade_records_are_excluded_without_crashing(self):
+        state = self.make_state([2.0, -1.0])
+        state["closed_trades"].insert(1, None)
+        state["closed_trades"].append(["corrupt"])
+
+        stats = scanner.performance_statistics(state)
+
+        self.assertEqual(stats["total"], 2)
+        self.assertEqual(stats["wins"], 1)
+        self.assertEqual(stats["losses"], 1)
+        self.assertEqual(stats["invalid_trade_records"], 2)
+        self.assertAlmostEqual(stats["expectancy"], 0.5)
+
     def test_invalid_initial_balance_disables_drawdown_metric(self):
         stats = scanner.performance_statistics(
             self.make_state([1.0, -2.0], initial=float("nan"))

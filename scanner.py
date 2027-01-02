@@ -2580,7 +2580,13 @@ def shadow_statistics(state):
 # ============================================================
 
 def performance_statistics(state):
-    trades = state["closed_trades"]
+    raw_trades = state.get("closed_trades", []) if isinstance(state, dict) else []
+    if not isinstance(raw_trades, list):
+        raw_trades = []
+    # Bozuk arsiv satirlari raporu dusurmesin; kayitlar state dosyasinda
+    # korunur, yalnizca guvenilir sozluk kayitlari istatistige dahil edilir.
+    trades = [trade for trade in raw_trades if isinstance(trade, dict)]
+    invalid_trade_records = len(raw_trades) - len(trades)
     pnl_values = [safe_float(x.get("net_pnl")) for x in trades]
 
     by_version = {}
