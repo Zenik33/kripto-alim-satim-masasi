@@ -1,6 +1,6 @@
 {
   "version": "3.20",
-  "date": "2027-01-02T01:40:20.087153+03:00",
+  "date": "2027-01-02T05:55:32.935838+03:00",
   "status": {
     "ADANA": "Okuma hatası: HTML kaynağı başarısız (RuntimeError: HTTP 403: Kaynak erisimi reddedildi); resmî PDF kaynağı da başarısız (RuntimeError: Tüm resmî PDF adresleri başarısız: https://medya-cdn.tjk.org/raporftp/TJKPDF/2027/2027-01-02/PDFOzet/GunlukYarisProgrami/02.01.2027-Adana-GunlukYarisProgrami-TR.pdf: ValueError: PDF tarihi istenen yarış günüyle eşleşmiyor | https://medya-",
     "ANKARA": "Resmî 2027 yıllık yarış takvimine göre hipodrom sezonu dışında; program sorgusu atlandı.",
@@ -69,5 +69,5 @@
     }
   },
   "last_report_fingerprint": "495d0b0cab6c004ca27baa2e5f6f6595bcfa6de6ce6fe621122f3e17f8566fcc",
-  "last_report_sent_at": 1798843237.6781027
+  "last_report_sent_at": 1798858549.7835698
 }
